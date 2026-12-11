@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Otyugh Cloak (The Griffon's Saddlebag: Book One): a Magic action sends simple messages or images to a
@@ -38,12 +38,12 @@ export default class OtyughCloak extends DDBEnricherData {
       itemFeature("Tendril Task", {
         activationType: "action",
         condition: "The tendril performs a simple task, such as manipulating an object, opening an unlocked door or container, stowing or retrieving an item, or pouring out a vial. It can't attack, activate magic items or carry more than 10 pounds",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }),
       itemFeature(OtyughCloak.SIGHT, {
         activationType: "bonus",
         condition: "Close your eyes while wearing the hood and see through the tendril's eyes, controlling it as you do",
-        duration: { value: "", units: "spec", special: "Until you reopen your eyes or lower the hood" },
+        duration: specialDuration("Until you reopen your eyes or lower the hood"),
         effects: true,
       }),
     ];

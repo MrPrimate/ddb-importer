@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent an empty damage roll beside the Temporary Hit Points. Cast grants the 2d10 Temporary Hit
@@ -43,7 +43,7 @@ export default class ArcaneAegis extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The attacker",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

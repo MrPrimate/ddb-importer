@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Whisper Jar (Acquisitions Incorporated): playing a recording back is an action. Three properties
@@ -35,8 +35,8 @@ export default class WhisperJar extends DDBEnricherData {
         activationType: "action",
         period: "dawn",
         condition: "As a wand of enemy detection: the direction to the nearest creature hostile to you",
-        range: { value: "60", units: "ft" },
-        duration: { value: "1", units: "minute" },
+        range: feetRange("60"),
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
     ];
   }

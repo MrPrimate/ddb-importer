@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck, itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Flamefriend Lantern (Tal'Dorei Campaign Setting Reborn): attuning needs a DC 10 Charisma check to bond
@@ -46,7 +46,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
       { ...bond, overrides: { ...bond.overrides, requireMagic: false } },
       itemFeature(FlamefriendLantern.GLOW, {
         condition: "Ask the spirit to glow (no action): bright light in a radius of your choice up to 60 feet, and dim light as far again",
-        duration: { value: "", units: "spec", special: "Until you ask it to stop" },
+        duration: specialDuration("Until you ask it to stop"),
         effects: true,
       }),
       itemActivity("Fiery Retort", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -61,7 +61,7 @@ export default class FlamefriendLantern extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

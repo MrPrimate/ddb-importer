@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Grovelthrash, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -48,8 +48,8 @@ export default class Grovelthrash extends WeaponProperties {
           condition: "A creature you can see within 30 feet hits you with an attack while you wield the warhammer: add the damage you took as a situational bonus",
           // the damage taken is only known at the table, so it is entered as the roll's bonus
           damageParts: [helper.basicDamagePart({ customFormula: "0", type: "psychic" })],
-          range: { value: "30", units: "ft" },
-          uses: { max: "1", period: "dawn" },
+          range: feetRange("30"),
+          uses: limitedUses({ max: "1", period: "dawn" }),
           noeffect: true,
         })]
         : []),

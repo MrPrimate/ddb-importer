@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Royal Incinerator: Protective Flame is a reaction spending charges to cut an attack's damage by
@@ -24,8 +25,8 @@ export default class RoyalIncinerator extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["fire"] })],
         onSave: "half",
         condition: "You expend the last charge and roll a 1 on a d20: the staff is destroyed",
-        template: { type: "cylinder", size: "20", height: "80" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cylinder", size: "20", height: "80" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];

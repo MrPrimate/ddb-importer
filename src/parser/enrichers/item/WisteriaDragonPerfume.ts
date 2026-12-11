@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionTrigger } from "../data/RegionBuilders";
 import { consumableStub } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const ONGOING = "Ongoing Save";
 
@@ -34,7 +34,7 @@ export default class WisteriaDragonPerfume extends DDBEnricherData {
         // the scent fills a sphere where the orb shatters, not an emanation following whoever was clicked
         target: targetPatch({
           type: "creature",
-          template: { count: "1", contiguous: false, type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: "20", units: "ft" }),
           override: true,
         }),
         behaviors: [

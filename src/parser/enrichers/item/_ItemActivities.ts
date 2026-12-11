@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activityDuration, activityRange, activityRoll, activitySave, activityTarget, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, creatureTarget, feetRange, instantDuration, limitedUses, selfRange, selfTarget, specialActivation, specialDuration, specialRange } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -185,7 +185,7 @@ export function removeItemSpellCasts(enricher: DDBEnricherData): void {
  * How far an on-hit property reaches: the weapon's long range, or its reach for a melee weapon
  * (10 feet for a glaive or whip), so the rider can target what the weapon hit.
  */
-export function weaponRange(enricher: DDBEnricherData): { value: string; units: TDistanceUnit } {
+export function weaponRange(enricher: DDBEnricherData): I5eActivityRange {
   const parser = enricher.ddbParser as DDBItem | undefined;
   const definition = parser?.ddbDefinition;
   if (definition) {
@@ -194,10 +194,10 @@ export function weaponRange(enricher: DDBEnricherData): { value: string; units: 
     const short = definition.range || 5;
     const reach = definition.properties?.some((property) => property.name === "Reach") && short === 5 ? 5 : 0;
     const long = definition.longRange && definition.longRange !== definition.range ? definition.longRange : 0;
-    return { value: String((long || short) + reach), units: "ft" };
+    return feetRange(String((long || short) + reach));
   }
   const range = (parser?.data?.system as { range?: { value?: number | null; long?: number | null } } | undefined)?.range;
-  return { value: String(range?.long || range?.value || 5), units: "ft" };
+  return feetRange(String(range?.long || range?.value || 5));
 }
 
 /** Secondary modes start without the weapon's damage, charge cost, area or applied effects. */
@@ -293,15 +293,17 @@ interface IItemFeatureOptions {
   periodUses?: string;
   /** item uses spent per use */
   charges?: string;
-  /** a range in feet or miles; the user's own space when absent */
-  range?: { value: string; units: TDistanceUnit };
+  /** a range builder's result (feetRange("30")); the user's own space when absent */
+  range?: I5eActivityRange;
   /** one creature (or `targetCount`) rather than the user */
   targetCreature?: boolean;
   /** the special range text of a `targetCreature` feature with no `range` ("the creature hit") */
   rangeSpecial?: string;
   targetCount?: string;
-  duration?: Omit<IActivityDurationShape, "override">;
-  roll?: { formula: string; name: string };
+  /** a duration builder's result; instantaneous when absent */
+  duration?: I5eActivityDuration;
+  /** an activityRoll() result */
+  roll?: I5eActivityRoll;
   /** offers the item's effects matched to it on its card */
   effects?: boolean;
 }
@@ -319,9 +321,9 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
     data.uses = limitedUses({ max: options.periodUses ?? "1", period: options.period });
   }
   // without one the activity would take the item's parsed duration
-  data.duration = options.duration ? activityDuration(options.duration) : instantDuration();
+  data.duration = options.duration ?? instantDuration();
   if (options.roll) {
-    foundry.utils.setProperty(data, "roll", activityRoll(options.roll));
+    foundry.utils.setProperty(data, "roll", options.roll);
   }
   return itemActivity(name, options.type ?? DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
     noConsumeTargets: !options.charges && !options.period,
@@ -338,8 +340,7 @@ export function itemFeature(name: string, options: IItemFeatureOptions = {}): ID
     }),
     // a creature "you can see" with no stated distance is a special range, not the user's own space
     rangeOverride: options.range
-      ? activityRange(options.range)
-      : options.targetCreature ? specialRange(options.rangeSpecial ?? "") : selfRange(),
+      ?? (options.targetCreature ? specialRange(options.rangeSpecial ?? "") : selfRange()),
     targetOverride: options.targetCreature ? creatureTarget(options.targetCount ?? "1") : selfTarget(),
   });
 }
@@ -563,7 +564,7 @@ interface IItemPropertyOptions {
   onSave?: "half" | "none" | "full";
   activationType?: TActivationCost;
   condition?: string;
-  /** a template, or "creature" for one creature */
+  /** an activityTemplate() result, or "creature" for one creature */
   template?: I5eActivityTarget["template"] | "creature";
   /** creatures targeted without a template, "1" by default */
   targetCount?: string;
@@ -574,11 +575,12 @@ interface IItemPropertyOptions {
    * which counts the base use, so the most charges one use can spend
    */
   scalingMax?: string;
-  range?: { value: string | null; units: TDistanceUnit; special?: string };
+  /** a range builder's result; 5 feet when absent */
+  range?: I5eActivityRange;
   /** item charges spent per use */
   charges?: string;
-  /** the activity's own limited uses: max per recovery period */
-  uses?: { max: string; period: TLimitedUsePeriod };
+  /** the activity's own limited uses, a limitedUses() result */
+  uses?: I5eSystemLimitedUses;
   noeffect?: boolean;
   /** hide the property until attuned, or with false show it unattuned (IDDBActivityData.requireMagic) */
   requireMagic?: boolean;
@@ -601,12 +603,12 @@ export function itemProperty(
     ? activityTarget({ type: "self" })
     : options.template === "creature" || !options.template
       ? creatureTarget(options.targetCount ?? "1")
-      : activityTarget({ type: "creature", template: { units: "ft", ...options.template } });
+      : activityTarget({ type: "creature", template: options.template });
   const data: Partial<I5eActivity> = foundry.utils.mergeObject({
     damage: { onSave: options.onSave ?? "none", includeBase: false, parts: options.damageParts ?? [] },
   }, options.data ?? {}, { inplace: false });
   if (options.uses) {
-    foundry.utils.setProperty(data, "uses", limitedUses({ max: options.uses.max, period: options.uses.period }));
+    foundry.utils.setProperty(data, "uses", options.uses);
   }
   return {
     init: { name, type, id: itemActivityId(name) },
@@ -630,7 +632,7 @@ export function itemProperty(
       targetOverride: target,
       rangeOverride: options.selfTarget
         ? selfRange()
-        : activityRange({ value: options.range ? options.range.value : "5", units: options.range?.units ?? "ft", special: options.range?.special ?? "" }),
+        : options.range ?? feetRange("5"),
     },
     overrides: {
       noConsumeTargets: !options.charges && !options.uses,
@@ -735,8 +737,8 @@ export function retributiveStrike(text: string): IDDBAdditionalActivity {
     onSave: "half",
     activationType: "action",
     condition: `Break the staff; it is destroyed. Other creatures in 30 ft: ${bandText}. You take ${self}x charges unless you escape to another plane (50%)`,
-    template: { type: "radius", size: "30" },
-    range: { value: null, units: "self" },
+    template: activityTemplate({ type: "radius", size: "30" }),
+    range: selfRange(),
     noeffect: true,
   });
 }
@@ -804,8 +806,10 @@ function setItemCastAttack(activity: I5eActivity, attack: number): void {
 }
 
 interface IItemCastDetails {
-  activation?: Omit<I5eActivityActivation, "override">;
-  range?: { value: string; units: TDistanceUnit; special?: string };
+  /** an activation builder's result (bonusActivation()) */
+  activation?: I5eActivityActivation;
+  /** a range builder's result */
+  range?: I5eActivityRange;
   /** the item's printed save DC */
   dc?: number;
   /** the item's printed fixed spell attack bonus ("spell attack bonus +8") */
@@ -814,10 +818,10 @@ interface IItemCastDetails {
   level?: number;
   /** spell properties the item's casting ignores ("does not require concentration") */
   ignoreProperties?: string[];
-  /** the cast spell's duration ("lasts for 1 minute") */
-  duration?: Omit<I5eActivityDuration, "override">;
-  /** the cast spell's target ("the target is any other speaking stone") */
-  target?: Omit<I5eActivityTarget, "override">;
+  /** the cast spell's duration ("lasts for 1 minute"), a duration builder's result */
+  duration?: I5eActivityDuration;
+  /** the cast spell's target ("the target is any other speaking stone"), a target builder's result */
+  target?: I5eActivityTarget;
   /** false keeps the cast out of the spellbook, for a cast that is only a result of another activity */
   spellbook?: boolean;
   /**

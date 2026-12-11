@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { upsetStomachEffect, upsetStomachSave } from "./_Sugarbomb";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Frefil's Jolly Oozebean Sugarbombs (The Griffon's Saddlebag: Book One): opening a pack rolls 4d8 for
@@ -40,7 +40,7 @@ export default class FrefilsJollyOozebeanSugarbombs extends DDBEnricherData {
       itemFeature("Open a Pack", {
         activationType: "special",
         condition: "Roll once per bean in the pack: 1 white, 2 black, 3 blue, 4 gray, 5 gold, 6 red, 7 green, 8 yellow",
-        roll: { formula: "4d8", name: "Bean Colors" },
+        roll: activityRoll({ formula: "4d8", name: "Bean Colors" }),
       }),
       itemHeal("Red Oozebean", DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "4", types: ["temphp"] }), {
         activationType: "bonus",
@@ -51,7 +51,7 @@ export default class FrefilsJollyOozebeanSugarbombs extends DDBEnricherData {
       itemProperty("Acid Grip", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Under a blue oozebean: you successfully grapple a creature, or it successfully grapples you",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "acid" })],
-        range: { value: null, units: "spec", special: "The grappling or grappled creature" },
+        range: specialRange("The grappling or grappled creature"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cladophlebis Rhizome (Rhizome Grenade) (Dr Dhrolin's Dictionary of Dinosaurs): extracted with a
@@ -29,7 +29,7 @@ export default class CladophlebisRhizome extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "radius", size: "5", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

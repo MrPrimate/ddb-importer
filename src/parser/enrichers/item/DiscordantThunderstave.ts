@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Discordant Thunderstave (The Griffon's Saddlebag: Book One): a +1 quarterstaff (DDB's bonus) with the
@@ -20,7 +20,7 @@ export default class DiscordantThunderstave extends WeaponProperties {
     ].map(({ name, denomination, wield }) => offMidiHitPath(itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       condition: `When you hit with the staff ${wield} and roll the maximum on its damage die: roll the die again as extra Thunder damage`,
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, type: "thunder" })],
-      range: { value: null, units: "spec", special: "The target you hit" },
+      range: specialRange("The target you hit"),
       noeffect: true,
       data: { duration: instantDuration() },
     })));

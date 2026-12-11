@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class MantleOfInspiration extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -18,7 +18,7 @@ export default class MantleOfInspiration extends DDBEnricherData {
           count: "@abilities.cha.mod",
           choice: true,
           special: "",
-          template: { count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" }),
           prompt: false,
         }),
         healing: DDBEnricherData.basicDamagePart({

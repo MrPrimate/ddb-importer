@@ -9,7 +9,7 @@ import {
   setItemCastUses,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Book of Ebon Tides (Book of Ebon Tides): 15 charges regaining 2d6 + 3 before dawn. Its spells cast
@@ -62,7 +62,7 @@ export default class BookOfEbonTides extends DDBEnricherData {
         activationType: "minute",
         activationValue: 10,
         condition: "Reference the book while researching the Shadow Realm or its creatures (can be done during a short rest)",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
         effects: true,
       }),
       itemFeature("Retributive Shadows", {

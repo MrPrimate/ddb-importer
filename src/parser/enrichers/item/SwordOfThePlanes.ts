@@ -1,6 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Sword of the Planes (The Book of Many Things), the root and its swords (exact-name hints: " of the
@@ -22,13 +22,13 @@ export default class SwordOfThePlanes extends DDBEnricherData {
       activationType: "action",
       condition: "Choose another plane (and, at the DM's discretion, a destination there): a rift up to 10 feet high and wide; anything entering it is transported",
       charges: "1",
-      range: { value: "5", units: "ft" },
-      duration: { value: "1", units: "minute" },
+      range: feetRange("5"),
+      duration: activityDuration({ units: "minute", value: "1" }),
     });
     // an unoccupied space, not the wielder
     rift.build = {
       ...rift.build,
-      targetOverride: targetPatch({ type: "space", count: "1", choice: false, template: {}, override: true }),
+      targetOverride: targetPatch({ type: "space", count: "1", choice: false, template: templatePatch(), override: true }),
     };
     return [rift];
   }

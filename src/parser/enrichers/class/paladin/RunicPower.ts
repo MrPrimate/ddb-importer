@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Power (Oath of the Ebon Blade, World of Warcraft Death Knight): right after casting Rune
@@ -72,7 +72,7 @@ export default class RunicPower extends DDBEnricherData {
           generateDamage: true,
           targetOverride: targetPatch({
             type: "enemy",
-            template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
             override: true,
           }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })],

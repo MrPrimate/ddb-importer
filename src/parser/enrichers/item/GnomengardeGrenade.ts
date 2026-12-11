@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { actionActivation, activitySave, activityTarget, durationPatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRoll, activitySave, activityTarget, activityTemplate, durationPatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -27,7 +27,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
       range: feetRange("120"),
       target: activityTarget({
         type: "creature",
-        template: { count: "1", type: "sphere", size: "60" },
+        template: activityTemplate({ count: "1", type: "sphere", size: "60" }),
         prompt: true,
       }),
       duration: instantDuration(),
@@ -106,7 +106,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
       }),
       itemFeature("Wand of Wonder Effects", {
         condition: "When the grenade explodes; roll three times, rerolling duplicates. A targeted effect affects every creature within 60 feet of the grenade, and one that would affect the wand's wielder affects the creature closest to the grenade instead. Exploding in an extradimensional space or by teleport affects only creatures within 30 feet of each end",
-        roll: { formula: "1d100", name: "Wand of Wonder table" },
+        roll: activityRoll({ formula: "1d100", name: "Wand of Wonder table" }),
       }),
     ];
   }

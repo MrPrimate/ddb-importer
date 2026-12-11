@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Demonglass weapons (Frontiers of Eberron: Quickstone), every weapon record and DDB's "Demonglass
@@ -21,12 +22,12 @@ export default class DemonglassWeapon extends WeaponProperties {
         condition: "You score a Critical Hit with this weapon: the target is Frightened of you",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "", units: "spec", special: "Until the end of its next turn" },
+        duration: specialDuration("Until the end of its next turn"),
         effects: true,
       }),
       itemFeature(DemonglassWeapon.VIGOUR, {
         condition: "You score a Critical Hit with this weapon",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        duration: specialDuration("Until the end of your next turn"),
         effects: true,
       }),
     ];

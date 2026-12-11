@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Reaver's Lodestone (Northlands Worldbook), 3 charges (1d3 at dawn): whisper "person" or "gold"
@@ -13,7 +14,7 @@ export default class ReaversLodestone extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const duration: IActivityDurationShape = { value: "1", units: "minute" };
+    const duration = activityDuration({ value: "1", units: "minute" });
     return [
       itemFeature("Person", {
         activationType: "action",

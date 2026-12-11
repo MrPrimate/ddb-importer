@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
-import { activitySave, activityTarget, durationPatch, limitedUses, specialActivation } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, durationPatch, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024 (with a DMAU reprint). activating the bouncing ball is a
@@ -60,7 +60,7 @@ export default class WorkshopWrecker extends DDBEnricherData {
         onSave: "half",
         targetOverride: activityTarget({
           type: "creature",
-          template: { type: "cube", size: area.size },
+          template: activityTemplate({ type: "cube", size: area.size }),
           prompt: true,
         }),
       },

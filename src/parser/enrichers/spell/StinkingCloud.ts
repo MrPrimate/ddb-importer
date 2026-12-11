@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 20-foot sphere, a fixed area, and
@@ -44,7 +44,7 @@ export default class StinkingCloud extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, feetRange } from "../data/ActivityShapes";
 
 /**
  * Winter's Embrace (The Griffon's Saddlebag: Book One): a Breastplate with DDB's Resistance to Cold and
@@ -17,7 +17,7 @@ export default class WintersEmbrace extends DDBEnricherData {
       "Ice Storm": {
         level: 6,
         dc: 16,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         activation: actionActivation(WintersEmbrace.CONDITION),
       },
     });

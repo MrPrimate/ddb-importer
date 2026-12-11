@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Saber of Unity (Humblewood Tales; the Rapier and Scimitar records by NAME_HINTS): DDB's +2. While you
@@ -13,8 +14,8 @@ export default class SaberOfUnity extends DDBEnricherData {
     return [
       itemHeal("Rally", DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }), {
         condition: "You score a Critical Hit with the sword against a foe at least one size larger than you: you and all allies within 10 feet of you gain the Temporary Hit Points",
-        template: { type: "radius", size: "10", units: "ft" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
       }),
     ];
   }

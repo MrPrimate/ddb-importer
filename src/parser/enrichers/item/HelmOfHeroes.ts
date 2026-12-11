@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemHeal } from "./_ItemActivities";
-import { activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Helm of Heroes (The Griffon's Saddlebag: Book One): +1 AC while you wear no armor (a Shield is fine),
@@ -34,7 +34,7 @@ export default class HelmOfHeroes extends DDBEnricherData {
           count: "",
           choice: false,
           special: "You and your allies within 10 feet",
-          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "minute", value: "1" }),

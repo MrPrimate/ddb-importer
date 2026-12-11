@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Rings of the True Companions (The Griffon's Saddlebag: Book Two): when another creature you can see
@@ -32,7 +32,7 @@ export default class RingsOfTheTrueCompanions extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A creature wearing one of the rings",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

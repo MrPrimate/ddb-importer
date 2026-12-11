@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { reactionActivation } from "../data/ActivityShapes";
+import { permanentDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Scorned Heart Breastplate (The Griffon's Saddlebag: Book Two): +1 AC for every two allies within 10
@@ -22,7 +22,7 @@ export default class ScornedHeartBreastplate extends DDBEnricherData {
     return [
       itemFeature(ScornedHeartBreastplate.CURSE, {
         condition: "When you attune to the armor: the curse lasts until you are targeted by remove curse or similar magic, even if you remove the armor (delete the effect then)",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

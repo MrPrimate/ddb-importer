@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemUses, shippedItemSpellNames } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Helm of the Gods (Mythic Odysseys of Theros): 3 charges regaining 1d3 at dawn, set here: DDB's
@@ -38,7 +39,7 @@ export default class HelmOfTheGods extends DDBEnricherData {
     return [
       itemFeature("Divine Awareness", {
         condition: "While wearing the helm, you know whether a celestial or fiend is within 30 feet of you and where, unless it is behind total cover",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
       }),
       itemFeature("Pray", {
         activationType: "longRest",

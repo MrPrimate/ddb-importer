@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Living Stoneskin (Frontiers of Eberron: Quickstone): DDB's +1 plate and its Bludgeoning,
@@ -15,7 +16,7 @@ export default class LivingStoneskin extends DDBEnricherData {
     return [
       itemFeature(LivingStoneskin.HARDEN, {
         condition: "You take 20 or more Bludgeoning, Piercing or Slashing damage from one damage roll, after Resistance",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        duration: specialDuration("Until the end of your next turn"),
         effects: true,
       }),
       itemFeature("Feed the Armor", {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialActivation, targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Otiluke's Freezing Sphere: the globe can freeze a body of water, trapping swimmers in the ice for a minute.
@@ -27,7 +27,7 @@ export default class OtilukesFreezingSphere extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "", type: "square", size: "30", units: "ft" },
+            template: templatePatch({ count: "", type: "square", size: "30", units: "ft" }),
           }),
         },
       },

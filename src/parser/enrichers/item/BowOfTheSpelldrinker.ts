@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Bow of the Spelldrinker (The Griffon's Saddlebag: Book Two), every bow and crossbow record: DDB's
@@ -23,7 +24,7 @@ export default class BowOfTheSpelldrinker extends WeaponProperties {
         onSave: "half",
         activationType: "reaction",
         condition: "When you see a creature within 60 feet casting a spell while holding the bow: a spell of 5th level or lower fails. The save uses the caster's spellcasting ability; take the Life Force Cost",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         charges: "1",
         noeffect: true,
       }),

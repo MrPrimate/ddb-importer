@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Serpent Dart (The Griffon's Saddlebag: Book One): once per dawn (DDB's use) a Bonus Action coats the
@@ -20,13 +20,13 @@ export default class SerpentDart extends WeaponProperties {
         activationType: "bonus",
         condition: "Coat the dart with thick, emerald green poison. It lasts for 1 minute or until an attack with the dart hits a creature",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       })),
       offMidiHitPath(itemProperty(SerpentDart.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "An attack with the coated dart hits a creature. Apply Poisoned only on a failure",
         save: { ability: ["con"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "poison" })],
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
     ];

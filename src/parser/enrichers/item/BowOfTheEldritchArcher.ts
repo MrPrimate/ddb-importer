@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Bow of the Eldritch Archer (The Griffon's Saddlebag: Book Two): its arrows become force projectiles
@@ -17,7 +18,7 @@ export default class BowOfTheEldritchArcher extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })],
         onSave: "none",
         condition: "Once on each of your turns when you make an attack with the bow: a creature 10 feet directly behind the original target",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         noeffect: true,
       }),
     ];

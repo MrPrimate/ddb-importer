@@ -1,6 +1,6 @@
 import { optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Belt of the Weald (Humblewood Tales): Advantage on Wisdom (Survival) checks in a forest (an AC5e
@@ -21,13 +21,13 @@ export default class BeltOfTheWeald extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Longstrider": {
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
       },
     });

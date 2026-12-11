@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class FesteringBlast extends DDBEnricherData {
 
@@ -19,7 +19,7 @@ export default class FesteringBlast extends DDBEnricherData {
         },
         target: targetPatch({
           type: "creature",
-          template: { type: "line", size: "60", width: "10", units: "ft" },
+          template: templatePatch({ type: "line", size: "60", width: "10", units: "ft" }),
         }),
       },
     };

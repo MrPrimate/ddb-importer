@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange, targetPatch } from "../data/ActivityShapes";
+import { selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Demonglass Orb (Frontiers of Eberron: Quickstone): when you cast a Divination spell through it,
@@ -27,7 +27,7 @@ export default class DemonglassOrb extends DDBEnricherData {
           type: "self",
           count: "",
           choice: false,
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           override: true,
         }),
         damage: {

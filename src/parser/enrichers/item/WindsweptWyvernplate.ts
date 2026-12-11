@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunedChange, finishOwnUseCasts, ownUseCasts, weaponDamageEnchantment } from "./_ItemActivities";
-import { reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Windswept Wyvernplate (The Griffon's Saddlebag: Book One's Half Plate): holding your breath at any
@@ -21,7 +21,7 @@ export default class WindsweptWyvernplate extends DDBEnricherData {
       count: "",
       choice: false,
       special: "",
-      template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+      template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
     }) as Omit<I5eActivityTarget, "override">,
   }];
 

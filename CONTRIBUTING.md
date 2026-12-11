@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, roll, save, check or uses block as an object literal.
+Do not write an activation, duration, range, target, template, roll, save, check or uses block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -324,7 +324,8 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | activation | `actionActivation()`, `bonusActivation("After you hit")`, `reactionActivation("When you are hit")`, `specialActivation("While raging")`, `activityActivation({ type: "minute", value: 10 })`, `activationPatch({ ... })` |
 | duration | `instantDuration()`, `permanentDuration()`, `specialDuration("Until the grapple ends")`, `activityDuration({ units: "minute", value: "1" })`, `durationPatch({ ... })` |
 | range | `selfRange()`, `touchRange()`, `feetRange("30")`, `specialRange("The creature hit")`, `activityRange({ units: "ft", value: "20", special: "Long range 60 feet" })`, `rangePatch({ ... })` |
-| target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: { type: "radius", size: "10" } })`, `targetPatch({ ... })` |
+| target | `selfTarget()`, `creatureTarget("2")`, `activityTarget({ type: "creature", template: activityTemplate({ type: "radius", size: "10" }) })`, `targetPatch({ ... })` |
+| template | `activityTemplate({ type: "cone", size: "15" })` (inside `activityTarget`), `templatePatch({ size: "20" })` (inside `targetPatch`, keeps the parsed type) |
 | roll | `activityRoll({ formula: "1d6", name: "Misfortune" })`, `rollPatch({ ... })` |
 | save | `activitySave({ ability: "dex", dc: 15 })`, `activitySave({ ability: "wis", calculation: "spellcasting" })`, `savePatch({ ... })` |
 | check | `activityCheck({ ability: "str", associated: "ath", dc: 15 })`, `activityCheck({ ability: "cha" })` (no DC, a contested roll), `spellcastingCheck("str", "ath")` (against your spell save DC), `checkPatch({ ... })` |
@@ -377,6 +378,7 @@ export default class BracerOfFlyingDaggers extends DDBEnricherData {
 ```
 
 The helpers in `src/parser/enrichers/item/_ItemActivities.ts` (`itemProperty`, `itemFeature`, `itemActivity` and others) build whole item activities from a few options and already use the builders.
+Their `range`, `duration`, `roll`, `uses`, `activation`, `target` and `template` options take builder results too, for example `itemProperty("Burst", DDBEnricherData.ACTIVITY_TYPES.SAVE, { range: feetRange("60"), template: activityTemplate({ type: "radius", size: "10" }), uses: limitedUses({ max: "1", period: "dawn" }) })`.
 Check them before building an item activity by hand.
 
 ## Common patterns and gotchas

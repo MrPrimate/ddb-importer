@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * War's Wager: after a hit you can roll a second d20. On 11 or higher the hit becomes a Critical
@@ -15,7 +16,7 @@ export default class WarsWager extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const wager = itemFeature("Wager", {
       condition: "When you hit with the axe, before rolling damage: on 11 or higher the hit becomes a Critical Hit; on 10 or lower it glances harmlessly off the target and you use Ricochet",
-      roll: { formula: "1d20", name: "Wager" },
+      roll: activityRoll({ formula: "1d20", name: "Wager" }),
     });
     // both are the wielder's choice after a hit, never midi's automatic follow-up to the attack
     foundry.utils.setProperty(wager, "overrides.midiOtherActivityCompatible", false);

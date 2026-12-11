@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Tectonic Gauntlets (The Griffon's Saddlebag: Book One, cursed): 15 charges, 1d10 + 5 back at dawn
@@ -59,13 +59,13 @@ export default class TectonicGauntlets extends DDBEnricherData {
       itemFeature(TectonicGauntlets.PLATE, {
         activationType: "action",
         period: "sr",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
         condition: "Rocks envelop your body. You can end this early as a Bonus Action. While enveloped you burrow through nonmagical, unworked earth and stone without disturbing it",
       }),
       itemFeature(TectonicGauntlets.CURSE, {
         effects: true,
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         condition: "You attune to the gauntlets: the curse lasts even if the attunement ends, until removed by an effect such as greater restoration or remove curse",
       }),
       itemProperty("Shunted Out", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

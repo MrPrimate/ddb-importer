@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { attunedProficiencyChange, itemActivity, itemProperty, offMidiHitPath, weaponDamageEnchantment } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spirit Pike (The Griffon's Saddlebag: Book One, attunement by a Cleric): a pike you are proficient with
@@ -39,14 +39,14 @@ export default class SpiritPike extends WeaponProperties {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
       offMidiHitPath(itemProperty("Radiant Charge", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You hit a target with an attack using the pike, physical or spectral",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["radiant"] })],
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         charges: "1",
         noeffect: true,
         data: { duration: instantDuration() },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The Warlord Class (KibblesTasty). Held by an attuned Warlord who is not Frightened or
@@ -37,7 +37,7 @@ export default class DauntlessStandard extends DDBEnricherData {
       targetType: "ally",
       data: {
         target: targetPatch({
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
         }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({

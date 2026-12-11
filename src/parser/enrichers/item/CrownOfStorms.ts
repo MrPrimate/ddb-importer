@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemCast, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Crown of Storms (The Griffon's Saddlebag: Book Two): lightning and thunder resistance (DDB's), and
@@ -51,7 +51,7 @@ export default class CrownOfStorms extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -69,8 +69,8 @@ export default class CrownOfStorms extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "While the aspect persists: a point on the ground you can see, at least 15 feet below you",
-        template: { type: "radius", size: "5" },
-        range: { value: "60", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "5" }),
+        range: feetRange("60"),
         noeffect: true,
         data: CrownOfStorms.INSTANT,
       }),
@@ -80,7 +80,7 @@ export default class CrownOfStorms extends DDBEnricherData {
         onSave: "half",
         activationType: "reaction",
         condition: "While the aspect persists, when an attacker within 30 feet hits you with a weapon attack. It repeats the save each time it hits you again before the end of this turn (use this again without spending another reaction)",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
         data: CrownOfStorms.INSTANT,
       }),

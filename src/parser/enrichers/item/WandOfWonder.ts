@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, activityRoll, feetRange, instantDuration, specialActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activityTemplate, feetRange, instantDuration, selfRange, specialActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -157,7 +157,7 @@ export default class WandOfWonder extends SRDSummonItem {
       condition: is2014
         ? "You are stunned until the start of your next turn, believing something awesome just happened"
         : "Nothing happens at the point; you have the Stunned condition until the start of your next turn, believing something awesome just happened",
-      duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+      duration: specialDuration("Until the start of your next turn"),
       effects: true,
     });
     const psychic = itemProperty("Psychic Backlash", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -172,8 +172,8 @@ export default class WandOfWonder extends SRDSummonItem {
     const gems = itemProperty("Stream of Gems", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "1d4 * 10", types: ["bludgeoning"] })],
       condition: "1d4 x 10 gems worth 1 gp each shoot from the wand's tip: each deals 1 bludgeoning damage, the total divided equally among all creatures in the line",
-      template: { type: "line", size: "30", width: "5" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "line", size: "30", width: "5" }),
+      range: selfRange(),
       noeffect: true,
       data: { duration: WandOfWonder.instant() },
     });
@@ -182,8 +182,8 @@ export default class WandOfWonder extends SRDSummonItem {
       condition: is2014
         ? "Shimmering light extends from you: you and each creature in the area that can see must save or be blinded"
         : "Nothing happens at the point; shimmering light extends from you, and each creature in the area must save or have the Blinded condition",
-      template: { type: "radius", size: "30" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "radius", size: "30" }),
+      range: selfRange(),
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     const petrify = itemProperty(WandOfWonder.PETRIFY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -192,20 +192,20 @@ export default class WandOfWonder extends SRDSummonItem {
         ? "The creature you targeted, or you if you didn't target one. Failing by 5 or more petrifies it instantly; any other failure restrains it as it begins to turn to stone, repeating the save at the end of its next turn (petrified on a failure, ends on a success)"
         : "The creature closest to the point. On a failure it is restrained as it begins to turn to stone and repeats the save at the end of its next turn: petrified on a failure, the effect ends on a success",
       template: "creature",
-      range: { value: "120", units: "ft" },
+      range: feetRange("120"),
       data: { duration: specialDuration("Until freed by greater restoration or similar magic") },
     });
     const ethereal = itemFeature("Object Vanishes", {
       condition: `An object of the ${is2014 ? "GM" : "DM"}'s choice within 120 feet of the ${is2014 ? "target" : "point"}, neither worn nor carried and no larger than 10 feet in any dimension, disappears into the Ethereal Plane${is2014 ? "" : "; if there is none, nothing happens"}`,
-      range: { value: "120", units: "ft" },
+      range: feetRange("120"),
     });
     const leaves = itemFeature("Leaves Sprout", {
       condition: is2014
         ? "Leaves grow from the target, or from the creature nearest the point you chose; unless picked off they turn brown and fall off"
         : "Leaves grow from the creature nearest to the point; unless picked off they turn brown and fall off",
-      range: { value: "120", units: "ft" },
+      range: feetRange("120"),
       targetCreature: true,
-      duration: { value: "24", units: "hour" },
+      duration: activityDuration({ units: "hour", value: "24" }),
     });
 
     if (is2014) {
@@ -222,10 +222,10 @@ export default class WandOfWonder extends SRDSummonItem {
         burst,
         itemFeature("Blue Skin", {
           condition: "The target's skin turns bright blue, or the skin of the creature nearest the point you chose",
-          range: { value: "120", units: "ft" },
+          range: feetRange("120"),
           targetCreature: true,
-          duration: { value: "", units: "spec", special: "1d10 days" },
-          roll: { formula: "1d10", name: "Days Blue" },
+          duration: specialDuration("1d10 days"),
+          roll: activityRoll({ formula: "1d10", name: "Days Blue" }),
         }),
         petrify,
       ];
@@ -314,13 +314,13 @@ export default class WandOfWonder extends SRDSummonItem {
       // the result turns the wielder invisible, never another creature
       "Invisibility": {
         ...result,
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
       // the 2024 table fixes the form; the 2014 one leaves it to the spell

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled by the cast itself. The area is forced to a "radius" template, an emanation
@@ -73,7 +73,7 @@ export default class SpiritGuardians extends DDBEnricherData {
         target: targetPatch({
           type: "enemy",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

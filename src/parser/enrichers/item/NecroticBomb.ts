@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrotic Bomb (Abomination Vaults), the Basic, Moderate, Greater and Major records: thrown in place
@@ -65,8 +65,8 @@ export default class NecroticBomb extends DDBEnricherData {
       itemProperty("Miasma", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "After the throw: the target on a successful save, and each creature within 5 feet of the target either way",
         damageParts: [DDBEnricherData.basicDamagePart({ ...tier.splash, types: ["necrotic"] })],
-        template: { type: "radius", size: "5", units: "ft" } as I5eActivityTarget["template"],
-        range: { value: "20", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "5" }) as I5eActivityTarget["template"],
+        range: feetRange("20"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

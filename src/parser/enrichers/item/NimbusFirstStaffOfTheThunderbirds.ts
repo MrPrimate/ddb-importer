@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -118,7 +118,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
       NimbusFirstStaffOfTheThunderbirds.#fromLevel(itemProperty("Storm Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold", "lightning", "thunder"] })],
         condition: "Variant property (9th level): the first target you hit with the staff on each of your turns (pick the damage type)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }), 9),

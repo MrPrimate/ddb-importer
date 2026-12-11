@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Shield of Dawn's Herald (Book of Ebon Tides): 3 charges regaining 1d3 at dawn. A charge projects a
@@ -28,7 +28,7 @@ export default class ShieldOfDawnsHerald extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: false,
-          template: { count: "", contiguous: false, stationary: false, type: "line", size: "120", width: "10", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, stationary: false, type: "line", size: "120", width: "10", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
@@ -41,7 +41,7 @@ export default class ShieldOfDawnsHerald extends DDBEnricherData {
       itemProperty("Burning Dawn", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Each round an undead remains in the beam",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["radiant"] })],
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

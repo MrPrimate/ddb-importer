@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Master Machinist's Marvelous Mallet: a charge casts the Mending cantrip, touching the hammer to
@@ -26,9 +26,9 @@ export default class MasterMachinistsMarvelousMallet extends DDBEnricherData {
         activationType: "bonus",
         charges: "3",
         condition: "Touch a creature's armor with the hammer; a creature can only be affected by one of these enchantments at a time",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         targetCreature: true,
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A failed Charisma save dooms the target. When it takes damage from an attack, the caster can use
@@ -29,7 +29,7 @@ export default class Doom extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The doomed creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: { noeffect: true },

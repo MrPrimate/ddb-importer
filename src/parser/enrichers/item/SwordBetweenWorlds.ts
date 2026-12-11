@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Sword Between Worlds (Monsters of Drakkenheim), every sword: +2 (DDB's). Once per turn a Critical
@@ -18,7 +19,7 @@ export default class SwordBetweenWorlds extends DDBEnricherData {
     return [
       itemFeature("Step Between Worlds", {
         condition: "Once per turn, immediately after you score a Critical Hit or reduce a creature to 0 Hit Points with this weapon: teleport to an unoccupied space you can see",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
       }),
       itemFeature("Strike Between Worlds", {
         condition: "Once per turn, when you teleport to an unoccupied space within 5 feet of another creature while wielding this weapon: make one weapon attack against it with this weapon as part of the same action or Bonus Action used to teleport",

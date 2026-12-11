@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Glass Carver (The Griffon's Saddlebag: Book Two): a magic dagger. While holding it, an action cuts
@@ -17,7 +18,7 @@ export default class GlassCarver extends DDBEnricherData {
       itemFeature("Cut Glass", {
         activationType: "action",
         condition: "Start cutting while holding the dagger: cut a straight line up to 1 foot long into nonmagical glass no more than 1 inch thick. Concentration ends early if you stop holding the dagger or leave the glass's reach; the lines then vanish and repair themselves",
-        duration: { value: "", units: "spec", special: "Until your concentration ends", concentration: true },
+        duration: activityDuration({ units: "spec", special: "Until your concentration ends", concentration: true }),
       }),
       // using Cut Glass again would end and restart the concentration that keeps the earlier lines
       itemFeature("Cut Another Line", {

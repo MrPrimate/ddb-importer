@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class LandsAid extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -46,7 +46,7 @@ export default class LandsAid extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             count: "1",
-            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           }),
         },
       },

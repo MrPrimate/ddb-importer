@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Time Splitter (Heliana's Guide to Monster Hunting: Part 1), every weapon record: 4 charges, 1d4 at
@@ -24,14 +25,14 @@ export default class TimeSplitter extends WeaponProperties {
         activationType: "bonus",
         condition: "Flip the axe anti-clockwise: until the end of your next turn, any creature or object that moves leaves a ghostly image of itself where it was when you flipped the axe, which you can target as if it were still in that space",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        duration: specialDuration("Until the end of your next turn"),
       }),
       itemFeature(TimeSplitter.DILATION, {
         activationType: "bonus",
         // no roll button: the GM rolls the rounds in secret, so the formula is only in the condition
         condition: `You cast haste on yourself (no Concentration). The GM rolls ${this.tier({ uncommon: "1d3", rare: "1d4 + 1" })} in secret for how many rounds it lasts, ending at the end of your turn`,
         period: "dawn",
-        duration: { value: "", units: "spec", special: "The rolled number of rounds" },
+        duration: specialDuration("The rolled number of rounds"),
         effects: true,
       }),
     ];

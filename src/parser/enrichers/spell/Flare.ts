@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack. A Critical Hit covers the target in glittering light, granting
@@ -37,7 +37,7 @@ export default class Flare extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A point in the air within range",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: { generateDamage: false },

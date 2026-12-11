@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class MaddeningDarkness extends DDBEnricherData {
 
@@ -34,7 +34,7 @@ export default class MaddeningDarkness extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

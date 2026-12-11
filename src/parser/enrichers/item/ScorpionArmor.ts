@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Scorpion Armor (Tomb of Annihilation): cursed plate. Donning or doffing it calls for a DC 15
@@ -39,7 +39,7 @@ export default class ScorpionArmor extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

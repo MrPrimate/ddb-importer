@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activitySave, instantDuration, limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, limitedUses, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Withered Will (Obojima: Tales from the Tall Grass): for 1 minute you can use a Bonus Action to
@@ -58,7 +58,7 @@ export default class WitheredWill extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "1", contiguous: false, type: "cone", size: "60", units: "ft" },
+            template: templatePatch({ count: "1", contiguous: false, type: "cone", size: "60", units: "ft" }),
             override: true,
           }),
           duration: instantDuration(),

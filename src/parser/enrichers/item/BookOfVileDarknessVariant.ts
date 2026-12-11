@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import {
   itemFeature, itemProperty, optinSkillAdvantage, setItemCastCharges, setItemCastDetails, setItemCastUses,
 } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityRoll, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -54,14 +54,14 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
       }),
       itemFeature("Circle of Death Recharge", {
         condition: "After casting circle of death from the book: on a 6 the property can be used again (restore the book's use), otherwise not until the next dawn",
-        roll: { formula: "1d6", name: "Recharge" },
+        roll: activityRoll({ formula: "1d6", name: "Recharge" }),
       }),
       itemProperty("Dark Speech", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationType: "action",
         condition: "While carrying the book: each non-evil creature within 15 feet of you; you take Dark Speech: Recoil",
         damageParts: [psychic(3, 6)],
-        template: { type: "radius", size: "15", units: "ft", count: "", contiguous: false, width: "", height: "" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: selfRange(),
         noeffect: true,
         data: { duration: INSTANT },
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Speaking Stone (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): a gnome with the
@@ -29,7 +29,7 @@ export default class SpeakingStone extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "Another speaking stone whose location or symbols you know",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
         }),
       },
     });

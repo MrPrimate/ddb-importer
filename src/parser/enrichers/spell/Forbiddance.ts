@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The ward covers up to 40,000 square feet, so "Cast" places a 200 x 200 ft
@@ -22,7 +22,7 @@ export default class Forbiddance extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { count: "1", contiguous: false, type: "square", size: "200", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "square", size: "200", units: "ft" }),
           override: true,
         }),
         behaviors: [

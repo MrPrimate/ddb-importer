@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Wytchwood Sap (The Crooked Moon Part One): a Bonus Action coats one weapon or up to three pieces
@@ -41,14 +41,14 @@ export default class WytchwoodSap extends DDBEnricherData {
       itemProperty("Sap Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: WytchwoodSap.TYPES })],
         condition: "A creature takes damage from the coated weapon or ammunition within the minute: the chosen type",
-        range: { value: null, units: "spec", special: "The creature damaged" },
+        range: specialRange("The creature damaged"),
         noeffect: true,
         data: instant,
       }),
       itemProperty("Heightened Potency: Sap Splash", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: WytchwoodSap.TYPES })],
         condition: "Heightened Potency only: two or more of the sap's d8s rolled the same number. Another creature within 30 feet of the creature the sap damaged takes the same type",
-        range: { value: null, units: "spec", special: "Another creature within 30 feet of the creature the sap damaged" },
+        range: specialRange("Another creature within 30 feet of the creature the sap damaged"),
         noeffect: true,
         data: instant,
       }),

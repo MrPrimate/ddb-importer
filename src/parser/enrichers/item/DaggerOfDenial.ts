@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Dagger of Denial (Tal'Dorei Campaign Setting Reborn): a +2 dagger (DDB's). As an action, seal a
@@ -12,7 +13,7 @@ export default class DaggerOfDenial extends DDBEnricherData {
       itemFeature("Seal Keyhole", {
         activationType: "action",
         condition: "Place the point in a keyhole: it can't be unlocked until the dagger is placed in it again; any keyhole sealed before is unsealed",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ];
   }

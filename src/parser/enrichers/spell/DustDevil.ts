@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A 5-foot cube of air that damages a creature ending its turn within 5 feet of it, so the area is
@@ -44,7 +44,7 @@ export default class DustDevil extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

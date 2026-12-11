@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses, permanentDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Kharash's Promise (Frontiers of Eberron: Quickstone), an artifact horn. Its +3 applies to spell
@@ -35,7 +35,7 @@ export default class KharashsPromise extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           override: true,
         }),
         duration: permanentDuration(),
@@ -49,7 +49,7 @@ export default class KharashsPromise extends DDBEnricherData {
       itemProperty("Surety of Dominance", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["psychic"] })],
         condition: "While attuned, a creature targets you with a magical effect that would cause you to be Charmed or Frightened",
-        range: { value: null, units: "spec", special: "The creature that targeted you" },
+        range: specialRange("The creature that targeted you"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

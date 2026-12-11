@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Cratering Quarterstaff (The Griffon's Saddlebag: Book One): a +1 quarterstaff (DDB's bonus) needing
@@ -23,8 +23,8 @@ export default class CrateringQuarterstaff extends WeaponProperties {
       onSave: "half",
       charges: "1",
       condition: "Once on each of your turns, immediately after you make an attack roll with the staff: a cone toward the attack's target, which has Disadvantage on the save",
-      template: { count: "", contiguous: false, type: "cone", size: "10", width: "", height: "", units: "ft" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "cone", size: "10" }),
+      range: selfRange(),
       noeffect: true,
       midiOtherActivityCompatible: false,
       data: {

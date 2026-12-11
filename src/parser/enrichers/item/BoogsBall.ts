@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Boog's Ball (Flee, Mortals!): thrown as an action at a point within 60 feet, it grows to a
@@ -26,7 +26,7 @@ export default class BoogsBall extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "10", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "10", units: "ft" }),
           override: true,
         }),
         damage: { onSave: "none" },
@@ -40,8 +40,8 @@ export default class BoogsBall extends DDBEnricherData {
       itemProperty("Throw (30 Feet or Less)", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "At a point you can see within 30 feet; the ball then returns to your hand or a pack you wear",
-        range: { value: "30", units: "ft" },
-        template: { type: "sphere", size: "5" },
+        range: feetRange("30"),
+        template: activityTemplate({ type: "sphere", size: "5" }),
         save: BoogsBall.SAVE,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["bludgeoning"] })],
         onSave: "none",

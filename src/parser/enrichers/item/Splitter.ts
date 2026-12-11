@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 const SPLIT = "Speak the command word while holding the halberd in two hands: it comes apart into the handaxe and the quarterstaff (swap the items by hand)";
 
@@ -37,7 +38,7 @@ export default class Splitter extends WeaponProperties {
         condition: "You hit a creature with the halberd and roll a 10 on the damage die: apply Sapped to it and Invigorated to yourself",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "1", units: "round" },
+        duration: activityDuration({ units: "round", value: "1" }),
         effects: true,
       })),
     ];

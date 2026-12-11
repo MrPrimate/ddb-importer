@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class MagicAwareness extends Generic {
 
@@ -15,7 +15,7 @@ export default class MagicAwareness extends Generic {
         range: rangePatch({ units: "self", value: null, override: true }),
         target: targetPatch({
           type: "space",
-          template: { count: "1", contiguous: false, type: "radius", size: "60", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "60", units: "ft" }),
           override: true,
         }),
       },

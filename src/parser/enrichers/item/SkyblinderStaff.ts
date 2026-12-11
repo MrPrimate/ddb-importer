@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Skyblinder Staff (Guildmasters' Guide to Ravnica): a +1 quarterstaff giving +1 to spell attacks
@@ -28,7 +28,7 @@ export default class SkyblinderStaff extends DDBEnricherData {
         activationType: "reaction",
         condition: "A flying creature you can see within 30 feet makes an attack roll against you; that attack has Disadvantage",
         save: { ability: ["con"], dc: "15" },
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         data: { duration: instantDuration() },
       }),
     ];

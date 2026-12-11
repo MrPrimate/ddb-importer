@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import NorthlandsHoney from "./_NorthlandsHoney";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Honey of the Sacred Bear (Northlands Worldbook): Advantage on Strength checks for 1 hour, and once
@@ -33,7 +33,7 @@ export default class HoneyOfTheSacredBear extends NorthlandsHoney {
         count: "",
         choice: false,
         special: "",
-        template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
       }),
     };
   }

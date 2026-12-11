@@ -4,7 +4,7 @@ import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormgirdle, a staged artifact (Dormant, Awakened, Exalted). Worn, it grants resistance to
@@ -48,7 +48,7 @@ export default class Stormgirdle extends WeaponProperties {
         onSave: "half",
         activationType: "bonus",
         condition: "While you are a Storm Avatar: one creature you can see",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

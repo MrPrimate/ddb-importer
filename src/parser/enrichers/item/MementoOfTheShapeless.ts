@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Memento of the Shapeless (The Griffon's Saddlebag: Book One): a +2 weapon (DDB's) that reshapes into
@@ -25,7 +25,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
       offMidiHitPath(itemProperty(MementoOfTheShapeless.GRAPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You hit a creature with the weapon and attempt to grapple it (no action required). Until the grapple ends you can't attack or grapple another creature with the weapon; releasing the weapon ends it",
         save: { ability: ["str"], dc: "13" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: specialDuration("Until the grapple ends") },
       })),
       itemActivity("Pseuperpod", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
@@ -47,7 +47,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
       offMidiHitPath(itemProperty(MementoOfTheShapeless.PSEUPERPOD_GRAPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You attempt to grapple the target of Pseuperpod: on a failure it is pulled up to 15 feet closer and released, or, failing by 5 or more, up to 30 feet closer and stays Grappled",
         save: { ability: ["str"], dc: "15" },
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
         data: { duration: instantDuration() },
       })),
@@ -55,7 +55,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
         condition: "The target of Pseuperpod Grapple failed its save by 5 or more: it is pulled up to 30 feet closer and stays Grappled",
         targetCreature: true,
         rangeSpecial: "The creature that failed",
-        duration: { value: "", units: "spec", special: "Until the grapple ends" },
+        duration: specialDuration("Until the grapple ends"),
         effects: true,
       })),
     ];

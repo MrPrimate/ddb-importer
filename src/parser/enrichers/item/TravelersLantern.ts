@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import GenericLightSource from "./GenericLightSource";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Lantern, Traveler's (Humblewood Tales): bright light in 15 feet and dim light 15 feet more, for 6
@@ -31,7 +31,7 @@ export default class TravelersLantern extends GenericLightSource {
       itemFeature(TravelersLantern.HOOD, {
         activationType: "action",
         condition: "Lower the hood to reduce the light, or raise it again",
-        duration: { value: "", units: "spec", special: "Until the hood is raised" },
+        duration: specialDuration("Until the hood is raised"),
         effects: true,
       }),
     ];

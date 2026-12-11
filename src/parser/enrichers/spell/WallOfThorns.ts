@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfThorns extends DDBEnricherData {
 
@@ -23,7 +23,7 @@ export default class WallOfThorns extends DDBEnricherData {
         ],
         img: "icons/magic/nature/root-vine-entwined-thorns.webp",
         target: targetPatch({
-          template: { type: "wall", size: "60", width: "5", height: "10", units: "ft" },
+          template: templatePatch({ type: "wall", size: "60", width: "5", height: "10", units: "ft" }),
           override: true,
         }),
       },
@@ -78,7 +78,7 @@ export default class WallOfThorns extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "Enters the wall's area or ends its turn there" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

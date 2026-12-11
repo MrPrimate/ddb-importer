@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunementCheck, itemFeature, optinSkillAdvantage, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { actionActivation, activityActivation } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * The King in Yellow (Cthulhu by Torchlight): attuned by a DC 15 Charisma (Performance) check, which
@@ -17,7 +17,7 @@ export default class TheKingInYellow extends DDBEnricherData {
       itemFeature("Call of Hastur", {
         activationType: "longRest",
         condition: "When you finish a long rest: on a 1 restore the Call Deity cast's use, and you can cast it with the book to summon Hastur before your next long rest. Finishing a long rest without using it loses the benefit and gives you a level of exhaustion that can't be removed while you are attuned",
-        roll: { formula: "1d20", name: "Call of Hastur" },
+        roll: activityRoll({ formula: "1d20", name: "Call of Hastur" }),
       }),
       attunementCheck("cha", "prf", "15", "Inspecting the book compels the check; on a success you attune to it"),
     ];

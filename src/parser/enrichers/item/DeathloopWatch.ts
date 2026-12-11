@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Deathloop Watch (The Griffon's Saddlebag: Book Two): when you die with the watch on your person it
@@ -33,7 +33,7 @@ export default class DeathloopWatch extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

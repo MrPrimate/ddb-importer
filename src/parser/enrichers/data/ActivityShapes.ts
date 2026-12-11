@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check and target. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target and template. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -49,6 +49,20 @@ export function specialActivation(condition = ""): I5eActivityActivation {
 /** The empty template dnd5e stores on a target with no area. */
 export function emptyTargetTemplate(): NonNullable<I5eSystemTargetData["template"]> {
   return { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
+}
+
+/** An area template with every stored field written, the fields given laid over an empty template. */
+export function activityTemplate(fields: TActivityTemplateShape = {}): NonNullable<I5eSystemTargetData["template"]> {
+  return { ...emptyTargetTemplate(), ...definedFields({ ...fields }) };
+}
+
+/**
+ * Only the template fields given, nothing defaulted, for a template merged over the parsed one
+ * (`{ size: "20" }` keeps the parsed type) inside a `targetPatch()`. With no fields it is the empty
+ * `{}` a helper's own target option uses to carry no template of its own.
+ */
+export function templatePatch(fields: TActivityTemplateShape = {}): NonNullable<I5eSystemTargetData["template"]> {
+  return definedFields({ ...fields });
 }
 
 export function activityDuration({

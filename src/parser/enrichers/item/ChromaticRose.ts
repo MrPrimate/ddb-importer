@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
-import { activitySave, activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 const COLOR_TYPES: Record<string, string> = {
   Black: "acid",
@@ -48,7 +48,7 @@ export default class ChromaticRose extends DDBEnricherData {
         range: selfRange(),
         target: activityTarget({
           type: "creature",
-          template: { type: "cone", size: "20" },
+          template: activityTemplate({ type: "cone", size: "20" }),
         }),
         duration: instantDuration(),
         save: activitySave({ ability: ["con"], dc: "15" }),

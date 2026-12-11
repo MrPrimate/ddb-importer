@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The wave's save and damage are DDB's. If it damages a Small or larger creature, one creature in
@@ -31,7 +31,7 @@ export default class CrimsonHarvest extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A creature you can see within the emanation",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AuraOfMalevolence extends DDBEnricherData {
 
@@ -18,7 +18,7 @@ export default class AuraOfMalevolence extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           choice: true,
-          template: { count: "1", type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "1", type: "radius", size: "10", units: "ft" }),
         }),
         damage: {
           parts: [

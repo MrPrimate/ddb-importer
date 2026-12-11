@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTurnTheUnholy extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class ChannelDivinityTurnTheUnholy extends DDBEnricherData {
           calculation: "cha",
         }),
         target: targetPatch({
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           prompt: false,
         }),
       },

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon of Mooring (The Griffon's Saddlebag: Book One), the "Varies" root and each weapon record
@@ -18,7 +19,7 @@ export default class WeaponOfMooring extends WeaponProperties {
       condition: "You hit a Large or smaller creature with the weapon",
       targetCreature: true,
       rangeSpecial: "The creature you hit",
-      duration: { value: "", units: "spec", special: "Until the end of its next turn" },
+      duration: specialDuration("Until the end of its next turn"),
       effects: true,
     });
     // it follows only some hits; midi would otherwise apply it on every one

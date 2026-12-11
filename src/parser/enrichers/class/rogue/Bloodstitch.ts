@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Bloodstitch extends DDBEnricherData {
 
@@ -32,7 +32,7 @@ export default class Bloodstitch extends DDBEnricherData {
           count: "",
           choice: true,
           special: "",
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
         damage: {
           onSave: "half",

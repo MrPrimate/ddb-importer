@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, permanentDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Malleus Macabre (Grim Hollow Campaign Guide): +4 to damage rolls only (the weapon's damage bonus,
@@ -21,12 +21,12 @@ export default class MalleusMacabre extends DDBEnricherData {
     return [
       itemFeature("Kokela's Wrath", {
         condition: "Whenever you roll a Critical Hit with this weapon, after dealing damage: on a 25 or lower it casts Cloudkill at level 9 centered on you",
-        roll: { formula: "1d100", name: "Cloudkill Chance" },
+        roll: activityRoll({ formula: "1d100", name: "Cloudkill Chance" }),
       }),
       itemCast("Cloudkill", { level: 9 }),
       itemFeature(MalleusMacabre.CURSED, {
         condition: "When you attune to the club: apply the curse to yourself, and remove it after you spend one year at least a mile away from the weapon",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];
@@ -63,7 +63,7 @@ export default class MalleusMacabre extends DDBEnricherData {
       count: "",
       choice: false,
       special: "",
-      template: { count: "1", contiguous: false, type: "sphere", size: "20", width: "", height: "", units: "ft" },
+      template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: "20", width: "", height: "", units: "ft" }),
     }) as Omit<I5eActivityTarget, "override">,
   };
 

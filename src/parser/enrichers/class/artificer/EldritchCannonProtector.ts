@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannonProtector extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -19,7 +19,7 @@ export default class EldritchCannonProtector extends DDBEnricherData {
         }),
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
         }),
       },
     };

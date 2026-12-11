@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class InvocationOfNight extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class InvocationOfNight extends DDBEnricherData {
       rangeSelf: true,
       data: {
         target: targetPatch({
-          template: { type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ type: "radius", size: "30", units: "ft" }),
         }),
       },
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Gestures (The Griffon's Saddlebag: Book One): casts minor illusion at will (DDB's cast), only to
@@ -16,13 +16,13 @@ export default class RingOfGestures extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Minor Illusion": {
         activation: actionActivation(RingOfGestures.CONDITION),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           prompt: false,
         }),
       },

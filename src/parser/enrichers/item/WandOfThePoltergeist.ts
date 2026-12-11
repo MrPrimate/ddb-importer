@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Wand of the Poltergeist (Grim Hollow Campaign Guide): 7 charges casting Animate Objects, Major
@@ -12,7 +13,7 @@ export default class WandOfThePoltergeist extends DDBEnricherData {
     return [
       itemFeature("Last Charge", {
         condition: "When you expend the wand's last charge: on a 20 the wand explodes into splinters and is destroyed",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       }),
     ];
   }

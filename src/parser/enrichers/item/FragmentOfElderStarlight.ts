@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRange, activityTemplate, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fragment of Elder Starlight (The Griffon's Saddlebag: Book One): a crystal shedding sunlight, Bright
@@ -33,7 +33,7 @@ export default class FragmentOfElderStarlight extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Undead and Fiends in the area",
-          template: { count: "1", contiguous: false, type: "radius", size: "60", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "60", units: "ft" }),
           override: true,
         }),
         damage: { onSave: "half" },
@@ -46,8 +46,8 @@ export default class FragmentOfElderStarlight extends DDBEnricherData {
     return [
       itemHeal(`${FragmentOfElderStarlight.WAVE}: Healing`, DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["healing"] }), {
         condition: "Part of the Starlight Wave: allies of your choice in the area regain Hit Points, provided they are living creatures",
-        template: { type: "radius", size: "60", count: "1", contiguous: false } as I5eActivityTarget["template"],
-        range: { value: null, units: "self" },
+        template: activityTemplate({ count: "1", type: "radius", size: "60" }) as I5eActivityTarget["template"],
+        range: selfRange(),
       }),
       itemFeature("Control the Light", {
         activationType: "bonus",

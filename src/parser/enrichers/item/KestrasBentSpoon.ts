@@ -1,6 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Kestra's Bent Spoon (The Griffon's Saddlebag: Book Two): three runes. Seera, once per dawn (DDB's
@@ -30,8 +30,8 @@ export default class KestrasBentSpoon extends DDBEnricherData {
     return [
       itemFeature("Tox", {
         condition: "The spoon touches a poison: it tarnishes and dims until the next dawn",
-        range: { value: "", units: "touch" },
-        duration: { value: "", units: "spec", special: "Until the next dawn" },
+        range: activityRange({ units: "touch", value: "" }),
+        duration: specialDuration("Until the next dawn"),
       }),
     ];
   }

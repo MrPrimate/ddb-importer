@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Cutlass of Briggsy Kratch (The Crooked Moon Part One), a relic scimitar whose +1 to +3 is DDB's
@@ -39,14 +39,14 @@ export default class CutlassOfBriggsyKratch extends CrookedMoonRelic {
         condition: "Mark a creature within 5 feet; count the hits each of you lands on the other while the mark lasts",
         charges: "1",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        range: feetRange("5"),
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
       itemProperty(`${CutlassOfBriggsyKratch.MARK}: Psychic Damage`, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["psychic"] })],
         condition: "When the mark ends: the marked creature if you hit it more times, you if it hit you more times, both of you on a tie",
-        range: { value: null, units: "spec", special: "The marked creature or you" },
+        range: specialRange("The marked creature or you"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
@@ -55,7 +55,7 @@ export default class CutlassOfBriggsyKratch extends CrookedMoonRelic {
       activities.push(itemFeature(CutlassOfBriggsyKratch.PANACHE, {
         activationType: "reaction",
         condition: "A creature that already damaged you this turn hits you with an attack roll: the AC bonus applies against that attack",
-        duration: { value: "", units: "spec", special: "Against the triggering attack" },
+        duration: specialDuration("Against the triggering attack"),
         effects: true,
       }));
     }
@@ -63,7 +63,7 @@ export default class CutlassOfBriggsyKratch extends CrookedMoonRelic {
       activities.push(itemProperty("Hex Ward", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@details.level", types: ["psychic"] })],
         condition: "A creature curses you. You also can't be targeted by Divination spells or perceived through magical scrying sensors",
-        range: { value: null, units: "spec", special: "The creature that cursed you" },
+        range: specialRange("The creature that cursed you"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));

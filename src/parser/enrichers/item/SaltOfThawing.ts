@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Salt of Thawing (Northlands Worldbook): a Magic action spreads the salt on a 5-foot square within
@@ -20,7 +20,7 @@ export default class SaltOfThawing extends DDBEnricherData {
         range: feetRange("10"),
         target: activityTarget({
           type: "",
-          template: { count: "1", type: "square", size: "5" },
+          template: activityTemplate({ count: "1", type: "square", size: "5" }),
         }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialActivation } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Timber (The Griffon's Saddlebag: Book One): a handaxe whose bonus to attack and damage rolls equals its
@@ -29,7 +29,7 @@ export default class Timber extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, types: ["force"] })],
       // exactly the three charges: a spend of what remains would let it explode at any count
       charges: "3",
-      range: { value: null, units: "spec", special: "The target hit" },
+      range: specialRange("The target hit"),
       noeffect: true,
       data: { duration: instantDuration() },
     }));

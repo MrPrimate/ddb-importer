@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivityId, itemFeature, itemHeal, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Cauldron of the Vermintoll Coven (The Crooked Moon Part One), a relic: a Spellcasting Focus whose
@@ -48,7 +48,7 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
         activationType: "shortRest",
         condition: cookpotCondition,
         targetCount: "10",
-        range: { value: null, units: "spec", special: "Creatures that eat the food" },
+        range: specialRange("Creatures that eat the food"),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];
@@ -57,7 +57,7 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
         condition: "When you use the Cookpot property, one creature of your choice who eats",
         targetCreature: true,
         rangeSpecial: "A creature that ate",
-        duration: { value: "", units: "spec", special: "Until you finish a Short or Long Rest" },
+        duration: specialDuration("Until you finish a Short or Long Rest"),
         effects: true,
       }));
     }
@@ -66,8 +66,8 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
         activationType: "bonus",
         condition: "Drink from the cauldron, or give a draught to a creature within 5 feet. Pick the Large effect for a drinker smaller than Large",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
-        duration: { value: "1", units: "hour" },
+        range: feetRange("5"),
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       });
       // the two effects are alternatives by the drinker's size
@@ -78,7 +78,7 @@ export default class CauldronOfTheVermintollCoven extends CrookedMoonRelic {
         condition: "When Coven Abomination ends on the drinker",
         targetCreature: true,
         rangeSpecial: "The drinker",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }));
     }

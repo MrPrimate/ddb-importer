@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
 import { wornMeleeAttack } from "./_NorthlandsItems";
-import { actionActivation, activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Antlered Headband of Chernobog (Northlands Worldbook).
@@ -36,7 +36,7 @@ export default class AntleredHeadbandOfChernobog extends DDBEnricherData {
       itemProperty(AntleredHeadbandOfChernobog.FEAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: "15" },
         condition: "You moved at least 15 feet in a straight line before dealing damage to the creature with the antlers",
-        range: { value: null, units: "spec", special: "The creature you damaged" },
+        range: specialRange("The creature you damaged"),
         requireMagic: true,
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),

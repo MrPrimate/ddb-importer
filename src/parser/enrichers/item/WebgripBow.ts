@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { actionActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Webgrip Bow (The Griffon's Saddlebag: Book Two), every bow record (the name hints) and the
@@ -66,8 +66,8 @@ export default class WebgripBow extends SRDSummonItem {
       itemProperty(WebgripBow.WEB, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "15" },
         condition: "A laced arrow (Lace Arrow) hits: a Medium or smaller target and each Medium or smaller creature within 5 feet of it make the save; a Large target saves alone; Huge or larger creatures are unaffected",
-        template: { type: "radius", size: "5", count: "1" },
-        range: this.isWeapon ? weaponRange(this) : { value: null, units: "spec", special: "The bow's range" },
+        template: activityTemplate({ count: "1", type: "radius", size: "5" }),
+        range: this.isWeapon ? weaponRange(this) : specialRange("The bow's range"),
         data: { duration: instantDuration() },
       }),
       ...summons,

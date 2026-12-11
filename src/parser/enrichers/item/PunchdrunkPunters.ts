@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Punchdrunk Punters (The Pugilist Class; the Brass Knuckles, Hand Claws and Punch Knife records by
@@ -19,7 +19,7 @@ export default class PunchdrunkPunters extends DDBEnricherData {
       activationType: "action",
       condition: "Magic action: a creature you can see takes the damage for each of its Toxin Points (pick the number by scaling), then loses them all",
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["poison"] })],
-      range: { value: null, units: "spec", special: "A creature you can see" },
+      range: specialRange("A creature you can see"),
       noeffect: true,
       data: { duration: instantDuration() },
     });

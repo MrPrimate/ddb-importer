@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Thwackstaff (The Griffon's Saddlebag: Book One): a finesse quarterstaff. Its +1 to Charisma
@@ -28,7 +29,7 @@ export default class Thwackstaff extends WeaponProperties {
         activationType: "reaction",
         charges: "1",
         condition: "A creature you can see hits you with a melee attack: add the roll to your AC against that attack, potentially turning the hit into a miss",
-        roll: { formula: "1d6", name: "AC Bonus" },
+        roll: activityRoll({ formula: "1d6", name: "AC Bonus" }),
       })),
       riposte,
     ];

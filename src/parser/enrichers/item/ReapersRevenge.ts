@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Reaper's Revenge (The Crooked Moon Part One): drinking grants 3d8 Temporary Hit Points, then for
@@ -42,7 +42,7 @@ export default class ReapersRevenge extends CrookedMoonPotion {
       itemProperty("Heightened Potency: Reaping Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"] })],
         condition: "Heightened Potency only: within 1 minute of drinking, you hit a Bloodied creature with an attack roll and deal damage to it",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: instant,
       }),

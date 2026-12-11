@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mythcarver, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -32,15 +32,15 @@ export default class Mythcarver extends DDBEnricherData {
     return [
       itemFeature(Mythcarver.INSPIRED, {
         condition: "You target an ally with your Bardic Inspiration",
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
         effects: true,
       }),
       ...(this.stage >= 1
         ? [itemFeature(Mythcarver.DISCORD, {
           condition: "You use your Bardic Inspiration to affect an enemy while wielding the sword",
-          range: { value: "60", units: "ft" },
+          range: feetRange("60"),
           targetCreature: true,
-          duration: { value: "", units: "spec", special: "Until its next saving throw" },
+          duration: specialDuration("Until its next saving throw"),
           effects: true,
         })]
         : []),

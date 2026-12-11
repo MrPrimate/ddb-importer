@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class EventHorizon extends DDBEnricherData {
 
@@ -23,7 +23,7 @@ export default class EventHorizon extends DDBEnricherData {
         ],
         range: rangePatch({ units: "self" }),
         target: targetPatch({
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
       },
     };

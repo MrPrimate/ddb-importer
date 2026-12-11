@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityRoll, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Chronolometer (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -21,13 +21,13 @@ export default class Chronolometer extends DDBEnricherData {
       itemFeature("Time Bandit", {
         period: "dawn",
         condition: "At the start of your turn. 1-3: an additional action and double speed until the end of the turn; 4-6: reroll your next failed saving throw, attack roll or ability check and take either result",
-        roll: { formula: "1d6", name: "Time Bandit" },
+        roll: activityRoll({ formula: "1d6", name: "Time Bandit" }),
       }),
       itemFeature("Fate Swap", {
         activationType: "reaction",
         period: "dawn",
         targetCreature: true,
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         condition: "A creature you can see within 30 feet takes damage: it gains an additional action on its turn, or takes an action immediately",
       }),
     ];

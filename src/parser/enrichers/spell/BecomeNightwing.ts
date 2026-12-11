@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activitySave, activityTarget, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityTarget, activityTemplate, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the breath's 5d6 cone as the cast. The cast gives the caster wings (a 60-foot flying
@@ -52,7 +52,7 @@ export default class BecomeNightwing extends DDBEnricherData {
         activation: actionActivation("While you have the wings (Recharge 4-6)"),
         target: activityTarget({
           type: "creature",
-          template: { type: "cone", size: "30" },
+          template: activityTemplate({ type: "cone", size: "30" }),
         }),
         build: {
           generateRange: true,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, itemUses, litWeaponEnchantment, weaponDamageBonus, weaponRange } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Candleflame Bow (The Griffon's Saddlebag: Book Two), every bow and crossbow record and the root: a
@@ -32,7 +32,7 @@ export default class CandleflameWeapon extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })],
         condition: "You roll the same number on both d20s of a ranged attack with Advantage or Disadvantage while the candle is lit: the ammunition is destroyed and deals this instead of the attack's damage, or half if the attack total was below the target's AC. It ignites unattended flammable objects within 5 feet of the target",
         // the root record is DDB's ammunition, with no range of its own
-        range: this.recordName === "Candleflame Bow" ? { value: null, units: "spec", special: "The target of the lit ranged attack" } : weaponRange(this),
+        range: this.recordName === "Candleflame Bow" ? specialRange("The target of the lit ranged attack") : weaponRange(this),
         charges: "1",
         noeffect: true,
       }),

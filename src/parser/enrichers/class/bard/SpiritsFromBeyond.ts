@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, rollPatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, rollPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SpiritsFromBeyond extends DDBEnricherData {
 
@@ -181,7 +181,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
             target: targetPatch({
               type: "creature",
               choice: true,
-              template: { count: "", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+              template: templatePatch({ count: "", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }),
             }),
           },
         },
@@ -227,7 +227,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
             target: targetPatch({
               type: "creature",
               choice: true,
-              template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+              template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
             }),
           },
         },
@@ -257,7 +257,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
             target: targetPatch({
               type: "creature",
               choice: true,
-              template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+              template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
             }),
           },
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Overgrown Barkshield (Heliana's Guide to Monster Hunting: Part 2). Bark Armour (an action, DDB's once
@@ -49,7 +49,7 @@ export default class OvergrownBarkshield extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: this.tier({ uncommon: 2, rare: 3, "very rare": 4 }), denomination: 8, types: ["piercing"] })],
       activationType: "action",
       condition: "While attuned, animate one of the shield's vines. On a hit, a Large or smaller creature, or an object under 500 pounds, is pulled up to 10 feet closer to you",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
       noeffect: true,
       requireMagic: true,
       data: {

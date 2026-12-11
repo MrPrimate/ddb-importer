@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemActivity, itemActivityId, itemHeal, itemUses, weaponDamageBonus } from "./_ItemActivities";
-import { activityDuration, bonusActivation, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Wyrmshide Bow (The Griffon's Saddlebag: Book Two), the root and one record per dragon color: a
@@ -44,7 +44,7 @@ export default class WyrmshideBow extends WeaponProperties {
     const heal = itemHeal("Cowl Temporary Hit Points", DDBEnricherData.basicDamagePart({ bonus: "25", types: ["temphp"] }), {
       condition: "When the cowl forms: 25 temporary hit points, which last for 1 minute",
       selfTarget: true,
-      uses: { max: "1", period: "dawn" },
+      uses: limitedUses({ max: "1", period: "dawn" }),
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     // once per cowl: each cowl adds a fresh rider copy, so its one use never comes back

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Hunter's Brooch (Abomination Vaults): Sacred Flame (DC 13) at will, as a cantrip from an item is
@@ -35,12 +35,12 @@ export default class HuntersBrooch extends DDBEnricherData {
         activationType: "action",
         condition: "Touch the brooch to a weapon you're holding: the blessing ends after 1 minute, when it activates, or when you are no longer holding the weapon",
         period: "dawn",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemProperty(`${HuntersBrooch.BLESSED} (Undead)`, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "The next time you score a Critical Hit with the blessed weapon against an Undead (not doubled); the blessing then ends",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, types: ["radiant"] })],
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

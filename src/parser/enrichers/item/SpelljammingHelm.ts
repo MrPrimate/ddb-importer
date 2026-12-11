@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange } from "../data/ActivityShapes";
 
 /**
  * Spelljamming Helm (Spelljammer: Adventures in Space): attuned and sitting in it, while you
@@ -31,7 +31,7 @@ export default class SpelljammingHelm extends DDBEnricherData {
         activationType: "action",
         condition: "Touch a willing spellcaster: it attunes to the helm immediately and your attunement ends",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ];
   }

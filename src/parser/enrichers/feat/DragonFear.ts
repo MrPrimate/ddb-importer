@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class DragonFear extends DDBEnricherData {
 
@@ -24,7 +24,7 @@ export default class DragonFear extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           choice: true,
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
       },
     };

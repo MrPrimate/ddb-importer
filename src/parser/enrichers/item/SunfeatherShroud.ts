@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Sunfeather Shroud (Heliana's Guide to Monster Hunting: Part 2). Sunstep, a bonus action in bright
@@ -58,7 +58,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
     if (rarityAtLeast(this.recordName, "very rare", "uncommon")) return [];
     return [itemFeature("Sunstep Roll", {
       condition: "After you use Sunstep: on a 1, Sunstep can't be used again until the next dawn",
-      roll: { formula: "1d6", name: "Sunstep" },
+      roll: activityRoll({ formula: "1d6", name: "Sunstep" }),
     })];
   }
 
@@ -68,8 +68,8 @@ export default class SunfeatherShroud extends DDBEnricherData {
       save: { ability: ["con"], dc: "15" },
       activationType: "action",
       condition: "The featherfronds erupt in dazzling light: each creature within 15 feet of you. Usable again after the shroud spends at least 1 hour absorbing bright, direct daylight",
-      template: { type: "radius", size: "15" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "radius", size: "15" }),
+      range: selfRange(),
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
         // recharged by an hour of daylight, which no rest period models

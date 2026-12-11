@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Kinetic Pop (Obojima: Tales from the Tall Grass): poured over a nonmagical weapon, it doubles the
@@ -37,7 +37,7 @@ export default class KineticPop extends DDBEnricherData {
           count: "",
           choice: false,
           special: "nonmagical weapon",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         restrictions: { type: "weapon", allowMagical: false },

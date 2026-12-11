@@ -1,5 +1,6 @@
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Half Plate of the Blind Martyr (The Griffon's Saddlebag: Book Two): +2 AC, 8 charges back at 1d4 +
@@ -31,7 +32,7 @@ export default class HalfPlateOfTheBlindMartyr extends IgnoreDamageReduction {
     return [
       itemFeature(HalfPlateOfTheBlindMartyr.CURSE, {
         condition: "When you attune to the armor, its curse extends to you: you are blind until the curse is removed by a wish spell or similar magic, even if you remove the armor",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

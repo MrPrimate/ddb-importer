@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCastSpellName, itemProperty, itemUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
 
 /**
  * Arista, Wand of the Spire (The Griffon's Saddlebag: Book Two), an artifact with 7 charges that all
@@ -58,8 +59,8 @@ export default class AristaWandOfTheSpire extends DDBEnricherData {
         activationType: "action",
         charges: "2",
         condition: "Variant property (9th level). On a failure, pushed 15 feet away from you; failing by 5 or more, also knocked Prone",
-        template: { type: "line", size: "60", width: "5" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "60", width: "5" }),
+        range: selfRange(),
         noeffect: true,
       }),
       itemProperty("Siphoning Vortex", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -69,8 +70,8 @@ export default class AristaWandOfTheSpire extends DDBEnricherData {
         activationType: "action",
         charges: "2",
         condition: "Variant property (9th level). On a failure, pulled up to 10 feet toward the point; failing by 5 or more, also knocked Prone and spends its next action coughing water",
-        template: { type: "radius", size: "15" },
-        range: { value: "60", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: feetRange("60"),
         noeffect: true,
       }),
       lastChargeCheck("If you aren't a wizard, after spending the last charge; on a 1, the wand vanishes to its vault (remove it manually)"),

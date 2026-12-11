@@ -39,7 +39,7 @@ export default class CloakOfSpines extends DDBEnricherData {
         activationType: "reaction",
         condition: `A hedge: ${CloakOfSpines.CONDITION} 4d4`,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, types: ["piercing"] })],
-        range: { value: null, units: "spec", special: "The attacker" },
+        range: specialRange("The attacker"),
         charges: "1",
         noeffect: true,
       }),

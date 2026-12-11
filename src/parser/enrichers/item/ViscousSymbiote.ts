@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Viscous Symbiote (Heliana's Guide to Monster Hunting: Part 2); the records print the variants
@@ -60,14 +60,14 @@ export default class ViscousSymbiote extends DDBEnricherData {
           activationType: "reaction",
           condition: "Initiative is rolled: the oil covers your face",
           period: "dawn",
-          duration: { value: "1", units: "minute" },
+          duration: activityDuration({ units: "minute", value: "1" }),
           effects: true,
         }),
         itemProperty("Reactive Tentacles", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["piercing"] })],
           activationType: "reaction",
           condition: "You are the target of a melee attack by an attacker you can see within 10 feet: attack it immediately after its attack concludes",
-          range: { value: "10", units: "ft" },
+          range: feetRange("10"),
           noeffect: true,
           requireMagic: true,
           data: {

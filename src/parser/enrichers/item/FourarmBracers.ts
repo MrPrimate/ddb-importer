@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature } from "./_ItemActivities";
-import { activityDuration, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fourarm Bracers (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -57,7 +57,7 @@ export default class FourarmBracers extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -65,7 +65,7 @@ export default class FourarmBracers extends DDBEnricherData {
         activationType: "action",
         condition: "Summon the arms with a charge: they carry twice the weight and last 5 minutes",
         charges: "1",
-        duration: { value: "5", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "5" }),
       }),
     ];
   }

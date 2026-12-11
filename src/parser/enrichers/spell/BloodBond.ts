@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieHealActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: three Hit Point Dice are spent with the slot and rolled as the touched
@@ -21,7 +21,7 @@ export default class BloodBond extends DDBEnricherData {
         name: "Cast Spell",
         count: 3,
         temp: true,
-        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", template: {}, override: true }),
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", template: templatePatch(), override: true }),
       }).map((activity) => ({ ...activity, build: { ...activity.build, noeffect: false } })),
       slotFreeActivity({
         name: "Bond Broken",
@@ -36,7 +36,7 @@ export default class BloodBond extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The bonded creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

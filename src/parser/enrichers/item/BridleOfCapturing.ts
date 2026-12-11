@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityTarget, permanentDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Bridle of Capturing (Infernal Machine Rebuild): an action and the command word lash the bridle
@@ -32,7 +32,7 @@ export default class BridleOfCapturing extends DDBEnricherData {
         save: { ability: ["cha"], dc: "17" },
         activationType: "action",
         condition: "Hold one end and speak the command word; a beast you can see. On a success it is immune to the bridle until the next dawn",
-        range: { value: "20", units: "ft" },
+        range: feetRange("20"),
         data: {
           target: activityTarget({
             type: "creature",

@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activitySave, durationPatch, rangePatch, selfRange, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -259,7 +259,7 @@ export default class VerminCompanions extends DDBEnricherData {
           // the difficult terrain spares the swarm's allies by disposition
           target: targetPatch({
             type: "enemy",
-            template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
             override: true,
           }),
           range: selfRange(),

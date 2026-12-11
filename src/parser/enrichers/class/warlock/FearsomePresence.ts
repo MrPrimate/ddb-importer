@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class FearsomePresence extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class FearsomePresence extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
-          template: { type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ type: "radius", size: "30", units: "ft" }),
         }),
       },
     };

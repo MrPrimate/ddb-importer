@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, setItemCastDetails, setItemCastUses, weaponRange } from "./_ItemActivities";
-import { actionActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Weapon of the Sun and Moon (every weapon of the family): its daytime Eclipse Power casts Darkness
@@ -52,7 +52,7 @@ export default class WeaponOfTheSunAndMoon extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "60", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "60", width: "", height: "", units: "ft" }),
           prompt: true,
         }),
       },

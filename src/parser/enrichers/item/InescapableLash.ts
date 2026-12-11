@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Inescapable Lash (Tal'Dorei Campaign Setting Reborn): a +1 whip (DDB's) with a reach of 20 feet.
@@ -13,7 +14,7 @@ export default class InescapableLash extends DDBEnricherData {
   static BIND = "Pull or Bind";
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const reach = { value: "20", units: "ft" as const };
+    const reach = feetRange("20");
     return [
       itemFeature("Lash Grapple", {
         activationType: "bonus",
@@ -26,7 +27,7 @@ export default class InescapableLash extends DDBEnricherData {
         condition: "While the whip grapples a creature: pull it up to 20 feet toward you, or Restrain it until you let go (escape: an action and a Strength (Athletics) or Dexterity (Acrobatics) check against 8 + your proficiency bonus + Strength modifier)",
         range: reach,
         targetCreature: true,
-        duration: { value: "", units: "spec", special: "Until you let go of the whip" },
+        duration: specialDuration("Until you let go of the whip"),
         effects: true,
       }),
     ];

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
 import { recordRarity } from "./_RarityTier";
-import { actionActivation, durationPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Shifter's Shine (The Griffon's Saddlebag: Book Two), a common or uncommon potion: drinking it makes
@@ -30,7 +30,7 @@ export default class ShiftersShine extends DDBEnricherData {
           ? "Part of the same drink as the alter self cast: use this first, then the alter self cast, which spends the potion"
           : "",
         ...(this.hasAlterSelf ? {} : { charges: "1" }),
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

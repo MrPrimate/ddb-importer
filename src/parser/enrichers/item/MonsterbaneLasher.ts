@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Monsterbane Lasher (The Griffon's Saddlebag: Book One): a +1 whip dealing an extra 1d4 Slashing
@@ -21,8 +21,8 @@ export default class MonsterbaneLasher extends WeaponProperties {
       {
         condition: "You hit a creature with a melee attack roll using the whip and channel this rune (several runes can be channeled on one hit)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type })],
-        range: { value: null, units: "spec", special: "The creature hit" },
-        uses: { max: "1", period: "dawn" },
+        range: specialRange("The creature hit"),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         data: { duration: instantDuration() },
       },
     )));

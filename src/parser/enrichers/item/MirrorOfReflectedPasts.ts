@@ -37,7 +37,7 @@ export default class MirrorOfReflectedPasts extends DDBEnricherData {
       itemFeature("Activate Mirror", {
         activationType: "action",
         condition: "Not while the mirror's use is spent (deactivated since the last dawn). Holding it upright, speak its command word: it hovers in the air until deactivated, and can then be destroyed but not moved",
-        duration: { value: "", units: "spec", special: "Until deactivated" },
+        duration: specialDuration("Until deactivated"),
       }),
       itemFeature("Deactivate Mirror", {
         activationType: "action",

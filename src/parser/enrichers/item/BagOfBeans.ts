@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dump Beans is the primary save: a 10 ft sphere of 5d4 damage (fire in 2014, force in 2024),
@@ -58,7 +58,7 @@ export default class BagOfBeans extends DDBEnricherData {
         },
         target: targetPatch({
           type: "creature",
-          template: { type: "sphere", size: "10", units: "ft" },
+          template: templatePatch({ type: "sphere", size: "10", units: "ft" }),
           override: true,
         }),
       },

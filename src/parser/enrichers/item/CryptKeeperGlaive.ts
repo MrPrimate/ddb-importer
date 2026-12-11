@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Crypt Keeper Glaive (The Griffon's Saddlebag: Book One): a +3 glaive (DDB's bonus). Reducing a
@@ -28,7 +28,7 @@ export default class CryptKeeperGlaive extends DDBEnricherData {
       itemProperty("Haze Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ bonus: "0", types: ["necrotic"] })],
         condition: "The next time you hit with a melee attack using the glaive while it glows from Grim Harvest (within 1 minute): enter the temporary hit points gained as the situational bonus",
-        range: { value: null, units: "spec", special: "The target you hit" },
+        range: specialRange("The target you hit"),
         noeffect: true,
         midiOtherActivityCompatible: false,
         data: {

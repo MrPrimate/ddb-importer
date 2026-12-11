@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, itemUses, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activitySave, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Shard Crown (Heliana's Guide to Monster Hunting: Part 1): 5, 8 or 12 charges (1d4 + 1, 1d4 + 4 or
@@ -55,7 +55,7 @@ export default class ShardCrown extends DDBEnricherData {
         activationType: "bonus",
         condition: "You sense the location of all ferrous metal within 60 feet of you; a thin sheet of lead blocks it",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
       }));
     }
     if (rarityAtLeast(this.recordName, "legendary", "rare")) {
@@ -77,7 +77,7 @@ export default class ShardCrown extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }));

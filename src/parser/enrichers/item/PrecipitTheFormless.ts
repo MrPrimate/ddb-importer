@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
-import { actionActivation, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, durationPatch, rangePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -85,8 +85,8 @@ export default class PrecipitTheFormless extends DDBEnricherData {
           itemProperty("Tailwind", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
             activationType: "action",
             condition: "Command word. Until the end of your next turn, you and your allies within 30 feet can take the Dash action as a Bonus Action and don't provoke Opportunity Attacks by moving",
-            template: { type: "radius", size: "30" },
-            range: { value: null, units: "self" },
+            template: activityTemplate({ type: "radius", size: "30" }),
+            range: selfRange(),
             charges: "2",
             noeffect: true,
           }),
@@ -108,8 +108,8 @@ export default class PrecipitTheFormless extends DDBEnricherData {
             onSave: "half",
             activationType: "action",
             condition: "Command word. Each enemy of your choice you can see within 30 feet; on a failed save it is also pushed 20 feet toward or away from you",
-            template: { type: "radius", size: "30" },
-            range: { value: null, units: "self" },
+            template: activityTemplate({ type: "radius", size: "30" }),
+            range: selfRange(),
             charges: "3",
             noeffect: true,
           }),
@@ -137,8 +137,8 @@ export default class PrecipitTheFormless extends DDBEnricherData {
             onSave: "half",
             activationType: "action",
             condition: "Command word. Enemies of your choice you can see within 30 feet",
-            template: { type: "radius", size: "30" },
-            range: { value: null, units: "self" },
+            template: activityTemplate({ type: "radius", size: "30" }),
+            range: selfRange(),
             charges: "4",
           }),
           this.rayOfFrostLevelFive,
@@ -168,7 +168,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
     }, {
       activationOverride: actionActivation(),
       rangeOverride: rangePatch({ units: "ft", value: "60" }),
-      targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
+      targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: templatePatch({ type: "" }) }),
       generateDuration: true,
       durationOverride: durationPatch({ units: "inst", value: "", override: true }),
     });

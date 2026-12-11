@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { activityDuration, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Thought Projection (The Griffon's Saddlebag: Book Two): an action opens a telepathic
@@ -20,12 +21,12 @@ export default class RodOfThoughtProjection extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const special = "While you concentrate, until the creature closes it or moves more than 120 feet away";
-    const concentration = { value: "", units: "spec" as const, special, concentration: true };
+    const concentration = activityDuration({ units: "spec", special, concentration: true });
     return [
       itemFeature("Mental Connection", {
         activationType: "action",
         condition: "While holding the rod: a willing humanoid you can see. You can communicate with it telepathically for the duration",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         targetCreature: true,
         duration: concentration,
       }),
@@ -33,7 +34,7 @@ export default class RodOfThoughtProjection extends DDBEnricherData {
         save: { ability: ["wis"], dc: "13" },
         activationType: "action",
         condition: "The humanoid is unwilling: on a failure the connection is established anyway, so use Mental Connection as part of this action to start concentrating on it. The creature knows of the effect, and repeats the save at the end of each of its turns, ending the connection on a success",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         charges: "1",
         // concentration starts on use, before the target saves: Mental Connection starts it on a failure
         data: { duration: { value: "", units: "spec", special, override: true } },
@@ -41,7 +42,7 @@ export default class RodOfThoughtProjection extends DDBEnricherData {
       itemFeature(RodOfThoughtProjection.SENSES, {
         activationType: "action",
         condition: "As part of the action that opens the connection, or as an action while it remains open: see through the creature's eyes and hear what it hears, gaining its special senses",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
     ];

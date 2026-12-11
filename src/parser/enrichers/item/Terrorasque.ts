@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses, textDC } from "./_ItemActivities";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Terrorasque, one record per rarity and weapon (Rare: +1, 5 charges, 1d4 + 1 at dawn, DC 15, four
@@ -90,8 +90,8 @@ export default class Terrorasque extends WeaponProperties {
       save: { ability: ["wis"], dc: textDC(this.text, /DC (\d+) Wisdom saving throw/i, "15") },
       activationType: "bonus",
       condition: "Or as part of the bonus action that starts a Rage: each hostile creature within 60 feet that can hear you. Not again for 1 hour",
-      template: { type: "radius", size: "60" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "radius", size: "60" }),
+      range: selfRange(),
       // the hour's wait has no recovery period, so it is in the condition only
       data: { target: targetPatch({ type: "enemy" }) },
     }));

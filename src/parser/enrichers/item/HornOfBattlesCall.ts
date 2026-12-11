@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Horn of Battle's Call (Northlands Worldbook), once per dawn: up to five allies within 120 feet who
@@ -33,7 +33,7 @@ export default class HornOfBattlesCall extends DDBEnricherData {
       itemHeal("Rallying Vigor", DDBEnricherData.basicDamagePart({ customFormula: "10", types: ["temphp"] }), {
         condition: "Part of Battle's Call: each of the up to five allies gains 10 Temporary Hit Points",
         targetCount: "5",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];

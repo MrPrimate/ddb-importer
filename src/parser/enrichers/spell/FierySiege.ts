@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, bonusActivation, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast imbues a siege weapon (DDB made the extra damage the cast): each of its hits deals the
@@ -51,7 +51,7 @@ export default class FierySiege extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A different siege weapon",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: { generateDamage: false, generateRange: true, rangeOverride: rangePatch({ units: "touch", override: true }) },

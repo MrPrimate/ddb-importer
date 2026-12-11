@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, activitySave, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Underworld Asphodel Regalia: the wearer casts animate dead from it a number of times equal to
@@ -82,7 +82,7 @@ export default class UnderworldAsphodelRegalia extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

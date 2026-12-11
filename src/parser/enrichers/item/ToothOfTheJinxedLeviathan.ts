@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Tooth of the Jinxed Leviathan (The Crooked Moon Part One), a relic dagger and Spellcasting Focus
@@ -40,7 +40,7 @@ export default class ToothOfTheJinxedLeviathan extends CrookedMoonRelic {
         activationType: "bonus",
         save,
         condition: "A creature you can see within 60 feet; not while another creature is jinxed by the tooth",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         data: minute,
       }),
       itemProperty(ToothOfTheJinxedLeviathan.BACKLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -55,7 +55,7 @@ export default class ToothOfTheJinxedLeviathan extends CrookedMoonRelic {
         activationType: "reaction",
         condition: "An enemy you can see within 60 feet makes a D20 Test with Advantage: negate the Advantage. Not again until a creature you can see rolls a 1 on a D20 Test",
         targetCreature: true,
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }));
     }
     return activities;

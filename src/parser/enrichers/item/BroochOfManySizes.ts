@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityRange, limitedUses, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Brooch of Many Sizes (The Griffon's Saddlebag: Book One): once per dawn (DDB's cast use), turning
@@ -24,7 +24,7 @@ export default class BroochOfManySizes extends DDBEnricherData {
     const overload = itemFeature("Overload", {
       activationType: "bonus",
       condition: "While under the brooch's enlarge/reduce: your size changes one more category in the same direction (no larger than Huge or smaller than Tiny), and your damage and weight change as if by a second casting. Afterwards none of the brooch's properties work for 7 days (restore the use by hand)",
-      duration: { value: "", units: "spec", special: "Until the enlarge/reduce ends" },
+      duration: specialDuration("Until the enlarge/reduce ends"),
     });
     overload.overrides = {
       ...overload.overrides,
@@ -36,7 +36,7 @@ export default class BroochOfManySizes extends DDBEnricherData {
       overload,
       itemFeature(BroochOfManySizes.BACKLASH, {
         condition: "When you return to your original size after overloading the brooch",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        duration: specialDuration("Until the end of your next turn"),
         effects: true,
       }),
     ];
@@ -60,13 +60,13 @@ export default class BroochOfManySizes extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Enlarge/Reduce": {
         activation: BroochOfManySizes.CAST_ACTIVATION,
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
       },
     });

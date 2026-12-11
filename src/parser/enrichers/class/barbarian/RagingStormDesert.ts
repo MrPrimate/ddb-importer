@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class RagingStormDesert extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -27,7 +27,7 @@ export default class RagingStormDesert extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           prompt: false,
         }),
       },

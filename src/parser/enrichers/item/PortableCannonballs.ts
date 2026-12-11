@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, activityTemplate, feetRange, instantDuration, selfRange, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Portable Cannonballs (Valda's Spire of Secrets: Player Pack): twenty iron balls. Poured out as a
@@ -39,7 +39,7 @@ export default class PortableCannonballs extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each creature in the cannonballs' path",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -52,8 +52,8 @@ export default class PortableCannonballs extends DDBEnricherData {
       itemProperty(PortableCannonballs.BEARINGS, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "action",
         condition: "Pour the balls out of their bag (a Utilize action) to cover a level 10-foot-square area within 10 feet of you: a creature moving across it makes the Slip save",
-        template: { type: "square", size: "10" },
-        range: { value: "10", units: "ft" },
+        template: activityTemplate({ type: "square", size: "10" }),
+        range: feetRange("10"),
         data: {
           duration: instantDuration(),
           behaviors: [
@@ -69,7 +69,7 @@ export default class PortableCannonballs extends DDBEnricherData {
         activationType: "special",
         condition: "A creature moving across the poured ball bearings; a failure knocks it Prone",
         save: { ability: ["dex"], dc: "10" },
-        range: { value: null, units: "self" },
+        range: selfRange(),
         data: { duration: instantDuration() },
       }),
       itemFeature("Expand into Cannonballs", {
@@ -80,7 +80,7 @@ export default class PortableCannonballs extends DDBEnricherData {
         activationType: "bonus",
         condition: "When you make an attack with an iron ball as ammunition (a Sling Bullet or Firearm Bullet), expand it in midair: on a hit the attack deals this Bludgeoning damage instead of its own, with the attack's ability modifier (Dexterity, as slings and firearms use; change it in the roll if the attack used another ability)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, bonus: "@abilities.dex.mod", types: ["bludgeoning"] })],
-        range: { value: null, units: "spec", special: "The creature the ball hits" },
+        range: specialRange("The creature the ball hits"),
         noeffect: true,
         // it replaces the hit's damage, so it rolls as a critical when the attack crits
         data: { damage: { critical: { allow: true } }, duration: instantDuration() },

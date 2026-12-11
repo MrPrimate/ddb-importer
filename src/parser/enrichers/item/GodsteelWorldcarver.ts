@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
-import { bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, bonusActivation, durationPatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Godsteel Worldcarver: a +2 greatsword or longsword with an extra 1d8 radiant on a hit (DDB's
@@ -38,8 +38,8 @@ export default class GodsteelWorldcarver extends WeaponProperties {
       (() => {
         const restore = itemProperty(GodsteelWorldcarver.RESTORE, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
           condition: "After Banishing Strike, if you are a cleric or paladin: you and each creature of your choice within 30 feet regain hit points equal to half the radiant damage dealt (enter it as the situational bonus)",
-          template: { type: "radius", size: "30" },
-          range: { value: null, units: "self" },
+          template: activityTemplate({ type: "radius", size: "30" }),
+          range: selfRange(),
           noeffect: true,
           data: {
             target: targetPatch({

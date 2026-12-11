@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityDuration, activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Polymorph Blade (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack roll
@@ -24,7 +24,7 @@ export default class PolymorphBlade extends DDBEnricherData {
       itemProperty("Polymorph Strike", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on an attack roll against a creature; on a failure roll New Form. It is immune if immune to the weapon's damage type, a shapechanger, or has legendary actions",
         save: { ability: ["wis"], dc: "15" },
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         noeffect: true,
         data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),

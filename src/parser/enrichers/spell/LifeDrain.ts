@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The vortex's save and damage are DDB's. For each creature damaged, the caster picks another
@@ -31,7 +31,7 @@ export default class LifeDrain extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "Not a construct or undead, including you",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

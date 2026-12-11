@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityRoll, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Gambler's Coin (Valda's Spire of Secrets: Player Pack 2): 3 charges, all back at dawn. When you make
@@ -31,7 +31,7 @@ export default class GamblersCoin extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

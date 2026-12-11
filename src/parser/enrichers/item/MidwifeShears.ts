@@ -1,6 +1,6 @@
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Midwife Shears (The Crooked Moon Part One).
@@ -21,7 +21,7 @@ export default class MidwifeShears extends DDBEnricherData {
     return [
       itemFeature("Curse of the Severed Thread", {
         condition: "Subtract 1 + the number of spells you have cast from the shears from saves to avoid being pushed or the Prone condition. Failing one by 5 or more pushes you this many feet straight away from the source, on top of any other push",
-        roll: { formula: "(1d6) * 5", name: "Extra Push (feet)" },
+        roll: activityRoll({ formula: "(1d6) * 5", name: "Extra Push (feet)" }),
       }),
     ];
   }

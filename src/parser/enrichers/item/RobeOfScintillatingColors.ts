@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class RobeOfScintillatingColors extends DDBEnricherData {
 
@@ -25,7 +25,7 @@ export default class RobeOfScintillatingColors extends DDBEnricherData {
       overrideTarget: true,
       activationCondition:
         "Until your next turn ends: bright light 30 feet, dim light another 30 feet; sighted attackers have disadvantage",
-      data: { target: targetPatch({ type: "self", count: "", template: { type: "radius", size: "30", units: "ft" } }) },
+      data: { target: targetPatch({ type: "self", count: "", template: templatePatch({ type: "radius", size: "30", units: "ft" }) }) },
     };
   }
 

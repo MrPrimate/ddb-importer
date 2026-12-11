@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses, weaponRange } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Comet Ballista (The Griffon's Saddlebag: Book Two): fires sling bullets (its ammunition type) for
@@ -32,7 +33,7 @@ export default class CometBallista extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold"] })],
         onSave: "none",
         condition: "The first time you hit a target on each of your turns with a ranged attack using this weapon: each creature within 10 feet of the target",
-        template: { type: "radius", size: "10" },
+        template: activityTemplate({ type: "radius", size: "10" }),
         range: weaponRange(this),
         noeffect: true,
       }),
@@ -42,8 +43,8 @@ export default class CometBallista extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Fire the crossbow into the air and speak its command word: the sling bullet is destroyed (deduct it by hand) and comets fall on a point you can see",
-        template: { type: "cylinder", size: "20", height: "40" },
-        range: { value: "120", units: "ft" },
+        template: activityTemplate({ type: "cylinder", size: "20", height: "40" }),
+        range: feetRange("120"),
         charges: "1",
         noeffect: true,
       }),

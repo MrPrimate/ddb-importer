@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Bear Trap (Physical)". "Deploy Bear Trap" (the
@@ -29,7 +29,7 @@ export default class SetTrapBearTrap extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { count: "1", contiguous: false, type: "square", size: "5", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "square", size: "5", units: "ft" }),
           override: true,
         }),
         behaviors: [

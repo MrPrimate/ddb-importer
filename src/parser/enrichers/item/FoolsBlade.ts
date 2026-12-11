@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Fool's Blade (The Book of Many Things), the root and its swords (exact-name hints: a "Fool's "
@@ -36,15 +36,15 @@ export default class FoolsBlade extends DDBEnricherData {
         condition: "While wielding it: one creature within 5 feet; Advantage on your attack rolls against it until the start of your next turn",
         charges: "1",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         effects: true,
       })] : []),
       itemProperty("Misdirect", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "reaction",
         condition: "When a creature within 60 feet targets you with an attack roll: on a failure the attack targets another creature of your choice within the attacker's reach",
         save: { ability: ["int"], dc: "15" },
-        range: { value: "60", units: "ft" },
-        uses: { max: "1", period: "dawn" },
+        range: feetRange("60"),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

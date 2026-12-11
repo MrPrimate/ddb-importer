@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Lightning Arrow: DDB folds the 4d8 to the target and the 2d8 to creatures within 10 feet into one roll; they are separate saves.
@@ -32,7 +32,7 @@ export default class LightningArrow extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "", type: "radius", size: "10", units: "ft" }),
         }),
         build: {
           generateSave: true,

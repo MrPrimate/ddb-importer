@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class ConjureAnimals extends DDBEnricherData {
 
@@ -53,7 +53,7 @@ export default class ConjureAnimals extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

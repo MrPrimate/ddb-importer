@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gelatinous Whip (The Griffon's Saddlebag: Book Two): a magic whip that adds 10 feet to your reach
@@ -24,7 +24,7 @@ export default class GelatinousWhip extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["acid"] })],
         condition: "At the start of each of your turns: each target marked with acidic residue takes the damage, and the residue disappears",
         targetCount: "",
-        range: { value: null, units: "spec", special: "Each creature marked with acidic residue" },
+        range: specialRange("Each creature marked with acidic residue"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

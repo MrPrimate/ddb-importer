@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Ogramau's Graveyard (The Griffon's Saddlebag: Book Two, attunement by a cleric or wizard): while it
@@ -21,7 +21,7 @@ export default class OgramausGraveyard extends DDBEnricherData {
     const shunt = itemFeature("Shunt Corpse", {
       activationType: "action",
       condition: "Holding the orb, speak its first command word: a Medium or Small humanoid corpse you can see moves into the orb's demiplane, where it doesn't age. A corpse already there reappears in the space the new one left",
-      range: { value: "5", units: "ft" },
+      range: feetRange("5"),
     });
     foundry.utils.setProperty(shunt, "build.targetOverride", {
       override: true,

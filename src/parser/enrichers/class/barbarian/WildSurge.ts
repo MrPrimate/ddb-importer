@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -33,7 +33,7 @@ export default class WildSurge extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "enemy",
             count: "",
-            template: { contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
           }),
         },
         overrides: {
@@ -93,7 +93,7 @@ export default class WildSurge extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "enemy",
             count: "",
-            template: { contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }),
           }),
         },
         overrides: {
@@ -191,7 +191,7 @@ export default class WildSurge extends DDBEnricherData {
           rangeSelf: true,
           data: {
             target: targetPatch({
-              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
             }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.applyEffect({
@@ -215,7 +215,7 @@ export default class WildSurge extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "space",
             count: "",
-            template: { contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" }),
           }),
         },
         overrides: {

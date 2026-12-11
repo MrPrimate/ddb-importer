@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Heaven's Guard level 7. A Bonus Action flight of twice the magus's Speed, after which chosen
@@ -27,7 +27,7 @@ export default class GuardiansWings extends DDBEnricherData {
           count: "",
           choice: true,
           special: "",
-          template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
         }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "@classes.magus.levels + @abilities.int.mod",

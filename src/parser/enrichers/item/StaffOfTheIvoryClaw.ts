@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Staff of the Ivory Claw (Explorer's Guide to Wildemount): +1 to spell attack rolls while held
@@ -23,7 +23,7 @@ export default class StaffOfTheIvoryClaw extends DDBEnricherData {
       itemProperty("Ivory Claw", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You score a critical hit with a spell attack while holding the staff",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "radiant" })],
-        range: { value: null, units: "spec" },
+        range: specialRange(""),
         noeffect: true,
       }),
     ];

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemHeal, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Knight's Standard of Vigor (The Griffon's Saddlebag: Book One): a +1 pike (DDB's). You and allies
@@ -17,7 +17,7 @@ export default class KnightsStandardOfVigor extends WeaponProperties {
       offMidiHitPath(itemHeal("Vigorous Rally", DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "2", types: ["healing"] }), {
         activationType: "reaction",
         condition: "An ally within 10 feet of you regains Hit Points from a spell or potion while in combat",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         data: { duration: instantDuration() },
       })),
     ];

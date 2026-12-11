@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Homeroot (The Griffon's Saddlebag: Book Two): planted over 1 minute and left buried for 1 hour,
@@ -37,7 +37,7 @@ export default class Homeroot extends DDBEnricherData {
       itemFeature("Pull the Red Root", {
         activationType: "bonus",
         condition: "Inside the dwelling: the hallway extends upward into a tunnel and creates a temporary, well-hidden entrance (DC 15 Wisdom (Perception) to notice) in an unoccupied space 60 feet from the stump, lasting until the start of your next turn",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
       }),
     ];
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * The cube grows by 5 feet per slot level above 1st, read from the slot at use. A failed save
@@ -14,7 +14,7 @@ export default class TideOfDarkness extends DDBEnricherData {
       data: {
         target: activityTarget({
           type: "creature",
-          template: { type: "cube", size: "10 + 5 * @scaling.increase" },
+          template: activityTemplate({ type: "cube", size: "10 + 5 * @scaling.increase" }),
         }),
       },
     };

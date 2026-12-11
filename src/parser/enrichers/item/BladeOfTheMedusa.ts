@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, specialDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Blade of the Medusa (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack
@@ -37,7 +37,7 @@ export default class BladeOfTheMedusa extends DDBEnricherData {
       itemProperty(BladeOfTheMedusa.GAZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on an attack roll against a creature; it is immune if immune to the weapon's damage type, not made of flesh, or has legendary actions",
         save,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         data: { duration: specialDuration("Until three saves succeed or three fail") },
       }),
       itemProperty(BladeOfTheMedusa.CURSE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {

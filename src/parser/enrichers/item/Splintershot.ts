@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 const CONDITION = "Speak the command word to destroy one nonmagical arrow nocked in the bow (removed by hand)";
 
@@ -19,8 +20,8 @@ export default class Splintershot extends WeaponProperties {
       save: { ability: ["dex"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, types: ["piercing"] })],
       onSave: "none",
-      template: { type: "cone", size: "15" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "cone", size: "15" }),
+      range: selfRange(),
       noeffect: true,
     }));
   }

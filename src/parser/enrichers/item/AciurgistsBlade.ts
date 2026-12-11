@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Aciurgist's Blade (The Griffon's Saddlebag: Book Two), a paladin's glaive: Lay on Hands reaches 5
@@ -19,13 +20,13 @@ export default class AciurgistsBlade extends WeaponProperties {
       itemFeature(AciurgistsBlade.RIDERS, {
         condition: "Once on each of your turns, when you expend a spell slot on Divine Smite with this glaive: apply one effect, plus one for each slot level above 1st, each no more than once",
         targetCreature: true,
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
       itemProperty("Lingering Smite", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic", "radiant"] })],
         condition: "If you chose this smite effect: the next time the target takes damage before the start of your next turn",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         noeffect: true,
       }),
     ];

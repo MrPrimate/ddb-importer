@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WandOfFireballs extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -33,7 +33,7 @@ export default class WandOfFireballs extends DDBEnricherData {
         target: targetPatch({
           type: "",
           count: "",
-          template: { contiguous: false, type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "sphere", size: "20", units: "ft" }),
         }),
       },
     };

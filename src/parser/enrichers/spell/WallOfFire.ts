@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfFire extends DDBEnricherData {
 
@@ -23,7 +23,7 @@ export default class WallOfFire extends DDBEnricherData {
         ],
         img: "icons/magic/fire/flame-burning-fence.webp",
         target: targetPatch({
-          template: { type: "wall", size: "60", width: "1", height: "20", units: "ft" },
+          template: templatePatch({ type: "wall", size: "60", width: "1", height: "20", units: "ft" }),
           override: true,
         }),
       },
@@ -76,7 +76,7 @@ export default class WallOfFire extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

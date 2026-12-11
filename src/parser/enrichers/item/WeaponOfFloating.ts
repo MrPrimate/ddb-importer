@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon of Floating (Faster, Purple Worm! Everybody Dies, Vol. 1), every weapon record: once per Long
@@ -15,7 +16,7 @@ export default class WeaponOfFloating extends WeaponProperties {
       itemFeature(WeaponOfFloating.FLOAT, {
         condition: "You hit a creature with this weapon",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
     ];

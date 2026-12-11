@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Scorching Cleaver: an extra 1d6 fire on a hit while it has a charge. Erupting Slash spends 3 or
@@ -45,8 +46,8 @@ export default class ScorchingCleaver extends DDBEnricherData {
       condition: overheat
         ? "Expend 4 or more charges, leaving the battleaxe with none: it overheats"
         : "Expend 3 or more charges",
-      template: { type: "line", size: "30", width: "5" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "line", size: "30", width: "5" }),
+      range: selfRange(),
       charges: "3",
       noeffect: true,
     });

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sapphire Buckler (Fizban's Treasury of Dragons): resistance to psychic and thunder damage while
@@ -42,8 +42,8 @@ export default class SapphireBuckler extends DDBEnricherData {
         activationType: "action",
         condition: "If any Aberrations are within 1 mile, the shield hums and you know the direction of each",
         charges: "1",
-        range: { value: "1", units: "mi" },
-        duration: { value: "1", units: "round", special: "Until the end of your next turn" },
+        range: activityRange({ units: "mi", value: "1" }),
+        duration: activityDuration({ units: "round", value: "1", special: "Until the end of your next turn" }),
       }),
     ];
   }

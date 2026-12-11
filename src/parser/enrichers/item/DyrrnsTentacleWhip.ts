@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Dyrrn's Tentacle Whip: +2 and an extra 1d6 psychic on a hit (DDB's modifiers, on the attack).
@@ -23,7 +23,7 @@ export default class DyrrnsTentacleWhip extends DDBEnricherData {
         targetCreature: true,
         effects: true,
         condition: "When you roll a 20 on the d20 for an attack roll with the whip",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
       }),
     ];
   }

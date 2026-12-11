@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemHeal, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityRange, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mask of Lethica Nightborne (The Crooked Moon Part One), a relic whose Wisdom and Charisma save
@@ -32,13 +32,13 @@ export default class MaskOfLethicaNightborne extends CrookedMoonRelic {
         itemProperty("Balm of Midnight", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["wis"], dc: "15" },
           condition: "At the start of your turn, a Frightened creature of your choice within 60 feet; on a success its Frightened condition ends",
-          range: { value: "60", units: "ft" },
+          range: feetRange("60"),
           noeffect: true,
           data: { duration: instantDuration() } as Partial<I5eActivity>,
         }),
         itemHeal("Balm of Midnight: Temporary Hit Points", DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["temphp"] }), {
           condition: "The creature succeeded on the Balm of Midnight save while in an area of Darkness",
-          range: { value: "60", units: "ft" },
+          range: feetRange("60"),
           data: { duration: instantDuration() } as Partial<I5eActivity>,
         }),
       );
@@ -48,7 +48,7 @@ export default class MaskOfLethicaNightborne extends CrookedMoonRelic {
         activationType: "action",
         condition: "Touch a willing creature with Exhaustion levels: take any number of its levels, then remove up to two levels from yourself and regain one expended spell slot of level 5 or lower",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         period: "dusk",
       }));
     }

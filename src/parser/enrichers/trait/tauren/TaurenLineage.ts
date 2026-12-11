@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
-import { actionActivation, activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 type TTaurenLineage = "Mulgore Tauren" | "Highmountain Tauren" | "Taunka";
 
@@ -76,7 +76,7 @@ export default class TaurenLineage extends Lineage {
           targetOverride: targetPatch({
             type: "creature",
             choice: true,
-            template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
             override: true,
           }),
           rangeOverride: rangePatch({ units: "self" }),

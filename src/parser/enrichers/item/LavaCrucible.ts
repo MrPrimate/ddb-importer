@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityActivation, feetRange, instantDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, feetRange, instantDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Lava Crucible (Where Evil Lives): fire immunity and Draconic and Ignan (DDB's; DDB's +11 to every
@@ -63,7 +63,7 @@ export default class LavaCrucible extends DDBEnricherData {
         targetOverride: targetPatch({
           type: "creatureOrObject",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

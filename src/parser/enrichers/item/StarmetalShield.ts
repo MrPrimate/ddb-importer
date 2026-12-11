@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Starmetal Shield (The Griffon's Saddlebag: Book One): a hovering shield paired with a gauntlet, giving
@@ -34,7 +34,7 @@ export default class StarmetalShield extends DDBEnricherData {
         count: "3",
         choice: false,
         special: "Creatures, objects or points",
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });

@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty } from "./_ItemActivities";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Lash (The Griffon's Saddlebag: Book One): a +1 whip (DDB's bonus) with the Light
@@ -35,7 +35,7 @@ export default class CouatlHeraldsLash extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "bludgeoning" })],
       onSave: "none",
       condition: "Once on each of your turns, in place of one attack of the Attack action: a Medium or smaller creature within the whip's reach. Apply Grappled, or Restrained instead (removing Grappled) if the whip already grapples it. Until it ends, you can't use the whip against another target",
-      range: { value: "10", units: "ft" },
+      range: feetRange("10"),
       midiOtherActivityCompatible: false,
       data: {
         duration: specialDuration("Until it escapes, you move more than 10 feet away or drop the whip"),

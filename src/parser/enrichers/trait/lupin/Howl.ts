@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Howl extends DDBEnricherData {
 
@@ -19,7 +19,7 @@ export default class Howl extends DDBEnricherData {
           type: "enemy",
           count: "",
           choice: true,
-          template: { contiguous: false, type: "radius", size: "15", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "15", units: "ft" }),
           prompt: false,
         }),
       },

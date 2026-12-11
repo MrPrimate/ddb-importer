@@ -1,7 +1,7 @@
 import type DDBItem from "../../item/DDBItem";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { finishOwnUseCasts, itemFeature } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Spymaster's Signet, a Seal of Drakkenheim (Dungeons of Drakkenheim): disguise self at will (DDB's
@@ -24,7 +24,7 @@ export default class SpymastersSignet extends SealOfDrakkenheim {
         activationType: "action",
         condition: "A bonus action makes you visible again",
         period: "dawn",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

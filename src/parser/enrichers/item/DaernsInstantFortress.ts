@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class DaernsInstantFortress extends DDBEnricherData {
 
@@ -27,7 +27,7 @@ export default class DaernsInstantFortress extends DDBEnricherData {
         target: targetPatch({
           type: this.is2014 ? "creatureOrObject" : "object",
           count: "",
-          template: { type: "cube", size: "20", units: "ft" },
+          template: templatePatch({ type: "cube", size: "20", units: "ft" }),
         }),
         ...(this.is2014
           ? {

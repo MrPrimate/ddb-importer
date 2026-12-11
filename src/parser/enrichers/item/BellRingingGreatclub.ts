@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bell-Ringing Greatclub (Northlands Worldbook). On a Critical Hit you can give up the critical's
@@ -15,7 +15,7 @@ export default class BellRingingGreatclub extends DDBEnricherData {
     return [
       itemProperty(BellRingingGreatclub.BLOW, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You score a Critical Hit with this Greatclub: the target is Stunned until the start of your next turn, instead of taking the Critical Hit's extra damage (roll the damage as a normal hit)",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];

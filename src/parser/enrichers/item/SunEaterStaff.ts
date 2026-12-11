@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Sun Eater Staff (Where Evil Lives): a +2 quarterstaff with 10 charges regaining 1d6 + 4 at midnight
@@ -26,7 +27,7 @@ export default class SunEaterStaff extends DDBEnricherData {
         activationType: "action",
         condition: "Extinguish any light sources of your choice that you can see",
         charges: "1",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
       }),
       itemFeature(SunEaterStaff.IMMUNITY, {
         activationType: "reaction",

@@ -41,7 +41,7 @@ export default class LightSling extends DDBEnricherData {
       itemProperty(LightSling.UNWILLING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "10" },
         condition: "The ball of light hits an unwilling creature, or an object one wears or carries: on a success the ball winks out",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];

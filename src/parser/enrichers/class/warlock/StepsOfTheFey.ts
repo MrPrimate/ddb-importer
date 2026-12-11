@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Archfey Patron (2024) level 3: Misty Step can be cast without a spell slot a number of times
@@ -80,7 +80,7 @@ export default class StepsOfTheFey extends DDBEnricherData {
           activationOverride: specialActivation("Immediately after you cast Misty Step"),
           targetOverride: targetPatch({
             type: "creature",
-            template: { contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }),
           }),
         },
       },

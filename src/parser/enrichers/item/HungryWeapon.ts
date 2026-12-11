@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
+import { permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Hungry weapons (Exploring Eberron), every weapon record and DDB's "Hungry Weapon" root. Bond is a
@@ -18,7 +19,7 @@ export default class HungryWeapon extends WeaponProperties {
     const drain = itemProperty(`Drain Life (${size} Hit Die)`, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd + @abilities.con.mod", types: ["necrotic"] })],
       condition: "While bonded, you hit a creature with this weapon: expend one Hit Die. You regain Hit Points equal to the extra damage (Drain Life: Heal)",
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       noeffect: true,
     });
     foundry.utils.setProperty(drain, "overrides.noConsumeTargets", false);
@@ -35,7 +36,7 @@ export default class HungryWeapon extends WeaponProperties {
       itemFeature(HungryWeapon.BOND, {
         activationType: "bonus",
         condition: "While attuned to and wielding the weapon: tendrils from the hilt burrow into your flesh. End the bond as a Magic action",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
       HungryWeapon.drain("Smallest"),

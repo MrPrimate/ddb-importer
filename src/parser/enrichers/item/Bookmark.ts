@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { bonusActivation, durationPatch, limitedUses } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Bookmark (Tomb of Annihilation), Artus Cimber's +3 dagger: while it is drawn, a bonus action
@@ -80,7 +80,7 @@ export default class Bookmark extends DDBEnricherData {
       },
       "Compulsion": {
         activation: bonusActivation("While the dagger is drawn; it targets only spiders that are beasts"),
-        range: { value: "90", units: "ft" },
+        range: feetRange("90"),
         dc: 15,
       },
     });

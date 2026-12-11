@@ -1,5 +1,5 @@
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class BurstingShot extends _ArcaneShot2024Option {
 
@@ -19,7 +19,7 @@ export default class BurstingShot extends _ArcaneShot2024Option {
         ...base.data,
         target: targetPatch({
           type: "creature",
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
         }),
       },
     };

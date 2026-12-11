@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import GrimHollowWeaponProperties from "./_GrimHollowWeaponProperties";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
+import { activityRoll, specialRange } from "../data/ActivityShapes";
 
 /**
  * Tormach's Blessed weapons (Grim Hollow Campaign Guide), every "Tormach's Blessed <weapon>" record:
@@ -34,12 +35,12 @@ export default class TormachsBlessedWeapon extends WeaponProperties {
       itemProperty(TormachsBlessedWeapon.BLESSING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: "15" },
         condition: "You hit with the weapon: the target falls Prone on a failed save. Only a failure spends the blessing until the next dawn; if the target succeeds, refund the use from the chat card",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         charges: "1",
       }),
       itemFeature("Dawn Blessing Roll", {
         condition: "At each dawn: on a 1 or 2 the blessing ends and the weapon loses this property",
-        roll: { formula: "1d20", name: "Dawn Blessing Roll" },
+        roll: activityRoll({ formula: "1d20", name: "Dawn Blessing Roll" }),
       }),
       ...(this.entangling ? GrimHollowWeaponProperties.entangleActivities() : []),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
-import { activityRoll, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Demoralizing Shout (World of Warcraft Battle Master maneuver): a Bonus Action shout; until the end
@@ -22,7 +22,7 @@ export default class ManeuverDemoralizingShout extends Maneuver {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "enemy",
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           override: true,
         }),
       },

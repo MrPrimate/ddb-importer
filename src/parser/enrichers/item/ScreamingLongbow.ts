@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import {
   itemProperty, noExtraAttackDamage, offMidiHitPath, unrestrictedDamageFormulas, weaponDamageBonus, weaponDamageEnchantment,
 } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, specialRange } from "../data/ActivityShapes";
 
 /**
  * Screaming Longbow (The Griffon's Saddlebag: Book One): once attuned, its hits deal an extra 2d4
@@ -25,8 +25,8 @@ export default class ScreamingLongbow extends WeaponProperties {
       offMidiHitPath(itemProperty(ScreamingLongbow.HOWL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the longbow: the target and each creature within 5 feet of it. Apply Deafened only on a failure",
         save: { ability: ["con"], dc: "15" },
-        template: { type: "radius", size: "5" },
-        range: { value: null, units: "spec", special: "Centered on the target" },
+        template: activityTemplate({ type: "radius", size: "5" }),
+        range: specialRange("Centered on the target"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
     ];

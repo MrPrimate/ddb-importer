@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Veil of the Weeping Widow (The Crooked Moon Part One), a relic whose Wisdom check and save bonus
@@ -39,7 +39,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
         activationType: "reaction",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["psychic"] })],
         condition: "A creature forces you to make a saving throw against Psychic damage, or to avoid or end the Charmed or Frightened condition",
-        range: { value: null, units: "spec", special: "The creature forcing the save" },
+        range: specialRange("The creature forcing the save"),
         noeffect: true,
         data: instant,
       }));
@@ -49,7 +49,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
         save: { ability: ["wis"], dc: "19" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, types: ["psychic"] })],
         condition: "You are the target of a Divination spell: its caster",
-        range: { value: null, units: "spec", special: "The Divination spell's caster" },
+        range: specialRange("The Divination spell's caster"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       }));
     }

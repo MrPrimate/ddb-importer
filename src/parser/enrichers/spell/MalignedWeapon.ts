@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, bonusActivation } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, activityTemplate, bonusActivation } from "../data/ActivityShapes";
 
 /**
  * The cast enchants the touched weapon: it becomes magical (an already magic weapon can be chosen)
@@ -49,7 +49,7 @@ export default class MalignedWeapon extends DDBEnricherData {
           type: "creature",
           choice: true,
           special: "Creatures of your choice you can see",
-          template: { type: "radius", size: "30" },
+          template: activityTemplate({ type: "radius", size: "30" }),
         }),
         build: {
           generateRange: true,

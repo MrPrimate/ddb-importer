@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, textDC } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Headbanger Lute: two songs, each once per dawn. Panic! at the Tavern frightens creatures of your
@@ -40,9 +41,9 @@ export default class HeadbangerLute extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Each creature of your choice within 15 feet that can hear you",
-        template: { type: "radius", size: "15" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }));
     }
     if (this.mithrallica) {
@@ -52,9 +53,9 @@ export default class HeadbangerLute extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Pushed 20 feet away, Prone and Deafened on a failure",
-        template: { type: "cone", size: textDC(this.mithrallica, /(\d+)-foot cone/i, "25") },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "cone", size: textDC(this.mithrallica, /(\d+)-foot cone/i, "25") }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }));
     }
     return activities;

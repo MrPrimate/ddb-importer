@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCheck, itemFeature } from "./_ItemActivities";
-import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Razortooth weapons (Dr Dhrolin's Dictionary of Dinosaurs), every record and DDB's "Razortooth
@@ -39,7 +39,7 @@ export default class RazortoothWeapon extends WeaponProperties {
         condition: `A creature hit by an attack with this weapon gains ${this.levels === 1 ? "one level" : `${this.levels} levels`} of Bleed Effect`,
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
       itemActivity("Bleed Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -58,7 +58,7 @@ export default class RazortoothWeapon extends WeaponProperties {
             type: "creature",
             count: "1",
             choice: false,
-            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
             override: true,
           }),
         } as Partial<I5eActivity>,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shadowsteel weapons (Grim Hollow Campaign Guide), each "Shadowsteel <blade>" record and the
@@ -31,7 +31,7 @@ export default class ShadowsteelWeapon extends WeaponProperties {
       itemProperty(ShadowsteelWeapon.AGONY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "14" },
         condition: "A creature hit by the blade: Stunned until the end of its next turn on a failed save",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         requireMagic: true,
         data,
       }),

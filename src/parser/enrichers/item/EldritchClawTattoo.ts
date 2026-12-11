@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Eldritch Claw Tattoo (Tasha's Cauldron of Everything). Magical Strikes: unarmed strikes count as
@@ -38,7 +38,7 @@ export default class EldritchClawTattoo extends DDBEnricherData {
         activationType: "bonus",
         condition: "Your melee attacks with a weapon or an unarmed strike can reach a target up to 15 feet away",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
-import { bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, bonusActivation, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Sliver (The Griffon's Saddlebag: Book Two), a dagger: an action tosses it into orbit
@@ -19,7 +19,7 @@ export default class StarmetalSliver extends DDBEnricherData {
     const ward = itemFeature("Gravitational Ward", {
       activationType: "special",
       condition: `${orbit}, you are hit by a ranged weapon attack: the damage is reduced, and at 0 the missile stops and falls at your feet`,
-      roll: { formula: "1d10 + 4", name: "Damage Reduction" },
+      roll: activityRoll({ formula: "1d10 + 4", name: "Damage Reduction" }),
     });
     foundry.utils.setProperty(ward, "overrides.requireMagic", true);
     return [

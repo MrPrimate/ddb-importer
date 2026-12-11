@@ -48,7 +48,7 @@ export default class PsilocybinKwikitrippiae extends DDBEnricherData {
       }),
       itemFeature(PsilocybinKwikitrippiae.CLARITY, {
         condition: "The mushroom's confusion ends",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

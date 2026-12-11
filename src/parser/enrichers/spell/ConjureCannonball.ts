@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is DDB's ranged spell attack. On a hit, each other creature within 5 feet of the target
@@ -45,7 +45,7 @@ export default class ConjureCannonball extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each creature other than the target within 5 feet of it",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

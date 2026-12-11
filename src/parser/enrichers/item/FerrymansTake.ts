@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Ferryman's Take (The Griffon's Saddlebag: Book One): a Magic action lays the coins over the eyes of a
@@ -39,15 +39,15 @@ export default class FerrymansTake extends DDBEnricherData {
         activationType: "action",
         condition: "Place the coins tails up over the eyes of a dead Humanoid: it is under the effect of gentle repose, its body can't be detected by magical means and its soul can't be contacted",
         targetCreature: true,
-        range: { value: "", units: "touch" },
-        duration: { value: "", units: "spec", special: "Until the coins are removed" },
+        range: activityRange({ units: "touch", value: "" }),
+        duration: specialDuration("Until the coins are removed"),
         effects: true,
       }),
       itemFeature("Remove the Coins", {
         activationType: "action",
         condition: "Remove one or both coins, ending the effect. Coins not facing the same way have no effect",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ];
   }

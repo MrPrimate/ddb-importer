@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Defender Honey (Northlands Worldbook): for 10 minutes the eater can use a Reaction to become the
@@ -44,7 +45,7 @@ export default class DefenderHoney extends DDBEnricherData {
         activationType: "reaction",
         condition: "An attack would hit an ally within 5 feet of you: it targets you instead, with the same attack roll",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }),
     ];
   }

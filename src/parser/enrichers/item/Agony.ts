@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { actionActivation, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Agony, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -41,9 +41,9 @@ export default class Agony extends DDBEnricherData {
     return [
       itemFeature(Agony.MARK, {
         condition: "You damage a creature with Agony: it is marked for 10 minutes or until you damage a different creature",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         targetCreature: true,
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
       // DDB's unsuffixed record has no restricted attack for the marked creature
@@ -62,7 +62,7 @@ export default class Agony extends DDBEnricherData {
             type: "creature",
             count: "1",
             choice: false,
-            template: {},
+            template: templatePatch(),
             override: true,
           }),
         })]
@@ -83,7 +83,7 @@ export default class Agony extends DDBEnricherData {
             type: "creature",
             count: "1",
             choice: false,
-            template: {},
+            template: templatePatch(),
             override: true,
           }),
         })]
@@ -92,7 +92,7 @@ export default class Agony extends DDBEnricherData {
         ? [itemProperty(Agony.FRIGHTEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["wis"], dc: "17" },
           condition: "You score a critical hit with Agony; on a success the target is immune to this for 24 hours",
-          range: { value: "5", units: "ft" },
+          range: feetRange("5"),
           data: { duration: inst },
         })]
         : []),

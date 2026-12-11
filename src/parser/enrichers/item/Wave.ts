@@ -11,7 +11,7 @@ import {
   shippedItemSpellNames,
   weaponRange,
 } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, selfRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wave (2014) "functions as a trident of fish command" and can be used "as a cube of force by
@@ -63,7 +63,7 @@ export default class Wave extends DDBEnricherData {
         type: "",
         count: "",
         choice: false,
-        template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+        template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }),
         override: true,
       }),
     });
@@ -103,7 +103,7 @@ export default class Wave extends DDBEnricherData {
       itemFeature("Water Breathing Bubble", {
         activationType: "action",
         condition: "While holding Wave underwater: a bubble of air around your head lets you breathe normally until you speak the command word again, stop holding Wave, or are no longer underwater",
-        duration: { value: "", units: "spec", special: "Until dismissed, you stop holding Wave or leave the water" },
+        duration: specialDuration("Until dismissed, you stop holding Wave or leave the water"),
       }),
     ];
   }

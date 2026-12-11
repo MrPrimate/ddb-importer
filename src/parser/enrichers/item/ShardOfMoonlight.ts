@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shard of Moonlight: a +3 Longsword with the Light property and an extra 1d6 Radiant on a hit,
@@ -105,8 +105,8 @@ export default class ShardOfMoonlight extends TrickWeapon {
         onSave: "half",
         charges: "2",
         condition: "Transformed: as part of making an attack",
-        template: { type: "line", size: "60", width: "5" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "60", width: "5" }),
+        range: selfRange(),
         noeffect: true,
       }),
       itemProperty("Lunar Explosion", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -116,8 +116,8 @@ export default class ShardOfMoonlight extends TrickWeapon {
         charges: "3",
         activationType: "action",
         condition: "Transformed, instead of making an attack. A creature that falls Prone within 5 feet of you provokes a Reaction melee weapon attack",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
       }),
     ];
   }

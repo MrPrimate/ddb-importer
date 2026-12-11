@@ -1,6 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Camper's Crutch (The Griffon's Saddlebag: Book Two): a magic fire poker dealing bludgeoning or
@@ -14,7 +14,7 @@ export default class CampersCrutch extends WeaponProperties {
       activationType: "action",
       charges: "1",
       condition: "Touch a pile of dry wood or another flammable object that isn't being worn or carried and speak the command word: it catches fire and slowly burns",
-      range: { value: "", units: "touch" },
+      range: activityRange({ units: "touch", value: "" }),
     });
     kindle.build = {
       ...kindle.build!,
@@ -22,7 +22,7 @@ export default class CampersCrutch extends WeaponProperties {
         type: "object",
         count: "1",
         choice: false,
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class TakeGhastlyForm extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -51,7 +51,7 @@ export default class TakeGhastlyForm extends DDBEnricherData {
           data: {
             target: targetPatch({
               type: "creature",
-              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
               prompt: false,
             }),
             range: rangePatch({ units: "self" }),

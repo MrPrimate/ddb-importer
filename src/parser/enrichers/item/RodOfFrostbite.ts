@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Rod of Frostbite (Northlands Worldbook), 5 charges (1d4 + 1 at dawn). Withering Cold (1 charge): a
@@ -28,7 +28,7 @@ export default class RodOfFrostbite extends DDBEnricherData {
       itemProperty("Withering Cold Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "A creature under Withering Cold takes Cold damage",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "necrotic" })],
-        range: { value: null, units: "spec", special: "The withered creature" },
+        range: specialRange("The withered creature"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

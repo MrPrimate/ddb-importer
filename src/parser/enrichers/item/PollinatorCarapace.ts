@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Pollinator Carapace (The Griffon's Saddlebag: Book Two): one record per armor (hide, leather,
@@ -26,14 +26,14 @@ export default class PollinatorCarapace extends DDBEnricherData {
         activationType: "none",
         condition: "While wearing the armor: the cape becomes a pair of insect-like wings. With Beekeeper's Commitment the armor regains all its charges at dawn: restore them by hand",
         charges: "1",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
       itemProperty("Enchanting Pollen", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: "15" },
         activationType: "special",
         condition: "Beekeeper's Commitment (attuned to three items with it), while the wings last: an insect or plant creature targets you with an attack or a harmful spell. On a failure it must choose a new target or lose the attack or spell",
-        range: { value: null, units: "spec", special: "The insect or plant creature targeting you" },
+        range: specialRange("The insect or plant creature targeting you"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

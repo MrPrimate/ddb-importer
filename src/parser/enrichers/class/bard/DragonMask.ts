@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** College of Masks persona: a bonus action and a Bardic Inspiration die exhale a 15-foot cone of fire, two rolls of the die (Dexterity save, half). */
 export default class DragonMask extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class DragonMask extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cone", size: "15", units: "ft" }),
           override: true,
         }),
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),

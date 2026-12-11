@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, activityTemplate, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 6d8 on a Strength save with both conditions as the cast. The cast only places the
@@ -30,7 +30,7 @@ export default class BlackWell extends DDBEnricherData {
         // the well is 5 feet in diameter, and a sphere template's size is its radius
         target: activityTarget({
           type: "",
-          template: { type: "sphere", size: "2.5" },
+          template: activityTemplate({ type: "sphere", size: "2.5" }),
         }),
       },
     };

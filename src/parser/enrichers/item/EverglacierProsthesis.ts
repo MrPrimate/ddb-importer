@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Everglacier Prosthesis (The Griffon's Saddlebag: Book Two): attached, it gives cold resistance
@@ -40,7 +40,7 @@ export default class EverglacierProsthesis extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { isRelicRoot, relicBonus, relicRootNote } from "./_CrookedMoonRelic";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Lantern of the Chained Reaper (The Crooked Moon Part One), a relic hooded lantern.
@@ -29,7 +29,7 @@ export default class LanternOfTheChainedReaper extends SRDSummonItem {
       itemFeature(LanternOfTheChainedReaper.FLAME, {
         activationType: "bonus",
         condition: "Snuff or ignite the lantern's light while you are within 30 feet of it; it needs no fuel",
-        duration: { value: "", units: "spec", special: "Until snuffed" },
+        duration: specialDuration("Until snuffed"),
         effects: true,
       }),
       ...(super.additionalActivities ?? []),

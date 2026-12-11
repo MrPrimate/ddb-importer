@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Protoceratops Quillbow (Dr Dhrolin's Dictionary of Dinosaurs), every crossbow record and DDB's
@@ -20,7 +20,7 @@ export default class ProtoceratopsQuillbow extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })],
         condition: "A creature is hit by an attack with this weapon: each creature within 5 feet of it",
         targetCount: "",
-        range: { value: null, units: "spec", special: "Within 5 feet of the creature hit" },
+        range: specialRange("Within 5 feet of the creature hit"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

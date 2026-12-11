@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Frost Sorcery: a bonus action freezes up to five contiguous 5-foot squares of
@@ -32,7 +32,7 @@ export default class CreateIce extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { count: "5", contiguous: true, type: "square", size: "5", units: "ft" },
+          template: templatePatch({ count: "5", contiguous: true, type: "square", size: "5", units: "ft" }),
           override: true,
         }),
         duration: durationPatch({ units: "round", value: "1", override: true }),

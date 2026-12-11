@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Band of Mirrored Essence (The Griffon's Saddlebag: Book One): reducing a Small or larger enemy to 0
@@ -37,12 +37,12 @@ export default class BandOfMirroredEssence extends DDBEnricherData {
       itemFeature("Assume Appearance", {
         activationType: "action",
         condition: `Release the captured essence: if the creature is no more than one size larger or smaller than you, an illusion gives you its appearance and voice, and you understand its languages. Another creature sees through it with a DC 16 Intelligence (Investigation) check, and physical interaction reveals it. ${BandOfMirroredEssence.ENDS}`,
-        duration: { value: "8", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "8" }),
       }),
       itemFeature("Assume Feature", {
         activationType: "action",
         condition: `Release the captured essence: gain one skill or saving throw proficiency, Damage Resistance, Condition Immunity, special sense or language the creature had, or its ability to breathe underwater. ${BandOfMirroredEssence.ENDS}`,
-        duration: { value: "8", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "8" }),
       }),
     ];
   }

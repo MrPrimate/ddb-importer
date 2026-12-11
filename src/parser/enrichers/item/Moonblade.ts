@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, textDC } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Moonblade: its save is one entry of the random rune table, so it is built only as the
@@ -23,9 +24,9 @@ export default class Moonblade extends WeaponProperties {
         save: { ability: ["con"], dc: textDC(this.flash, /DC (\d+)/, "15") },
         activationType: "bonus",
         condition: "Only if the Moonblade has this rune. Each other creature within 30 feet not behind total cover",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "sr" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "sr" }),
       }),
     ];
   }

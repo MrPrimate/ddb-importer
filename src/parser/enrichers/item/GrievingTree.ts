@@ -62,7 +62,7 @@ export default class GrievingTree extends DDBEnricherData {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["piercing"] })],
       condition: "A creature tries to free a prisoner: both it and the prisoner take the damage, whether or not it succeeds",
       targetCount: "2",
-      range: { value: null, units: "spec", special: "The rescuer and the prisoner" },
+      range: specialRange("The rescuer and the prisoner"),
       noeffect: true,
       // any creature can try to free a prisoner, attuned or not
       requireMagic: false,
@@ -79,13 +79,13 @@ export default class GrievingTree extends DDBEnricherData {
         activationType: "action",
         condition: `${GrievingTree.CONTROL}: every creature Stunned by the tree; half the total damage dealt is added to the tree's Lingering Life pool (maximum 200)`,
         targetCount: "4",
-        range: { value: null, units: "spec", special: "The tree's prisoners" },
+        range: specialRange("The tree's prisoners"),
         noeffect: true,
       }),
       itemHeal("Lingering Life", DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", types: ["healing"] }), {
         condition: "An imprisoned creature drops to 0 hit points but is still alive, while the tree's pool has hit points: subtract the amount healed from the pool",
         template: "creature",
-        range: { value: null, units: "spec", special: "A prisoner of the tree" },
+        range: specialRange("A prisoner of the tree"),
         // the tree heals its prisoners whether or not anyone is attuned to it
         requireMagic: false,
         data: {

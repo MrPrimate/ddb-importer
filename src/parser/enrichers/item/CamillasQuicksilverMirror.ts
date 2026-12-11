@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { actionActivation, activityDuration, activitySave, feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Camilla's Quicksilver Mirror (The Griffon's Saddlebag: Book Two): while attuned, an action forces
@@ -40,7 +40,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         save: activitySave({ ability: ["wis"], dc: "16" }),
@@ -55,7 +55,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         save: { ability: ["wis"], dc: "16" },
         activationType: "action",
         condition: "Hold out the mirror: on a failed save the creature's reflection is stored in the mirror (up to 3 at a time). It knows its reflection was stored",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         noeffect: true,
         requireMagic: true,

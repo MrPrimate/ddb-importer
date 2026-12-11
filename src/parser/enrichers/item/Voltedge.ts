@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses, noExtraAttackDamage, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Voltedge (The Griffon's Saddlebag: Book One), every sword record: an extra 1d6 Lightning on a hit
@@ -25,8 +25,8 @@ export default class Voltedge extends WeaponProperties {
         save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["lightning"] })],
         onSave: "half",
-        template: { type: "line", size: "60", width: "5" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "60", width: "5" }),
+        range: selfRange(),
         charges: "1",
         noeffect: true,
         data: { duration: instantDuration() },

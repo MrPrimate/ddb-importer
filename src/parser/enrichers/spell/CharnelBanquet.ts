@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast lays out the feast; each creature of the caster's choice that eats heals with the slot-free
@@ -50,7 +50,7 @@ export default class CharnelBanquet extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

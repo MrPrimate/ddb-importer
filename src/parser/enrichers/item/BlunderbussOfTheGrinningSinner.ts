@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
 
 /**
  * Blunderbuss of the Grinning Sinner: +1 Rare, +2 Very Rare, +3 Legendary, both saves at DC 16 +
@@ -55,8 +56,8 @@ export default class BlunderbussOfTheGrinningSinner extends DDBEnricherData {
           : DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["necrotic"] })],
         onSave: "half",
         condition: "Replace one attack of the Attack action on your turn",
-        template: { type: "cone", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "30" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];
@@ -64,14 +65,14 @@ export default class BlunderbussOfTheGrinningSinner extends DDBEnricherData {
       activities.push(itemProperty(BlunderbussOfTheGrinningSinner.JINX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: this.dc },
         condition: "Once during your turn when you damage a creature with the blunderbuss; ends if used on another creature",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }));
     }
     if (this.bonus >= 3) {
       activities.push(itemProperty("Luck Taker", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "reaction",
         condition: "A creature cursed by this weapon within 60 feet rolls a 19 or 20 on a D20 Test; your next D20 Test within 1 minute uses that number",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
       }));
     }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Explosive Cannonball (Steinhardt's Guide to the Eldritch Hunt): cannon ammunition, so it is a
@@ -51,7 +51,7 @@ export default class ExplosiveCannonball extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each creature within 10 feet of the creature hit",
-          template: { count: "", contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
       },

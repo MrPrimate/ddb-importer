@@ -7,7 +7,7 @@ import {
   litWeaponEnchantment,
   ownUseCasts,
 } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Star Razor, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -61,7 +61,7 @@ export default class StarRazor extends DDBEnricherData {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: this.stage >= 2 ? 12 : 8, type: "radiant" })],
           activationType: "reaction",
           condition: `A creature within 5 feet of you hits you with a melee attack${this.stage >= 2 ? "; you can also teleport to an unoccupied space you can see within 15 feet" : ""}`,
-          range: { value: "5", units: "ft" },
+          range: feetRange("5"),
           data: { duration: instantDuration() },
         })]
         : []),

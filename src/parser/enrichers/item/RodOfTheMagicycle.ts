@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Rod of the Magicycle (The Griffon's Saddlebag: Book Two): an action twists the handles to form a
@@ -31,7 +32,7 @@ export default class RodOfTheMagicycle extends DDBEnricherData {
       }),
       itemFeature("Magicycle Repair", {
         condition: "For every uninterrupted 8 hours the magicycle spends in rod form or unmoved, it regains the rolled hit points (track them by hand)",
-        roll: { formula: "1d8", name: "Hit Points Regained" },
+        roll: activityRoll({ formula: "1d8", name: "Hit Points Regained" }),
       }),
     ];
   }

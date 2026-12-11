@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Fang (The Griffon's Saddlebag: Book One), the root and each blade (the name hint): a +1
@@ -22,7 +22,7 @@ export default class CouatlHeraldsFang extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "poison" })],
       onSave: "full",
       condition: "You roll a 20 on the d20 for an attack roll with the blade: the extra damage lands either way",
-      range: { value: null, units: "spec", special: "The target you hit" },
+      range: specialRange("The target you hit"),
       midiOtherActivityCompatible: false,
       data: {
         duration: specialDuration("Until it takes damage or is shaken out of its stupor"),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
 
 /**
  * Thunderous Greatclub: Strength 20 while attuned (DDB's modifier) and an extra 1d8 thunder on a
@@ -26,30 +27,30 @@ export default class ThunderousGreatclub extends DDBEnricherData {
         save: { ability: ["str"], dc: "15" },
         activationType: "action",
         condition: "Strike the club against a hard surface; the clap is audible out to 300 feet, and nonmagical objects in the cone that aren't worn or carried take 3d8 thunder damage",
-        template: { type: "cone", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "30" }),
+        range: selfRange(),
         noeffect: false,
       }),
       itemProperty(ThunderousGreatclub.EARTHQUAKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "Strike the club against the ground; creatures on the ground in the area. Structures in contact with the ground take 50 bludgeoning damage. Once per dawn",
-        template: { type: "radius", size: "50" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "50" }),
+        range: selfRange(),
         charges: "1",
         noeffect: false,
       }),
       itemProperty("Earthquake: Concentration Save", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "20" },
         condition: "A creature on the ground in the Earthquake area that is concentrating: on a failure its concentration is broken",
-        range: { value: "50", units: "ft" },
+        range: feetRange("50"),
         targetCount: "",
         noeffect: true,
       }),
       itemProperty("Earthquake: Fissure", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "20" },
         condition: "A 30-foot-deep, 10-foot-wide fissure you open anywhere in the Earthquake area: a creature on its spot falls in on a failure, or moves with its edge on a success",
-        range: { value: "50", units: "ft" },
+        range: feetRange("50"),
         targetCount: "",
         noeffect: true,
       }),

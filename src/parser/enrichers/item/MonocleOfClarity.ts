@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 const FILTER_CONDITION = "Expend 1 charge while wearing the monocle. It ends early if you take it off or change its filter: delete the previous filter's effect when you activate another";
 
@@ -22,7 +23,7 @@ export default class MonocleOfClarity extends DDBEnricherData {
       activationType: "action",
       condition: FILTER_CONDITION,
       charges: "1",
-      duration: { value: "1", units: "hour" },
+      duration: activityDuration({ units: "hour", value: "1" }),
       effects: true,
     }));
   }

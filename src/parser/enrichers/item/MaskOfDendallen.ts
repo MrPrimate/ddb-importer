@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 const MASK_CAST = "Advantage on Constitution saves to maintain Concentration on it (the Mask Concentration toggle)";
 
@@ -56,7 +56,7 @@ export default class MaskOfDendallen extends DDBEnricherData {
       }),
       itemFeature("Changed Voice", {
         condition: "You remove the mask after being cursed by it: roll on the item's voice table. Your face returns to normal over 1d4 days",
-        roll: { formula: "1d6", name: "Change to Your Voice" },
+        roll: activityRoll({ formula: "1d6", name: "Change to Your Voice" }),
       }),
     ];
     curse.forEach((activity) => foundry.utils.setProperty(activity, "overrides.requireMagic", false));

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { activitySave, instantDuration, limitedUses, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, limitedUses, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -65,7 +65,7 @@ export default class JavelinOfLightning extends DDBEnricherData {
         type: "creature",
         count: "1",
         choice: false,
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });
@@ -112,7 +112,7 @@ export default class JavelinOfLightning extends DDBEnricherData {
           target: targetPatch({
             type: "creature",
             count: "",
-            template: { contiguous: false, type: "line", size: "120", width: "5", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "line", size: "120", width: "5", units: "ft" }),
             override: true,
           }),
         },

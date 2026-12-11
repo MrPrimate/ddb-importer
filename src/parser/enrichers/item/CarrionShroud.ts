@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, itemUses, optinSaveAdvantage } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Carrion Shroud (The Griffon's Saddlebag: Book Two): while worn, +2 Constitution (to 20) and
@@ -38,7 +38,7 @@ export default class CarrionShroud extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -50,7 +50,7 @@ export default class CarrionShroud extends DDBEnricherData {
       itemProperty("Carrion Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["necrotic"] })],
         condition: "While the cloak is transformed, when you hit a creature that's missing any of its hit points with a melee weapon attack; roll it as a critical hit when the hit was one",
-        range: { value: null, units: "spec", special: "The creature you hit with a melee weapon attack" },
+        range: specialRange("The creature you hit with a melee weapon attack"),
         noeffect: true,
         // the cloak is no weapon, but these are a hit's extra dice
         data: { duration: instantDuration(), damage: { critical: { allow: true } } } as Partial<I5eActivity>,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Devilbone Button (The Crooked Moon Part One), whose +1 to saving throws DDB's effect carries.
@@ -34,7 +35,7 @@ export default class DevilboneButton extends DDBEnricherData {
       itemFeature("Diabolic Curse", {
         activationType: "longRest",
         condition: "When you finish a Long Rest: on a roll at or under 1 + the times you have used Improbable Luck, the button is missing, your attunement ends, and a devil (CR your level + 3, at most 20) seeks to destroy you",
-        roll: { formula: "1d100", name: "Diabolic Curse" },
+        roll: activityRoll({ formula: "1d100", name: "Diabolic Curse" }),
       }),
     ];
   }

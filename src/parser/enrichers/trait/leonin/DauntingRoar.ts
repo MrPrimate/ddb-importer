@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class DauntingRoar extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class DauntingRoar extends DDBEnricherData {
         target: targetPatch({
           type: "enemy",
           choice: true,
-          template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
         }),
       },
     };

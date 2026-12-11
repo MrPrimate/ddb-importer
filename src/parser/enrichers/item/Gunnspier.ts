@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Gunnspier: after a hit, a bonus action fires Point Blank Shot for extra bludgeoning (2d8, 3d8 on
@@ -35,8 +36,8 @@ export default class Gunnspier extends WeaponProperties {
         save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })],
         condition: "Both Point Blank Shot dice roll an 8: each creature within 10 feet, including you",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
       }));
     }

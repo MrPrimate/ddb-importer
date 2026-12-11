@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Stalaga Spear (The Griffon's Saddlebag: Book One): a +1 spear with 4 charges, 1d4 back at dawn (DDB's).
@@ -20,8 +21,8 @@ export default class StalagaSpear extends WeaponProperties {
         save: { ability: ["dex"], dc: "16" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })],
-        template: { type: "line", size: "10", width: "5" },
-        range: { value: "60", units: "ft" },
+        template: activityTemplate({ type: "line", size: "10", width: "5" }),
+        range: feetRange("60"),
         noeffect: true,
       })),
       offMidiHitPath(itemFeature("Recall the Spear", {

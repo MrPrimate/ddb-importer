@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfStone extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class WallOfStone extends DDBEnricherData {
         // the spell data carries no save; a creature the wall would enclose saves to escape
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         target: targetPatch({
-          template: { count: "10", contiguous: true, type: "wall", size: "10", width: "0.5", height: "10", units: "ft" },
+          template: templatePatch({ count: "10", contiguous: true, type: "wall", size: "10", width: "0.5", height: "10", units: "ft" }),
           override: true,
         }),
       },

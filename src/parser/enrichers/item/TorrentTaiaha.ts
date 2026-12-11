@@ -6,7 +6,7 @@ import {
   noExtraAttackDamage,
   setItemCastDetails,
 } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Torrent Taiaha (The Griffon's Saddlebag: Book One): a +1 Quarterstaff whose water can lash out in a
@@ -39,7 +39,7 @@ export default class TorrentTaiaha extends WeaponProperties {
         type: "creature",
         count: "1",
         choice: false,
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });

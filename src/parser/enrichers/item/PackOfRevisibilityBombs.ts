@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Pack of Revisibility Bombs (The Griffon's Saddlebag: Book Two): 1d3 + 3 bombs when found (6, rolled
@@ -28,8 +28,8 @@ export default class PackOfRevisibilityBombs extends DDBEnricherData {
         save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "Throw a bomb at a point you can see: it explodes in a dispelling vapor. Objects in the area that aren't worn or carried become visible and can't become invisible for 1 minute",
-        range: { value: "60", units: "ft" },
-        template: { type: "sphere", size: "30" },
+        range: feetRange("60"),
+        template: activityTemplate({ type: "sphere", size: "30" }),
         charges: "1",
         noeffect: false,
         data: { duration: activityDuration({ units: "minute", value: "1" }) },

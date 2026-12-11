@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Medusan Signet (The Griffon's Saddlebag: Book Two): dropping to 0 hit points without dying turns
@@ -23,7 +23,7 @@ export default class MedusanSignet extends DDBEnricherData {
       itemFeature(MedusanSignet.STONE, {
         condition: "You are reduced to 0 hit points but not killed outright while wearing the ring: you don't fall prone but are petrified",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until you die, are targeted by greater restoration, or regain any hit points" },
+        duration: specialDuration("Until you die, are targeted by greater restoration, or regain any hit points"),
         effects: true,
       }),
       itemHeal("Stone's Protection", DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "3", types: ["temphp"] }), {

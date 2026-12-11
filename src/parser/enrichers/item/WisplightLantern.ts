@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityRange, activityTarget, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, activityTemplate, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wisplight Lantern (The Griffon's Saddlebag: Book One): a fuelless Hooded Lantern whose blue flame sheds
@@ -26,7 +26,7 @@ export default class WisplightLantern extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Undead not behind Total Cover",
-          template: { type: "radius", size: "60" },
+          template: activityTemplate({ type: "radius", size: "60" }),
           prompt: false,
         }),
       } as Partial<I5eActivity>,
@@ -37,7 +37,7 @@ export default class WisplightLantern extends DDBEnricherData {
     const reveal = itemFeature("Reveal Last Moments", {
       activationType: "action",
       charges: "1",
-      range: { value: "", units: "touch" },
+      range: activityRange({ units: "touch", value: "" }),
       condition: "Touch the lantern to a Large or smaller corpse: a ghostly illusion silently reenacts the last 6 seconds of its conscious life, showing only its actions. No effect on Undead; once per corpse",
     });
     if (reveal.build) {

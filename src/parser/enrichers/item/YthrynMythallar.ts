@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { activityActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityRange, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ythryn Mythallar (Icewind Dale: Rime of the Frostmaiden): a 50-foot globe shedding bright light in
@@ -41,7 +41,7 @@ export default class YthrynMythallar extends DDBEnricherData {
       itemFeature("Recharge Item", {
         activationType: "action",
         condition: "A magic item you hold within 30 feet of the mythallar regains all its expended charges or uses; it can't be recharged this way again until it regains them on its own",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
       }),
     ];
   }
@@ -89,13 +89,13 @@ export default class YthrynMythallar extends DDBEnricherData {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Control Weather": {
         // the spell's own 5-mile radius, widened
-        range: { value: "50", units: "mi" },
+        range: activityRange({ units: "mi", value: "50" }),
         target: targetPatch({
           type: "",
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "radius", size: "50", width: "", height: "", units: "mi" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "50", width: "", height: "", units: "mi" }),
         }),
         activation: activityActivation({
           type: "minute",

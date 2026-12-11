@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityTarget, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 2nd adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -47,7 +47,7 @@ export default class WarpBolt extends DDBEnricherData {
           count: "@item.level - 1",
           choice: false,
           special: "",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, feetRange, instantDuration, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Great Owl's Shroud (The Griffon's Saddlebag: Book Two): 10 charges, all back at dawn (DDB's). When
@@ -67,13 +67,13 @@ export default class GreatOwlsShroud extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [GreatOwlsShroud.SPELL]: {
         activation: reactionActivation(GreatOwlsShroud.CONDITION),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
       },
     });

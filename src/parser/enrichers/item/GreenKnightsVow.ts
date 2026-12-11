@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Green Knight's Vow (The Griffon's Saddlebag: Book Two): 7 charges, all back at dawn (DDB's).
@@ -37,7 +37,7 @@ export default class GreenKnightsVow extends DDBEnricherData {
           count: "",
           choice: false,
           special: "One creature for 2 charges, and a different creature for each additional charge",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: specialDuration("Until the end of your next turn"),
@@ -49,7 +49,7 @@ export default class GreenKnightsVow extends DDBEnricherData {
     const pressAssault = itemFeature("Press the Assault!", {
       condition: "When you make an opportunity attack: for each charge, one creature of your choice within 60 feet that can see or hear you can use its reaction to make one weapon attack",
       charges: "1",
-      range: { value: "60", units: "ft" },
+      range: feetRange("60"),
       targetCreature: true,
     });
     foundry.utils.mergeObject(pressAssault.overrides ?? {}, { addScalingMode: "amount", addScalingFormula: "1", addConsumptionScalingMax: "7" });

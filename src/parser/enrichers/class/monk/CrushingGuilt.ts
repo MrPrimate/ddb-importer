@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,7 +19,7 @@ export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnrich
         target: targetPatch({
           type: "creature",
           choice: true,
-          template: { contiguous: false, type: "radius", size: "20", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "20", units: "ft" }),
         }),
         save: activitySave({
           ability: ["wis"],

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, weaponRange } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Scepter Weapon (Book of Ebon Tides), every weapon record: a bonus action command word lights a harsh
@@ -25,7 +26,7 @@ export default class ScepterWeapon extends DDBEnricherData {
       itemFeature(ScepterWeapon.LIGHT, {
         activationType: "bonus",
         condition: "Speak the command word to light or douse the harsh purple light",
-        duration: { value: "", units: "spec", special: "Until you speak the command word again" },
+        duration: specialDuration("Until you speak the command word again"),
         effects: true,
       }),
       itemFeature(ScepterWeapon.MARK, {
@@ -33,7 +34,7 @@ export default class ScepterWeapon extends DDBEnricherData {
         targetCreature: true,
         // a thrown light hammer strikes at its throwing range
         range: weaponRange(this),
-        duration: { value: "", units: "spec", special: "While the purple light shines" },
+        duration: specialDuration("While the purple light shines"),
         effects: true,
       }),
     ];

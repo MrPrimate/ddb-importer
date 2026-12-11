@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and surrounds the reader with a 5-foot barrier that moves with them
@@ -27,7 +27,7 @@ export default class ScrollOfProtection extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
       },

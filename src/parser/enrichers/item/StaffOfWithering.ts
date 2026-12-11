@@ -36,7 +36,7 @@ export default class StaffOfWithering extends DDBEnricherData {
         charges: "1",
         noeffect: false,
         // whoever the staff hit, at whatever reach
-        range: { value: null, units: "spec" },
+        range: specialRange(""),
         data: { range: specialRange("The creature you hit") },
       }),
     ];

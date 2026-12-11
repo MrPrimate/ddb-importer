@@ -1,5 +1,6 @@
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of Favorable Winds (The Griffon's Saddlebag: Book One, attunement by a Druid, Sorcerer, Warlock or
@@ -18,7 +19,7 @@ export default class StaffOfFavorableWinds extends DDBEnricherData {
       })),
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, it turns to dust and is blown away",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       })),
     ];
   }

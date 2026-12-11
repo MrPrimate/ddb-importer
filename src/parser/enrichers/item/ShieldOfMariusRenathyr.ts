@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemHeal, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of Marius Renathyr (The Crooked Moon Part One), a relic Shield whose +1 to +3 is DDB's
@@ -35,8 +35,8 @@ export default class ShieldOfMariusRenathyr extends CrookedMoonRelic {
         activationType: "reaction",
         condition: "A creature within 5 feet of you is hit by an attack roll: the AC bonus may make the attack miss",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
-        duration: { value: "", units: "spec", special: "Against the triggering attack" },
+        range: feetRange("5"),
+        duration: specialDuration("Against the triggering attack"),
         effects: true,
       }),
       // its own activity, so the AC effect is never offered (or auto-applied by midi-qol) for a save
@@ -44,7 +44,7 @@ export default class ShieldOfMariusRenathyr extends CrookedMoonRelic {
         activationType: "reaction",
         condition: `A creature within 5 feet of you fails a Dexterity saving throw: add ${2 + this.bonus} to its total, which may make it succeed`,
         targetCreature: true,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }),
     ];
     if (this.veryRare) {
@@ -57,7 +57,7 @@ export default class ShieldOfMariusRenathyr extends CrookedMoonRelic {
         itemProperty("Righteous Wrath", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
           damageParts: [DDBEnricherData.basicDamagePart({ number: this.legendary ? 3 : 1, denomination: 8, types: ["radiant"] })],
           condition: "The next time you hit, before the end of your next turn, an attacker whose attack Valorous Guard made miss, with a weapon or an Unarmed Strike",
-          range: { value: null, units: "spec", special: "The creature hit" },
+          range: specialRange("The creature hit"),
           noeffect: true,
           data: instant,
         }),

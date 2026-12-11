@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Whispers (The Griffon's Saddlebag: Book One): 7 charges, 1d6 + 1 back at dusk (DDB's). Its
@@ -33,12 +33,12 @@ export default class WandOfWhispers extends DDBEnricherData {
           type: "self",
           count: "",
           choice: false,
-          template: { type: "" },
+          template: templatePatch({ type: "" }),
         }),
       }),
       itemFeature("Last Charge", {
         condition: "You expend the wand's last charge: on a 1, the flame burns out and the wand becomes a nonmagical candle and candlestick",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, feetRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Eldritch Bident: an action releases two eldritch beams, a ranged spell attack each at a flat +7
@@ -33,7 +33,7 @@ export default class EldritchBident extends WeaponProperties {
         type: "creature",
         count: "2",
         choice: true,
-        template: { type: "" },
+        template: templatePatch({ type: "" }),
         override: true,
       }),
     });
@@ -62,12 +62,12 @@ export default class EldritchBident extends WeaponProperties {
       itemProperty(EldritchBident.SHUNT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: "10" },
         condition: "A warlock rolls a 20 on an eldritch beam attack against a creature",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
       itemProperty("Eldritch Shunt: Return", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, types: ["psychic"] })],
         condition: "At the start of your next turn the shunted creature reappears",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
       }),
     ];

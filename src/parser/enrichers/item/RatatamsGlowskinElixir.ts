@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityDuration, activitySave, limitedUses, selfRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, limitedUses, selfRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ratatam's Glowskin Elixir (Obojima: Tales from the Tall Grass): for 8 hours your skin sheds dim light
@@ -71,7 +71,7 @@ export default class RatatamsGlowskinElixir extends DDBEnricherData {
             count: "",
             choice: false,
             special: "Each creature within 30 feet of you that can see",
-            template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
             override: true,
           }),
           duration: activityDuration({ units: "minute", value: "1" }),

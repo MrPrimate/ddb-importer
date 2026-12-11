@@ -10,6 +10,7 @@ import {
   activityRoll,
   activitySave,
   activityTarget,
+  activityTemplate,
   bonusActivation,
   checkPatch,
   creatureTarget,
@@ -28,6 +29,7 @@ import {
   specialRange,
   spellcastingCheck,
   targetPatch,
+  templatePatch,
   touchRange,
   usesPatch,
 } from "../../../src/parser/enrichers/data/ActivityShapes";
@@ -253,7 +255,7 @@ describe("ActivityShapes targets", () => {
   });
 
   it("activityTarget lays the template over an empty one and adds prompt only when given", () => {
-    const target = activityTarget({ type: "creature", template: { type: "radius", size: "20" }, prompt: false });
+    const target = activityTarget({ type: "creature", template: activityTemplate({ type: "radius", size: "20" }), prompt: false });
     expect(target.template).toEqual({
       count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft",
     });
@@ -262,11 +264,24 @@ describe("ActivityShapes targets", () => {
   });
 });
 
+describe("ActivityShapes templates", () => {
+  it("activityTemplate writes every stored field and templatePatch only those given", () => {
+    expect(activityTemplate()).toEqual({
+      count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft",
+    });
+    expect(activityTemplate({ type: "line", size: "60", width: "5", units: undefined })).toEqual({
+      count: "", contiguous: false, type: "line", size: "60", width: "5", height: "", units: "ft",
+    });
+    expect(templatePatch({ size: "20" })).toEqual({ size: "20" });
+    expect(templatePatch()).toEqual({});
+  });
+});
+
 describe("ActivityShapes targetPatch", () => {
   it("writes only the affects and template fields given", () => {
     expect(targetPatch({ type: "creature", count: "1", override: true }))
       .toEqual({ override: true, affects: { type: "creature", count: "1" } });
-    expect(targetPatch({ template: { type: "cone", size: "15", units: "ft" } }))
+    expect(targetPatch({ template: templatePatch({ type: "cone", size: "15", units: "ft" }) }))
       .toEqual({ template: { type: "cone", size: "15", units: "ft" } });
     expect(targetPatch({ prompt: false })).toEqual({ prompt: false });
   });
@@ -280,6 +295,8 @@ describe("ActivityShapes returns fresh objects", () => {
     const target = selfTarget();
     target.template!.type = "radius";
     expect(selfTarget().template!.type).toBe("");
+    activityTemplate().size = "30";
+    expect(activityTemplate().size).toBe("");
     const associated = ["ath"];
     activityCheck({ associated }).associated!.push("acr");
     expect(associated).toEqual(["ath"]);

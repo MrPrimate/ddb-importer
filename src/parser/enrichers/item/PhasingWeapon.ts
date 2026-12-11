@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Phasing Bow (The Griffon's Saddlebag: Book Two): one record per bow or crossbow, and DDB's root
@@ -34,7 +34,7 @@ export default class PhasingWeapon extends WeaponProperties {
       activationType: "bonus",
       condition: "Speak the weapon's command word and fire an arrow at a point you can see within its normal range: when it hits a solid surface, you reappear in the unoccupied space nearest to that point",
       charges: "3",
-      range: { value: range, units: "ft" },
+      range: feetRange(range),
     });
     foundry.utils.setProperty(step, "overrides.data.teleport", { override: true, units: "ft", value: range });
     return [

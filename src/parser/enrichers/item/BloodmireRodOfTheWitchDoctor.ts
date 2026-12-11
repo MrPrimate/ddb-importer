@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { activityActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Rod of the Witch Doctor (The Griffon's Saddlebag: Book Two): 6 charges, regaining
@@ -33,7 +33,7 @@ export default class BloodmireRodOfTheWitchDoctor extends DDBEnricherData {
         type: "creature",
         count: "1",
         choice: false,
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });
@@ -61,7 +61,7 @@ export default class BloodmireRodOfTheWitchDoctor extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "A sickly red tether to a creature you can see; on a success it ends immediately",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         noeffect: true,
       }),
@@ -69,7 +69,7 @@ export default class BloodmireRodOfTheWitchDoctor extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["necrotic"] })],
         activationType: "bonus",
         condition: "On a later turn while you maintain the Withering Tether",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
       }),
     ];

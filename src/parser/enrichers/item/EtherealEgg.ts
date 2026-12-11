@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, permanentDuration } from "../data/ActivityShapes";
+import { activityRoll, feetRange, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Ethereal Egg (Dr Dhrolin's Dictionary of Dinosaurs): incubated for 2d4 days, it hatches into a
@@ -40,7 +40,7 @@ export default class EtherealEgg extends DDBEnricherData {
     return [
       itemFeature("Incubate", {
         condition: "Keep the egg warm: it hatches after the rolled number of days",
-        roll: { formula: "2d4", name: "Days to Hatch" },
+        roll: activityRoll({ formula: "2d4", name: "Days to Hatch" }),
       }),
     ];
   }

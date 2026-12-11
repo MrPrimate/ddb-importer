@@ -4,7 +4,7 @@ import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Tail's End (Heliana's Guide to Monster Hunting: Part 2), every sword record. Split at the Seams
@@ -41,7 +41,7 @@ export default class TailsEnd extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, types: ["necrotic"] })],
         onSave: "half",
         condition: "You roll a 20 on an attack roll with this weapon. No effect on a creature without skin or immune to necrotic damage",
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
     ];

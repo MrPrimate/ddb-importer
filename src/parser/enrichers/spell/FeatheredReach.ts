@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The wings give no standing fly speed: the caster flies as a bonus action and must land at the end
@@ -30,7 +30,7 @@ export default class FeatheredReach extends DDBEnricherData {
       activation: activityActivation({ type, value: 1, condition }),
       target: targetPatch({
         type: "self",
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
       build: {

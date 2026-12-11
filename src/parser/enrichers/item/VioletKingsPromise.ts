@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Violet King's Promise (The Griffon's Saddlebag: Book Two), a rapier and spellcasting focus: an extra
@@ -35,7 +35,7 @@ export default class VioletKingsPromise extends DDBEnricherData {
         condition: "When you cast a spell of 1st level or higher that restores hit points to a single creature: a different creature within 10 feet of it regains 1d8 hit points per spell level (scale to it); apply the effect to both",
         selfTarget: false,
         targetCount: "1",
-        range: { value: null, units: "spec", special: "Within 10 feet of the spell's target" },
+        range: specialRange("Within 10 feet of the spell's target"),
         charges: "2",
         noeffect: false,
         // midi would otherwise offer the decree after a rapier attack
@@ -56,7 +56,7 @@ export default class VioletKingsPromise extends DDBEnricherData {
       itemFeature("Royal Protection", {
         activationType: "reaction",
         condition: "An attacker makes a spell attack against you or a target within 5 feet of you while you hold the rapier: impose Disadvantage on the attack roll. If it misses and was a spell of 1st level or higher, use Regain Charge",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         targetCreature: true,
       }),
       itemFeature("Regain Charge", {
@@ -71,7 +71,7 @@ export default class VioletKingsPromise extends DDBEnricherData {
         activationType: "reaction",
         condition: "When you cast a spell that deals damage to a single creature: that target and a different creature within 10 feet of it",
         targetCount: "2",
-        range: { value: null, units: "spec", special: "The spell's target and a creature within 10 feet of it" },
+        range: specialRange("The spell's target and a creature within 10 feet of it"),
         charges: "2",
         midiOtherActivityCompatible: false,
         data: { ...instant, damage: { critical: { allow: false } } } as Partial<I5eActivity>,

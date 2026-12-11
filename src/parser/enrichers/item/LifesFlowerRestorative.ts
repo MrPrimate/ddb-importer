@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Life's Flower Restorative (The Griffon's Saddlebag: Book Two, a prosthetic limb): 10 flowers,
@@ -43,7 +43,7 @@ export default class LifesFlowerRestorative extends DDBEnricherData {
       LifesFlowerRestorative.heal("Last Bloom", {
         condition: "You start your turn with 0 hit points while the prosthetic has 3 or more flowers",
         charges: "3",
-        uses: { max: "1", period: "dawn" },
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }, "5"),
     ];
   }

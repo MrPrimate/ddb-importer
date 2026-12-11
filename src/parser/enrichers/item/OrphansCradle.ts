@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { actionActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Orphan's Cradle: a +1 Morningstar with Reach in both forms. Untransformed it has Cleansing
@@ -93,8 +93,8 @@ export default class OrphansCradle extends TrickWeapon {
         onSave: "half",
         activationType: "action",
         condition: "Transformed; Beasts and Undead have Disadvantage. The cradle then reverts and can't transform for 1d4 rounds",
-        template: { type: "cone", size: "20" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "20" }),
+        range: selfRange(),
         noeffect: true,
       }),
       itemProperty("Withering Flames", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

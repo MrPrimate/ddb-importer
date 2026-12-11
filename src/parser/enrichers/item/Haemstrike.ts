@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, weaponRange } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
 
 /**
  * Haemstrike (Heliana's Guide to Monster Hunting: Part 1), every weapon record. DDB's magic bonus
@@ -36,7 +36,7 @@ export default class Haemstrike extends WeaponProperties {
         save: { ability: ["str"], dc: this.dc },
         activationType: "bonus",
         condition: `Point the weapon at a target within 30 feet: an object under ${weight} pounds, or a creature that fails, is pulled up to 15 feet towards you. ${ferrous}; ${size} or larger creatures succeed automatically`,
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
         data: Haemstrike.ATTUNED,
       }),
@@ -50,7 +50,7 @@ export default class Haemstrike extends WeaponProperties {
         ],
         onSave: "half",
         condition: `Once per turn when you hit a target with the weapon: each creature other than you within 5 feet of the target. ${ferrous}`,
-        template: { type: "radius", size: "5" },
+        template: activityTemplate({ type: "radius", size: "5" }),
         range: weaponRange(this),
         noeffect: true,
         data: Haemstrike.ATTUNED,
@@ -61,14 +61,14 @@ export default class Haemstrike extends WeaponProperties {
         save: { ability: ["wis"], dc: this.dc },
         activationType: "bonus",
         condition: "While holding the weapon: each creature other than you within 15 feet of you",
-        template: { type: "radius", size: "15" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: selfRange(),
         data: { ...Haemstrike.ATTUNED, duration: activityDuration({ units: "round", value: "1" }) },
       }));
     }
     result.push(itemFeature("Attunement Strain", {
       condition: "After you activate an Optional Attunement property: on a 1, those properties can't be activated until the next dawn",
-      roll: { formula: "1d4", name: "Strain" },
+      roll: activityRoll({ formula: "1d4", name: "Strain" }),
     }));
     foundry.utils.setProperty(result[result.length - 1], "overrides.data.visibility.requireAttunement", true);
     return result;

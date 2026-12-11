@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _StormAura from "./_StormAura";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class StormAuraSea extends _StormAura {
 
@@ -37,7 +37,7 @@ export default class StormAuraSea extends _StormAura {
           type: "creature",
           count: "1",
           choice: true,
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
         }),
       },
     };

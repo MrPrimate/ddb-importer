@@ -32,7 +32,7 @@ export default class GriffonStarmetalRing extends DDBEnricherData {
     return [
       itemFeature("Bond an Object", {
         activationType: "hour",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         condition: "Touch an object weighing no more than 25 pounds that is at least 50 percent metal with the hand bearing the ring: it becomes the ring's one bound object",
       }),
     ];

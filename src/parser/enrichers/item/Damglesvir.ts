@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dämglesvir (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: +2 (DDB's), every weapon
@@ -35,7 +35,7 @@ export default class Damglesvir extends DDBEnricherData {
         condition: "Adept tier: a creature that takes damage from the sword can't regain Hit Points until the start of your next turn",
         targetCreature: true,
         rangeSpecial: "The creature damaged",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
       itemFeature("Sweeping Strike", {
@@ -54,14 +54,14 @@ export default class Damglesvir extends DDBEnricherData {
       itemProperty("Slay", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "20" },
         condition: "Master tier: when you hit a creature that has 100 Hit Points or fewer, attempt to slay it: on a failed save it dies, on a success it takes normal damage",
-        range: { value: null, units: "spec", special: "The creature hit" },
-        uses: { max: "1", period: "lr" },
+        range: specialRange("The creature hit"),
+        uses: limitedUses({ max: "1", period: "lr" }),
         noeffect: true,
         data: { duration: instant },
       }),
       itemFeature(Damglesvir.ATROPHY, {
         condition: "Master tier curse: after you hit with the sword",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
     ];

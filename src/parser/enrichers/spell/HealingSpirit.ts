@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class HealingSpirit extends DDBEnricherData {
 
@@ -41,7 +41,7 @@ export default class HealingSpirit extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

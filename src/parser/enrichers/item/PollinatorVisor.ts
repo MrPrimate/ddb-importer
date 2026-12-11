@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, optinSkillAdvantage, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Visor (The Griffon's Saddlebag: Book Two): an action raises or lowers the mask (DDB's
@@ -28,7 +28,7 @@ export default class PollinatorVisor extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

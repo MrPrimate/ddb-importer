@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemUses } from "./_ItemActivities";
-import { bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Boots of Haste (Tal'Dorei Campaign Setting Reborn): click the heels together to cast haste on
@@ -18,7 +18,7 @@ export default class BootsOfHaste extends DDBEnricherData {
       count: "",
       choice: false,
       special: "",
-      template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+      template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
       prompt: false,
     }) as Omit<I5eActivityTarget, "override">,
   }];

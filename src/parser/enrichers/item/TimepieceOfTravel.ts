@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityRange, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Timepiece of Travel (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -23,7 +23,7 @@ export default class TimepieceOfTravel extends DDBEnricherData {
     return [
       itemFeature("Turn-by-Turn Directions", {
         period: "dawn",
-        range: { value: "10", units: "mi" },
+        range: activityRange({ units: "mi", value: "10" }),
         condition: "Name a location within 10 miles known to a creature within 10 miles of it; a voice only you hear gives the safest, most direct route",
       }),
     ];
@@ -38,13 +38,13 @@ export default class TimepieceOfTravel extends DDBEnricherData {
     });
     setItemCastDetails(data, {
       [TimepieceOfTravel.LONGSTRIDER]: {
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

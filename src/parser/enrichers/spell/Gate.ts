@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Gate: the portal can be vertical or horizontal and 5 or 20 feet across; each is its own template.
@@ -40,7 +40,7 @@ export default class Gate extends DDBEnricherData {
       name: "Small Vertical Portal",
       data: {
         target: targetPatch({
-          template: { count: "", type: "wall", size: "5", width: "1", height: "", units: "ft" },
+          template: templatePatch({ count: "", type: "wall", size: "5", width: "1", height: "", units: "ft" }),
         }),
       },
     };
@@ -55,7 +55,7 @@ export default class Gate extends DDBEnricherData {
           name: "Large Vertical Portal",
           data: {
             target: targetPatch({
-              template: { count: "", type: "wall", size: "20", width: "1", height: "", units: "ft" },
+              template: templatePatch({ count: "", type: "wall", size: "20", width: "1", height: "", units: "ft" }),
             }),
           },
         },
@@ -67,7 +67,7 @@ export default class Gate extends DDBEnricherData {
           name: "Small Horizontal Portal",
           data: {
             target: targetPatch({
-              template: { count: "", type: "circle", size: "5", width: "1", height: "", units: "ft" },
+              template: templatePatch({ count: "", type: "circle", size: "5", width: "1", height: "", units: "ft" }),
             }),
           },
         },
@@ -79,7 +79,7 @@ export default class Gate extends DDBEnricherData {
           name: "Large Horizontal Portal",
           data: {
             target: targetPatch({
-              template: { count: "", type: "circle", size: "20", width: "1", height: "", units: "ft" },
+              template: templatePatch({ count: "", type: "circle", size: "20", width: "1", height: "", units: "ft" }),
             }),
           },
         },

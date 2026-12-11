@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Kobbold Flaymefrower (Heliana's Guide to Monster Hunting: Part 2), the Uncommon record and DDB's
@@ -28,7 +28,7 @@ export default class KobboldFlaymefrower extends DDBEnricherData {
       scalingMax: "4",
       condition: "While holding the maw, speak a command word. Each extra charge squeezed in widens the cone by 5 feet or lengthens the line by 20 feet; the fire ignites unattended flammable objects. On a damage total of 19 or more, it backfires",
       template,
-      range: { value: null, units: "self" },
+      range: selfRange(),
       noeffect: true,
       data: KobboldFlaymefrower.INSTANT,
     });
@@ -50,8 +50,8 @@ export default class KobboldFlaymefrower extends DDBEnricherData {
         save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })],
         condition: "Dragon's Breath's fire damage dice total 19 or more: each creature within 10 feet of you, including you",
-        template: { type: "radius", size: "10" } as I5eActivityTarget["template"],
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }) as I5eActivityTarget["template"],
+        range: selfRange(),
         noeffect: true,
         data: KobboldFlaymefrower.INSTANT,
       }),

@@ -50,7 +50,7 @@ export default class StaffOfTheSorcererKing extends DDBEnricherData {
       }),
       itemFeature(StaffOfTheSorcererKing.CURSED, {
         condition: "When you attune to the staff: apply the curse to yourself, and remove it when the curse is broken with Remove Curse or similar magic",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
       itemActivity("Rise as a Wight", DDBEnricherData.ACTIVITY_TYPES.TRANSFORM, {

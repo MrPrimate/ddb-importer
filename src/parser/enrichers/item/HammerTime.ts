@@ -27,7 +27,7 @@ export default class HammerTime extends WeaponProperties {
         activationType: "bonus",
         condition: "Twist the pommel: the next creature you hit with this weapon within the minute must save",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
       itemProperty(HammerTime.SHUNT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -42,7 +42,7 @@ export default class HammerTime extends WeaponProperties {
         activationType: "action",
         condition: "Place the eye on a surface: you see what it sees through the weapon's eye, until it teleports back after the hour",
         period: "dawn",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
       }));
     }
     return result;

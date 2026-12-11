@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Generic from "../Generic";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AuraOfTheGuardian extends Generic {
 
@@ -15,7 +15,7 @@ export default class AuraOfTheGuardian extends Generic {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of Redemption")}.aura-of-the-guardian`, units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of Redemption")}.aura-of-the-guardian`, units: "ft" }),
           override: true,
         }),
         behaviors: [

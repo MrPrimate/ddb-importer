@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Riff's Dimensional Ripper (The Griffon's Saddlebag: Book Two): a dagger with 4 charges, 1d4 back at
@@ -19,7 +19,7 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
       activationType: "action",
       condition: "While holding the dagger within 5 feet of a creature at least one size larger than you: reappear in an unoccupied space within 5 feet of it on its opposite side, then make the Tear Strike. Moving more than 20 feet this way shunts you back instead",
       charges: "1",
-      range: { value: "20", units: "ft" },
+      range: feetRange("20"),
     });
     foundry.utils.setProperty(tear, "overrides.data.teleport", { override: true, units: "ft", value: "20" });
     return [

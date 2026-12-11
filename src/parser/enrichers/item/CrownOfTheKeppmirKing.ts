@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { activityRoll, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of the Keppmir King (Grim Hollow Campaign Guide): Resistance to Cold damage, and your
@@ -57,7 +57,7 @@ export default class CrownOfTheKeppmirKing extends DDBEnricherData {
     return [
       itemFeature("Curse Onset", {
         condition: "Attuning to the crown curses you: roll the days until you turn into a keppmir",
-        roll: { formula: "2d10", name: "Days" },
+        roll: activityRoll({ formula: "2d10", name: "Days" }),
       }),
     ];
   }

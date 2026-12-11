@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escalatingCurseMax, escalatingCurseSave, itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Toy Riverboat (The Crooked Moon Part One).
@@ -31,8 +31,8 @@ export default class ToyRiverboat extends DDBEnricherData {
         condition: "You and up to twelve other willing Medium or smaller creatures you can see within 30 feet shrink to Tiny size aboard the riverboat, with up to 300 pounds of gear each. It moves over liquids at 3 miles per hour, up to 12 hours a day; a passenger that leaves returns to normal size",
         targetCreature: true,
         targetCount: "13",
-        range: { value: "30", units: "ft" },
-        duration: { value: "12", units: "hour" },
+        range: feetRange("30"),
+        duration: activityDuration({ units: "hour", value: "12" }),
         effects: true,
       }),
       escalatingCurseSave(ToyRiverboat.CURSE, {

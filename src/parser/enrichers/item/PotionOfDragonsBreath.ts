@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
@@ -62,7 +62,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
-          template: { type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ type: "cone", size: "15", units: "ft" }),
         }),
       },
     };
@@ -91,7 +91,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
-          template: { type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ type: "cone", size: "15", units: "ft" }),
         }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
@@ -121,7 +121,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
           data: {
             target: targetPatch({
               type: "creature",
-              template: { type: "line", size: "30", width: "5", units: "ft" },
+              template: templatePatch({ type: "line", size: "30", width: "5", units: "ft" }),
             }),
           },
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { activityDuration, bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Kanabo (The Griffon's Saddlebag: Book One): a +1 greatclub. Hits against an Unconscious
@@ -25,7 +25,7 @@ export default class NightstalkersKanabo extends WeaponProperties {
       offMidiHitPath(itemProperty(NightstalkersKanabo.SLUMBER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the weapon. Creatures that don't sleep, such as elves, or are immune to Exhaustion succeed automatically",
         save: { ability: ["con"], dc: "16" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
     ];
@@ -62,7 +62,7 @@ export default class NightstalkersKanabo extends WeaponProperties {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
       Sleep: { activation: bonusActivation() },

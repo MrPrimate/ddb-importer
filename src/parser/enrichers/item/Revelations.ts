@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Revelations: a +1 Cleaver that transforms into a Whip (1d6 Slashing, Versatile 1d8, no Finesse).
@@ -69,7 +69,7 @@ export default class Revelations extends TrickWeapon {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["slashing"] })],
         condition: "Transformed: once on each of your turns when you hit a creature",
         // the creature hit, at the Whip's 10-foot reach too
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         // the description's only duration is the Cleaver's hour-long curse, not Crush's
         data: { duration: instantDuration() },
       }),

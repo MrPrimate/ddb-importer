@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityActivation } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration } from "../data/ActivityShapes";
 
 /**
  * Oil of Slipperiness: one vial either coats a creature over 10 minutes, giving it freedom of
@@ -25,7 +25,7 @@ export default class OilOfSlipperiness extends DDBEnricherData {
       { spell: "Freedom of Movement", charges: 1 },
       { spell: "Grease", charges: 1 },
     ]);
-    const duration = { value: "8", units: "hour" as const, special: "", concentration: false };
+    const duration = activityDuration({ units: "hour", value: "8", concentration: false });
     setItemCastDetails(this.data, {
       "Freedom of Movement": {
         activation: activityActivation({

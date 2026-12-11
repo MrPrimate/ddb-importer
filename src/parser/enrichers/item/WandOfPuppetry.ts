@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Wand of Puppetry (The Griffon's Saddlebag: Book Two): 7 charges, 1d6 + 1 back at dawn. Attach
@@ -48,9 +48,9 @@ export default class WandOfPuppetry extends DDBEnricherData {
       activationType: "action",
       charges: "1",
       condition: "A humanoid you can see: one invisible string per charge, each on a different limb or the head (count the target's limbs: five on a two-armed, two-legged humanoid). Apply an effect for each strung place; for legs, choose Strung Leg or Strung Legs. Midi-QOL applies the one effect you choose: apply the others from the chat card, or ask the GM to. A DC 16 Intelligence (Arcana) check sees the strings, and 10 slashing damage from a magical weapon attack (AC 10) cuts one",
-      range: { value: "60", units: "ft" },
+      range: feetRange("60"),
       targetCreature: true,
-      duration: { value: "", units: "spec", special: "Until the creature breaks free or is more than 100 feet from you" },
+      duration: specialDuration("Until the creature breaks free or is more than 100 feet from you"),
       effects: true,
     });
     // one charge per string; the effects are alternatives, so midi asks which to apply
@@ -67,7 +67,7 @@ export default class WandOfPuppetry extends DDBEnricherData {
       itemProperty("Strung Arm", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: WandOfPuppetry.STRENGTH_SAVE,
         condition: "Each time a creature uses a strung arm or hand (a weapon attack, climbing, using an item): on a failure, the action, attack, check or save fails. With Advantage if the action needs more than one arm and only one of its arms is strung",
-        range: { value: null, units: "spec", special: strung },
+        range: specialRange(strung),
         noeffect: true,
         data: instant,
       }),
@@ -75,7 +75,7 @@ export default class WandOfPuppetry extends DDBEnricherData {
         save: WandOfPuppetry.STRENGTH_SAVE,
         activationType: "action",
         condition: "On a failure, the creature drops any number of items it holds in its strung arms or hands",
-        range: { value: null, units: "spec", special: strung },
+        range: specialRange(strung),
         noeffect: true,
         data: instant,
       }),

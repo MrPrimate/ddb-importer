@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Chronomancer's Eyepiece (The Griffon's Saddlebag: Book Two): 5 charges regaining 1d4 + 1 at dawn.
@@ -35,7 +35,7 @@ export default class ChronomancersEyepiece extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         save: activitySave({ ability: ["cha"], dc: "16" }),
@@ -50,7 +50,7 @@ export default class ChronomancersEyepiece extends DDBEnricherData {
         activationType: "reaction",
         charges: "1",
         condition: "At the end of another creature's turn: a willing target can immediately move up to half its speed without provoking opportunity attacks",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
         effects: true,
       }),

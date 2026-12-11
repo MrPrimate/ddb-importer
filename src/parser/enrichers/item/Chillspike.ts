@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Chillspike: an extra 1d10 cold on a hit, and Everglacier's Fury - a Magic action raising spikes
@@ -36,7 +37,7 @@ export default class Chillspike extends WeaponProperties {
         activationType: "action",
         condition: "Plunge the pike into the ground: up to three different targets on the ground",
         targetCount: "3",
-        range: { value: "20", units: "ft" },
+        range: feetRange("20"),
         noeffect: true,
       }),
     ];

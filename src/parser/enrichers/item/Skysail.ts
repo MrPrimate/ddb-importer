@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
-import { actionActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Skysail (Tal'Dorei Campaign Setting Reborn): with its wings open and riding it, you glide with a
@@ -23,7 +23,7 @@ export default class Skysail extends DDBEnricherData {
       count: "",
       choice: false,
       special: "",
-      template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+      template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
       prompt: false,
     }) as Omit<I5eActivityTarget, "override">,
   }];
@@ -36,7 +36,7 @@ export default class Skysail extends DDBEnricherData {
     return [
       itemFeature(Skysail.GLIDE, {
         condition: "Open the wings and ride the skysail: descend at least 10 feet by the end of each of your turns; you can't gain altitude",
-        duration: { value: "", units: "spec", special: "While riding with the wings open" },
+        duration: specialDuration("While riding with the wings open"),
         effects: true,
       }),
       ...ownUseCasts(this, Skysail.CASTS),

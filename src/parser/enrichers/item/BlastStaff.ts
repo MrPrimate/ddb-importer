@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SiegeArtillery from "./_SiegeArtillery";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Blast Staff (Exploring Eberron), a Siege Staff model: the release bombards a 60-foot-radius sphere
@@ -36,7 +36,7 @@ export default class BlastStaff extends SiegeArtillery {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "60", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "60", units: "ft" }),
           override: true,
         }),
       },

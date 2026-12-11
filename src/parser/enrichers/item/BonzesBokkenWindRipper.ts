@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, noExtraAttackDamage, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue, recordRarity } from "./_RarityTier";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Bonze's Bokken, Wind Ripper (Heliana's Guide to Monster Hunting: Part 2), every weapon record. DDB's
@@ -49,7 +49,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
       itemProperty("Wind Rip", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: dice[0], denomination: dice[1], types: ["thunder"] })],
         condition: `Replace an attack of your Attack action with the sword: 30 feet, or 60 with Disadvantage. On a critical hit against a creature, it is Deafened until the end of its next turn; the wind rip can be heard 100 feet away${this.windRipAbility === "dex" ? ". A finesse sword: set the attack's ability to Strength if you use Strength with the sword" : ""}`,
-        range: { value: "60", units: "ft", special: "" },
+        range: feetRange("60"),
         noeffect: true,
         requireMagic: true,
         data: {
@@ -60,7 +60,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
       itemFeature("Gale", {
         activationType: "action",
         condition: "While holding the sword: strong winds swirl in a cube up to 15 feet on a side originating from you, dispersing gases; the cube does not move with you",
-        duration: { value: "1", units: "round", special: "Until the end of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the end of your next turn" }),
       }),
     ];
     if (rarityAtLeast(this.recordName, "rare", "rare")) {
@@ -68,7 +68,7 @@ export default class BonzesBokkenWindRipper extends WeaponProperties {
         activationType: "bonus",
         condition: "While holding the sword",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
         effects: true,
       }));
     }

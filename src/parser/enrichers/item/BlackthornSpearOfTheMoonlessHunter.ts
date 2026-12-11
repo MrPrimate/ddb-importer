@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Blackthorn Spear of the Moonless Hunter (The Griffon's Saddlebag: Book Two), +2 (DDB's bonus).
@@ -19,13 +20,13 @@ export default class BlackthornSpearOfTheMoonlessHunter extends WeaponProperties
       itemFeature(BlackthornSpearOfTheMoonlessHunter.SPIRIT, {
         activationType: "bonus",
         condition: "While holding the spear; ends early if you release the spirit (bonus action) or are more than 60 feet from the spear for over 1 minute. Then gain 1 level of Exhaustion per 2 hours assumed (minimum 1)",
-        duration: { value: "8", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "8" }),
         effects: true,
       }),
       itemFeature("Recall the Spear", {
         activationType: "bonus",
         condition: "While assuming the spirit: the spear flies to your empty hand or lands at your feet",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
     ];
   }

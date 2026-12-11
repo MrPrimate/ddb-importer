@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Mooncatcher's Net (Book of Ebon Tides): a +1 net (DDB's attack and its DC 16 escape check stay).
@@ -26,7 +27,7 @@ export default class MooncatchersNet extends DDBEnricherData {
     return [
       itemFeature("Harvest Memories", {
         condition: "Drag the net through dark water; roll a d10 on the table for each fragment",
-        roll: { formula: "1d4", name: "Memory Fragments" },
+        roll: activityRoll({ formula: "1d4", name: "Memory Fragments" }),
       }),
       transfer,
     ];

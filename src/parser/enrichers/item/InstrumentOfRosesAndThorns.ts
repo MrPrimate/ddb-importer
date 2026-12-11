@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Instrument of Roses and Thorns (The Griffon's Saddlebag: Book Two, attunement by a bard). Giving a
@@ -37,7 +37,7 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
         condition: "You use the instrument to give a creature a Bardic Inspiration die: another creature within 60 feet of you that can hear you gains an Enervation die on a failed save",
         // the bard's spell save DC: "spellcasting" would follow a multiclass actor's main casting ability
         save: { ability: ["cha"], calculation: "cha" },
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemFeature("Roll Enervation Dice", {
@@ -45,12 +45,12 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
         condition: "A creature with Enervation dice that you can see makes an ability check or attack roll: roll any number of its Enervation dice (one reaction: roll this once for each die chosen, and remove the dice rolled) and subtract the total from its roll (before the GM says whether it succeeds). If its total drops to 0 or lower, it also takes the Enervation Backlash damage",
         targetCreature: true,
         rangeSpecial: "A creature you can see",
-        roll: { formula: this.inspirationDie, name: "Enervation Die" },
+        roll: activityRoll({ formula: this.inspirationDie, name: "Enervation Die" }),
       }),
       itemProperty("Enervation Backlash", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Your Enervation dice reduce the creature's roll to 0 or lower",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: ["necrotic"] })],
-        range: { value: null, units: "spec", special: "A creature you can see" },
+        range: specialRange("A creature you can see"),
         noeffect: true,
         data: instant,
       }),

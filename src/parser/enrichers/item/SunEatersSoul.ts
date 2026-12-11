@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Sun Eater's Soul (Flee, Mortals!): two features, each three times per dusk on its own uses. A
@@ -48,7 +48,7 @@ export default class SunEatersSoul extends DDBEnricherData {
         targetOverride: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

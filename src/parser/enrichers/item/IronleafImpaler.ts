@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ironleaf Impaler (The Griffon's Saddlebag: Book Two; the Javelin and Spear records share it): a +1
@@ -16,11 +16,11 @@ export default class IronleafImpaler extends WeaponProperties {
 
   static SHRAPNEL = "Thorny Shrapnel";
 
-  get shrapnelRange(): { value: string | null; units: TDistanceUnit; special?: string } {
+  get shrapnelRange(): I5eActivityRange {
     // DDB's ammunition-typed parent has no range of its own
     return (this.ddbParser as DDBItem | undefined)?.parsingType === "weapon"
       ? weaponRange(this)
-      : { value: null, units: "spec", special: "The target of the ranged attack" };
+      : specialRange("The target of the ranged attack");
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -30,7 +30,7 @@ export default class IronleafImpaler extends WeaponProperties {
         save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["piercing"] })],
         onSave: "half",
-        template: { type: "sphere", size: "10", count: "", contiguous: false },
+        template: activityTemplate({ type: "sphere", size: "10" }),
         range: this.shrapnelRange,
         charges: "1",
         noeffect: true,

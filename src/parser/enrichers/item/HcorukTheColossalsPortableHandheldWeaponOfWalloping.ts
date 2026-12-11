@@ -9,6 +9,7 @@ import {
   weaponDamageEnchantment,
   weaponStrike,
 } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Hcor'uk the Colossal's Portable Handheld Weapon of Walloping (The Griffon's Saddlebag: Book One): a
@@ -38,7 +39,7 @@ export default class HcorukTheColossalsPortableHandheldWeaponOfWalloping extends
       offMidiHitPath(itemProperty(HcorukTheColossalsPortableHandheldWeaponOfWalloping.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the flail against a Huge or smaller creature",
         save: { ability: ["str"], dc: "16" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
       })),
     ];
   }

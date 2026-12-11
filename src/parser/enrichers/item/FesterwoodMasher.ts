@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Festerwood Masher (The Griffon's Saddlebag: Book One, the maul and warhammer records): a +2 hammer
@@ -30,13 +30,13 @@ export default class FesterwoodMasher extends WeaponProperties {
       offMidiHitPath(itemProperty(FesterwoodMasher.ACID, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You hit a target with the hammer: it takes a cumulative -1 penalty to AC for 1 minute. A Huge target takes the penalty only from the second release within the minute, a Gargantuan one from the third",
         charges: "1",
-        range: { value: null, units: "spec", special: "The target hit" },
+        range: specialRange("The target hit"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       })),
       offMidiHitPath(itemProperty("Corroded Hit", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You hit a target with an AC penalty from the acid: an extra 1d4 Acid damage for each -1 (set the scaling to the penalty)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "acid", scalingMode: "whole", scalingNumber: 1 })],
-        range: { value: null, units: "spec", special: "The target hit" },
+        range: specialRange("The target hit"),
         noeffect: true,
         data: {
           consumption: { targets: [], scaling: { allowed: true, max: "3" } },

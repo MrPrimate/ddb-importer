@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /** Four 10-foot squares have no template shape; a 20-foot square stands in for them. */
 export default class GraveGround extends DDBEnricherData {
@@ -12,7 +12,7 @@ export default class GraveGround extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "enemy",
-          template: { type: "square", size: "20", units: "ft" },
+          template: templatePatch({ type: "square", size: "20", units: "ft" }),
           override: true,
         }),
         behaviors: [

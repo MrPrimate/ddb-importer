@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Mask (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dusk (DDB's). When
@@ -22,13 +22,13 @@ export default class NightstalkersMask extends DDBEnricherData {
       itemFeature(NightstalkersMask.VEIL, {
         condition: "You take the Hide action while wearing the mask",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn, or until you attack or cast a spell" },
+        duration: specialDuration("Until the end of your next turn, or until you attack or cast a spell"),
         effects: true,
       }),
       itemProperty("Nightmare Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["psychic"] })],
         condition: "You hit a creature with an attack while invisible from the mask's Shadow Veil",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

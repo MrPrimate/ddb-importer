@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 
 export default class BreathOfTheDragon extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -22,7 +22,7 @@ export default class BreathOfTheDragon extends DDBEnricherData<DDBClassFeatureEn
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "cone", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cone", size: "30", units: "ft" }),
         }),
         damage: {
           onSave: "half",
@@ -50,7 +50,7 @@ export default class BreathOfTheDragon extends DDBEnricherData<DDBClassFeatureEn
           name: "Breath (Line)",
           data: {
             target: targetPatch({
-              template: { contiguous: false, type: "line", size: "30", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "line", size: "30", units: "ft" }),
             }),
           },
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Kyrzin's Ooze: acid and poison resistance and immunity to the poisoned condition (DDB's
@@ -23,9 +23,9 @@ export default class KyrzinsOoze extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Exhale acid; each creature in the line",
-        template: { type: "line", size: "30", width: "5" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "line", size: "30", width: "5" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
         data: { duration: instantDuration() },
       }),
@@ -33,7 +33,7 @@ export default class KyrzinsOoze extends DDBEnricherData {
         activationType: "action",
         period: "dawn",
         condition: "Speak the command word: you and your gear can move through a space as narrow as 1 inch without squeezing",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
     ];
   }

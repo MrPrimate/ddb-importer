@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setThrownAttackMode, thrownDamageAttack } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Songsteel (Northlands Worldbook), every "Songsteel <weapon, armor or shield>" record. Calling out to
@@ -40,7 +41,7 @@ export default class Songsteel extends DDBEnricherData {
       activationType: "bonus",
       condition: this.isWeapon ? "While wielding the weapon" : this.isShield ? "While holding the shield" : "While wearing the armor",
       period: "lr",
-      duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+      duration: specialDuration("Until the end of your next turn"),
       effects: true,
     }), ...(this.isWeapon ? thrownDamageAttack(this) : [])];
   }

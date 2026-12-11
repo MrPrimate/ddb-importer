@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost } from "./_ItemActivities";
-import { activitySave, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
@@ -25,7 +25,7 @@ export default class Caltrops extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "square", size: "5", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "square", size: "5", units: "ft" }),
           override: true,
         }),
         range: rangePatch({ units: "ft", value: "5", override: true }),

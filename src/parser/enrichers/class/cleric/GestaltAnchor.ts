@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { selfRange, targetPatch } from "../../data/ActivityShapes";
+import { selfRange, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * A passive 10-foot emanation: the cleric and allies inside add 2 to Intelligence, Wisdom and
@@ -23,7 +23,7 @@ export default class GestaltAnchor extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "ally",
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         range: selfRange(),

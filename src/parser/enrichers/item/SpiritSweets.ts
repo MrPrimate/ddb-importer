@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityRoll, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Spirit Sweets (Obojima: Tales from the Tall Grass): a spirit of challenge rating 8 or lower that drinks
@@ -28,7 +28,7 @@ export default class SpiritSweets extends DDBEnricherData {
         activationType: "action",
         charges: "1",
         condition: "Attracts spirits of challenge rating 2 or lower within 1 mile, until one consumes it",
-        duration: { value: "8", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "8" }),
       }),
     ];
   }

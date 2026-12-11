@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kriss of Hateg (Dr Dhrolin's Dictionary of Dinosaurs; DDB's record is "Kriss of Haţeg"): DDB's +3
@@ -19,7 +19,7 @@ export default class KrissOfHateg extends WeaponProperties {
       itemProperty(KrissOfHateg.SHRINK, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "8 + @prof" },
         condition: "A creature hit by an attack with this weapon, unless it is already reduced",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,
       }),
     ];

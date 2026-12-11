@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Caustic Rapier (Grim Hollow Campaign Guide): +2 and Immunity to Acid damage while wielded (DDB's).
@@ -14,7 +15,7 @@ export default class CausticRapier extends DDBEnricherData {
       itemProperty("Caustic Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["acid"] })],
         condition: "When you roll a 19 or 20 on your attack roll with this weapon",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         requireMagic: true,
       }),

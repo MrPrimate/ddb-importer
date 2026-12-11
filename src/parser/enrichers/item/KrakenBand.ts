@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Kraken Band (The Griffon's Saddlebag: Book Two): while attuned, the arm wearing it can lash out
@@ -41,7 +41,7 @@ export default class KrakenBand extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: permanentDuration(),
@@ -70,7 +70,7 @@ export default class KrakenBand extends DDBEnricherData {
       itemProperty("Tentacle Grapple", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "After you grapple a creature with the tentacle as part of the Attack action on your turn (a creature you can see within 15 feet): it takes the damage and is pulled up to 10 feet toward you in a straight line",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid"] })],
-        range: { value: "15", units: "ft" },
+        range: feetRange("15"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Weaving Wasp Needles (The Griffon's Saddlebag: Book Two): a pair of throwing needles. A needle that
@@ -32,7 +33,7 @@ export default class WeavingWaspNeedles extends DDBEnricherData {
         condition: "Both needles circle the same Large or smaller creature, each after hitting it (a needle circles for 1 minute or until the creature drops to 0 hit points): they spin a thread that binds it",
         targetCreature: true,
         rangeSpecial: "The creature both needles circle",
-        duration: { value: "", units: "spec", special: "Until freed, or until you release it" },
+        duration: specialDuration("Until freed, or until you release it"),
         effects: true,
       }),
       itemFeature("Release", {
@@ -43,7 +44,7 @@ export default class WeavingWaspNeedles extends DDBEnricherData {
       itemFeature("Sew", {
         activationType: "action",
         condition: "Speak the needles' other command word and describe the task: they mend a simple tear in 1 minute, or craft a simple garment from the proper materials over a short rest. Speak it again to stop them early",
-        duration: { value: "", units: "spec", special: "Until the task is done or you stop them" },
+        duration: specialDuration("Until the task is done or you stop them"),
       }),
     ];
     // none follows a needle attack; midi would otherwise run one on every hit

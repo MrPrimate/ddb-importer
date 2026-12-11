@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 const DAMAGE_TYPES: Record<string, string> = {
   greataxe: "slashing",
@@ -45,7 +45,7 @@ export default class SilverEagleWeapons extends WeaponProperties {
       offMidiHitPath(itemProperty("Matched Dice", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You hit and both of the weapon's damage dice show the same number: add 1d6, and keep rolling another 1d6 while each matches the previous roll. A Critical Hit doesn't double this weapon's damage dice",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: this.damageType })],
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       })),

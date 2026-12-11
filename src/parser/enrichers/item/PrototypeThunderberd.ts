@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Prototype Thunderberd: fired as a crossbow during the Attack action, it spends 1 or more
@@ -21,8 +22,8 @@ export default class PrototypeThunderberd extends WeaponProperties {
         ],
         onSave: "half",
         condition: "Instead of an attack during the Attack action, with a bolt loaded; the line is 10 feet long plus 10 feet per charge",
-        template: { type: "line", size: "20", width: "1" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "20", width: "1" }),
+        range: selfRange(),
         charges: "1",
         scalingMax: "@item.uses.value",
         noeffect: true,
@@ -32,8 +33,8 @@ export default class PrototypeThunderberd extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["piercing"] })],
         onSave: "half",
         condition: "You expend the last charge and roll a 1 on a d20: the halberd is destroyed",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];

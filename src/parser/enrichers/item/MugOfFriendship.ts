@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Mug of Friendship (Northlands Worldbook), once per dawn: enchant a drink in the flagon (Enchant
@@ -36,7 +36,7 @@ export default class MugOfFriendship extends DDBEnricherData {
     return [
       itemFeature(MugOfFriendship.DRUNK, {
         condition: "A creature drinks the enchanted liquid: it is Friendly to you, and stays so after the hour unless your behavior changes its attitude",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

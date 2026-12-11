@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTwilightSanctuary extends DDBEnricherData {
 
@@ -32,7 +32,7 @@ export default class ChannelDivinityTwilightSanctuary extends DDBEnricherData {
       rangeSelf: true,
       data: {
         target: targetPatch({
-          template: { count: "", type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({

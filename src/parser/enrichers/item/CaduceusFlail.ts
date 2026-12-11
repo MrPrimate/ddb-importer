@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
-import { durationPatch, instantDuration, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, durationPatch, instantDuration, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Caduceus Flail (The Griffon's Saddlebag: Book Two): a bonus action and the command word make the
@@ -38,8 +38,8 @@ export default class CaduceusFlail extends WeaponProperties {
       itemProperty(CaduceusFlail.PULSE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@attributes.spell.mod", types: ["radiant"] })],
         condition: `${channel}: hostile creatures in the flail's bright light; undead there that fail the Channel Divinity's save are Blinded until the end of your next turn`,
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
       }),
       itemActivity(CaduceusFlail.MEND, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         noTemplate: false,
@@ -54,7 +54,7 @@ export default class CaduceusFlail extends WeaponProperties {
           type: "ally",
           count: "",
           choice: false,
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         rangeOverride: selfRange(),

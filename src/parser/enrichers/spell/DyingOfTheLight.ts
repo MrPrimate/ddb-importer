@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, activityTemplate, rangePatch, savePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 4d8 save as the cast, with an Exhaustion effect that ends after a minute. The cast
@@ -23,7 +23,7 @@ export default class DyingOfTheLight extends DDBEnricherData {
         range: rangePatch({ units: "self", override: true }),
         target: activityTarget({
           type: "",
-          template: { type: "sphere", size: "120" },
+          template: activityTemplate({ type: "sphere", size: "120" }),
         }),
       },
     };
@@ -39,7 +39,7 @@ export default class DyingOfTheLight extends DDBEnricherData {
           value: 1,
           condition: "A creature you choose ends its turn in the darkness; a failure also gives one level of Exhaustion",
         }),
-        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
+        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: templatePatch(), override: true }),
         build: {
           noeffect: true,
           generateSave: true,

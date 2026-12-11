@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, bonusActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Yellow Harbinger's Path (The Griffon's Saddlebag: Book Two), the root and one record per armor (the
@@ -55,10 +55,10 @@ export default class YellowHarbingersPath extends DDBEnricherData {
     const hunt = itemFeature(YellowHarbingersPath.HUNT, {
       activationType: "action",
       condition: "While you have more than half your Hit Dice remaining, expend 2 of them: creatures of your choice within 30 feet, you included, have Advantage on initiative rolls and can't be tracked except by magical means, and the others gain the armor's +5 to Stealth (apply that effect to them only), while they stay within 30 feet of you",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
       targetCreature: true,
       targetCount: "",
-      duration: { value: "1", units: "hour" },
+      duration: activityDuration({ units: "hour", value: "1" }),
       effects: true,
     });
     hunt.overrides = {
@@ -72,7 +72,7 @@ export default class YellowHarbingersPath extends DDBEnricherData {
         activationType: "reaction",
         charges: "1",
         condition: "A creature you can see within 60 feet uses its reaction to make an opportunity attack: a spectral arrow distracts it, and the attack roll has Disadvantage (no effect on a creature with blindsight). Concentrating on hunter's mark, you can move your mark to it as part of this reaction",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
       }),
       itemFeature("Slip Away", {
@@ -87,8 +87,8 @@ export default class YellowHarbingersPath extends DDBEnricherData {
         activationType: "action",
         charges: "4",
         condition: "Choose a point you can see: a volley of spectral arrows falls from the sky",
-        template: { type: "cylinder", size: "30", height: "60", count: "1" },
-        range: { value: "120", units: "ft" },
+        template: activityTemplate({ count: "1", type: "cylinder", size: "30", height: "60" }),
+        range: feetRange("120"),
         data: { duration: instantDuration() },
       }),
       YellowHarbingersPath.markCast(YellowHarbingersPath.MARK, 1),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class BloodBolt extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class BloodBolt extends DDBEnricherData {
         target: targetPatch({
           type: "self",
           count: "1",
-          template: {},
+          template: templatePatch(),
           prompt: false,
         }),
         build: {

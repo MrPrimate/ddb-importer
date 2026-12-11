@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunementCheck } from "./_ItemActivities";
-import { activityRoll, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Book of Dzyan (Cthulhu by Torchlight): attuned by a DC 20 Intelligence (Arcana) check. DDB's effect
@@ -31,7 +31,7 @@ export default class BookOfDzyan extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

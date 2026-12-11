@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Fenthras, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -26,7 +27,7 @@ export default class Fenthras extends WeaponProperties {
       itemProperty(Fenthras.ORACLE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "When you make an attack with Fenthras: you sense the area around the arrow for 10 minutes",
         selfTarget: true,
-        uses: { max: "1", period: "sr" },
+        uses: limitedUses({ max: "1", period: "sr" }),
         noeffect: true,
       }),
     ];
@@ -38,7 +39,7 @@ export default class Fenthras extends WeaponProperties {
         onSave: "full",
         condition: "When you hit with an attack using Fenthras, declare it a bramble shot",
         range: weaponRange(this),
-        uses: { max: this.stage >= 2 ? "2" : "1", period: "sr" },
+        uses: limitedUses({ max: this.stage >= 2 ? "2" : "1", period: "sr" }),
       }));
     }
     return activities;

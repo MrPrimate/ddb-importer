@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Astral Sea Piercer: a bonus action and a charge open a rift on a surface (a second one within
@@ -28,7 +29,7 @@ export default class AstralSeaPiercer extends WeaponProperties {
       itemProperty("Rift Shunt", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: "17" },
         condition: "A portal opens to a rift attached to a creature: it is shunted to the other rift on a failure. Large and larger creatures succeed",
-        range: { value: "300", units: "ft" },
+        range: feetRange("300"),
         noeffect: true,
       }),
     ];

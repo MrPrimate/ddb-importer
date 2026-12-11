@@ -1,5 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Jinxed Rum (The Crooked Moon Part One): for an hour each D20 Test rolls a d4 (a d6 with
@@ -15,8 +16,8 @@ export default class JinxedRum extends CrookedMoonPotion {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const condition = "While the rum lasts, when you make a D20 Test: on a 2 or higher add the number to the roll; on a 1 roll an extra d20 and use the lowest roll";
     return [
-      itemFeature("Strange Luck", { condition, roll: { formula: "1d4", name: "Strange Luck" } }),
-      itemFeature("Strange Luck (Heightened Potency)", { condition, roll: { formula: "1d6", name: "Strange Luck" } }),
+      itemFeature("Strange Luck", { condition, roll: activityRoll({ formula: "1d4", name: "Strange Luck" }) }),
+      itemFeature("Strange Luck (Heightened Potency)", { condition, roll: activityRoll({ formula: "1d6", name: "Strange Luck" }) }),
     ];
   }
 

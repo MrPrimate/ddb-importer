@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ApocalypticRevelation extends DDBEnricherData {
 
@@ -27,7 +27,7 @@ export default class ApocalypticRevelation extends DDBEnricherData {
           activationOverride: specialActivation("While the aura is active"),
           targetOverride: targetPatch({
             type: "enemy",
-            template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
             override: true,
           }),
         },

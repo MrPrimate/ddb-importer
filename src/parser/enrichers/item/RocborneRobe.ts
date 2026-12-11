@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, activityTarget, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, activityTemplate, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rocborne Robe (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -19,7 +19,7 @@ export default class RocborneRobe extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Medium or smaller creatures",
-          template: { type: "line", size: "10", width: "15" },
+          template: activityTemplate({ type: "line", size: "10", width: "15" }),
         }),
         range: activityRange({ units: "self", value: "" }),
         duration: instantDuration(),

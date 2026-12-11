@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { spellOfTheMark } from "./_SpellsOfTheMark";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Channeling Wand (Exploring Eberron): DDB's 7 charges (1d6 + 1 back at dawn) stand. Cast a Spell of
@@ -27,7 +28,7 @@ export default class ChannelingWand extends DDBEnricherData {
       ChannelingWand.enhancement("Range", "1", "double the spell's range; a spell with a range of Touch has a range of 30 feet"),
       itemFeature("Last Charge", {
         condition: "You expend the wand's last charge: on a 1, the wand crumbles into ashes and is destroyed",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ashbraid (Northlands Worldbook), each "Ashbraid <axe>" record and the "Ashbraid" root (typed as
@@ -25,7 +25,7 @@ export default class Ashbraid extends WeaponProperties {
     return [
       itemProperty(Ashbraid.SEAR, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You hit a creature with the axe: it has Vulnerability to Fire damage until the start of your next turn (a creature with Resistance to Fire loses it instead; no effect on Immunity)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         requireMagic: true,
         data: {
           duration: instantDuration(),

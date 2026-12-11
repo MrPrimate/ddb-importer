@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrolace (The Griffon's Saddlebag: Book One): up to 3 charges, gaining 1 when you reduce a Small or
@@ -41,7 +41,7 @@ export default class Necrolace extends IgnoreDamageReduction {
       itemHeal("Life from Death", DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }), {
         activationType: "special",
         condition: "After Death into Life: another creature you can see regains twice the Necrotic damage you took, entered as the situational bonus",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         data: { duration: instantDuration() },
       }),
       itemFeature("Absorb Life Energy", {

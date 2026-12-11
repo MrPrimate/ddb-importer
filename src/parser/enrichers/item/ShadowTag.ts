@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Tag (The Griffon's Saddlebag: Book Two), a coin: an action tosses it into the shadow of a
@@ -24,22 +24,22 @@ export default class ShadowTag extends DDBEnricherData {
       itemFeature("Tag Shadow", {
         activationType: "action",
         condition: "Whisper the command word and toss the coin into the shadow of a creature you can see: the coin dissolves and a dark copy appears in your hand. It lasts 24 hours or until destroyed; if it lasts the full duration, there is a 50 percent chance the coin returns (restore the use), otherwise delete the item",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         charges: "1",
         targetCreature: true,
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
       }),
       itemFeature("Shadow Step", {
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
         activationType: "action",
         condition: `${destroy}: teleport to an unoccupied space within 5 feet of the tagged creature`,
-        range: { value: "1000", units: "ft" },
+        range: feetRange("1000"),
       }),
       itemProperty("Shadow Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["cha"], dc: "15" },
         activationType: "action",
         condition: `${destroy}: on a failed save (it can choose to fail), the tagged creature teleports to an unoccupied space on solid ground you can see within 15 feet of you`,
-        range: { value: "1000", units: "ft" },
+        range: feetRange("1000"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

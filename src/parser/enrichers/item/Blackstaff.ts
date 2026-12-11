@@ -10,7 +10,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { actionActivation, bonusActivation, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange, bonusActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * The Blackstaff (Waterdeep: Dragon Heist) has the properties of a staff of power: its 20 charges
@@ -111,7 +111,7 @@ export default class Blackstaff extends StaffOfPower {
     setItemCastDetails(data, {
       "Dispel Magic": {
         activation: bonusActivation("Touch with the staff; an unwilling creature must be hit with a melee attack first"),
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       },
     });
   }

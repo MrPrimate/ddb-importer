@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Essence of Umami (Obojima: Tales from the Tall Grass): poured on food, it makes the food the
@@ -19,7 +19,7 @@ export default class EssenceOfUmami extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "Any food",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

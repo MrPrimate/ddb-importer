@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Frostglow Weapon (Book of Ebon Tides), the dagger and rapier: once per dawn, a bonus action command
@@ -32,8 +32,8 @@ export default class FrostglowWeapon extends DDBEnricherData {
         save: { ability: ["con"], dc: "15" },
         activationType: "bonus",
         condition: "Speak the command word: each creature within 30 feet is paralyzed on a failure, or has its speed reduced to 0 on a success, until the start of your next turn",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
         charges: "1",
         requireMagic: true,
         data: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wind Riders (The Griffon's Saddlebag: Book Two): boots letting you move normally in difficult
@@ -27,13 +27,13 @@ export default class WindRiders extends DDBEnricherData {
         activation: actionActivation(WindRiders.CONDITION),
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
         // the boots turn their wearer, not a touched creature
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
       },
     });

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Wyrmreaver Gauntlets (Bigby Presents: Glory of the Giants): your Unarmed Strikes deal an extra
@@ -26,14 +26,14 @@ export default class WyrmreaverGauntlets extends DDBEnricherData {
       itemFeature(WyrmreaverGauntlets.CHOOSE, {
         activationType: "longRest",
         condition: "Whenever you finish a long rest: apply one resistance",
-        duration: { value: "", units: "spec", special: "Until you finish another long rest" },
+        duration: specialDuration("Until you finish another long rest"),
         effects: true,
       }),
       itemFeature(WyrmreaverGauntlets.INVOKE, {
         activationType: "bonus",
         condition: "Spectral fists: Unarmed Strikes you make on your turn have a reach of 30 feet; they end early if you are incapacitated",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

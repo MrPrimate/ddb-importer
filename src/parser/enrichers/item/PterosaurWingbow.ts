@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Pterosaur Wingbow (Dr Dhrolin's Dictionary of Dinosaurs), every bow record and DDB's root: DDB's
@@ -17,7 +18,7 @@ export default class PterosaurWingbow extends WeaponProperties {
       itemFeature(PterosaurWingbow.UNFURL, {
         activationType: "bonus",
         condition: "While you are not Incapacitated",
-        duration: { value: "", units: "spec", special: "Until you furl the wing" },
+        duration: specialDuration("Until you furl the wing"),
         effects: true,
       }),
     ];

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Knight's Standard of Virtue (The Griffon's Saddlebag: Book One): a +1 glaive (DDB's). You and allies
@@ -18,7 +18,7 @@ export default class KnightsStandardOfVirtue extends WeaponProperties {
       offMidiHitPath(itemFeature("Shield an Ally", {
         activationType: "reaction",
         condition: "An ally you can see within 10 feet of you takes damage: reduce it by 5, and take that much Force damage yourself (Virtue's Burden)",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         targetCreature: true,
       })),
       offMidiHitPath(itemProperty("Virtue's Burden", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

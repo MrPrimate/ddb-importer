@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activitySave, activityTarget, bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityTarget, activityTemplate, bonusActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB made the cast the venom Line. Cast gives the caster Immunity to Poison damage and the Poisoned
@@ -36,7 +36,7 @@ export default class InvestitureOfVenom extends DDBEnricherData {
         activation: actionActivation("Magic action while the spell lasts"),
         target: activityTarget({
           type: "creature",
-          template: { count: "1", type: "line", size: "15", width: "5" },
+          template: activityTemplate({ count: "1", type: "line", size: "15", width: "5" }),
         }),
         build: {
           generateSave: true,
@@ -51,7 +51,7 @@ export default class InvestitureOfVenom extends DDBEnricherData {
         name: "Weaken",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: bonusActivation("A creature you can see within 30 feet"),
-        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", template: {}, override: true }),
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", template: templatePatch(), override: true }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),

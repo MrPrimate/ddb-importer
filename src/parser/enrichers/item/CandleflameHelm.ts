@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Candleflame Helm (The Griffon's Saddlebag: Book Two): a bonus action creates a tiny flame above
@@ -35,7 +35,7 @@ export default class CandleflameHelm extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

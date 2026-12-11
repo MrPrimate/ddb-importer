@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class TheEndIsNigh extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class TheEndIsNigh extends DDBEnricherData {
         }),
         range: rangePatch({ units: "self" }),
         target: targetPatch({
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
         damage: {
           onSave: "half",

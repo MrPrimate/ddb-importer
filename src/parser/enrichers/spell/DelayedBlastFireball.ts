@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch, usesPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
       data: {
         img: "systems/dnd5e/icons/svg/damage/force.svg",
         target: targetPatch({
-          template: { contiguous: false, type: "sphere", size: "1", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "sphere", size: "1", units: "ft" }),
           override: true,
         }),
       },

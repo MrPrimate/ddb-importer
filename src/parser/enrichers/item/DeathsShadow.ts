@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
-import { activityDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Death's Shadow (The Griffon's Saddlebag: Book Two): necrotic immunity (DDB's). When reduced to 0
@@ -37,7 +37,7 @@ export default class DeathsShadow extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "Your shadow form",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

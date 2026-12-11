@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" applies the cold immunity and fire resistance and places a 10-foot "radius" emanation
@@ -36,7 +36,7 @@ export default class InvestitureOfIce extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         behaviors: [
@@ -56,7 +56,7 @@ export default class InvestitureOfIce extends DDBEnricherData {
         }),
         target: targetPatch({
           type: "creature",
-          template: { type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ type: "cone", size: "15", units: "ft" }),
           override: true,
         }),
         build: {

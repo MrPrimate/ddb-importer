@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Hellfire Pitchfork: a heavy +1 trident with an extra 1d8 radiant on a hit (DDB's modifier, on
@@ -28,8 +29,8 @@ export default class HellfirePitchfork extends WeaponProperties {
         save: { ability: ["dex"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["fire"] })],
         condition: "When you recall the trident immediately after making a ranged attack roll with it: creatures in its space",
-        template: { type: "cube", size: "5" },
-        range: { value: "45", units: "ft" },
+        template: activityTemplate({ type: "cube", size: "5" }),
+        range: feetRange("45"),
         noeffect: true,
       }),
     ];

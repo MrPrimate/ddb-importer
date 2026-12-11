@@ -32,7 +32,7 @@ export default class RingOfBirdseyeMaple extends DDBEnricherData {
     const eyesoar = itemFeature("Eyesoar", {
       activationType: "action",
       condition: "While attuned and the eye is within 300 feet: look through the eye; while looking, use your action to move it up to 30 feet along the plant or surface",
-      range: { value: "300", units: "ft" },
+      range: feetRange("300"),
     });
     foundry.utils.setProperty(eyesoar, "overrides.data.visibility.requireAttunement", true);
     return [eyesoar];

@@ -50,7 +50,7 @@ export default class RingOfTheSkyHunter extends DDBEnricherData {
         activationType: "action",
         condition: "Spend 1 to 3 charges: spectral talons grapple a Large or smaller creature you can see and lift it 20 feet per charge. A willing target needs no save. The grapple lasts 1 round per charge; the target repeats the save at the end of each of its turns, falling if it breaks free",
         save: { ability: ["str"], dc: "15", calculation: "" },
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         charges: "1",
         scalingMax: "3",
         // the applied Grappled takes the scaled activity's duration: a round per charge spent

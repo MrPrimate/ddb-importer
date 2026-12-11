@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Vain Virtuoso's Violin (The Griffon's Saddlebag: Book Two), a bard's instrument. When you give
@@ -26,12 +26,12 @@ export default class VainVirtuososViolin extends DDBEnricherData {
     return [
       itemFeature(VainVirtuososViolin.CURSE, {
         condition: "When you attune to the violin, its curse extends to you",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
       itemFeature("Virtuoso's Inspiration", {
         condition: "When you give another creature a Bardic Inspiration die using the violin: you gain one yourself, a d4",
-        roll: { formula: "1d4", name: "Bardic Inspiration (d4)" },
+        roll: activityRoll({ formula: "1d4", name: "Bardic Inspiration (d4)" }),
       }),
       itemProperty(VainVirtuososViolin.LOST_FAITH, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         selfTarget: true,

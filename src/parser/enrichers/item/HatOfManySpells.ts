@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCheck, itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Hat of Many Spells (2024 Dungeon Master's Guide). Unknown Spell: an Intelligence (Arcana) check at
@@ -50,11 +51,11 @@ export default class HatOfManySpells extends DDBEnricherData {
       itemFeature("Random Effect", {
         condition: "After a failed Unknown Spell Check, giving back the use it spent; on 01-50 roll a Random Spell",
         charges: "-1",
-        roll: { formula: "1d100", name: "Random Effect" },
+        roll: activityRoll({ formula: "1d100", name: "Random Effect" }),
       }),
       itemFeature("Random Spell", {
         condition: "1 Enlarge/Reduce (enlarge), 2 Enlarge/Reduce (reduce), 3 Faerie Fire, 4 Fireball, 5 Gust of Wind, 6 Invisibility (on yourself), 7 Lightning Bolt, 8 Phantasmal Force, 9 Polymorph, 10 Stinking Cloud",
-        roll: { formula: "1d10", name: "Random Spell" },
+        roll: activityRoll({ formula: "1d10", name: "Random Spell" }),
       }),
       ...HatOfManySpells.RANDOM_SPELLS.map((spell) => itemCast(spell)),
     ];

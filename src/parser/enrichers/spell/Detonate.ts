@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Detonate extends DDBEnricherData {
 
@@ -33,7 +33,7 @@ export default class Detonate extends DDBEnricherData {
             range: rangePatch({ units: "spec", value: null, override: true }),
             target: targetPatch({
               type: "creature",
-              template: { type: "radius", size: "60", units: "ft" },
+              template: templatePatch({ type: "radius", size: "60", units: "ft" }),
               override: true,
             }),
           },

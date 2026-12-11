@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Slimeforged Blade (Humblewood Tales): DDB's +2. A 20 on the attack roll paralyzes the target until
@@ -14,7 +14,7 @@ export default class SlimeforgedBlade extends DDBEnricherData {
     return [
       itemProperty(SlimeforgedBlade.PARALYZE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You roll a 20 on an attack roll against a creature with the weapon",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: specialDuration("Until the end of the target's next turn") },
       }),
     ];

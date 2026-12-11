@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Silken Spite, an Arm of the Betrayers (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -41,7 +41,7 @@ export default class SilkenSpite extends WeaponProperties {
       itemFeature(SilkenSpite.COAT, {
         activationType: "action",
         condition: "The poison lasts for 1 minute or until an attack with the rapier hits a creature",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemProperty(SilkenSpite.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: `${this.dc}` },
@@ -59,7 +59,7 @@ export default class SilkenSpite extends WeaponProperties {
           activationType: "bonus",
           condition: "While holding the rapier in dim light or darkness: to an unoccupied space you can see that is also in dim light or darkness",
           period: "dawn",
-          range: { value: "60", units: "ft" },
+          range: feetRange("60"),
         })]
         : []),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration, limitedUses, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, limitedUses, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Enchantment Breaker (The Griffon's Saddlebag: Book One): when a spell restores your Hit Points, a
@@ -46,7 +46,7 @@ export default class EnchantmentBreaker extends DDBEnricherData {
           count: "",
           choice: false,
           special: "You and allies the spell targeted",
-          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
       }),

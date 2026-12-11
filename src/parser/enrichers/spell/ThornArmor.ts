@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cast grants the 3d6 Temporary Hit Points (DDB scaled them by "2d6 + 2" per slot level; the spell
@@ -35,7 +35,7 @@ export default class ThornArmor extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The attacker",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

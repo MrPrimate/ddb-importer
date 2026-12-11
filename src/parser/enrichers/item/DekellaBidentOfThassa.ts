@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dekella, Bident of Thassa (Mythic Odysseys of Theros): a +3 trident with an extra 2d10 cold on a
@@ -28,8 +28,8 @@ export default class DekellaBidentOfThassa extends DDBEnricherData {
         activationType: "action",
         period: "dusk",
         condition: "Change the sea within 1 mile of you: strong winds, heavy rain and violent waves, or calm a storm",
-        range: { value: "1", units: "mi" },
-        duration: { value: "1", units: "hour" },
+        range: activityRange({ units: "mi", value: "1" }),
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
     ];
   }

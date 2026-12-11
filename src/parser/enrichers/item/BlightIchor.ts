@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Blight Ichor (Explorer's Guide to Wildemount): a living creature (not a construct or undead) that
@@ -34,9 +34,9 @@ export default class BlightIchor extends DDBEnricherData {
         activationType: "action",
         condition: "An undead creature subjected to a dose",
         charges: "1",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         targetCreature: true,
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

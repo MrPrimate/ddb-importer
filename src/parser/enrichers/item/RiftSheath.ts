@@ -2,7 +2,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 type TRiftForm = "quarterstaff" | "shortsword";
 
@@ -38,7 +38,7 @@ export default class RiftSheath extends WeaponProperties {
         activationType: "bonus",
         condition: "While holding the quarterstaff, speak its command word: for the duration, other creatures within 15 feet of you spend 2 feet of movement for every 1 foot they move",
         period: "dawn",
-        duration: { value: "1", units: "minute", concentration: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       }));
     }
     if (forms.includes("shortsword")) {
@@ -46,7 +46,7 @@ export default class RiftSheath extends WeaponProperties {
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
         activationType: "reaction",
         condition: "When you hit with a ranged attack using one of the swords: teleport to an unoccupied space you can see within 5 feet of the target (place it there, not just within 35 feet of you). You have Advantage on your next attack roll against it before the end of your next turn. Not again until 1 hour has passed: restore this use by hand",
-        range: { value: "35", units: "ft" },
+        range: feetRange("35"),
       });
       // a one-hour recharge, a period dnd5e lacks: one use restored by hand
       foundry.utils.mergeObject(step.overrides as object, {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Tarrasque Plate (The Griffon's Saddlebag: Book Two), +1 plate (DDB's armor bonus). While you wear
@@ -14,7 +15,7 @@ export default class TarrasquePlate extends DDBEnricherData {
       itemFeature("Reflect Spell", {
         activationType: "special",
         condition: "You're targeted by a magic missile spell, a line spell or a spell that requires a ranged attack roll: on a 6 you are unaffected and the spell is reflected back at the caster as though it originated from you",
-        roll: { formula: "1d6", name: "Reflect Spell" },
+        roll: activityRoll({ formula: "1d6", name: "Reflect Spell" }),
       }),
     ];
   }

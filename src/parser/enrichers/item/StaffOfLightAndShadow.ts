@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of Light and Shadow (World of Warcraft), the Anathema and Benediction records: DDB gives
@@ -22,7 +23,7 @@ export default class StaffOfLightAndShadow extends DDBEnricherData {
     return [
       itemFeature("Shadow Mana", {
         condition: "While holding the staff, when you cast a level 1-5 Necromancy spell that would expend a spell slot: if the number on the die exceeds the spell's level, the slot isn't expended",
-        roll: { formula: "1d6", name: "Shadow Mana" },
+        roll: activityRoll({ formula: "1d6", name: "Shadow Mana" }),
       }),
     ];
   }

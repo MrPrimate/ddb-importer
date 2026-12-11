@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Amber Birdcage (The Crooked Moon Part One). DDB parses one save with a Bonus Action and a 60-foot
@@ -31,7 +31,7 @@ export default class AmberBirdcage extends DDBEnricherData {
         activationType: "action",
         save: { ability: ["cha"], dc: "15" },
         condition: "One Bloodied Fiend you can see: on a failure it becomes an inert amber songbird trapped in the cage. Amber Curse's penalty increases by 1",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
         data: instant,
       }),

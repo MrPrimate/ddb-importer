@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bloody Fiddle: the Sanguine Curse deals 1 Slashing damage the first time you play the fiddle
@@ -44,7 +44,7 @@ export default class BloodyFiddle extends DDBEnricherData {
         activationType: "action",
         condition: "Up to six creatures of your choice within 30 feet of you; you can expend and roll a Bardic Inspiration die to add it to the total",
         targetCount: "6",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

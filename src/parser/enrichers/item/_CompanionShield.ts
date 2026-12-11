@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * The Book of Ebon Tides companion shields (crows, otters): the command word summons animals that
@@ -21,7 +22,7 @@ export default abstract class CompanionShield extends DDBEnricherData {
         activationType: "action",
         condition: this.summonCondition,
         period: "sr",
-        duration: { value: "12", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "12" }),
       }),
     ];
   }

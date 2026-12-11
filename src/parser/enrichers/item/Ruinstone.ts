@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Ruinstone, a villain's artifact: once per day, a bonus action undoes one deed (retaking an
@@ -19,7 +20,7 @@ export default class Ruinstone extends DDBEnricherData {
         activationType: "bonus",
         period: "day",
         condition: "Rewind one action you took and take it again, or reroll a failed saving throw",
-        roll: { formula: "1d20", name: "Side effect: 1-4 a player character disintegrates, 5-20 one of your allies" },
+        roll: activityRoll({ formula: "1d20", name: "Side effect: 1-4 a player character disintegrates, 5-20 one of your allies" }),
       }),
     ];
   }

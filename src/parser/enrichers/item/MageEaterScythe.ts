@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mage Eater Scythe (The Griffon's Saddlebag: Book Two): DDB's +2 glaive. Advantage on saves against
@@ -19,7 +19,7 @@ export default class MageEaterScythe extends WeaponProperties {
     const activity = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination, types: ["necrotic"], scalingMode: "whole", scalingNumber: 1 })],
       condition,
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       noeffect: true,
       data: { duration: instantDuration() },
     });
@@ -36,7 +36,7 @@ export default class MageEaterScythe extends WeaponProperties {
     const barrier = itemFeature(MageEaterScythe.BARRIER, {
       activationType: "action",
       condition: "While holding the scythe: you can't be affected or detected by spells of 5th level or lower unless you choose to be, and friendly creatures within 10 feet of you have Advantage on saving throws against spells and other magical effects. It ends early if you drop or stow the scythe",
-      duration: { value: "1", units: "minute", concentration: true },
+      duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       effects: true,
     });
     foundry.utils.mergeObject(barrier.overrides as object, {

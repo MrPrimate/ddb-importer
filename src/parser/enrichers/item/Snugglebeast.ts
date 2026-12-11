@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
+import { touchRange } from "../data/ActivityShapes";
 
 const KINDS: Record<string, number> = { Owlbear: 1, Unicorn: 2, Dragon: 3, Tarrasque: 4 };
 
@@ -30,7 +31,7 @@ export default class Snugglebeast extends DDBEnricherData {
       condition: "At the end of a Short Rest spent snuggling the toy, a creature that regains Hit Points by spending Hit Dice regains these too. Once per Long Rest for each creature, and only one Snugglebeast at a time",
       selfTarget: false,
       template: "creature",
-      range: { value: null, units: "touch" },
+      range: touchRange(),
     });
   }
 

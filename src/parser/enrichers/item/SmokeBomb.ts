@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, activityTarget, feetRange, specialDuration } from "../data/ActivityShapes";
+import { activityRoll, activityTarget, activityTemplate, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Smoke Bomb (Grim Hollow): thrown as a Utilize action to a space up to 30 feet away, it fills a
@@ -19,7 +19,7 @@ export default class SmokeBomb extends DDBEnricherData {
         range: feetRange("30"),
         target: activityTarget({
           type: "",
-          template: { count: "1", type: "sphere", size: "10" },
+          template: activityTemplate({ count: "1", type: "sphere", size: "10" }),
           prompt: true,
         }),
         duration: specialDuration("1d4 + 2 rounds, half as long in a windy area"),

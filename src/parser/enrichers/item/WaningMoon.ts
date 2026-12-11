@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Waning Moon (Flee, Mortals!): a +1 longbow dealing an extra 2d6 force to a creature that can't
@@ -27,7 +27,7 @@ export default class WaningMoon extends DDBEnricherData {
       itemFeature(WaningMoon.VANISH, {
         condition: "When you hit a target with an attack made with the bow: you also take the Hide action",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

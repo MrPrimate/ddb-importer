@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ONGOING, castPlacer, ongoingClone, ongoingTrigger } from "./_SpellRegions";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB gives the wall no template, so "Place Wall" places the straight wall and "Place Ring" (a copy
@@ -71,7 +71,7 @@ export default class BladeBarrier extends DDBEnricherData {
           name: "Place Ring",
           data: {
             target: targetPatch({
-              template: { count: "1", contiguous: false, type: "ring", size: "30", width: "5", height: "20", units: "ft" },
+              template: templatePatch({ count: "1", contiguous: false, type: "ring", size: "30", width: "5", height: "20", units: "ft" }),
               override: true,
             }),
           },

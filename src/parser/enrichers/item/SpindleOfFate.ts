@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration, activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * Spindle of Fate (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Battle Foreknowledge
@@ -21,28 +22,28 @@ export default class SpindleOfFate extends DDBEnricherData {
       itemFeature("Battle Foreknowledge", {
         condition: "When you roll initiative: add or subtract your proficiency bonus",
         charges: "1",
-        roll: { formula: "@prof", name: "Proficiency Bonus" },
+        roll: activityRoll({ formula: "@prof", name: "Proficiency Bonus" }),
       }),
       itemFeature(SpindleOfFate.DOOM, {
         activationType: "action",
         condition: "A creature within 30 feet: you sense its direction and movement on the same plane; ends if you doom another",
         charges: "2",
         targetCreature: true,
-        range: { value: "30", units: "ft" },
-        duration: { value: "1", units: "hour" },
+        range: feetRange("30"),
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
       itemFeature("Doom Damage", {
         condition: "Once per turn when you deal damage to the doomed creature: add it to the damage",
         targetCreature: true,
-        roll: { formula: "1d6", name: "Doom" },
+        roll: activityRoll({ formula: "1d6", name: "Doom" }),
       }),
       itemFeature("Twist of Fate", {
         activationType: "reaction",
         condition: "When a creature within 60 feet makes a saving throw or an attack roll: a failed save succeeds or a miss hits, or the reverse",
         charges: "3",
         targetCreature: true,
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
     ];
   }

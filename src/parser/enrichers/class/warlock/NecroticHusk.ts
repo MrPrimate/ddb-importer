@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, savePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, savePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class NecroticHusk extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -59,7 +59,7 @@ export default class NecroticHusk extends DDBEnricherData {
             target: targetPatch({
               type: "enemy",
               choice: true,
-              template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+              template: templatePatch({ count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
             }),
           },
         },

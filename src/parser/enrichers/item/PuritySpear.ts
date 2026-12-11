@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemHeal, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
+import { touchRange } from "../data/ActivityShapes";
 
 /**
  * Purity Spear (The Griffon's Saddlebag: Book One): a +2 spear with 10 charges, 1d6 + 4 back at dawn
@@ -35,7 +36,7 @@ export default class PuritySpear extends WeaponProperties {
         condition: "Touch a creature with the spear: it regains the Hit Points, and the Poisoned condition ends on it",
         selfTarget: false,
         targetCount: "1",
-        range: { value: null, units: "touch" },
+        range: touchRange(),
         charges: "1",
       })),
     ];

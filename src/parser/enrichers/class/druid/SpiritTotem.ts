@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SpiritTotem extends DDBEnricherData {
 
@@ -23,7 +23,7 @@ export default class SpiritTotem extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             count: "",
-            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({
@@ -53,7 +53,7 @@ export default class SpiritTotem extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             count: "",
-            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
@@ -79,7 +79,7 @@ export default class SpiritTotem extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             count: "",
-            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Secret Path (Obojima: Tales from the Tall Grass): applied to a pair of boots, it makes their wearer
@@ -23,7 +23,7 @@ export default class SecretPath extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A pair of boots",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "hour", value: "24" }),

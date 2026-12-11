@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Wisdom save is Charmed, Friendly and singing until the spell ends. As a
@@ -37,7 +37,7 @@ export default class InfectiousSkal extends DDBEnricherData {
           count: "1 + min(1, @scaling.increase)",
           choice: false,
           special: "",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

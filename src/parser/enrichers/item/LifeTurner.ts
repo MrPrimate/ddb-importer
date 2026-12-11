@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Life Turner (The Griffon's Saddlebag: Book Two): when a creature you can see within 120 feet dies,
@@ -34,7 +34,7 @@ export default class LifeTurner extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const life = itemProperty("Turn the Life", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "At the end of your extra turn: the dead creature returns to life with hit points equal to your current total (up to its maximum) and can stand up if prone; you die",
-      range: { value: "120", units: "ft" },
+      range: feetRange("120"),
       noeffect: true,
       data: { duration: instantDuration() },
     });
@@ -49,7 +49,7 @@ export default class LifeTurner extends DDBEnricherData {
       },
       itemFeature("Protective Magic", {
         condition: "You die from using the hourglass: for 3 hours your body is under the gentle repose spell, and a spell whose sole effect is restoring you to life needs no material components",
-        duration: { value: "3", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "3" }),
       }),
     ];
   }

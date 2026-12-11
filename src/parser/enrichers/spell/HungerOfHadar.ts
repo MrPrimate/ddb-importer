@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class HungerOfHadar extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class HungerOfHadar extends DDBEnricherData {
         },
         target: targetPatch({
           type: "creature",
-          template: { type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ type: "sphere", size: "20", units: "ft" }),
           override: true,
         }),
         behaviors: [

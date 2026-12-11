@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Phase Axe (The Griffon's Saddlebag: Book One): a +1 battleaxe with the Thrown property, range 20/60
@@ -19,13 +19,13 @@ export default class PhaseAxe extends WeaponProperties {
         condition: "The first time on your turn you hit a target with a ranged attack roll using the axe: another creature within 10 feet of that target",
         save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })],
-        range: { value: null, units: "spec", special: "A creature within 10 feet of the target hit" },
+        range: specialRange("A creature within 10 feet of the target hit"),
         data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemFeature("Recall the Axe", {
         activationType: "bonus",
         condition: "You can see the axe within 60 feet: it returns to your outstretched hand, phasing through any obstacle no more than 5 feet thick and not made of lead. Restore the quantity a throw spent by hand",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       })),
     ];
   }

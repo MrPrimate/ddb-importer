@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { actionActivation, activitySave, feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of the Alicorn: sacred flame costs no charges and is cast at 5th level with the wand's save
@@ -94,16 +94,16 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
         activationType: "bonus",
         charges: "1",
         condition: "While holding the wand",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
       itemFeature(`${WandOfTheAlicorn.WINGS} (Another Creature)`, {
         activationType: "bonus",
         charges: "1",
         condition: "While holding the wand: the creature can immediately use its reaction to fly up to its speed without provoking opportunity attacks",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
       }),
       itemActivity(WandOfTheAlicorn.FLAME, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         noConsumeTargets: true,
@@ -123,7 +123,7 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

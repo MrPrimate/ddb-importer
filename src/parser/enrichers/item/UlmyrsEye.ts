@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, durationPatch, feetRange, instantDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ulmyr's Eye (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Guidance at will; 12
@@ -46,7 +46,7 @@ export default class UlmyrsEye extends DDBEnricherData {
         condition: "Adept tier, while holding the orb: a creature you can see within 60 feet makes a D20 Test; it rerolls with Advantage or Disadvantage (your choice) and uses the new result",
         period: "lr",
         periodUses: "@prof",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
       }),
       itemActivity("Cast a Prepared Spell", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -93,13 +93,13 @@ export default class UlmyrsEye extends DDBEnricherData {
       },
       "Phantasmal Killer": {
         activation: specialActivation("Master tier curse: when you roll Initiative (or in moments of extreme distress, at the GM's discretion), the orb casts it on you"),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
       },
     });

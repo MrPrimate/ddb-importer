@@ -7,7 +7,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, activityRoll, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Magnificent Pocket Vanity (The Griffon's Saddlebag: Book Two): makeup for 3 uses that never come
@@ -31,7 +31,7 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
       ...(shippedItemSpellNames(this).includes(MagnificentPocketVanity.SPELL) ? [] : [itemCast(MagnificentPocketVanity.SPELL, { charges: 1 })]),
       itemFeature("Random Appearance", {
         condition: "Roll on the vanity's table when you apply the makeup",
-        roll: { formula: "1d6", name: "Random Appearance" },
+        roll: activityRoll({ formula: "1d6", name: "Random Appearance" }),
       }),
       itemCheck("See Through the Disguise", {
         ability: "int",
@@ -51,13 +51,13 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [MagnificentPocketVanity.SPELL]: {
         activation: actionActivation(MagnificentPocketVanity.CONDITION),
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         target: targetPatch({
           type: "creature",
           count: "1",
           choice: false,
           special: "You or a willing creature within reach",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           prompt: false,
         }),
       },

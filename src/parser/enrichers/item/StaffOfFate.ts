@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Fate (Candlekeep Mysteries): a +3 quarterstaff (DDB's modifier) with 6 charges that never
@@ -26,7 +26,7 @@ export default class StaffOfFate extends DDBEnricherData {
         condition: "Yourself or one other creature you can see; the die is lost if unused by the start of your next turn",
         charges: "1",
         targetCreature: true,
-        duration: { value: "1", units: "round", special: "Until used or the start of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until used or the start of your next turn" }),
         effects: true,
       }),
       itemActivity("Last Charge", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

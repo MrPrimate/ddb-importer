@@ -59,8 +59,8 @@ export default class EphixisBowOfNylea extends DDBEnricherData {
         activationType: "action",
         period: "dusk",
         condition: "Fire at an unoccupied space on the ground: a Nyxborn lynx (tiger stat block) appears there, obeys your verbal commands and acts immediately after you",
-        range: { value: "320", units: "ft" },
-        duration: { value: "1", units: "hour" },
+        range: feetRange("320"),
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
     ];
     if (!shipped.includes(EphixisBowOfNylea.WALL)) {

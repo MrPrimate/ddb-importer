@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll, durationPatch, instantDuration, specialActivation } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, feetRange, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Daff's Wonderful Draught (Frontiers of Eberron: Quickstone): Drink (a Bonus Action, on you or a
@@ -39,7 +39,7 @@ export default class DaffsWonderfulDraught extends DDBEnricherData {
     return [
       itemHeal("1-3: Regain Hit Points", DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, bonus: "4", types: ["healing"] }), {
         condition: "The drinker rolled 1-3",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         charges: "1",
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

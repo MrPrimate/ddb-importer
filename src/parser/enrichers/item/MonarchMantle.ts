@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Monarch Mantle (The Griffon's Saddlebag: Book Two): a bonus action gives a 30-foot fly speed until
@@ -27,7 +28,7 @@ export default class MonarchMantle extends DDBEnricherData {
       itemFeature(MonarchMantle.WINGS, {
         activationType: "bonus",
         condition: "The cloak flaps behind you like butterfly wings",
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
         effects: true,
       }),
       itemFeature(MonarchMantle.FLOURISH, {
@@ -35,8 +36,8 @@ export default class MonarchMantle extends DDBEnricherData {
         activationType: "reaction",
         condition: "A creature you can see hits you with an attack: take half the attack's damage and teleport up to 15 feet to an unoccupied space you can see, reappearing in a flourish of butterflies",
         charges: "1",
-        range: { value: "15", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until the end of the current turn" },
+        range: feetRange("15"),
+        duration: specialDuration("Until the end of the current turn"),
         effects: true,
       }),
     ];

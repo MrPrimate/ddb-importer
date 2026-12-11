@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shrieking Greaves (The Book of Many Things): 3 charges, regaining 1d3 at dawn (the parse regained
@@ -38,8 +38,8 @@ export default class ShriekingGreaves extends DDBEnricherData {
         save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "thunder" })],
         onSave: "half",
-        template: { type: "radius", size: "10", units: "ft", count: "", contiguous: false, width: "", height: "" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

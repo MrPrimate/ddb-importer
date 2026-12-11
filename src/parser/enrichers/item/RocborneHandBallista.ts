@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import {
   itemProperty, noExtraAttackDamage, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment,
 } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Rocborne Hand Ballista (The Griffon's Saddlebag: Book One): a +1 heavy crossbow using twice the
@@ -27,7 +27,7 @@ export default class RocborneHandBallista extends WeaponProperties {
       offMidiHitPath(itemProperty(RocborneHandBallista.PIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You hit a Huge or smaller creature with a ranged attack roll using the crossbow. Apply the effect only on a failure",
         save: { ability: ["con"], dc: "16" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         charges: "1",
         data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),

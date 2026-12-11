@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll, bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, bonusActivation, instantDuration, permanentDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Sagittarian Vestments (The Griffon's Saddlebag: Book Two), any medium or heavy armor, whose
@@ -39,12 +39,12 @@ export default class SagittarianVestments extends DDBEnricherData {
       itemHeal(SagittarianVestments.NATURAL_20, DDBEnricherData.basicDamagePart({ bonus: "1", types: ["healing"] }), {
         activationType: "special",
         condition: "The Stabilize roll is a 20",
-        range: { value: null, units: "touch" },
+        range: touchRange(),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemFeature(SagittarianVestments.CURSE, {
         condition: "When you attune to the armor: the curse lasts until you are targeted by remove curse (delete the effect then)",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

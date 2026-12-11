@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of Climbing Ivy (Humblewood Tales): beside DDB's quarterstaff attack, its three command words.
@@ -16,8 +17,8 @@ export default class StaffOfClimbingIvy extends DDBEnricherData {
       itemFeature("Growth", {
         activationType: "bonus",
         condition: `${holding} first command word: up to 120 feet of creeping vines grow toward a solid surface or unattended object you can see, at 30 feet per round`,
-        range: { value: "120", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until the vines retract" },
+        range: feetRange("120"),
+        duration: specialDuration("Until the vines retract"),
       }),
       itemFeature("Grasp", {
         activationType: "special",

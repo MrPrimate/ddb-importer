@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Far Gear (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to Charisma
@@ -24,9 +24,9 @@ export default class FarGear extends DDBEnricherData {
       itemFeature("Aberrant Ally", {
         activationType: "minute",
         period: "dawn",
-        range: { value: "90", units: "ft" },
+        range: feetRange("90"),
         condition: "As conjure celestial without concentration: an aberration of challenge rating 4 or lower of the DM's choice",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
     ];
   }
@@ -48,7 +48,7 @@ export default class FarGear extends DDBEnricherData {
           count: "",
           choice: true,
           special: "Any number of creatures within range",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

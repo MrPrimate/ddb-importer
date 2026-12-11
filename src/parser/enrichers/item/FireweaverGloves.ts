@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, bonusActivation, durationPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, bonusActivation, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Fireweaver Gloves (The Griffon's Saddlebag: Book One): produce flame at will from the gloves (DDB's
@@ -35,7 +35,7 @@ export default class FireweaverGloves extends DDBEnricherData {
       itemFeature("Fire Ward", {
         activationType: "reaction",
         condition: "You take Fire damage while wearing the gloves and have a free hand: reduce the damage by the roll",
-        roll: { formula: "1d8 + 2", name: "Damage Reduced" },
+        roll: activityRoll({ formula: "1d8 + 2", name: "Damage Reduced" }),
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityDuration, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Ghost Sight Bow (Monsters of Drakkenheim): +2 (DDB's). Attuned, the bow makes its own spectral
@@ -33,7 +33,7 @@ export default class GhostSightBow extends DDBEnricherData {
     const sight = itemFeature(GhostSightBow.SIGHT, {
       activationType: "bonus",
       condition: "Only if you haven't moved during your turn; until the end of your turn",
-      duration: { value: "", units: "turn", special: "Until the end of your turn" },
+      duration: activityDuration({ units: "turn", special: "Until the end of your turn" }),
       effects: true,
     });
     // midi runs an item's other activity on every attack hit, which would put the wielder's

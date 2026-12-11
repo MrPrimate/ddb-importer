@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SoulbinderItem from "./_SoulbinderItem";
 import { itemActivity, itemFeature, optinSkillAdvantage } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Scarlet Shadows, a Soulbinder's item (Flee, Mortals!): darkvision 60 feet (DDB's) and
@@ -36,7 +36,7 @@ export default class RingOfScarletShadows extends SoulbinderItem {
       targetOverride: targetPatch({
         type: "creature",
         count: "1",
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });

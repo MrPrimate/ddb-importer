@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, instantDuration, specialRange, targetPatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange, targetPatch, templatePatch, usesPatch } from "../data/ActivityShapes";
 
 /**
  * Smokepowder (Waterdeep: Dragon Heist): set on fire, dropped or handled roughly, it explodes, fire
@@ -27,7 +27,7 @@ export default class Smokepowder extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each creature or object within 20 feet",
-          template: { count: "1", contiguous: false, type: "radius", size: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "20", units: "ft" }),
           override: true,
         }),
       },

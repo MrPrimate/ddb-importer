@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { limitedUses, touchRange } from "../data/ActivityShapes";
 
 /**
  * Sword of the Crimson Abbot: +1 Rare, +2 Very Rare, +3 Legendary. Blood Drain (Rare+, so every
@@ -45,8 +46,8 @@ export default class SwordOfTheCrimsonAbbot extends WeaponProperties {
         save: { ability: ["cha"], dc: "19" },
         activationType: "action",
         condition: "Touch the sword to a Humanoid dead for 1 minute or less; on a failure it becomes a Vampire Spawn that dies again at dawn",
-        range: { value: null, units: "touch" },
-        uses: { max: "1", period: "dusk" },
+        range: touchRange(),
+        uses: limitedUses({ max: "1", period: "dusk" }),
         noeffect: true,
       }),
     ];

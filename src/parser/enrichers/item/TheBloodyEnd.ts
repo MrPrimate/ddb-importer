@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemProperty, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Bloody End: from the awakened stage, reducing a creature to 0 hit points frightens each
@@ -38,9 +39,9 @@ export default class TheBloodyEnd extends WeaponProperties {
       itemProperty(TheBloodyEnd.DREAD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: exalted ? "17" : "15" },
         condition: "You reduce a creature to 0 hit points with an attack using The Bloody End: each creature of your choice within 15 feet",
-        template: { type: "radius", size: "15" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }),
       itemProperty("Bloody Retort", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: exalted ? 2 : 1, denomination: 6, types: ["psychic"] })],

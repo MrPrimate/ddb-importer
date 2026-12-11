@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, reactionActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, reactionActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const ABLAZE = "While the shield is ablaze";
 
@@ -38,7 +38,7 @@ export default class InfernalAegis extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       } as Partial<I5eActivity>,

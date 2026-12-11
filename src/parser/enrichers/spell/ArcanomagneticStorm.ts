@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingTrigger } from "./_SpellRegions";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. The storm is up to ten joined 10-foot cubes with two
@@ -29,7 +29,7 @@ export default class ArcanomagneticStorm extends DDBEnricherData {
     ], {
       target: targetPatch({
         type: "creature",
-        template: { count: "10", contiguous: true, type: "cube", size: "10", units: "ft" },
+        template: templatePatch({ count: "10", contiguous: true, type: "cube", size: "10", units: "ft" }),
         override: true,
       }),
     });

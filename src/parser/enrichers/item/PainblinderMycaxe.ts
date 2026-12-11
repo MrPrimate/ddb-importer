@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { activityDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Painblinder Mycaxe (Heliana's Guide to Monster Hunting: Part 2), every weapon record. Painblind
@@ -30,18 +31,18 @@ export default class PainblinderMycaxe extends WeaponProperties {
         activationType: "bonus",
         condition: "While holding the axe. The effects last until the start of your next turn; Inhale Again at the start of that turn keeps them going, for up to 1 minute",
         period: this.rare ? "sr" : "lr",
-        duration: { value: "1", units: "round", special: "Until the start of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }),
         effects: true,
       }),
       itemFeature(PainblinderMycaxe.SUSTAIN, {
         activationType: "bonus",
         condition: "Only at the start of a turn right after one you used Painblind Spores or Inhale Again, up to 1 minute from the first inhalation: the effects last until the start of your next turn",
-        duration: { value: "1", units: "round", special: "Until the start of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }),
         effects: true,
       }),
       itemFeature(PainblinderMycaxe.CRASH, {
         condition: "When Painblind Spores ends: you are poisoned for ten minutes for each round you were under the spores' influence",
-        duration: { value: "", units: "spec", special: "Ten minutes per round of Painblind Spores" },
+        duration: specialDuration("Ten minutes per round of Painblind Spores"),
         effects: true,
       }),
     ];

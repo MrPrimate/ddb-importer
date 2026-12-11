@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath, weaponStrike } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dragon-Kindled Edge (The Griffon's Saddlebag: Book One): a +3 longsword (DDB's bonus); you know
@@ -33,13 +33,13 @@ export default class DragonKindledEdge extends WeaponProperties {
         activationType: "reaction",
         charges: "1",
         condition: "You are affected by a Hostile dragon's breath weapon: hold the blade before you. You and any creature in a 30-foot Cone behind you are unaffected by it. A damaging breath leaves the sword in an elemental haze for 1 minute",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       })),
       offMidiHitPath(itemProperty("Haze Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: DragonKindledEdge.BREATH_TYPES })],
         condition: "The first target you hit with an attack roll while the sword has the haze: the breath weapon's damage type, ignoring Resistance and Immunity",
-        range: { value: null, units: "spec", special: "The target you hit" },
+        range: specialRange("The target you hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       })),

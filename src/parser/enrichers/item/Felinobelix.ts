@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { permanentDuration, specialRange } from "../data/ActivityShapes";
+import { feetRange, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Felinobelix (Heliana's Guide to Monster Hunting: Part 2): 3 charges (Legendary 6), all back at
@@ -78,7 +78,7 @@ export default class Felinobelix extends DDBEnricherData {
         activationType: "reaction",
         condition: "A creature you can see rolls a die: it rolls a second die of the same size, and you choose which to use. A 1 on the new die summons the devil",
         charges: "1",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
       }));
     }

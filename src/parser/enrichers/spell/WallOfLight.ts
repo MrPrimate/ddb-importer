@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfLight extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class WallOfLight extends DDBEnricherData {
           }),
         ],
         target: targetPatch({
-          template: { type: "wall", size: "60", width: "5", height: "10", units: "ft" },
+          template: templatePatch({ type: "wall", size: "60", width: "5", height: "10", units: "ft" }),
           override: true,
         }),
       },
@@ -35,7 +35,7 @@ export default class WallOfLight extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "Ends turn in Light" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {
@@ -50,7 +50,7 @@ export default class WallOfLight extends DDBEnricherData {
         activation: actionActivation("Hit or miss, the wall's length drops by 10 feet; at 0 feet the spell ends"),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

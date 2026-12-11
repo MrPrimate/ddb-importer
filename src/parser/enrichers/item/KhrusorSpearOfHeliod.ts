@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Khrusor, Spear of Heliod (Mythic Odysseys of Theros): +3 and an extra 2d8 radiant on a hit
@@ -33,7 +33,7 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
     const blessing = itemProperty("Blessing of the Sun", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "Each dawn, if you are a worshiper of Heliod with a piety of 3 or higher",
       selfTarget: true,
-      uses: { max: "1", period: "dawn" },
+      uses: limitedUses({ max: "1", period: "dawn" }),
       noeffect: true,
       data: { duration: instantDuration() },
     });
@@ -87,7 +87,7 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The tip of the spear only",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           prompt: false,
         }) as Omit<I5eActivityTarget, "override">,
       },

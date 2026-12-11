@@ -9,6 +9,7 @@ import {
   weaponRange,
   weaponStrike,
 } from "./_ItemActivities";
+import { activityTemplate } from "../data/ActivityShapes";
 
 /**
  * Storm Thrower Harpoon (The Griffon's Saddlebag: Book One): a +3 trident whose ranged attacks deal an
@@ -39,7 +40,7 @@ export default class StormThrowerHarpoon extends WeaponProperties {
         save: { ability: ["dex"], dc: "16" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 10, types: ["lightning"] })],
-        template: { type: "radius", size: "5" },
+        template: activityTemplate({ type: "radius", size: "5" }),
         range: weaponRange(this),
         noeffect: true,
       })),

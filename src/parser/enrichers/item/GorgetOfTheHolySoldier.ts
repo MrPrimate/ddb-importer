@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemCast, itemCastId, itemFeature, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityRange, activityTarget, bonusActivation, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityRange, activityTarget, bonusActivation, durationPatch, feetRange, instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
 
 interface IGorgetProperty {
   /** the character class (10th level) that unlocks the property */
@@ -201,7 +201,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
           itemFeature(GorgetOfTheHolySoldier.CELESTIAL_WINGS, {
             activationType: "bonus",
             condition: "Summon a pair of white-feathered wings: a flying speed of 60 feet. Dismiss them as a bonus action",
-            duration: { value: "", units: "spec", special: "Until you're incapacitated, you die, or you dismiss them" },
+            duration: specialDuration("Until you're incapacitated, you die, or you dismiss them"),
             effects: true,
           }),
         ],
@@ -239,7 +239,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
           this.spendsPool(itemFeature("Caress of Life", {
             activationType: "action",
             condition: "Expend 10 hit points from your Lay on Hands pool to end blindness, deafness, or paralysis on the creature",
-            range: { value: "", units: "touch" },
+            range: activityRange({ units: "touch", value: "" }),
             targetCreature: true,
             charges: "10",
           }), "feat:lay-on-hands", "10"),
@@ -294,7 +294,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
             save: { ability: ["con"], calculation: "cha" },
             activationType: "special",
             condition: "When the guiding bolt cast with sorcery points hits a target: blinded until the start of your next turn",
-            range: { value: "120", units: "ft" },
+            range: feetRange("120"),
             data: instant,
           }),
           this.spendsPool(itemFeature("Radiant Spell", {
@@ -313,8 +313,8 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
             save: { ability: ["cha"], calculation: "cha" },
             activationType: "special",
             condition: "When you hear a creature tell a lie: on a failure it is compelled to answer the next question you ask it truthfully",
-            range: { value: null, units: "spec" },
-            uses: { max: "@abilities.cha.mod", period: "lr" },
+            range: specialRange(""),
+            uses: limitedUses({ max: "@abilities.cha.mod", period: "lr" }),
             noeffect: true,
             data: instant,
           }),
@@ -347,7 +347,7 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
     const heal = itemProperty("Litany of Heaven", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       activationType: "special",
       condition: "Whenever you give a creature a Bardic Inspiration die",
-      range: { value: "60", units: "ft" },
+      range: feetRange("60"),
       noeffect: true,
       data: { duration: instantDuration() },
     });

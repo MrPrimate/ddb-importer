@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * After the line's save the caster teleports to an unoccupied space within it, so the teleport
@@ -27,7 +27,7 @@ export default class RideTheRifts extends DDBEnricherData {
         target: targetPatch({
           type: "self",
           count: "1",
-          template: {},
+          template: templatePatch(),
           prompt: false,
         }),
         build: {

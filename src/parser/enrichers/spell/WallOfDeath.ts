@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ongoingTrigger } from "./_SpellRegions";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const BEHAVIORS = (): I5eActivityBehavior[] => [
   ...DDBEnricherData.BehaviorHelper.activityPerEvent({
@@ -27,7 +27,7 @@ export default class WallOfDeath extends DDBEnricherData {
       data: {
         behaviors: BEHAVIORS(),
         target: targetPatch({
-          template: { type: "wall", size: "60", width: "1", height: "20", units: "ft" },
+          template: templatePatch({ type: "wall", size: "60", width: "1", height: "20", units: "ft" }),
           override: true,
         }),
       },

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Will of the Talon: Frightful Presence (bonus action, creatures of your choice within 30 feet,
@@ -37,9 +38,9 @@ export default class WillOfTheTalon extends WeaponProperties {
         save: { ability: ["wis"], dc: this.dc },
         activationType: "bonus",
         condition: "Each creature of your choice within 30 feet that is aware of you",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }),
       ...WillOfTheTalon.BREATHS.map((breath) => itemProperty(`Breath Weapon: ${breath.type.charAt(0).toUpperCase()}${breath.type.slice(1)}`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: [breath.ability], dc: this.dc },
@@ -48,8 +49,8 @@ export default class WillOfTheTalon extends WeaponProperties {
         activationType: "action",
         condition: "Exhale destructive energy; this damage type can't be chosen again until the next dawn",
         template: breath.area,
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
       })),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
-import { actionActivation, activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -69,7 +69,7 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

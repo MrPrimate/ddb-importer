@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SummonWildfireSpirit extends DDBEnricherData {
 
@@ -50,7 +50,7 @@ export default class SummonWildfireSpirit extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
           }),
           damageParts: [
             DDBEnricherData.basicDamagePart({

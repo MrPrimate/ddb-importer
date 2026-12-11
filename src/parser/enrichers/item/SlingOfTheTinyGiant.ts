@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, weaponStrike } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sling of the Tiny Giant (The Griffon's Saddlebag: Book One): a +1 sling whose ranged hits deal an extra
@@ -27,7 +27,7 @@ export default class SlingOfTheTinyGiant extends WeaponProperties {
       offMidiHitPath(itemProperty(SlingOfTheTinyGiant.BOWL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the sling. A Large or larger target has Disadvantage on the save. On a failure it is pushed up to 10 feet away from you; apply Prone only on a failure",
         save: { ability: ["str"], dc: "15" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: instantDuration() },
       })),
     ];

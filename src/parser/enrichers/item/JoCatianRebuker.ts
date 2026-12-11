@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { DICTIONARY } from "../../../config/_module";
 import utils from "../../../lib/Utils";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * Jo'Catian Rebuker (The Griffon's Saddlebag: Book Two): a shield with 3 charges, 1d3 back at dawn
@@ -24,9 +25,9 @@ export default class JoCatianRebuker extends DDBEnricherData {
       activationType: "reaction",
       condition: "You take damage from a creature you can see within 30 feet while holding the shield: reduce the damage by the roll, then you can apply the effect for an ability of your choice to that creature. A creature can't be affected again for 1 minute",
       charges: "1",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
       targetCreature: true,
-      roll: { formula: "1d6", name: "Damage Reduction" },
+      roll: activityRoll({ formula: "1d6", name: "Damage Reduction" }),
       effects: true,
     });
     // one ability applies: midi would apply every linked effect without the choice

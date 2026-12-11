@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, noExtraAttackDamage, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Snuff (The Griffon's Saddlebag: Book One): a +1 sickle (DDB's bonus) that, once attuned, deals an extra
@@ -44,7 +45,7 @@ export default class Snuff extends WeaponProperties {
       offMidiHitPath(itemFeature(Snuff.SNUFF, {
         activationType: "action",
         charges: "1",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         condition: "Speak the command word while holding the weapon: nonmagical flames within 60 feet go out, and each area of Bright or Dim Light there created by a spell is dispelled as if targeted by dispel magic (+4 spellcasting ability modifier)",
       })),
     ];

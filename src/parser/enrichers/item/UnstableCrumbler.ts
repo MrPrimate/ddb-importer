@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Unstable Crumbler: a Cannon that transforms into a Maul. While held, fire damage the wielder
@@ -67,8 +68,8 @@ export default class UnstableCrumbler extends TrickWeapon {
         save: { ability: ["dex"], calculation: "str" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["fire"] })],
         condition: "Cannon: a ranged attack roll of 15 or higher on the d20 that hits; each creature within 10 feet of the target",
-        template: { type: "radius", size: "10" },
-        range: { value: "60", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: feetRange("60"),
         noeffect: true,
       }),
       itemProperty("Detonation", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -76,8 +77,8 @@ export default class UnstableCrumbler extends TrickWeapon {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["fire"] })],
         onSave: "half",
         condition: "Maul: an attack roll of 18 or higher on the d20; Fireball centred on the target. If you succeed on the save you take no damage",
-        template: { type: "radius", size: "20" },
-        range: { value: "5", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "20" }),
+        range: feetRange("5"),
         noeffect: true,
       }),
     ];

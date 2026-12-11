@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Reaper's Scream: invoking the death rune (a bonus action, once per dawn) stuns each creature of
@@ -22,9 +23,9 @@ export default class ReapersScream extends WeaponProperties {
         save: { ability: ["wis"], dc: "15" },
         activationType: "bonus",
         condition: "Each creature of your choice within 60 feet",
-        template: { type: "radius", size: "60" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "60" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
       }),
       {
         ...temp,

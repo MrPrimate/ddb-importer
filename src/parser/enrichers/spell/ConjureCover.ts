@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class ConjureCover extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class ConjureCover extends DDBEnricherData {
       name: "Place Segments",
       data: {
         target: targetPatch({
-          template: { count: "3", contiguous: true, type: "wall", size: "5", width: "1.5", height: "3", units: "ft" },
+          template: templatePatch({ count: "3", contiguous: true, type: "wall", size: "5", width: "1.5", height: "3", units: "ft" }),
           override: true,
         }),
       },

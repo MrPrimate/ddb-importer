@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Indorius's Crown (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Advantage on
@@ -40,14 +40,14 @@ export default class IndoriussCrown extends DDBEnricherData {
         targetCreature: true,
         targetCount: "",
         rangeSpecial: "Friendly creatures within 10 feet",
-        duration: { value: "", units: "spec", special: "While within 10 feet of you" },
+        duration: specialDuration("While within 10 feet of you"),
         effects: true,
       }),
       itemFeature(IndoriussCrown.STARE, {
         condition: "Adept tier curse: an ally within 10 feet of you misses with an attack roll or fails an ability check, even if it has Immunity to the Frightened condition",
         targetCreature: true,
         rangeSpecial: "The ally",
-        duration: { value: "", units: "spec", special: "Until the end of its next turn" },
+        duration: specialDuration("Until the end of its next turn"),
         effects: true,
       }),
       itemFeature("Imperial Certainty", {

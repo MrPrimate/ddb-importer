@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activityTarget, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, activityTemplate, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Noisemaker (Grim Hollow): thrown as a Utilize action into a space within 60 feet, its noise forces
@@ -24,7 +24,7 @@ export default class Noisemaker extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Intelligence 3 or less",
-          template: { count: "1", type: "sphere", size: "60" },
+          template: activityTemplate({ count: "1", type: "sphere", size: "60" }),
           prompt: true,
         }),
         duration: activityDuration({ units: "minute", value: "1" }),

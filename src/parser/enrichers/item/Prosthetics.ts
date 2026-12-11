@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
+import { limitedUses, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Prosthetics (Grim Hollow): while a creature with a Grievous Wound wears a Prosthetic that replaces
@@ -20,7 +20,7 @@ export default class Prosthetics extends DDBEnricherData {
         target: targetPatch({
           type: "self",
           count: "",
-          template: { contiguous: false, type: "", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "", units: "ft" }),
           override: true,
         }),
       },

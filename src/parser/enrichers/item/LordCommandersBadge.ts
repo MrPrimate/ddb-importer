@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { actionActivation, feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Lord Commander's Badge, a Seal of Drakkenheim (Dungeons of Drakkenheim): once per dawn (DDB's
@@ -32,7 +32,7 @@ export default class LordCommandersBadge extends SealOfDrakkenheim {
           type: "ally",
           count: "12",
           choice: true,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

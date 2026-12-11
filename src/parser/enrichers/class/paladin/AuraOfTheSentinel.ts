@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const AURA = { bestFormula: "@prof", overrideName: "Aura of the Sentinel" };
 
@@ -16,7 +16,7 @@ export default class AuraOfTheSentinel extends DDBEnricherData {
       activationType: "special",
       data: {
         target: targetPatch({
-          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of the Watchers")}.aura-of-the-sentinel`, units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of the Watchers")}.aura-of-the-sentinel`, units: "ft" }),
         }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({

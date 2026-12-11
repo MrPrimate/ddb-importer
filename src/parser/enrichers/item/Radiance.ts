@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { bonusActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, bonusActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Radiance (Candlekeep Mysteries), a wand shaped as a hand mirror: +1 to spell attack rolls (DDB's
@@ -68,13 +68,13 @@ export default class Radiance extends DDBEnricherData {
     setItemCastDetails(this.data, {
       [Radiance.SPELL]: {
         activation: bonusActivation("While attuned and holding the mirror; you are the only target"),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

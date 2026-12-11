@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the trap on a point (DDB dealt the damage at the cast). The first time a creature
@@ -26,7 +26,7 @@ export default class BlindAmbush extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A point on the ground",
-          template: { type: "square", size: "10", units: "ft" },
+          template: templatePatch({ type: "square", size: "10", units: "ft" }),
           override: true,
         }),
       },
@@ -51,7 +51,7 @@ export default class BlindAmbush extends DDBEnricherData {
           type: "creature",
           choice: false,
           special: "Each creature in the Square",
-          template: { type: "square", size: "10", units: "ft" },
+          template: templatePatch({ type: "square", size: "10", units: "ft" }),
           override: true,
         }),
         build: {

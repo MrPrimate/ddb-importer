@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { activityDuration, specialActivation } from "../data/ActivityShapes";
+import { activityDuration, specialActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Lamian Facestealer (The Griffon's Saddlebag: Book Two): a +1 dagger with 3 charges, 1d3 back at
@@ -38,7 +38,7 @@ export default class LamianFacestealer extends DDBEnricherData {
       itemProperty(LamianFacestealer.STOLEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: "15" },
         condition: "When you take on a creature's appearance with the dagger: on a failed save it has Disadvantage on Wisdom saves and all ability checks while it can see you sharing its appearance",
-        range: { value: null, units: "spec", special: "The creature whose appearance you take" },
+        range: specialRange("The creature whose appearance you take"),
         data: { duration: activityDuration({ units: "hour", value: "1", special: "While you share its appearance" }) },
       }),
       // the linked spell's own check takes the caster's spell DC: the item recreates it at DC 15

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Mother's Comb (Northlands Sagas): holding it lets a creature ask the Loom of Fables one question in
@@ -28,7 +28,7 @@ export default class MothersComb extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

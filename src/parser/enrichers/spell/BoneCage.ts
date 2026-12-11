@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, activityTarget, activityTemplate, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the eruption as the cast. The cast draws the bones (a self utility), and each Small or
@@ -76,7 +76,7 @@ export default class BoneCage extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Each other creature within range",
-          template: { type: "radius", size: BoneCage.RADIUS },
+          template: activityTemplate({ type: "radius", size: BoneCage.RADIUS }),
         }),
         build: {
           noeffect: true,

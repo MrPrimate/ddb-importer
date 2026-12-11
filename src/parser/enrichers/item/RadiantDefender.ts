@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Radiant Defender (The Griffon's Saddlebag: Book One): a +1 maul. Taking the Dodge action while
@@ -24,7 +25,7 @@ export default class RadiantDefender extends WeaponProperties {
     return [
       offMidiHitPath(itemFeature(RadiantDefender.DODGE, {
         condition: "You take the Dodge action while wielding the guarded maul",
-        duration: { value: "1", units: "round" },
+        duration: activityDuration({ units: "round", value: "1" }),
         effects: true,
       })),
       strike,

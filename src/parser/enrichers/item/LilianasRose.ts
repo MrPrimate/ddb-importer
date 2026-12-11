@@ -7,7 +7,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { actionActivation, bonusActivation, instantDuration, limitedUses, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange, bonusActivation, instantDuration, limitedUses, specialDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Liliana's Rose (Tales from the Shadows), carried:
@@ -78,7 +78,7 @@ export default class LilianasRose extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       })),
@@ -124,7 +124,7 @@ export default class LilianasRose extends DDBEnricherData {
 
   override async cleanup(): Promise<void> {
     setItemCastUses(this.data, { unlimited: [LilianasRose.SPELL] });
-    setItemCastDetails(this.data, { [LilianasRose.SPELL]: { range: { value: "", units: "touch" } } });
+    setItemCastDetails(this.data, { [LilianasRose.SPELL]: { range: activityRange({ units: "touch", value: "" }) } });
   }
 
   override get override(): IDDBOverrideData {

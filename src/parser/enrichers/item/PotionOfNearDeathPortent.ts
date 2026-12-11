@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityRoll, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Potion of Near-Death Portent (Northlands Worldbook): the next time within 1 hour you would drop to
@@ -43,7 +43,7 @@ export default class PotionOfNearDeathPortent extends DDBEnricherData {
     const portent = itemFeature(PotionOfNearDeathPortent.PORTENT, {
       activationType: "reaction",
       condition: "You would be reduced to 0 Hit Points: on 10 or higher you take no damage, otherwise you drop to 1 Hit Point instead. Then end the potion",
-      roll: { formula: "1d20", name: "Portent" },
+      roll: activityRoll({ formula: "1d20", name: "Portent" }),
     });
     // once per potion: each drink adds a fresh copy of the rider, unspent
     portent.overrides = {

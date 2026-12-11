@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Ionbreaker, the Tempest's Reach: Discharge arcs 1d8 lightning into the target and every creature
@@ -16,8 +17,8 @@ export default class Ionbreaker extends WeaponProperties {
       itemProperty("Discharge", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["lightning"] })],
         condition: "Immediately after you hit with a ranged attack on your turn: the target and other creatures within 5 feet of it, once per creature until the start of your next turn",
-        template: { type: "radius", size: "5" },
-        range: { value: "150", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "5" }),
+        range: feetRange("150"),
         noeffect: true,
       }),
       itemProperty("Chained Conduits: Conduits", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -25,7 +26,7 @@ export default class Ionbreaker extends WeaponProperties {
         activationType: "bonus",
         condition: "Every conduit (a creature you hit in the last minute) within 60 feet",
         targetCount: "",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
       }),
       itemProperty("Chained Conduits: Lines", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -34,7 +35,7 @@ export default class Ionbreaker extends WeaponProperties {
         onSave: "half",
         condition: "Part of the same bonus action: other creatures in a 5 foot line between conduits within 30 feet of each other",
         targetCount: "",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
       }),
     ];

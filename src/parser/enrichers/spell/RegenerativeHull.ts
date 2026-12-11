@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * At the start of each of the caster's turns the touched vehicle (with at least 1 Hit Point) regains
@@ -23,7 +23,7 @@ export default class RegenerativeHull extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The touched vehicle",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

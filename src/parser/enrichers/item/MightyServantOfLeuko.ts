@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, activitySave, activityTarget, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, activityTemplate, instantDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mighty Servant of Leuk-o (Tasha's Cauldron of Everything), the artifact construct (the official
@@ -32,7 +32,7 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           count: "2",
-          template: { units: "" },
+          template: activityTemplate({ units: "" }),
         }),
         save: activitySave({ ability: ["wis"], dc: "20" }),
         duration: activityDuration({ units: "hour", value: "24" }),
@@ -46,8 +46,8 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
         save: { ability: ["dex"], dc: "25" },
         activationType: "special",
         condition: "At the end of the third round of both attuned crew entering the code: objects and structures take triple damage, and creatures inside the servant are slain",
-        template: { type: "sphere", size: "100" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "sphere", size: "100" }),
+        range: selfRange(),
         onSave: "half",
         damageParts: ["force", "lightning", "thunder"]
           .map((type) => DDBEnricherData.basicDamagePart({ number: 25, denomination: 6, types: [type] })),

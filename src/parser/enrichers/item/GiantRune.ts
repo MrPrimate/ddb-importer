@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, bonusActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRange, bonusActivation, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * The giant rune items whose properties include a spell (Orb of the Stein Rune, Pennant of the Vind
@@ -78,7 +78,7 @@ export default class GiantRune extends DDBEnricherData {
         itemFeature(GiantRune.HOLD_GROUND, {
           activationType: "special",
           condition: "When you use Indomitable Stand: Advantage against effects that would move you, until you move",
-          duration: { value: "1", units: "minute", special: "Or until you move any distance" },
+          duration: activityDuration({ units: "minute", value: "1", special: "Or until you move any distance" }),
           effects: true,
         }),
       ];
@@ -97,10 +97,10 @@ export default class GiantRune extends DDBEnricherData {
         itemFeature("Icy Mantle", {
           activationType: "action",
           period: "sr",
-          range: { value: "", units: "touch" },
+          range: activityRange({ units: "touch", value: "" }),
           targetCreature: true,
           condition: "Touch yourself or another creature with water on your finger",
-          duration: { value: "1", units: "minute" },
+          duration: activityDuration({ units: "minute", value: "1" }),
           effects: true,
         }),
       ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activityActivation, activitySave, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, limitedUses, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Mystic Brew (Warrior of Mystic Brews, World of Warcraft; the WoW Monk's Brewmaster): a magical
@@ -119,7 +119,7 @@ export default class MysticBrew extends DDBEnricherData {
           activationOverride: actionActivation(),
           targetOverride: targetPatch({
             type: "creature",
-            template: { contiguous: false, type: "cone", size: "30", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "cone", size: "30", units: "ft" }),
             override: true,
           }),
           saveOverride: activitySave({ ability: ["dex"], calculation: "wis" }),

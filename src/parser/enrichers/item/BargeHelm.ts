@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Barge Helm (The Griffon's Saddlebag: Book One): moving at least 20 feet straight toward a target
@@ -22,7 +22,7 @@ export default class BargeHelm extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The creature you shoved",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

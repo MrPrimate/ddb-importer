@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import JarlpactRing from "./_JarlpactRing";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ring of the Cragtop Jarl (Northlands Worldbook): weapon attacks that deal Bludgeoning damage score
@@ -16,7 +16,7 @@ export default class RingOfTheCragtopJarl extends JarlpactRing {
       itemProperty("Mountain Strike", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         charges: "1",
         condition: "You deal Bludgeoning damage to a creature with a melee or ranged attack: push it 10 feet",
-        range: { value: null, units: "spec", special: "The creature you damaged" },
+        range: specialRange("The creature you damaged"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

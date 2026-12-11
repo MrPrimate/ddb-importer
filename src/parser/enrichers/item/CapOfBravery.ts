@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cap of Bravery (Grim Hollow Campaign Guide): the wearer and allies in a 30 foot emanation have
@@ -41,7 +41,7 @@ export default class CapOfBravery extends DDBEnricherData {
       targetType: "ally",
       data: {
         target: targetPatch({
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
         }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({

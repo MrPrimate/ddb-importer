@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { selfRange, targetPatch } from "../../data/ActivityShapes";
+import { selfRange, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The paladin's Aura of Protection becomes difficult terrain for other creatures. The paladin
@@ -22,7 +22,7 @@ export default class AuraOfTheRiver extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "enemy",
-          template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" }),
           override: true,
         }),
         range: selfRange(),

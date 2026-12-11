@@ -9,7 +9,7 @@ import {
   setItemCastDetails,
   weaponStrike,
 } from "./_ItemActivities";
-import { actionActivation, activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Thunderous Flail (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dawn (DDB's). While it
@@ -50,14 +50,14 @@ export default class ThunderousFlail extends WeaponProperties {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
       offMidiHitPath(itemProperty("Thunderous Strike: Released Ball", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Release the Ball hits the first target you hit with the flail on your turn, while it has at least 1 charge",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["lightning"] })],
-        range: { value: null, units: "spec", special: "The target hit" },
+        range: specialRange("The target hit"),
         noeffect: true,
         requireMagic: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,

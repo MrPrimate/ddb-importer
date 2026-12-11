@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Magnetite Horn (Heliana's Guide to Monster Hunting: Part 1): a Reaction against a weapon attack made
@@ -30,7 +30,7 @@ export default class MagnetiteHorn extends DDBEnricherData {
       itemFeature("Magnetic Intercept (Socketed Worn Item)", {
         activationType: "reaction",
         condition: "A creature within 5 feet of you is targeted by a weapon attack made with a ferrous weapon or ammunition, while you wear the socketed item: on 11 or higher you become the target instead",
-        roll: { formula: "1d20", name: "Intercept" },
+        roll: activityRoll({ formula: "1d20", name: "Intercept" }),
       }),
     ];
   }

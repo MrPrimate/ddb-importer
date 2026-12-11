@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
@@ -35,7 +35,7 @@ export default class FelineChaos extends DDBEnricherData {
         range: rangePatch({ units: "ft", value: 120 }),
         target: targetPatch({
           type: "creature",
-          template: { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" }),
         }),
       },
     };

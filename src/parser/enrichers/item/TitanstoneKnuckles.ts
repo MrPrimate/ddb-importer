@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
-import { actionActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Titanstone Knuckles, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened,
@@ -30,7 +30,7 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
         count: "",
         choice: false,
         special: "",
-        template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         prompt: false,
       }) as Omit<I5eActivityTarget, "override">,
     }];
@@ -47,7 +47,7 @@ export default class TitanstoneKnuckles extends DDBEnricherData {
       ...(this.stage >= 2
         ? [itemFeature(TitanstoneKnuckles.RESIST, {
           condition: "While you are enlarged by the gauntlets' enlarge/reduce",
-          duration: { value: "10", units: "minute" },
+          duration: activityDuration({ units: "minute", value: "10" }),
           effects: true,
         })]
         : []),

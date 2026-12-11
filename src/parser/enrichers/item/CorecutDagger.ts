@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Corecut Dagger (Tal'Dorei Campaign Setting Reborn): a +1 dagger (DDB's). When you hit, you can
@@ -27,7 +27,7 @@ export default class CorecutDagger extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { actionActivation, activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, limitedUses, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Wand of Gilding (The Griffon's Saddlebag: Book Two): Enhance Beauty (an action, a living target
@@ -69,7 +69,7 @@ export default class WandOfGilding extends DDBEnricherData {
           type: "creatureOrObject",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

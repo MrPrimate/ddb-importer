@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, optinCheckAdvantage } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Felling Greataxe (The Griffon's Saddlebag: Book Two): once per dawn an action and the command word
@@ -21,8 +22,8 @@ export default class FellingGreataxe extends WeaponProperties {
         save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["bludgeoning"] })],
         onSave: "half",
-        template: { type: "line", size: "60", width: "5", count: "", contiguous: false },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "60", width: "5" }),
+        range: selfRange(),
         charges: "1",
       }),
     ];

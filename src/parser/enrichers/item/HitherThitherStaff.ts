@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hither-Thither Staff (Legendary Magic Items): a quarterstaff with 4 charges (1d4 at dawn, DDB's),
@@ -16,14 +16,14 @@ export default class HitherThitherStaff extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const range = { value: "1500", units: "ft" as const };
+    const range = feetRange("1500");
     return [
       itemFeature("Create Portals", {
         activationType: "action",
         condition: "Two linked portals (up to 6 feet high and 4 feet wide) on flat surfaces you can see; the effect ends if they move more than 1 mile apart",
         charges: "1",
         range,
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
       }),
       itemFeature("Relocate Portals", {
         activationType: "action",

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dragon's Wrath Weapon: its damage type is the breath weapon of the dragon whose hoard it
@@ -44,7 +45,7 @@ export default class DragonsWrathWeapon extends WeaponProperties {
       itemProperty("Wrathful Burst", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ bonus: "5", types: DragonsWrathWeapon.TYPES })],
         condition: "You roll a 20 on an attack roll with the weapon: each creature of your choice within 5 feet of the target",
-        template: { type: "radius", size: "5" },
+        template: activityTemplate({ type: "radius", size: "5" }),
         noeffect: true,
       }),
     ];
@@ -56,10 +57,10 @@ export default class DragonsWrathWeapon extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "The damage type of the dragon's breath weapon",
-        template: { type: "cone", size: ascendant ? "60" : "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: ascendant ? "60" : "30" }),
+        range: selfRange(),
         // once per dawn on the cone itself: the unsuffixed record carries no item uses
-        uses: { max: "1", period: "dawn" },
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
       }));
     }

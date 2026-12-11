@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the triggered save the cast). The first
@@ -49,7 +49,7 @@ export default class FreezingTrap extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The triggering creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

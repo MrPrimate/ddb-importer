@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
 import utils from "../../../lib/Utils";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Stormhook (Northlands Worldbook), each "Stormhook <weapon>" record and the "Stormhook" root (typed
@@ -28,7 +28,7 @@ export default class Stormhook extends WeaponProperties {
     return [
       itemProperty(Stormhook.HOOK, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You hit a creature with a ranged attack made with the weapon: it is pulled 10 feet closer to you, and a Fly Speed it has is 0 until the start of its next turn",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         requireMagic: true,
         data: {
           duration: instantDuration(),

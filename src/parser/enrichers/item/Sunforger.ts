@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sunforger: an action hurls it up to 120 feet to explode in a 20 foot sphere - a Dexterity save
@@ -16,9 +17,9 @@ export default class Sunforger extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Hurl the weapon to a point you can see; it vanishes in the explosion",
-        template: { type: "sphere", size: "20" },
-        range: { value: "120", units: "ft" },
-        uses: { max: "1", period: "sr" },
+        template: activityTemplate({ type: "sphere", size: "20" }),
+        range: feetRange("120"),
+        uses: limitedUses({ max: "1", period: "sr" }),
         noeffect: true,
       }),
       itemProperty("Recall", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

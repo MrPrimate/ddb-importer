@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration, touchRange } from "../data/ActivityShapes";
+import { activityRoll, feetRange, specialDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Collar of the Undead (Grim Hollow Campaign Guide): a Magic action puts the collar on a Humanoid
@@ -39,11 +39,11 @@ export default class CollarOfTheUndead extends DDBEnricherData {
         activationType: "bonus",
         condition: "On each of your turns, command the collared creature while it is within 60 feet of you; without orders it takes the Dodge action and moves only to avoid harm",
         targetCreature: true,
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
       itemFeature("Soul Slips Away", {
         condition: "Each dawn: the collared creature's Hit Point maximum decreases by the roll; it is destroyed when it reaches 0",
-        roll: { formula: "1d4", name: "Hit Point Maximum Lost" },
+        roll: activityRoll({ formula: "1d4", name: "Hit Point Maximum Lost" }),
       }),
     ];
   }

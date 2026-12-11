@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stormbrewer Bracers (The Griffon's Saddlebag: Book Two): when you roll initiative they start to
@@ -41,7 +41,7 @@ export default class StormbrewerBracers extends DDBEnricherData {
         activationType: "reaction",
         condition: "You take lightning damage while wearing the bracers: reduce it, and the bracers gain a charge",
         charges: "-1",
-        roll: { formula: "1d8 + 4", name: "Damage Reduction" },
+        roll: activityRoll({ formula: "1d8 + 4", name: "Damage Reduction" }),
       }),
     ];
   }

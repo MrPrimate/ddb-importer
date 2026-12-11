@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crook of Rao (Tasha's Cauldron of Everything): 6 charges regaining 1d6 at dawn cast five spells
@@ -39,7 +39,7 @@ export default class CrookOfRao extends DDBEnricherData {
     return [
       itemFeature("Extraplanar Reversal", {
         condition: "After Absolute Banishment, or when the last charge is spent",
-        roll: { formula: "1d100", name: "Extraplanar Reversal" },
+        roll: activityRoll({ formula: "1d100", name: "Extraplanar Reversal" }),
       }),
     ];
   }

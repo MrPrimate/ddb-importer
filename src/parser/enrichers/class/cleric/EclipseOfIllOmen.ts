@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class EclipseOfIllOmen extends DDBEnricherData {
 
@@ -13,7 +13,7 @@ export default class EclipseOfIllOmen extends DDBEnricherData {
       activationType: "bonus",
       data: {
         target: targetPatch({
-          template: { count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" }),
         }),
       },
     };

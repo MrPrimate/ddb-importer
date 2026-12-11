@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Arc Rifle, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules): 4 charges
@@ -23,8 +24,8 @@ export default class ArcRifle extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Each creature the lightning passes through",
-        template: { type: "line", size: "60", width: "5" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "60", width: "5" }),
+        range: selfRange(),
         charges: "1",
       }),
       lastChargeCheck(),

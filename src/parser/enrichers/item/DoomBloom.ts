@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Doom Bloom (The Griffon's Saddlebag: Book Two): an action inhales its pollen to duplicate scrying
@@ -30,7 +30,7 @@ export default class DoomBloom extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

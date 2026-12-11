@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Egg of Rebirth (Humblewood Tales): once per dawn (DDB's use) a Reaction gives you Advantage on a
@@ -43,8 +43,8 @@ export default class EggOfRebirth extends DDBEnricherData {
         save: { ability: ["con"], dc: "17", calculation: "" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 12, denomination: 6, types: ["radiant"] })],
         onSave: "half",
-        template: { type: "radius", size: "60", units: "ft" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "60" }),
+        range: selfRange(),
         data: { duration: instantDuration() },
       }),
       itemHeal(`${EggOfRebirth.REBIRTH}: Restored to Life`, DDBEnricherData.basicDamagePart({ customFormula: "@attributes.hp.max", types: ["healing"] }), {

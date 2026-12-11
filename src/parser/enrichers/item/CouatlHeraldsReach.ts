@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCheck, itemProperty, weaponStrike } from "./_ItemActivities";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Reach (The Griffon's Saddlebag: Book One), the root and each bow (the name hint): a +1
@@ -43,7 +43,7 @@ export default class CouatlHeraldsReach extends WeaponProperties {
       itemProperty(CouatlHeraldsReach.PIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "15" },
         condition: "Pinning Shot hits: on a failure the chosen limb is pinned to the target's body or an adjacent surface",
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         midiOtherActivityCompatible: false,
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),

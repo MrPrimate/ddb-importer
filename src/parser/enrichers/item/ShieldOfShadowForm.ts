@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Shield of Shadow Form (Where Evil Lives): +1 AC (DDB's). Once per dusk, an action turns you into a
@@ -35,7 +35,7 @@ export default class ShieldOfShadowForm extends DDBEnricherData {
         activationType: "action",
         condition: "Transform yourself and everything you wear and carry; it ends if you drop to 0 hit points or use an action to end it. You can't talk, manipulate objects, attack, cast spells or manifest powers, and can pass through cracks",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
     ];

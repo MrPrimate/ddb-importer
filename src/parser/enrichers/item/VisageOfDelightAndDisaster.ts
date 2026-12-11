@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, feetRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Visage of Delight and Disaster (The Griffon's Saddlebag: Book One): two d10 Bardic Inspiration dice,
@@ -33,7 +33,7 @@ export default class VisageOfDelightAndDisaster extends DDBEnricherData {
         type: "creature",
         count: "1",
         choice: false,
-        template: {},
+        template: templatePatch(),
         override: true,
       }),
     });
@@ -50,13 +50,13 @@ export default class VisageOfDelightAndDisaster extends DDBEnricherData {
       VisageOfDelightAndDisaster.confer(VisageOfDelightAndDisaster.DISASTER, "grim or haunting"),
       itemHeal("Delight: Temporary Hit Points", DDBEnricherData.basicDamagePart({ customFormula: "2 * (1d10)", types: ["temphp"] }), {
         condition: "The creature uses a Delight die: roll the die once and use the roll for both; it gains twice the number rolled",
-        range: { value: null, units: "spec", special: "The creature using the die" },
+        range: specialRange("The creature using the die"),
         data: inst,
       }),
       itemProperty("Disaster: Psychic Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "The creature hits a target with an attack roll using a weapon or an Unarmed Strike and expends the Disaster die: the target takes twice the number rolled",
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "2 * (1d10)", types: ["psychic"] })],
-        range: { value: null, units: "spec", special: "The target hit" },
+        range: specialRange("The target hit"),
         noeffect: true,
         data: inst,
       }),

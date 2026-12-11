@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Magus Class scythe. Sweeping Shear is a DC 13 Dexterity save for chosen creatures within 10
@@ -24,8 +25,8 @@ export default class ScytheOfGrimHarvest extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Creatures of your choice within 10 feet",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
       }),
       itemActivity("Harvest Soul", DDBEnricherData.ACTIVITY_TYPES.HEAL, {

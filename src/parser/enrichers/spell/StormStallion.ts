@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * DDB built the charge as a melee spell attack beside a save. Each creature in the stallion's
@@ -27,7 +27,7 @@ export default class StormStallion extends DDBEnricherData {
         },
         target: activityTarget({
           type: "creature",
-          template: { type: "line", size: "60", width: "5" },
+          template: activityTemplate({ type: "line", size: "60", width: "5" }),
         }),
       },
     };

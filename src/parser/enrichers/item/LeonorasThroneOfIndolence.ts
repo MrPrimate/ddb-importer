@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Leonora's Throne of Indolence (Valda's Spire of Secrets: Player Pack): a Magic action and the
@@ -32,7 +32,7 @@ export default class LeonorasThroneOfIndolence extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

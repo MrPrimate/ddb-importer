@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Fable's End (The Griffon's Saddlebag: Book One): a +1 mace (DDB's). Rolling a 20 on an attack roll
@@ -18,7 +19,7 @@ export default class FablesEnd extends WeaponProperties {
     return [offMidiHitPath(itemProperty(FablesEnd.BANISH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: "You roll a 20 (19 or 20 against a Fey) on the d20 for an attack roll with the mace against a Large or smaller creature. A Fey makes the save with Disadvantage",
       save: { ability: ["cha"], dc: "15" },
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
     }))];
   }
 

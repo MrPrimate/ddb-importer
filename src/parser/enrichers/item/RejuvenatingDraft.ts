@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { recordRarity, type TItemRarityTier } from "./_RarityTier";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Rejuvenating Draft (The Griffon's Saddlebag: Book Two): one record per rarity and DDB's root (every
@@ -38,7 +39,7 @@ export default class RejuvenatingDraft extends DDBEnricherData {
           ? "Regain all your spent Hit Dice, and your age is reduced by 1d4 years (to a minimum of 1 year old)"
           : `Regain ${RejuvenatingDraft.DICE[rarity]} spent Hit Dice`,
         charges: "1",
-        ...(legendary ? { roll: { formula: "1d4", name: "Years Younger" } } : {}),
+        ...(legendary ? { roll: activityRoll({ formula: "1d4", name: "Years Younger" }) } : {}),
       });
       foundry.utils.mergeObject(drink.overrides as object, {
         // a negative Hit Dice spend restores spent dice, largest first

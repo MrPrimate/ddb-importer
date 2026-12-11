@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, bonusActivation, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, bonusActivation, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Thunder and Lightning: the five properties as their own saves and damage rolls, each
@@ -39,7 +39,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
         count: "",
         choice: false,
         special: "",
-        template: { count: "", type: "line", size: "120", width: "5", units: "ft" },
+        template: templatePatch({ count: "", type: "line", size: "120", width: "5", units: "ft" }),
       }),
     };
   }
@@ -61,7 +61,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
         count: "",
         choice: false,
         special: "Not including you",
-        template: { count: "", type: "radius", size: "60", width: "", units: "ft" },
+        template: templatePatch({ count: "", type: "radius", size: "60", width: "", units: "ft" }),
       }),
     };
   }

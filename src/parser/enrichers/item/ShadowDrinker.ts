@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Drinker (The Griffon's Saddlebag: Book One): a +1 dagger. A melee hit against a Small or larger
@@ -22,7 +23,7 @@ export default class ShadowDrinker extends WeaponProperties {
       offMidiHitPath(itemFeature(ShadowDrinker.ABSORB, {
         activationType: "special",
         condition: "You hit a Small or larger enemy with a melee attack roll using the dagger. Only one shadow at a time, and not the same creature's again until the next dusk",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       })),
       weaponStrike("Shrouded Strike", {

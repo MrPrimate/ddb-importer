@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemUses } from "./_ItemActivities";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shield of Swans (Book of Ebon Tides): 3 charges regaining 1d3 at dawn. The command word and a charge
@@ -17,8 +18,8 @@ export default class ShieldOfSwans extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the command word: you know when the flight ends; remove the flight effect after the rolled rounds",
         charges: "1",
-        duration: { value: "", units: "spec", special: "1d4 rounds" },
-        roll: { formula: "1d4", name: "Rounds of Flight" },
+        duration: specialDuration("1d4 rounds"),
+        roll: activityRoll({ formula: "1d4", name: "Rounds of Flight" }),
         effects: true,
       }),
     ];

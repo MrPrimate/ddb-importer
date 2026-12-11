@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { activityDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shadowscale Shroud (The Griffon's Saddlebag: Book Two), +2 scale mail with necrotic resistance and
@@ -37,8 +37,8 @@ export default class ShadowscaleShroud extends DDBEnricherData {
     const strained = itemFeature(ShadowscaleShroud.STRAINED, {
       activationType: "action",
       condition: "Shadow Shift again before the next dusk, in dim light or darkness: expend 6 Hit Dice and take the rolled total as force damage, which ignores resistance and immunity (apply it by hand); or instead untick the Hit Dice and suffer one level of exhaustion",
-      duration: { value: "10", units: "minute" },
-      roll: { formula: "@consumed.hd", name: "Force Damage" },
+      duration: activityDuration({ units: "minute", value: "10" }),
+      roll: activityRoll({ formula: "@consumed.hd", name: "Force Damage" }),
       effects: true,
     });
     foundry.utils.mergeObject(strained.overrides as object, {
@@ -51,7 +51,7 @@ export default class ShadowscaleShroud extends DDBEnricherData {
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
         activationType: "bonus",
         condition: "While invisible from Shadow Shift: teleport to an unoccupied space you can see that is also in dim light or darkness",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
       }),
     ];
   }

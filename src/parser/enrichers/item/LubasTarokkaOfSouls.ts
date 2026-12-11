@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * Luba's Tarokka of Souls (Tasha's Cauldron of Everything), as the official copy: six divination
@@ -41,7 +41,7 @@ export default class LubasTarokkaOfSouls extends DDBEnricherData {
     return [
       itemFeature("Prisoners of Fate", {
         condition: "Whenever you use Twist of Fate: on a high card (1-14) that card's soul escapes",
-        roll: { formula: "1d100", name: "Souls of the Tarokka" },
+        roll: activityRoll({ formula: "1d100", name: "Souls of the Tarokka" }),
       }),
     ];
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cracked Driftglobe (Candlekeep Mysteries): the globe emanates the light spell at will when you
@@ -47,13 +47,13 @@ export default class CrackedDriftglobe extends DDBEnricherData {
     setItemCastUses(this.data, { unlimited: [CrackedDriftglobe.SPELL] });
     setItemCastDetails(this.data, {
       [CrackedDriftglobe.SPELL]: {
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         target: targetPatch({
           type: "object",
           count: "1",
           choice: false,
           special: "The driftglobe",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

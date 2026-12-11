@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dream Executioner: a +1 Scythe (and lantern) that transforms into a Maul. While Transformed, a
@@ -68,8 +69,8 @@ export default class DreamExecutioner extends TrickWeapon {
         ],
         onSave: "half",
         condition: "Transformed: when you hit a creature while the lantern holds a soul, destroying the soul. Creatures of your choice; Undead automatically fail",
-        template: { type: "radius", size: "15" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];

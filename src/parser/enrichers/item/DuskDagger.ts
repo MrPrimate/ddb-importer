@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dusk Dagger (The Griffon's Saddlebag: Book Two), every rarity and the root: a hit on a creature
@@ -17,7 +17,7 @@ export default class DuskDagger extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: ["psychic"] })],
       condition: "When you hit a creature that is completely in dim light or darkness with the dagger",
       // a thrown dagger hits at range too
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       noeffect: true,
       data: { duration: instantDuration() },
     });

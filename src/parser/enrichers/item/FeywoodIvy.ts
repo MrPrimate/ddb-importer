@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
-import { feetRange, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityRange, feetRange, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Feywood Ivy (The Griffon's Saddlebag: Book Two): an action and the first command word sprout vines
@@ -31,7 +31,7 @@ export default class FeywoodIvy extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "A Medium or smaller creature you can see",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -55,8 +55,8 @@ export default class FeywoodIvy extends DDBEnricherData {
       itemFeature("Sprout the Vines", {
         activationType: "action",
         condition: "Hold the seed against a held weapon or similar object and speak the first command word: vines cover it (or, spoken again, return to the seed). While covered you can't be disarmed of it unless incapacitated, it stows itself in a vine sheath when not held, and it is a spellcasting focus for you",
-        range: { value: "", units: "touch" },
-        duration: { value: "", units: "spec", special: "Until you speak the command word again" },
+        range: activityRange({ units: "touch", value: "" }),
+        duration: specialDuration("Until you speak the command word again"),
       }),
       ...escapes,
     ];

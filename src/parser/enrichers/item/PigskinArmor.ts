@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Pigskin Armor (Grim Hollow Campaign Guide): hide-like armor that counts as Light rather than Medium
@@ -11,7 +12,7 @@ export default class PigskinArmor extends DDBEnricherData {
     return [
       itemFeature("Supple Hide", {
         condition: "When a Critical Hit is scored on you: on a 17-20 it is treated as a normal hit instead",
-        roll: { formula: "1d20", name: "Critical Hit Check" },
+        roll: activityRoll({ formula: "1d20", name: "Critical Hit Check" }),
       }),
     ];
   }

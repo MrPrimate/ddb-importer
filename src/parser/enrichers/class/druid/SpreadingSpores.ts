@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SpreadingSpores extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class SpreadingSpores extends DDBEnricherData {
         ],
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "cube", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cube", size: "10", units: "ft" }),
           prompt: false,
         }),
         duration: durationPatch({ units: "minute", value: "1" }),

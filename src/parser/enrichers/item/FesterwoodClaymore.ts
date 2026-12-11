@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, specialRange } from "../data/ActivityShapes";
 
 /**
  * Festerwood Claymore (The Griffon's Saddlebag: Book One): a +1 greatsword (DDB's). Rolling a 20 on an
@@ -20,13 +20,13 @@ export default class FesterwoodClaymore extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(FesterwoodClaymore.SWARM, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "You roll a 20 on the d20 for an attack roll with the claymore: beetles latch onto the target for its next 1d4 turns (4 against a plant, Plant creature or wooden object)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { roll: activityRoll({ formula: "1d4", name: "Turns" }) } as Partial<I5eActivity>,
       })),
       offMidiHitPath(itemProperty("Beetle Bites", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "The start of each of the beetle-covered creature's turns",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing" })],
-        range: { value: null, units: "spec", special: "The beetle-covered creature" },
+        range: specialRange("The beetle-covered creature"),
         noeffect: true,
       })),
       offMidiHitPath(itemFeature("Swat the Beetles", {

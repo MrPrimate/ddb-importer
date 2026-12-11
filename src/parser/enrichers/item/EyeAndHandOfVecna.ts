@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activitySave, instantDuration, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, feetRange, instantDuration, rangePatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * The Eye and Hand of Vecna together. The parser's single save merged the hand's Icy Touch dice
@@ -106,8 +106,8 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
       return itemFeature("X-ray Vision", {
         activationType: "action",
         condition: "Solid objects within 30 feet appear transparent; it sees through 1 foot of stone, 1 inch of common metal or 3 feet of wood or dirt, but not lead",
-        range: { value: "30", units: "ft" },
-        duration: { value: "1", units: "minute" },
+        range: feetRange("30"),
+        duration: activityDuration({ units: "minute", value: "1" }),
       });
     }
     const exhaustion = paired
@@ -116,8 +116,8 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
     return itemFeature("X-ray Vision", {
       activationType: "action",
       condition: `See as if wearing a ring of X-ray vision (30 feet); ${exhaustion}`,
-      range: { value: "30", units: "ft" },
-      duration: { value: "", units: "spec", special: "Until you end it as a Bonus Action" },
+      range: feetRange("30"),
+      duration: specialDuration("Until you end it as a Bonus Action"),
     });
   }
 

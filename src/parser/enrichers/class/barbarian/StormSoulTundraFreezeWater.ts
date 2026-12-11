@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class StormSoulTundraFreezeWater extends DDBEnricherData {
 
@@ -8,7 +8,7 @@ export default class StormSoulTundraFreezeWater extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "space",
-          template: { contiguous: false, type: "cube", size: "5", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cube", size: "5", units: "ft" }),
         }),
       },
     };

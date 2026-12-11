@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastId, itemFeature, itemHeal, itemUses, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRoll, instantDuration } from "../data/ActivityShapes";
 
 type TTea = "common" | "veryRare";
 
@@ -43,8 +43,8 @@ export default class OrosteadIcedTea extends DDBEnricherData {
         activationType: "action",
         condition: "Roll on the common table: 1 drenched in illusory salt water; 2 overwhelmingly warm or cold (50% each); 3 frozen in place for 1 second; 4 the effect of speak with animals; 5 teleport 5 feet to an unoccupied space; 6 your clothing turns shades of gray; 7 static shocks on touch; 8 skin, hair and eye colours inverted, and you grow (even) or shrink (odd) by a d12 in inches. Effects last 1 minute",
         charges: "1",
-        duration: { value: "1", units: "minute" },
-        roll: { formula: "1d8", name: "Common Effect" },
+        duration: activityDuration({ units: "minute", value: "1" }),
+        roll: activityRoll({ formula: "1d8", name: "Common Effect" }),
       }));
     }
     if (this.teas.includes("veryRare")) {
@@ -53,8 +53,8 @@ export default class OrosteadIcedTea extends DDBEnricherData {
           activationType: "action",
           condition: "Roll on the very rare table and apply the matching effect (you can't gain the same benefit again until you finish a long rest): 1 Strength, 2 Dexterity, 3 Refreshing Vigor, 4 Intelligence, 5 Wisdom, 6 Charisma, 7 choose any benefit, even one already gained, 8 Spell Slot Recovery",
           charges: "1",
-          duration: { value: "1", units: "hour" },
-          roll: { formula: "1d8", name: "Very Rare Benefit" },
+          duration: activityDuration({ units: "hour", value: "1" }),
+          roll: activityRoll({ formula: "1d8", name: "Very Rare Benefit" }),
           effects: true,
         }),
         itemHeal("Refreshing Vigor", DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, bonus: "20", types: ["temphp"] }), {

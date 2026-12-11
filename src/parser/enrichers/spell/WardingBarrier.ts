@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ONGOING, castPlacer, ongoingTrigger } from "./_SpellRegions";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const ENTRY = "Entry Save";
 
@@ -37,7 +37,7 @@ export default class WardingBarrier extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "15", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "15", units: "ft" }),
           override: true,
         }),
       }),

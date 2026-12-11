@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Liquid Mending (Obojima: Tales from the Tall Grass): poured over an object, it repairs a single
@@ -19,7 +19,7 @@ export default class LiquidMending extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

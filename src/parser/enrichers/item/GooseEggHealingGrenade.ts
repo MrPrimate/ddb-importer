@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses } from "./_ItemActivities";
-import { activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Goose Egg Healing Grenade (One-Shot Wonders: Holiday Adventure Pack): once per day, an action,
@@ -23,7 +23,7 @@ export default class GooseEggHealingGrenade extends DDBEnricherData {
           type: "creature",
           count: "6",
           special: "Up to six creatures within the Sphere",
-          template: { type: "sphere", size: "30" },
+          template: activityTemplate({ type: "sphere", size: "30" }),
         }),
         duration: instantDuration(),
       },
@@ -34,8 +34,8 @@ export default class GooseEggHealingGrenade extends DDBEnricherData {
     return [
       itemHeal("Inner Wave (10-Foot Sphere)", DDBEnricherData.basicDamagePart({ number: 5, denomination: 8, bonus: "4", types: ["healing"] }), {
         condition: "The creatures within 10 feet of where the egg lands regain this instead (the six-creature limit counts them too)",
-        template: { type: "sphere", size: "10", units: "ft" } as I5eActivityTarget["template"],
-        range: { value: "40", units: "ft" },
+        template: activityTemplate({ type: "sphere", size: "10" }) as I5eActivityTarget["template"],
+        range: feetRange("40"),
         data: { duration: instantDuration() },
       }),
     ];

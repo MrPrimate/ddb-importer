@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Seraphim's Stiletto (The Griffon's Saddlebag: Book Two), a dagger for a good creature: a pool of 20
@@ -17,7 +17,7 @@ export default class SeraphimsStiletto extends DDBEnricherData {
       itemHeal("Healing Touch", DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["healing"] }), {
         activationType: "action",
         condition: "Touch the dagger to a creature you can see and speak its command word; scale this to the hit points you take from the pool",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         charges: "1",
         scalingMax: "20",
         data: instant,
@@ -26,7 +26,7 @@ export default class SeraphimsStiletto extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "2 * @scaling", types: ["radiant"] })],
         activationType: "special",
         condition: "You hit an undead creature with a melee attack using the dagger: spend hit points from the pool as part of the attack; scale this to the hit points spent",
-        range: { value: null, units: "spec", special: "The undead creature hit" },
+        range: specialRange("The undead creature hit"),
         charges: "1",
         scalingMax: "20",
         noeffect: true,

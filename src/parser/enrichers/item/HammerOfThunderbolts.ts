@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class HammerOfThunderbolts extends DDBEnricherData {
 
@@ -70,7 +70,7 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
           generateTarget: true,
           targetOverride: targetPatch({
             type: "creature",
-            template: { type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ type: "radius", size: "30", units: "ft" }),
           }),
           saveOverride: activitySave({
             ability: ["con"],

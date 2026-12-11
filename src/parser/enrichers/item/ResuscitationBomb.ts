@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, feetRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Resuscitation Bomb (Grim Hollow Campaign Guide): one throw, a Magic action to a point up to 10
@@ -21,7 +21,7 @@ export default class ResuscitationBomb extends DDBEnricherData {
         range: feetRange("10"),
         target: activityTarget({
           type: "creature",
-          template: { count: "1", type: "sphere", size: "30" },
+          template: activityTemplate({ count: "1", type: "sphere", size: "30" }),
           prompt: true,
         }),
       } as Partial<I5eActivity>,

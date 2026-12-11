@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fist of the Frost Jarl: cast with a level 7+ slot it ignores Resistance to Cold damage. dnd5e
@@ -25,7 +25,7 @@ export default class FistOfTheFrostJarl extends DDBEnricherData {
           type: "creature",
           choice: false,
           special: "",
-          template: { type: "line", size: "120", width: "5", units: "ft" },
+          template: templatePatch({ type: "line", size: "120", width: "5", units: "ft" }),
           override: true,
         }),
       },

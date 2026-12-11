@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Doomhammer (World of Warcraft): +3 and an extra 1d8 lightning on a hit, and Storm's Passage, Wind
@@ -14,7 +15,7 @@ export default class Doomhammer extends DDBEnricherData {
       itemFeature("Lightning Rod", {
         activationType: "reaction",
         condition: "While holding Doomhammer, when a creature you can see within 60 feet of you would take Lightning damage: reduce the damage to 0",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
       }),
     ];

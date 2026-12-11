@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of Lost Knowledge (The Griffon's Saddlebag: Book Two), a spellbook and arcane focus for a
@@ -51,7 +51,7 @@ export default class TomeOfLostKnowledge extends DDBEnricherData {
         activationType: "action",
         condition: "While holding the book: gain proficiency in one skill or tool of your choice, or double your proficiency bonus for ability checks with it if you're already proficient",
         period: "dawn",
-        duration: { value: "", units: "spec", special: "Until the next dawn" },
+        duration: specialDuration("Until the next dawn"),
       }),
       curse,
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityRoll, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wheel of Stars (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -24,9 +24,9 @@ export default class WheelOfStars extends DDBEnricherData {
         activationType: "reaction",
         period: "dawn",
         targetCreature: true,
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         condition: "A creature you can see within 60 feet makes an attack roll, saving throw or ability check: add or subtract the d10 (your choice)",
-        roll: { formula: "1d10", name: "Portent" },
+        roll: activityRoll({ formula: "1d10", name: "Portent" }),
       }),
     ];
   }
@@ -43,7 +43,7 @@ export default class WheelOfStars extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

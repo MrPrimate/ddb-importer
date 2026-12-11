@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Forgework Dragon Shield (The Griffon's Saddlebag: Book Two): +1 AC on top of the shield's own
@@ -36,7 +36,7 @@ export default class ForgeworkDragonShield extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The attacker",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -58,7 +58,7 @@ export default class ForgeworkDragonShield extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

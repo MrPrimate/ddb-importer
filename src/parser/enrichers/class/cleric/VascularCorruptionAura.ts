@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class VascularCorruptionAura extends DDBEnricherData {
 
@@ -17,7 +17,7 @@ export default class VascularCorruptionAura extends DDBEnricherData {
         duration: durationPatch({ units: "minute", value: "1", override: true }),
         target: targetPatch({
           type: "enemy",
-          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
           override: true,
         }),
         behaviors: [

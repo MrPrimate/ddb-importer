@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Resistance Breaker (Exploring Eberron), every weapon record and DDB's ammunition-typed root. DDB's
@@ -20,7 +21,7 @@ export default class ResistanceBreaker extends WeaponProperties {
         charges: "1",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "1", units: "round", special: "Until the end of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until the end of your next turn" }),
         effects: true,
       }),
     ];

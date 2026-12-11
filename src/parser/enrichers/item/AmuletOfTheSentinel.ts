@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * Amulet of the Sentinel (The Griffon's Saddlebag: Book Two): 8 charges, regaining 1d6 + 2 at dawn,
@@ -18,7 +19,7 @@ export default class AmuletOfTheSentinel extends DDBEnricherData {
     const vigilance = itemFeature("Vigilance", {
       activationType: "reaction",
       charges: "2",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
       targetCreature: true,
       condition: "One or more creatures you can see within 30 feet are forced to make a saving throw: one affected creature has Advantage, plus one more for each additional charge (choose after the roll, before the result)",
     });
@@ -28,12 +29,12 @@ export default class AmuletOfTheSentinel extends DDBEnricherData {
         activationType: "reaction",
         charges: "1",
         condition: "When you roll for initiative: add your proficiency bonus to the roll",
-        roll: { formula: "@prof", name: "Initiative Bonus" },
+        roll: activityRoll({ formula: "@prof", name: "Initiative Bonus" }),
       }),
       itemFeature("Protection", {
         activationType: "reaction",
         charges: "2",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
         condition: "A creature you can see within 30 feet suffers a critical hit: it becomes a normal hit, and any effects triggered by the critical hit are canceled",
       }),

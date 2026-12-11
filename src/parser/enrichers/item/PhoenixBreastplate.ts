@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Phoenix Breastplate (The Griffon's Saddlebag: Book Two): DDB's +1 AC and fire resistance. When you
@@ -25,16 +25,16 @@ export default class PhoenixBreastplate extends DDBEnricherData {
         onSave: "half",
         activationType: "special",
         condition: "You are reduced to 0 hit points but not killed outright: you drop to 1 hit point instead, and hostile creatures within 30 feet make the save. Usable again after 1d6 + 1 days: restore the use by hand",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
         charges: "1",
         noeffect: true,
         data: instant,
       }),
       itemHeal("Phoenix Renewal", DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }), {
         condition: "After Phoenix Burst: you and each friendly creature within 30 feet regain hit points equal to the fire damage rolled (enter it as a situational bonus)",
-        range: { value: null, units: "self" },
-        template: { type: "radius", size: "30" },
+        range: selfRange(),
+        template: activityTemplate({ type: "radius", size: "30" }),
         data: instant,
       }),
     ];

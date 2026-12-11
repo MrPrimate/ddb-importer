@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Sun Eater's Mind (Flee, Mortals!): two features, each three times per dusk on its own uses. Pierce
@@ -34,7 +34,7 @@ export default class SunEatersMind extends DDBEnricherData {
         condition: "Swap places with a willing creature within 30 feet who is attuned to the Sun Eater's Soul: move both tokens",
         period: "dusk",
         periodUses: "3",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
       }),
     ];

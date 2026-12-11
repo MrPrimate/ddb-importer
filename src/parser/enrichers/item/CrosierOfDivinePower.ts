@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, weaponRange } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Crosier of Divine Power: a +3 quarterstaff that gathers radiant motes (2 when you roll
@@ -18,7 +19,7 @@ export default class CrosierOfDivinePower extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const healing = itemProperty("Radiant Mote: Healing", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "When you heal a creature with a spell or magical effect while holding the staff, expend a mote: add 2d6 to the hit points healed",
-      range: { value: null, units: "spec" },
+      range: specialRange(""),
       noeffect: true,
     });
     return [

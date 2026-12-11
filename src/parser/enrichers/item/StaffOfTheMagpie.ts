@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of the Magpie (The Griffon's Saddlebag: Book One, attunement by a spellcaster): 10 charges, 1d6 + 4
@@ -17,7 +18,7 @@ export default class StaffOfTheMagpie extends DDBEnricherData {
     return [
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, the magpie springs to life and flies away, leaving a nonmagical quarterstaff",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       })),
     ];
   }

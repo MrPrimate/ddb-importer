@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Rotor of Return (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -20,7 +20,7 @@ export default class RotorOfReturn extends DDBEnricherData {
       itemFeature("Borrow Object", {
         period: "dawn",
         condition: "Name a mundane item worth 50 gp or less from the Player's Handbook's equipment; a generic one appears in your hand or at your feet",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
       }),
       itemFeature("Set the Point of Return", {
         activationType: "action",
@@ -30,7 +30,7 @@ export default class RotorOfReturn extends DDBEnricherData {
         type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
         activationType: "bonus",
         period: "dawn",
-        range: { value: "500", units: "ft" },
+        range: feetRange("500"),
         condition: "Teleport to the rotor's point of return while within 500 feet of it",
       }),
     ];

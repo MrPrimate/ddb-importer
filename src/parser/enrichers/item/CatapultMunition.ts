@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Catapult Munition (Strixhaven: A Curriculum of Chaos): thrown 30 feet, it explodes in a 15-foot
@@ -16,7 +16,7 @@ export default class CatapultMunition extends DDBEnricherData {
         range: feetRange("30"),
         target: activityTarget({
           type: "creature",
-          template: { type: "sphere", size: "15" },
+          template: activityTemplate({ type: "sphere", size: "15" }),
         }),
         duration: instantDuration(),
         damage: {

@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Bane weapons (Exploring Eberron), every weapon record and DDB's "Bane Weapon" root. DDB's +1 and
@@ -23,7 +24,7 @@ export default class BaneWeapon extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: this.damageTypes })],
         condition: "You hit a creature of the type you chose when you last finished a Long Rest (Aberration, Beast, Celestial, Dragon, Fiend, Giant or Undead)",
         charges: "1",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
       }),
     ];

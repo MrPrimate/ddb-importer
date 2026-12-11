@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Pestilent Haze Tolling Censer: a 20-foot emanation of chosen creatures makes a Constitution save
@@ -18,7 +18,7 @@ export default class CloudOfMiasma extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           choice: true,
-          template: { contiguous: false, type: "radius", size: "20", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "20", units: "ft" }),
           override: true,
         }),
         save: activitySave({

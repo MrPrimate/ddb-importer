@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Arrow of Ice-Trapping (Northlands Worldbook). The extra 1d6 Cold on a hit is the arrow's own damage,
@@ -34,12 +34,12 @@ export default class ArrowOfIceTrapping extends DDBEnricherData {
       itemProperty(ArrowOfIceTrapping.TRAP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: "15" },
         condition: "A creature takes damage from the arrow: Restrained on a failed save, repeating the save at the end of each of its turns",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: instant,
       }),
       itemProperty(ArrowOfIceTrapping.BANDS, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "At the start of each of the trapped creature's turns while it is Restrained by the ice",
-        range: { value: null, units: "spec", special: "The trapped creature" },
+        range: specialRange("The trapped creature"),
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "cold" })],
         data: instant,
       }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, specialActivation } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Edible Book of Recipes (The Griffon's Saddlebag: Book One): a minute writing a simple recipe makes a
@@ -44,7 +44,7 @@ export default class EdibleBookOfRecipes extends DDBEnricherData {
       itemFeature("Last Page", {
         activationType: "special",
         condition: "You remove the last page or try to rebind the book: on a 1 it bursts into flame, and after 1 minute its remains become a heroes' feast. Otherwise it can be rebound with fine paper (5 GP a page)",
-        roll: { formula: "1d20", name: "Last Page" },
+        roll: activityRoll({ formula: "1d20", name: "Last Page" }),
       }),
     ];
   }

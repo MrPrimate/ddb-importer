@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hammer of Runic Focus (The Book of Many Things): 3 charges (1d3 at dawn, DDB's). Rune Circle, a
@@ -21,7 +21,7 @@ export default class HammerOfRunicFocus extends DDBEnricherData {
         activationType: "bonus",
         condition: "Slam the hammer on the ground: a 15-foot-radius circle of runes centred on the point of impact; enable Runic Focus while you are inside it",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
     ];
   }

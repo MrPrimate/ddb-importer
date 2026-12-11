@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /** AU 2024: the broom sweeps a 20-foot square within 60 feet until told to stop. */
 export default class SweepingBroom extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class SweepingBroom extends DDBEnricherData {
         range: rangePatch({ units: "ft", value: "60" }),
         target: targetPatch({
           type: "",
-          template: { type: "square", size: "20", units: "ft" },
+          template: templatePatch({ type: "square", size: "20", units: "ft" }),
         }),
       },
     };

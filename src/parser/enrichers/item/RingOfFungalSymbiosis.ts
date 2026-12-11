@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of Fungal Symbiosis (Heliana's Guide to Monster Hunting: Part 2). Grow Mushrooms is the roll
@@ -39,8 +39,8 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
   thrown(name: string, options: Parameters<typeof itemProperty>[2]): IDDBAdditionalActivity {
     return itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       activationType: "action",
-      template: { type: "sphere", size: "10" },
-      range: { value: "60", units: "ft" },
+      template: activityTemplate({ type: "sphere", size: "10" }),
+      range: feetRange("60"),
       ...options,
     });
   }
@@ -62,7 +62,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
     const result: IDDBAdditionalActivity[] = [
       itemFeature("Grow Mushrooms", {
         condition: "You finish a long rest wearing the ring: roll twice (four times while attuned) for the mushrooms that grow on that limb. They last until your next long rest, and lose their magic 10 minutes after being plucked (plucking is part of the action to use one)",
-        roll: { formula: this.veryRare ? "1d6" : "1d4", name: "Mushroom" },
+        roll: activityRoll({ formula: this.veryRare ? "1d6" : "1d4", name: "Mushroom" }),
       }),
       this.thrown("Boomshroom", {
         save: { ability: ["dex"], dc: this.dc },
@@ -87,7 +87,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
       itemFeature(RingOfFungalSymbiosis.GLOOM, {
         activationType: "action",
         condition: "Eat the mushroom",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];
@@ -101,14 +101,14 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
         itemFeature(RingOfFungalSymbiosis.ZOOM, {
           activationType: "action",
           condition: "Eat the mushroom. At the start of each of your turns, roll a d6: on a 1 the haste ends and the wave of lethargy sweeps over you",
-          duration: { value: "1", units: "minute" },
-          roll: { formula: "1d6", name: "Zoom" },
+          duration: activityDuration({ units: "minute", value: "1" }),
+          roll: activityRoll({ formula: "1d6", name: "Zoom" }),
           effects: true,
         }),
       );
       const plating = itemFeature(RingOfFungalSymbiosis.PLATING, {
         condition: "You finish a long rest wearing the ring while attuned: mycoprotein plates cover your body",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
         effects: true,
       });
       foundry.utils.setProperty(plating, "overrides.data.visibility.requireAttunement", true);

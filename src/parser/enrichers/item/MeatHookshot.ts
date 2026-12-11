@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { actionActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Meat Hookshot: Untransformed it is a Sickle (with Finesse) and a one-handed Blunderbuss on a
@@ -148,7 +148,7 @@ export default class MeatHookshot extends TrickWeapon {
       itemProperty(MeatHookshot.HOOKSHOT_PULL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: "13" },
         condition: "Hookshot hits a creature your size or smaller: it is pulled in a straight line to the nearest unoccupied space to you. A larger creature pulls you to it instead",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
       }),
     ];

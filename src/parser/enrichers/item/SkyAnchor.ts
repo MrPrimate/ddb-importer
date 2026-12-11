@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sky Anchor (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's) with a normal throwing range of
@@ -28,13 +28,13 @@ export default class SkyAnchor extends DDBEnricherData {
         charges: "1",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemProperty("Spear Dislodged", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["piercing"] })],
         activationType: "special",
         condition: "The spear comes free after 1 minute, on a successful DC 15 Strength check, or when you speak its command word again as a bonus action, and is pulled back to the point",
-        range: { value: null, units: "spec", special: "The creature the spear was lodged in" },
+        range: specialRange("The creature the spear was lodged in"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

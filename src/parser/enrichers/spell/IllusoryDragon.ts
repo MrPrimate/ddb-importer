@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, durationPatch, rangePatch, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, spellcastingCheck, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -104,7 +104,7 @@ export default class IllusoryDragon extends DDBEnricherData {
           ],
           targetOverride: targetPatch({
             type: "creature",
-            template: { type: "cone", size: "60", units: "ft" },
+            template: templatePatch({ type: "cone", size: "60", units: "ft" }),
           }),
         },
         overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activitySave, specialDuration, touchRange } from "../data/ActivityShapes";
+import { activitySave, specialDuration, specialRange, touchRange } from "../data/ActivityShapes";
 
 /**
  * Golem Sapper (The Griffon's Saddlebag: Book Two): an action places it on a construct within reach,
@@ -53,7 +53,7 @@ export default class GolemSapper extends DDBEnricherData {
         save: { ability: ["con"], dc: "max(10, 16 - (2 * @item.uses.spent))" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["necrotic"] })],
         condition: "At the start of your turn, the stunned construct repeats the save, its DC 2 lower (minimum 10). On a success the device falls off and can't be used again for 1 hour. Once all 4 uses are spent, skip the use in the dialog",
-        range: { value: null, units: "spec", special: "The construct wearing the sapper" },
+        range: specialRange("The construct wearing the sapper"),
         charges: "1",
         data: { duration: specialDuration("Until the start of your next turn") },
       }),

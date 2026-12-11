@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration, activityRange, feetRange } from "../data/ActivityShapes";
 
 /**
  * Voyage Collar (The Griffon's Saddlebag: Book Two): an action puts it on a willing Medium or smaller
@@ -23,16 +24,16 @@ export default class VoyageCollar extends DDBEnricherData {
       itemFeature("Place the Collar", {
         activationType: "action",
         condition: "On a willing Medium or smaller creature. On a friendly beast companion or familiar, speak the command word as part of the action to bond it to you until the collar is removed",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         targetCreature: true,
       }),
       itemFeature(VoyageCollar.ENLARGE, {
         activationType: "bonus",
         condition: "Speak the command word while you can see the bonded creature: it grows to Large if there is space. Ends early if it drops to 0 hit points or you end it as a bonus action",
         charges: "1",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
-        duration: { value: "8", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "8" }),
         effects: true,
       }),
     ];

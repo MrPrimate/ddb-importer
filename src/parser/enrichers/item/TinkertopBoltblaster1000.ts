@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Tinkertop Boltblaster 1000 (Tal'Dorei Campaign Setting Reborn): a +1 hand crossbow (DDB's). Rolling a
@@ -29,7 +29,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -39,7 +39,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
         onSave: "none",
         condition: "You roll a 1 on an attack roll with this weapon",
         selfTarget: true,
-        range: { value: null, units: "self" },
+        range: selfRange(),
         data: { duration: instantDuration() },
       }),
     ];

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRange, feetRange, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Idol of the Beast of Blight (The Crooked Moon Part One), a relic: a Spellcasting Focus whose spell
@@ -53,7 +53,7 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
         activationType: "bonus",
         condition: "Touch a creature dead for less than 1 hour (it rots to bone and can't be used again): your next Unarmed Strike hit with Rotting Touch before the end of your next turn is a Critical Hit",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ];
     if (this.veryRare) {
@@ -62,13 +62,13 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
           save: { ability: ["wis"], dc: `${this.dc}` },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
           condition: "When you cast a spell using a spell slot or from the idol: one creature you can see within 10 feet",
-          range: { value: "10", units: "ft" },
+          range: feetRange("10"),
           data: instant,
         }),
         itemProperty("Rot in the Flesh: Retaliation", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"] })],
           condition: "While Barkskin cast from the idol lasts, a creature hits you with a melee attack roll",
-          range: { value: null, units: "spec", special: "The creature that hit you" },
+          range: specialRange("The creature that hit you"),
           noeffect: true,
           data: instant,
         }),
@@ -149,7 +149,7 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

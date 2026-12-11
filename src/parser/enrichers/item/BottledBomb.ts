@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bottled Bomb (Obojima: Tales from the Tall Grass): thrown at a point within 60 feet, it explodes;
@@ -29,7 +29,7 @@ export default class BottledBomb extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "sphere", size: radius, units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: radius, units: "ft" }),
           override: true,
         }),
         save: activitySave({ ability: ["dex"], dc: dc }),

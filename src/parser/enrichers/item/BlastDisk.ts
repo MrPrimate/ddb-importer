@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Blast Disk (Exploring Eberron), every rarity record. Trigger is the Magic action that activates it
@@ -47,7 +47,7 @@ export default class BlastDisk extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "20", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -60,7 +60,7 @@ export default class BlastDisk extends DDBEnricherData {
       itemProperty("Trigger", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         activationType: "action",
         condition: "A spellcaster touching the disk activates it: a time delay of up to 10 minutes, a proximity trigger 30 seconds later, or detonation on impact (thrown or dropped)",
-        range: { value: null, units: "touch" },
+        range: touchRange(),
         noeffect: true,
       }),
       itemCheck("Identify", { ability: "int", skill: "arc", dc: this.dc, condition: "Studying the disk's surface identifies its payload", self: true }),

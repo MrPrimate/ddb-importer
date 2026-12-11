@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Scroll of Mapping (The Griffon's Saddlebag: Book Two), uncommon or very rare: an action reading it
@@ -24,7 +25,7 @@ export default class ScrollOfMapping extends DDBEnricherData {
     const locate = itemFeature(ScrollOfMapping.LOCATE, {
       activationType: "action",
       condition: "Touch the map and ask where a familiar person or place you can name or clearly describe is: an X marks each match the map shows, following a moving target. Creatures in another form or hidden from divination don't show. Usable again after 12 hours (restore the use by hand)",
-      duration: { value: "10", units: "minute" },
+      duration: activityDuration({ units: "minute", value: "10" }),
     });
     foundry.utils.setProperty(locate, "overrides.addActivityConsume", true);
     foundry.utils.setProperty(locate, "overrides.noConsumeTargets", false);

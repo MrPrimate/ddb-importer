@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SearingVengeance extends DDBEnricherData {
 
@@ -30,7 +30,7 @@ export default class SearingVengeance extends DDBEnricherData {
             range: rangePatch({ units: "ft", value: 30 }),
             target: targetPatch({
               type: "enemy",
-              template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
             }),
           },
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Bonebreakers (The Pugilist Class): DDB's +3. Once per dawn (DDB's use), a hit can maim the creature:
@@ -15,7 +15,7 @@ export default class Bonebreakers extends DDBEnricherData {
     const maim = itemProperty(Bonebreakers.MAIM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: "You hit a creature with the weapon: on a failure it is maimed in one way of your choice",
       save: { ability: ["con"], dc: "19", calculation: "" },
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       charges: "1",
       data: { duration: specialDuration("Until it is targeted by a Greater Restoration spell or similar magic") },
     });

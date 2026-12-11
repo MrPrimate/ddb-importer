@@ -1,6 +1,6 @@
 import { finishOwnUseCasts, itemFeature, ownUseCasts } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Cloak of Splendor (Book of Ebon Tides): once per day each, gripping its edges casts sunbeam (it ends
@@ -26,7 +26,7 @@ export default class CloakOfSplendor extends DDBEnricherData {
         activationType: "action",
         condition: "Ten lights, each shedding sunlight in a 20-foot radius; a bonus action moves any of them up to 60 feet (each within 30 feet of another, and one winks out beyond 100 feet of you)",
         period: "day",
-        duration: { value: "", units: "spec", special: "Until a light winks out" },
+        duration: specialDuration("Until a light winks out"),
       }),
       ...ownUseCasts(this, CloakOfSplendor.CASTS),
     ];

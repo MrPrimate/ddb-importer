@@ -11,7 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTemplate, feetRange, limitedUses, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -117,8 +117,8 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       save: { ability: ["wis"], dc: `${ScrollOfTheJester.DC}` },
       activationType: "special",
       condition: "When the jesters appear: each creature of your choice within 60 feet of you, or be charmed as if by enthrall (no concentration required)",
-      template: { type: "radius", size: "60" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "radius", size: "60" }),
+      range: selfRange(),
       data: {
         target: targetPatch({ choice: true }),
         duration: activityDuration({ units: "minute", value: "1", concentration: false }),
@@ -150,7 +150,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
     const options = {
       type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
       charges: "1",
-      range: { value: "120", units: "ft" as TDistanceUnit },
+      range: feetRange("120"),
     };
     return [
       itemFeature(ScrollOfTheJester.SWAP, {

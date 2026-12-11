@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import RegionBehaviorSettings from "../../../../lib/RegionBehaviorSettings";
 import { emanation, regionPlacer } from "../../data/RegionBuilders";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class CelestialRevelation extends DDBEnricherData {
 
@@ -102,7 +102,7 @@ export default class CelestialRevelation extends DDBEnricherData {
             target: targetPatch({
               type: "enemy",
               count: "1",
-              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
               prompt: false,
             }),
           },

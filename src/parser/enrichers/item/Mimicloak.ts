@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, optinSkillAdvantage } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mimicloak (The Griffon's Saddlebag: Book Two): a bonus action and the command word change its
@@ -18,7 +18,7 @@ export default class Mimicloak extends DDBEnricherData {
     const maw = itemProperty("Toothed Maw", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["piercing"] })],
       condition: "Whenever you make an ability check to escape a grapple or free yourself from restraints",
-      range: { value: null, units: "spec", special: "The creature or object holding you" },
+      range: specialRange("The creature or object holding you"),
       noeffect: true,
       data: { duration: instantDuration() },
     });

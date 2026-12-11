@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Hushed Ring (The Griffon's Saddlebag: Book Two): only creatures you choose can speak to you
@@ -29,7 +29,7 @@ export default class HushedRing extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: specialDuration("Until the start of its next turn"),
@@ -43,7 +43,7 @@ export default class HushedRing extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the command word: an aura of silence affects creatures other than you within 10 feet of you while you concentrate, up to 1 minute",
         charges: "1",
-        duration: { value: "1", units: "minute", concentration: true },
+        duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       }),
     ];
   }

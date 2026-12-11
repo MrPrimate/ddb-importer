@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Skymetal Shield (Dungeons of Drakkenheim): when hit by a melee or ranged attack while wielding
@@ -46,8 +46,8 @@ export default class SkymetalShield extends DDBEnricherData {
         onSave: "none",
         activationType: "action",
         condition: "Expends all the shield's charges: set the scaling to the charges held (each level spends one and adds 1d6); a failed save also flings the creature 10 feet away from you",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         charges: "1",
         scalingMax: "@item.uses.value",
       }),

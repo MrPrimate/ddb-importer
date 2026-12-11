@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Werekin: a bonus action transformation for a minute, once per long rest, choosing an aspect each
@@ -56,7 +56,7 @@ export default class ShiftAspect extends DDBEnricherData {
           data: {
             target: targetPatch({
               type: "enemy",
-              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
               override: true,
             }),
           },

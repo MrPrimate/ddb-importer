@@ -1,5 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of the Walking Shade (Book of Ebon Tides): necrotic resistance (DDB's modifier). During a
@@ -30,7 +31,7 @@ export default class GlovesOfTheWalkingShade extends DDBEnricherData {
         activationType: "action",
         condition: "Move through a space as narrow as 1 inch without squeezing, and take the Hide action as a bonus action in dim light or darkness",
         period: "dusk",
-        duration: { value: "", units: "spec", special: "Until you end it" },
+        duration: specialDuration("Until you end it"),
         effects: true,
       }),
       shed,

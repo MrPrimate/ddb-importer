@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gloves of Mimicry (The Griffon's Saddlebag: Book Two): an action casts mage hand at will, and
@@ -34,13 +34,13 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         activationType: "reaction",
         condition: "A creature other than you that can see and hear you rolls a Bardic Inspiration die: clap to add your Charisma modifier to the roll's total, before the GM says whether it succeeds",
         charges: "1",
-        roll: { formula: "@abilities.cha.mod", name: "Applause" },
+        roll: activityRoll({ formula: "@abilities.cha.mod", name: "Applause" }),
       }),
       itemFeature(GlovesOfMimicry.BARRIER, {
         activationType: "reaction",
         condition: "You're hit by an attack: +5 to your AC against that attack, potentially causing it to miss",
         charges: "1",
-        duration: { value: "", units: "spec", special: "The triggering attack" },
+        duration: specialDuration("The triggering attack"),
         effects: true,
       }),
       itemProperty(GlovesOfMimicry.PINCH, helper.ACTIVITY_TYPES.SAVE, {
@@ -52,7 +52,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Visually pinch a creature you can see. If it was concentrating on a spell, it has Disadvantage on the save to maintain concentration",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         charges: "1",
         data: { duration: instantDuration() },
       }),
@@ -65,7 +65,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Remove a glove and slap a creature you can see with it, challenging it to a duel; the glove then returns to your hand",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         data: { duration: specialDuration("Until the start of your next turn") },
       }),

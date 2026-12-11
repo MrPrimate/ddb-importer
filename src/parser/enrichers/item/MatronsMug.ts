@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Matron's Mug (The Griffon's Saddlebag: Book Two): once per dawn an action fills it with a drink
@@ -30,7 +31,7 @@ export default class MatronsMug extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the command word: the mug fills with a rich, creamy drink. Drinking it builds a rejuvenating vigor over 1 minute",
         period: "dawn",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       recover,
     ];

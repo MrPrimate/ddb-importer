@@ -1,6 +1,6 @@
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Marotte of the Lord of Fools (The Crooked Moon Part One), a relic rod: a Spellcasting Focus whose
@@ -38,7 +38,7 @@ export default class MarotteOfTheLordOfFools extends CrookedMoonRelic {
         condition: "You succeed on a saving throw to avoid the Frightened condition: the creature that created the effect makes the same saving throw, and is Frightened on a failure",
         targetCreature: true,
         rangeSpecial: "The creature that created the effect",
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        duration: specialDuration("Until the end of your next turn"),
         effects: true,
       }),
     ];

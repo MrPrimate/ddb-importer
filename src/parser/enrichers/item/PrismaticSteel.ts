@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setThrownAttackMode, thrownDamageAttack } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Prismatic steel (Northlands Worldbook), every "Prismatic Steel <weapon or armor>" record.
@@ -37,7 +38,7 @@ export default class PrismaticSteel extends DDBEnricherData {
         condition: "You hit a creature that is outside its home plane with a melee attack: it is banished to its home plane for 1 round, or indefinitely on a Critical Hit (though it can leave of its own accord)",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "1", units: "round" },
+        duration: activityDuration({ units: "round", value: "1" }),
       });
       const summon = itemFeature("Summon to Hand", {
         activationType: "bonus",

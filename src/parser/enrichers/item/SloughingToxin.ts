@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sloughing Toxin (Abomination Vaults): a poisoned creature feels nothing until the end of its next
@@ -28,7 +28,7 @@ export default class SloughingToxin extends DDBEnricherData {
       itemProperty("Sloughing Pain", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "The first time each turn the poisoned creature moves at least 5 feet or makes an attack roll",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["poison"] })],
-        range: { value: null, units: "spec", special: "The poisoned creature" },
+        range: specialRange("The poisoned creature"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

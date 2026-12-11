@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
 import { hasNickname, itemProperty, setThrownAttackMode, thrownDamageAttack, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Tordalfr's Rebuttal, a javelin that grows with the wielder's character level. DDB ships one
@@ -101,15 +101,15 @@ export default class TordalfrsRebuttal extends DDBEnricherData {
         save: { ability: ["con"], calculation: "dex" },
         activationType: "bonus",
         condition: "Charge your next attack; the next time you hit with the javelin before the end of your turn (13th level)",
-        range: { value: "30", units: "ft" },
-        uses: { max: "1", period: "sr" },
+        range: feetRange("30"),
+        uses: limitedUses({ max: "1", period: "sr" }),
       }), 13),
       TordalfrsRebuttal.fromLevel(itemProperty(TordalfrsRebuttal.BOLT, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, types: ["lightning"] })],
         condition: "When you hit with this weapon; the target and all creatures within 15 feet of it, pushed 15 feet away from the target (17th level)",
-        template: { type: "radius", size: "15" },
-        range: { value: "30", units: "ft" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "15" }),
+        range: feetRange("30"),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
       }), 17),
       // the javelin deals 1d8 when thrown (DDB's Thrown note); the level 9 lightning rule follows the thrown mode

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacerData, regionTrigger } from "../data/RegionBuilders";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { durationPatch, feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Astral Luggage (Heliana's Guide to Monster Hunting: Part 1): each fastening is an action that throws
@@ -78,14 +78,14 @@ export default class AstralLuggage extends DDBEnricherData {
         activationType: "action",
         condition: "Throw the luggage at a point within 30 feet: it casts conjure anomaly (no Concentration). The aberration is under your control if you are attuned, otherwise hostile to all",
         period: "dawn",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
       }),
       itemFeature("Moonstone Dial", {
         activationType: "action",
         condition: "Set the dial to a plane and throw the luggage to a point within 30 feet: its opening is a portal to a random place on that plane (a chosen place if attuned, as teleport) for Medium or smaller creatures, until the luggage folds away to that place at the end of your next turn",
         period: "dawn",
-        range: { value: "30", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until the end of your next turn" },
+        range: feetRange("30"),
+        duration: specialDuration("Until the end of your next turn"),
       }),
     ].map((activity) => {
       foundry.utils.setProperty(activity, "overrides.requireMagic", false);

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kempdomr Axe (Northlands Worldbook), each "Kempdomr <axe>" record and the "Kempdomr Axe" root
@@ -28,7 +28,7 @@ export default class KempdomrAxe extends WeaponProperties {
       condition: boon
         ? `You hit with a melee attack while wearing an attuned Belt of Giant Strength or Gauntlets of Ogre Power: ${push}`
         : `You hit with a melee attack: ${push}`,
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 8, type: "force" })],
       charges: "1",
       requireMagic: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Storms (The Griffon's Saddlebag: Book Two): 3 charges, all back at dawn (DDB's). When a
@@ -24,7 +24,7 @@ export default class RodOfStorms extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["lightning"] })],
         activationType: "reaction",
         condition: "While holding the rod, a creature you can see within 30 feet of you takes lightning damage: halve that damage (by hand) and choose another target you can see within 30 feet. Enter the damage the first creature took as a situational bonus",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         data: { duration: instantDuration() },
       }),
     ];

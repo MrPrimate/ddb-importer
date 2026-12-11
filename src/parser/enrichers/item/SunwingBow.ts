@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCast, itemProperty, longRangeNote, setShotRange, textDC } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityTemplate, rangePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Sunwing Bow (Heliana's Guide to Monster Hunting: Part 2), every bow and crossbow record. DDB's
@@ -49,8 +49,8 @@ export default class SunwingBow extends WeaponProperties {
       activationType: "action",
       charges: "1",
       condition: "A beam of solar energy from you: each creature in the line",
-      template: { type: "line", size: "60", width: "5" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "line", size: "60", width: "5" }),
+      range: selfRange(),
       noeffect: true,
     });
     // the Uncommon record has no Optional Attunement properties

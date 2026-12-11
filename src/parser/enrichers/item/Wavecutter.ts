@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Wavecutter (The Griffon's Saddlebag: Book Two; one record per axe, and the root): a +1 axe (DDB's).
@@ -21,8 +21,8 @@ export default class Wavecutter extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["bludgeoning"] })],
         onSave: "half",
         condition: "When you take the Attack action with the axe, forgo one of your attacks and speak its command word: the wave then extinguishes unprotected flames within 30 feet of the cone",
-        template: { type: "cone", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "30" }),
+        range: selfRange(),
         charges: "1",
         // the wave takes the place of an attack, so midi must not roll it with one
         midiOtherActivityCompatible: false,

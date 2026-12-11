@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Lash of Shadows: a hit can poison the target with a poison of the wielder's choice, one
@@ -18,7 +19,7 @@ export default class LashOfShadows extends WeaponProperties {
     return itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       save: { ability: ["con"], dc: this.dc },
       condition: "A creature hit by the whip",
-      range: { value: "10", units: "ft" },
+      range: feetRange("10"),
       ...options,
     });
   }
@@ -30,12 +31,12 @@ export default class LashOfShadows extends WeaponProperties {
         onSave: "half",
         noeffect: true,
       }),
-      this.poison("Dead Eyes", { uses: { max: "1", period: "dawn" } }),
+      this.poison("Dead Eyes", { uses: limitedUses({ max: "1", period: "dawn" }) }),
     ];
-    if (this.stage >= 1) activities.push(this.poison("Ghoul's Blood", { uses: { max: "1", period: "dawn" } }));
+    if (this.stage >= 1) activities.push(this.poison("Ghoul's Blood", { uses: limitedUses({ max: "1", period: "dawn" }) }));
     if (this.stage >= 2) {
       activities.push(
-        this.poison("Cockatrice Tears", { uses: { max: "1", period: "dawn" } }),
+        this.poison("Cockatrice Tears", { uses: limitedUses({ max: "1", period: "dawn" }) }),
         this.poison("Cockatrice Tears: Second Save", { condition: "At the end of the restrained creature's next turn; a success ends the effect" }),
       );
     }

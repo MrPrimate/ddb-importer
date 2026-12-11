@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Club of the Forest Drake (The Griffon's Saddlebag: Book Two): once per dawn, an action and the
@@ -32,8 +32,8 @@ export default class ClubOfTheForestDrake extends WeaponProperties {
         onSave: "none",
         activationType: "action",
         condition: "Speak the command word and strike the ground",
-        template: { type: "cone", size: "15" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "15" }),
+        range: selfRange(),
         charges: "1",
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
@@ -41,7 +41,7 @@ export default class ClubOfTheForestDrake extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["piercing"] })],
         condition: "At the end of each of a grappled creature's turns",
         template: "creature",
-        range: { value: null, units: "spec", special: "A creature grappled by the vines" },
+        range: specialRange("A creature grappled by the vines"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

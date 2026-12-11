@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityActivation, instantDuration } from "../data/ActivityShapes";
+import { activityActivation, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Lash of the Spelldrinker (The Griffon's Saddlebag: Book Two, attunement by a spellcaster): a +1
@@ -70,7 +70,7 @@ export default class LashOfTheSpelldrinker extends DDBEnricherData {
         // the damage is the level of its highest remaining spell slot, which only the GM knows
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["force"] })],
         condition: "Spelldrinker Lash hits: the creature saves with its spellcasting ability. On a failure you learn the level of its highest remaining spell slot and it takes that much extra force damage (enter it as the situational bonus)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

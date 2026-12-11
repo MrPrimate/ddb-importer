@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTarget, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Incendiary Coal (Northlands Worldbook): breathe on it and throw it up to 30 feet (Ignite, spending
@@ -24,7 +24,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
         range: feetRange("30"),
         target: activityTarget({
           type: "",
-          template: { count: "1", type: "sphere", size: "5" },
+          template: activityTemplate({ count: "1", type: "sphere", size: "5" }),
         }),
         duration: specialDuration("Until the fire grows to 30 feet and shrinks back to nothing"),
       } as Partial<I5eActivity>,
@@ -39,7 +39,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
         condition: "A creature ends its turn within or adjacent to the fire: 1d6 per 5 feet of the fire's current size (scale it up one step per 5 feet beyond the first)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "fire", scalingMode: "whole", scalingNumber: 1 })],
         targetCount: "",
-        range: { value: null, units: "spec", special: "Creatures within or adjacent to the fire" },
+        range: specialRange("Creatures within or adjacent to the fire"),
         noeffect: true,
         data: {
           // the scaling dialog picks the fire's current size, 1d6 to 6d6

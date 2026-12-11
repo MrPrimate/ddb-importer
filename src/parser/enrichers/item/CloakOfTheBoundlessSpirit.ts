@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
-import { activityRoll, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cloak of the Boundless Spirit (The Griffon's Saddlebag: Book One): 3 charges, all back at dawn
@@ -31,7 +31,7 @@ export default class CloakOfTheBoundlessSpirit extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -45,7 +45,7 @@ export default class CloakOfTheBoundlessSpirit extends DDBEnricherData {
       activationType: "reaction",
       condition: "An ally within 15 feet of you rolls a 19 or 20 on the d20 for a Death Saving Throw",
       charges: "1",
-      range: { value: "15", units: "ft" },
+      range: feetRange("15"),
     });
     return [rally];
   }

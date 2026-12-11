@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Jaw Breakers (Heliana's Guide to Monster Hunting: Part 2), every weapon record. DDB's magic bonus
@@ -24,7 +25,7 @@ export default class JawBreakers extends WeaponProperties {
       itemProperty("Chomp", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["piercing"] })],
         condition: "Two-weapon fighting with the pair, you hit the same target with both weapons: the second weapon's attack deals the extra damage, rolled as a critical if that attack was",
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         noeffect: true,
         data: { damage: { critical: { allow: true } } } as Partial<I5eActivity>,
       }),

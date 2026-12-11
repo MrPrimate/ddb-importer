@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heliana's Guide to Monster Hunting (the item, Heliana's Guide to Monster Hunting: Part 1): Weapon of
@@ -64,7 +64,7 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
         activationType: "hour",
         condition: "Read the book for an hour: you gain proficiency in Arcana, Investigation, Nature, Medicine, Religion or Survival (your choice) for 24 hours",
         period: "day",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
       }));
     }
     return result;

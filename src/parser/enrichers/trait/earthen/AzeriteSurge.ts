@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Earthen (World of Warcraft): replace an attack with a 15 ft Cone of Azerite energy, Proficiency
@@ -27,7 +27,7 @@ export default class AzeriteSurge extends DDBEnricherData {
         target: targetPatch({
           type: "enemy",
           choice: true,
-          template: { contiguous: false, type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cone", size: "15", units: "ft" }),
         }),
         save: activitySave({
           ability: ["dex"],
@@ -58,7 +58,7 @@ export default class AzeriteSurge extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             choice: true,
-            template: { contiguous: false, type: "cone", size: "15", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "cone", size: "15", units: "ft" }),
             override: true,
           }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: AzeriteSurge.DICE, types: ["healing"] }),

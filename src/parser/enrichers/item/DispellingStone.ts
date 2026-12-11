@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * Dispelling Stone (Explorer's Guide to Wildemount): thrown up to 30 feet, it explodes in a
@@ -19,7 +19,7 @@ export default class DispellingStone extends DDBEnricherData {
       data: {
         target: activityTarget({
           type: "",
-          template: { count: "1", type: "sphere", size: "10" },
+          template: activityTemplate({ count: "1", type: "sphere", size: "10" }),
           prompt: true,
         }),
       },

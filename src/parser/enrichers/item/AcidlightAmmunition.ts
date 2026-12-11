@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Acidlight Ammunition (The Griffon's Saddlebag: Book One), the root and each piece (the name hint):
@@ -36,7 +36,7 @@ export default class AcidlightAmmunition extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "minute", value: "1" }),
@@ -49,7 +49,7 @@ export default class AcidlightAmmunition extends DDBEnricherData {
       itemProperty(AcidlightAmmunition.BURN, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "acid" })],
         condition: "At the start of each of its turns while the ammunition stays lit in it (midi-qol rolls this from the effect)",
-        range: { value: null, units: "spec", special: "The creature the ammunition is lodged in" },
+        range: specialRange("The creature the ammunition is lodged in"),
         noeffect: true,
         // the OverTime rolls the burn; midi would otherwise roll it on every hit too
         midiOtherActivityCompatible: false,

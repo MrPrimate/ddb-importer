@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shroud of Ending (Humblewood Tales): DDB's Blessings of Tyton (+2 AC and saves, poison and disease
@@ -42,8 +42,8 @@ export default class ShroudOfEnding extends DDBEnricherData {
       activationType: "action",
       condition: "While wearing the cloak: a living creature you can see ages 6d10 years on a failure (and is cursed), or one year on a success. It dies if this takes it beyond its natural lifespan. Usable again once a week has passed (restore the use by hand)",
       save: { ability: ["con"], dc: "17", calculation: "" },
-      range: { value: "120", units: "ft" },
-      uses: { max: "1", period: "" },
+      range: feetRange("120"),
+      uses: limitedUses({ max: "1", period: "" }),
       data: {
         duration: specialDuration("Until a remove curse spell is cast on the target"),
       },
@@ -53,7 +53,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.TELEPORT,
       activationType: "action",
       condition: "While wearing the cloak: teleport to an area of dim light or darkness within 500 feet, with one willing creature of your size or smaller within 5 feet. Then roll Night's Shadow: on a 1 mark this use spent, and you can't teleport again until the next dusk",
-      range: { value: "500", units: "ft" },
+      range: feetRange("500"),
     });
     foundry.utils.setProperty(step, "overrides.data.uses", { spent: 0, max: "1", recovery: [{ period: "dusk", type: "recoverAll", formula: "" }] });
     // free while the use is there, refused once a 1 has spent it
@@ -64,7 +64,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
     const roll = itemFeature("Night's Shadow", {
       activationType: "special",
       condition: "After you use Step of the Night's Shadow: on a 1, mark the step's use spent until the next dusk",
-      roll: { formula: "1d6", name: "Night's Shadow" },
+      roll: activityRoll({ formula: "1d6", name: "Night's Shadow" }),
     });
     return [hasten, step, roll];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Starmetal Shard Spear (The Griffon's Saddlebag: Book Two), a +1 spear (DDB's) that flies back to
@@ -29,7 +29,7 @@ export default class StarmetalShardSpear extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "(@scaling)d6", types: ["slashing"] })],
         activationType: "bonus",
         condition: "Speak the command word: the embedded shards fly back to the spear. Scale this to the shards in the creature (use Recall Shards: All 3 when all 3 are in one creature)",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         noeffect: true,
         data: StarmetalShardSpear.RECALL_DATA,
       }),
@@ -37,7 +37,7 @@ export default class StarmetalShardSpear extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["slashing"] })],
         activationType: "bonus",
         condition: "Speak the command word with all 3 shards embedded in the same creature: they fly back to the spear, and its speed is halved until the end of your next turn",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         data: StarmetalShardSpear.RECALL_DATA,
       }),
     ];

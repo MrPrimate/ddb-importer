@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Stonebane weapons (Frontiers of Eberron: Quickstone), every weapon record and DDB's "Stonebane
@@ -33,7 +33,7 @@ export default class StonebaneWeapon extends WeaponProperties {
       itemProperty(StonebaneWeapon.STRIKE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: this.damageTypes })],
         condition: "You hit an Aberration with this weapon",
-        range: { value: null, units: "spec", special: "The Aberration hit" },
+        range: specialRange("The Aberration hit"),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
     ];

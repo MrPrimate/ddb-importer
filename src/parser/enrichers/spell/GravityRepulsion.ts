@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, emanation } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { bonusActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const RADIUS = "20 + 5 * @scaling.increase";
 
@@ -31,7 +31,7 @@ export default class GravityRepulsion extends DDBEnricherData {
         name: "Gravity Pulse",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: bonusActivation("Also as the spell is cast; one Huge or smaller creature, pushed 10 feet on a failure"),
-        target: targetPatch({ type: "enemy", count: "1", template: {}, override: true }),
+        target: targetPatch({ type: "enemy", count: "1", template: templatePatch(), override: true }),
         build: {
           generateRange: true,
           generateSave: true,

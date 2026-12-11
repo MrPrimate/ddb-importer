@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Chunk of Oozing Fungus (The Crooked Moon Part One). DDB parses Regrow as a second spore cloud,
@@ -42,8 +42,8 @@ export default class ChunkOfOozingFungus extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["poison"] })],
         onSave: "half",
         condition: "Throw the fungus up to 30 feet; it is destroyed. Each creature other than you in the area",
-        template: { type: "sphere", size: "30" },
-        range: { value: "30", units: "ft" },
+        template: activityTemplate({ type: "sphere", size: "30" }),
+        range: feetRange("30"),
         data: instant,
       }),
       itemFeature(ChunkOfOozingFungus.INCAPACITATED, {

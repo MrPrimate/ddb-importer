@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Cloud-Touched Boomerang (Obojima: Tales from the Tall Grass): you can activate its swirling vortex
@@ -19,7 +20,7 @@ export default class CloudTouchedBoomerang extends DDBEnricherData {
       itemProperty(CloudTouchedBoomerang.VORTEX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: "12" },
         condition: "You hit a creature with the boomerang after activating its vortex for the attack",
-        range: { value: "", units: "spec", special: "The creature hit" },
+        range: activityRange({ units: "spec", value: "", special: "The creature hit" }),
       }),
     ];
   }

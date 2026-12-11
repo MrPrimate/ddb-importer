@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { activitySave, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The parser's primary save is the Dragon's Breath cone, which costs no charges (those pay for the
@@ -32,7 +32,7 @@ export default class OrbOfDamara extends DDBEnricherData {
         damage: { onSave: "half" },
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "cone", size: "15", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cone", size: "15", units: "ft" }),
           override: true,
         }),
         range: selfRange(),

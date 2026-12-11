@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Plate of the Dawnmartyr, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -74,7 +74,7 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
           type: "enemy",
           count: "",
           choice: false,
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
       }),

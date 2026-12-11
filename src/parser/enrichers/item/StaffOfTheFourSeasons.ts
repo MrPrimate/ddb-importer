@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of the Four Seasons (The Griffon's Saddlebag: Book One, attunement by a Druid): a +2 quarterstaff
@@ -22,7 +23,7 @@ export default class StaffOfTheFourSeasons extends DDBEnricherData {
     return [
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, it loses all foliage and vitality and becomes a nonmagical quarterstaff",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       })),
     ];
   }

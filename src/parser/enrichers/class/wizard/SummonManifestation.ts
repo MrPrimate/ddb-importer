@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SummonManifestation extends DDBEnricherData {
 
@@ -18,7 +18,7 @@ export default class SummonManifestation extends DDBEnricherData {
         }),
         range: rangePatch({ units: "ft", value: "120" }),
         target: targetPatch({
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
         damage: {
           onSave: "half",

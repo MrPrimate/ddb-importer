@@ -47,7 +47,7 @@ export default class SignetRingsOfTheFeyCourt extends DDBEnricherData {
       activationType: "reaction",
       condition: `You take ${type.charAt(0).toUpperCase()}${type.slice(1)} damage: expend a charge of the ${season.toLowerCase()} ring. The Resistance covers the triggering damage`,
       charges: "1",
-      duration: { value: "1", units: "round" },
+      duration: activityDuration({ units: "round", value: "1" }),
       effects: true,
     }));
   }

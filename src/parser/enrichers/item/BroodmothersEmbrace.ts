@@ -72,7 +72,7 @@ export default class BroodmothersEmbrace extends DDBEnricherData {
       itemProperty(BroodmothersEmbrace.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: this.tier({ rare: "15", "very rare": "16", legendary: "17" }) },
         condition: `Tentacle Lash hits a ${size} or smaller creature`,
-        range: { value: this.tier({ rare: "10", "very rare": "15", legendary: "20" }), units: "ft" },
+        range: feetRange(this.tier({ rare: "10", "very rare": "15", legendary: "20" })),
       }),
       itemHeal(BroodmothersEmbrace.CHRYSALIS, DDBEnricherData.basicDamagePart({ bonus: this.tier({ rare: "20", "very rare": "40", legendary: "60" }), types: ["temphp"] }), {
         activationType: "action",

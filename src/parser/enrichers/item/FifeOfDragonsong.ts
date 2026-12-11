@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Fife of Dragonsong: a hit deals an extra 1d6 thunder. Dragonsong spends a use of Bardic
@@ -28,8 +28,8 @@ export default class FifeOfDragonsong extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const allies = itemProperty("Dragonsong: Allies", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "Part of the same Dragonsong: allies in the cone that can hear it; +10 feet of Speed until the end of their next turn",
-      template: { type: "cone", size: "15" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "cone", size: "15" }),
+      range: selfRange(),
       noeffect: false,
       data: { target: targetPatch({ type: "ally" }) },
     });
@@ -39,8 +39,8 @@ export default class FifeOfDragonsong extends WeaponProperties {
       onSave: "half",
       activationType: "action",
       condition: "Expend one use of Bardic Inspiration; enemies in the cone are pushed 10 feet on a failure",
-      template: { type: "cone", size: "15" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "cone", size: "15" }),
+      range: selfRange(),
       noeffect: true,
       data: { target: targetPatch({ type: "enemy" }) },
     });

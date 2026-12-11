@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastCharges } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, feetRange } from "../data/ActivityShapes";
 
 /**
  * Deck of Dimensions (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Marked Card, a bonus
@@ -32,14 +32,14 @@ export default class DeckOfDimensions extends DDBEnricherData {
         type: teleport,
         activationType: "action",
         condition: "Once within 24 hours of marking it: speak the card's name and teleport to the nearest unoccupied space to it",
-        range: { value: "", units: "any" },
+        range: activityRange({ units: "any", value: "" }),
       }),
       itemFeature("Shuffling Stride", {
         type: teleport,
         activationType: "bonus",
         condition: "Throw a card to an unoccupied space and teleport there",
         charges: "1",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
     ];
   }

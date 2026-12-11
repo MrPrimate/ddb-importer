@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Flying Citadel Helm (Dragonlance: Shadow of the Dragon Queen), as the Spelljamming Helm: attuned
@@ -33,13 +33,13 @@ export default class FlyingCitadelHelm extends DDBEnricherData {
     return [
       itemFeature("Pilot the Citadel", {
         condition: "Attuned and sitting in the helm: move the citadel up to 80 feet a round (8 miles an hour), steer it, and see and hear from its highest point",
-        duration: { value: "", units: "spec", special: "While you concentrate" },
+        duration: specialDuration("While you concentrate"),
       }),
       itemFeature("Transfer Attunement", {
         activationType: "bonus",
         condition: "Or an action: touch a willing spellcaster; it attunes to the helm immediately and your attunement ends",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ];
   }

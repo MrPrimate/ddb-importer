@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Club of the Rook: once per dawn, an action barrels you up to 30 feet in a line; each creature
@@ -19,8 +20,8 @@ export default class ClubOfTheRook extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Move up to 30 feet in a line, barreling through creatures no more than one size larger than you",
-        template: { type: "line", size: "30", width: "5" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "30", width: "5" }),
+        range: selfRange(),
         charges: "1",
       }),
     ];

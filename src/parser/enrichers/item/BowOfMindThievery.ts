@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Bow of Mind Thievery (The Griffon's Saddlebag: Book One): an extra 1d4 psychic on every hit
@@ -21,14 +21,14 @@ export default class BowOfMindThievery extends WeaponProperties {
         save: { ability: ["wis"], dc: "15" },
         charges: "1",
         condition: "You hit a Humanoid with an arrow fired from the bow: on a failure it is subjected to dominate person as if you cast it, for up to 1 minute, without Concentration",
-        range: { value: null, units: "spec", special: "The Humanoid you hit" },
+        range: specialRange("The Humanoid you hit"),
         noeffect: false,
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemFeature("See Through Its Eyes", {
         activationType: "bonus",
         condition: "While a creature is dominated by the bow: see through its eyes and hear what it hears, with its special senses, until the start of your next turn",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
       }),
     ];
     // neither follows every hit; midi would otherwise roll the save on each one

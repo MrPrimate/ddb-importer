@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, specialRange } from "../data/ActivityShapes";
 
 /**
  * Concertina: once per dawn (DDB's item use), an action while playing freezes an area of mist or
@@ -27,8 +27,8 @@ export default class Concertina extends DDBEnricherData {
         save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "While playing the concertina: an area of mist or water up to 30 feet in diameter freezes solid; each creature touching the floor",
-        template: { type: "cylinder", size: "15", height: "0.5" },
-        range: { value: null, units: "spec" },
+        template: activityTemplate({ type: "cylinder", size: "15", height: "0.5" }),
+        range: specialRange(""),
         charges: "1",
         data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),

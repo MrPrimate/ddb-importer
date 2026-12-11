@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { foldRestrictedAttack } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sulfuras, Hand of Ragnaros (World of Warcraft): +3 (DDB's) and an extra 1d10 fire on every hit,
@@ -26,13 +26,13 @@ export default class SulfurasHandOfRagnaros extends DDBEnricherData {
         activationType: "action",
         condition: "While holding the weapon: any container or body of water within 1 mile of you boils",
         period: "dawn",
-        range: { value: "1", units: "mi" },
-        duration: { value: "1", units: "minute" },
+        range: activityRange({ units: "mi", value: "1" }),
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemProperty("Boiling Water", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "A creature that enters the boiling water or starts its turn there",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"] })],
-        range: { value: null, units: "spec", special: "The boiling water" },
+        range: specialRange("The boiling water"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

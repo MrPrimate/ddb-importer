@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { activityTarget, durationPatch, instantDuration, permanentDuration, reactionActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityRange, activityTarget, durationPatch, feetRange, instantDuration, permanentDuration, reactionActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -97,7 +97,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         save: { ability: ["str", "dex"], dc: "16" },
         activationType: "bonus",
         condition: "You hit a Large or smaller creature with a melee weapon attack (the creature picks the ability)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: instantDuration() },
       }));
     }
@@ -108,7 +108,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         onSave: "half",
         activationType: "action",
         condition: "Fire a beam of deathly green magic from your forehead at a creature you can see. A humanoid it kills rises as a mummy under your control (Raise Mummy)",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         charges: "1",
         noeffect: true,
         data: { duration: instantDuration() },
@@ -248,13 +248,13 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
     setItemCastDetails(this.data, {
       "Feather Fall": {
         activation: reactionActivation("While wearing the hawk mask: targeting only yourself"),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           prompt: false,
         }),
       },

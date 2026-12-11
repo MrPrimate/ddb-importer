@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Telescopic Transporter (The Book of Many Things): after an hour calibrating it, a DC 17 Intelligence
@@ -35,7 +35,7 @@ export default class TelescopicTransporter extends DDBEnricherData {
       }),
       itemFeature("Mishap", {
         condition: "After a failed check: the DM rolls on the Telescope Travel Mishaps table",
-        roll: { formula: "1d6", name: "Mishap" },
+        roll: activityRoll({ formula: "1d6", name: "Mishap" }),
       }),
     ];
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class AirRender extends DDBEnricherData {
 
@@ -93,7 +93,7 @@ export default class AirRender extends DDBEnricherData {
           generateDamage: true,
           targetOverride: targetPatch({
             type: "creature",
-            template: { type: "radius", size: "5", units: "ft" },
+            template: templatePatch({ type: "radius", size: "5", units: "ft" }),
           }),
         },
         overrides: {

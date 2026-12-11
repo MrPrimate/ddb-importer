@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fortune's Fivepence (The Griffon's Saddlebag: Book One): within 30 feet of the coin, a Bonus Action
@@ -36,13 +36,13 @@ export default class FortunesFivepence extends DDBEnricherData {
         activationType: "special",
         condition: "Your total for a D20 Test is 10 or lower with the coin on your person: flip a coin, adding 1d10 to the test on heads (a 1) or subtracting it on tails (a 2). The coin loses this property if it reduces the total to 0 or lower",
         charges: "1",
-        roll: { formula: "1d2", name: "Coin Flip" },
+        roll: activityRoll({ formula: "1d2", name: "Coin Flip" }),
       }),
       itemFeature("Recharge Flip", {
         activationType: "special",
         condition: "Once every 24 hours, flip a coin: on heads (a 1) the coin regains all expended charges (by hand)",
         period: "day",
-        roll: { formula: "1d2", name: "Coin Flip" },
+        roll: activityRoll({ formula: "1d2", name: "Coin Flip" }),
       }),
     ];
   }

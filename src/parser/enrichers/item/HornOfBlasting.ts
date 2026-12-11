@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialActivation, targetPatch } from "../data/ActivityShapes";
+import { specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Horn of Blasting: the 30-foot cone with Deafened on a failed save, plus the explosion damage when the horn fails.
@@ -18,7 +18,7 @@ export default class HornOfBlasting extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", type: "cone", size: "30", units: "ft" },
+          template: templatePatch({ count: "", type: "cone", size: "30", units: "ft" }),
         }),
       },
     };
@@ -46,7 +46,7 @@ export default class HornOfBlasting extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "", type: "cone", size: "30", units: "ft" },
+            template: templatePatch({ count: "", type: "cone", size: "30", units: "ft" }),
           }),
         },
         overrides: {

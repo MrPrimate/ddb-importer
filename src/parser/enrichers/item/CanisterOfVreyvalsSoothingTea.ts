@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { actionActivation, activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Canister of Vreyval's Soothing Tea (The Griffon's Saddlebag: Book Two): 2d4 + 2 bags of tea when
@@ -36,7 +36,7 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -59,7 +59,7 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
           type: "self",
           count: "",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         rangeOverride: selfRange(),

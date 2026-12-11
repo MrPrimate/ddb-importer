@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Staff of the Vineyard (The Griffon's Saddlebag: Book Two), a quarterstaff for a cleric, druid, monk
@@ -19,7 +19,7 @@ export default class StaffOfTheVineyard extends DDBEnricherData {
         activationType: "action",
         condition: "A creature within reach of the staff eats one grape, as a berry from the goodberry spell: it is also nourished for a day",
         selfTarget: false,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         charges: "1",
         data: { duration: instantDuration() },
       }),

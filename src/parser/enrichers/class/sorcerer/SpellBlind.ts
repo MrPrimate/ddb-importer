@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SpellBlind extends DDBEnricherData {
 
@@ -26,7 +26,7 @@ export default class SpellBlind extends DDBEnricherData {
         ],
         range: rangePatch({ units: "self" }),
         target: targetPatch({
-          template: { count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" }),
         }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },

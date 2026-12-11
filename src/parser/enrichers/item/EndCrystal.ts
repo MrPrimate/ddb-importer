@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * End Crystal (Monstrous Compendium Vol. 3: Minecraft Creatures): a Large object (AC 11, 30 hit
@@ -17,7 +17,7 @@ export default class EndCrystal extends DDBEnricherData {
         range: selfRange(),
         target: activityTarget({
           type: "creature",
-          template: { type: "sphere", size: "20" },
+          template: activityTemplate({ type: "sphere", size: "20" }),
           prompt: true,
         }),
         duration: instantDuration(),

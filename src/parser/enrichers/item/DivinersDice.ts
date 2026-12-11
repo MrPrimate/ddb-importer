@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Diviner's Dice (The Griffon's Saddlebag: Book Two): once per dawn, an action rolls the three dice
@@ -37,7 +37,7 @@ export default class DivinersDice extends DDBEnricherData {
         charges: "-3",
         period: "dawn",
         condition: "Roll the three dice and record each number; you can't record numbers again until the next dawn, and unused numbers are lost at dawn",
-        roll: { formula: "3d6", name: "Recorded Numbers" },
+        roll: activityRoll({ formula: "3d6", name: "Recorded Numbers" }),
       }),
     ];
   }

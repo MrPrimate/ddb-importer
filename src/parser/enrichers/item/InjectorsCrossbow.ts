@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Injector's Crossbow (Monsters of Drakkenheim), hand, light and heavy: +1 (DDB's), ignores
@@ -28,7 +28,7 @@ export default class InjectorsCrossbow extends DDBEnricherData {
       itemProperty("Virulent", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["poison"] })],
         condition: `${InjectorsCrossbow.CONDITION}: the target takes an extra 2d6 Poison damage`,
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

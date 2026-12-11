@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Each bolt is a separate save placed as a 5-foot sphere under the cloud; outdoors in a storm the
@@ -38,7 +38,7 @@ export default class CallLightning extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "creature",
             count: "",
-            template: { count: "", contiguous: false, type: "sphere", size: "5", width: "", height: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "5", width: "", height: "", units: "ft" }),
             override: true,
           }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
@@ -67,7 +67,7 @@ export default class CallLightning extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "creature",
             count: "",
-            template: { count: "", contiguous: false, type: "sphere", size: "5", width: "", height: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "5", width: "", height: "", units: "ft" }),
             override: true,
           }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),

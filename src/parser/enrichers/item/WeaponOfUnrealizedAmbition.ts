@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, weaponRange } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Weapon of Unrealized Ambition (Faster, Purple Worm! Everybody Dies, Vol. 1), every weapon record:
@@ -18,7 +19,7 @@ export default class WeaponOfUnrealizedAmbition extends WeaponProperties {
       itemFeature(WeaponOfUnrealizedAmbition.AWAKEN, {
         condition: "A free action and the command word. When the hour ends, the weapon becomes a normal, nonmagical weapon",
         period: "lr",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
       itemProperty("Awakened Strike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Mycelial Cloak (Heliana's Guide to Monster Hunting: Part 2): two features, each once per short or
@@ -51,7 +51,7 @@ export default class MycelialCloak extends DDBEnricherData {
         activationType: "action",
         condition: "Wrap the cloak around yourself: you and what you wear or hold dissolve into mycelial threads. Reform in an unoccupied space as an action",
         period: "sr",
-        duration: { value: "", units: "spec", special: "Until you reform as an action" },
+        duration: specialDuration("Until you reform as an action"),
         effects: true,
       }),
     ];

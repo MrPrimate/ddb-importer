@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activityRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Scribe's Pen (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): you write on any
@@ -23,7 +23,7 @@ export default class ScribesPen extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Any surface",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "" }),

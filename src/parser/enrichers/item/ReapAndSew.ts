@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import utils from "../../../lib/Utils";
 import { itemFeature, itemProperty, offMidiHitPath, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Reap and Sew (The Griffon's Saddlebag: Book One): a +2 light crossbow dealing Force damage (DDB's) whose
@@ -33,7 +33,7 @@ export default class ReapAndSew extends WeaponProperties {
       offMidiHitPath(itemProperty(ReapAndSew.STRAIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "The tethered creature tries to move more than 10 feet away from the tether's point before the end of its next turn. Apply the effect only on a failure",
         save: { ability: ["str"], dc: "15" },
-        range: { value: null, units: "spec", special: "The tethered creature" },
+        range: specialRange("The tethered creature"),
         data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
       offMidiHitPath(itemProperty("Curse: Urge to Craft", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

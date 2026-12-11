@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SkeinWeaver extends DDBEnricherData {
 
@@ -19,7 +19,7 @@ export default class SkeinWeaver extends DDBEnricherData {
           calculation: "spellcasting",
         }),
         target: targetPatch({
-          template: { type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ type: "radius", size: "30", units: "ft" }),
         }),
       },
     };

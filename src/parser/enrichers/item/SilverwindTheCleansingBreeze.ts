@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses, setItemSpellListAtWill } from "./_ItemActivities";
 import { renameRestrictedAttacks } from "./_RestrictedAttacks";
-import { actionActivation, bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Silverwind, the Cleansing Breeze (The Griffon's Saddlebag: Book Two), an artifact +1 finesse
@@ -34,9 +34,9 @@ export default class SilverwindTheCleansingBreeze extends DDBEnricherData {
       itemFeature("Illusory Copy", {
         activationType: "bonus",
         condition: "Variant property (14th level), while holding the sword: an illusory copy of you in an unoccupied space you can see mimics your movements and attacks with the sword until the end of your turn, using your rolls and dealing force damage instead of slashing. When it vanishes you can teleport to its space if it is unoccupied",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         period: "dawn",
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
       }),
     ];
   }

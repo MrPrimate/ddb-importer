@@ -31,7 +31,7 @@ export default class FeywildShard extends DDBEnricherData {
     return [
       itemFeature("Wild Magic Surge (Wild Magic Sorcerer)", {
         condition: `${METAMAGIC_CONDITION}: a Wild Magic sorcerer rolls on the table with no daily limit`,
-        roll: { formula: "1d100", name: "Wild Magic Surge" },
+        roll: activityRoll({ formula: "1d100", name: "Wild Magic Surge" }),
       }),
     ];
   }

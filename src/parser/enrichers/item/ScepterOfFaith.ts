@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, bonusActivation } from "../data/ActivityShapes";
+import { actionActivation, bonusActivation, feetRange } from "../data/ActivityShapes";
 
 /**
  * Scepter of Faith (The Griffon's Saddlebag: Book Two), a rod for a cleric: a bonus action casts
@@ -20,7 +20,7 @@ export default class ScepterOfFaith extends DDBEnricherData {
       itemFeature("Spectral Shield", {
         activationType: "reaction",
         condition: "An attacker within 60 feet of you deals damage to a creature under the shield of faith cast from the rod: a spectral shield pushes the attacker 5 feet away from that creature",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
       }),
     ];

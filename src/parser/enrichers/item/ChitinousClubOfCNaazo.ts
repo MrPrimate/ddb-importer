@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Chitinous Club of c'Naazo: Venomous Spray, a 15 foot cone of poison once per short or long
@@ -15,9 +16,9 @@ export default class ChitinousClubOfCNaazo extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["poison"] })],
         onSave: "half",
         activationType: "action",
-        template: { type: "cone", size: "15" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "sr" },
+        template: activityTemplate({ type: "cone", size: "15" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "sr" }),
         noeffect: true,
       }),
     ];

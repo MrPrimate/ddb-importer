@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Sun Staff (The Book of Many Things): +1 and 1d8 fire on a hit, a spellcasting focus (DDB's). Solar
@@ -18,7 +19,7 @@ export default class SunStaff extends DDBEnricherData {
       itemFeature("Sunny Glow", {
         activationType: "bonus",
         condition: "While holding the staff: another bonus action extinguishes it",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /** AU 2024: an hour-long 20-foot cube of shelter; the stick then rests for 1d12 hours. */
 export default class ConjurersCanopy extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class ConjurersCanopy extends DDBEnricherData {
         duration: durationPatch({ units: "hour", value: "1" }),
         target: targetPatch({
           type: "creature",
-          template: { type: "cube", size: "20", units: "ft" },
+          template: templatePatch({ type: "cube", size: "20", units: "ft" }),
         }),
       },
     };

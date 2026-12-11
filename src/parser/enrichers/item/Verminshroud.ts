@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRange, bonusActivation, feetRange, instantDuration, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -63,7 +63,7 @@ export default class Verminshroud extends DDBEnricherData {
               type: "creature",
               count: "1",
               choice: false,
-              template: {},
+              template: templatePatch(),
               override: true,
             }),
           }),
@@ -82,13 +82,13 @@ export default class Verminshroud extends DDBEnricherData {
     setItemCastDetails(data, {
       [Verminshroud.POLYMORPH]: {
         activation: actionActivation(`On yourself only, transforming into ${this.forms} while retaining your Intelligence, Wisdom, and Charisma scores and the cloak's properties`),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           prompt: false,
         }),
       },

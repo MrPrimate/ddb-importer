@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost, bundleSize, itemFeature } from "./_ItemActivities";
-import { activitySave, rangePatch, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
@@ -26,7 +26,7 @@ export default class BallBearings extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "square", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "square", size: "10", units: "ft" }),
           override: true,
         }),
         range: rangePatch({ units: "ft", value: "10", override: true }),

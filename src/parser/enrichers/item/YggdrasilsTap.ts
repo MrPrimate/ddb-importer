@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Yggdrasil's Tap (The Pugilist Class): DDB's +1. On a hit you can roll and spend a Hit Point Die: the
@@ -15,7 +15,7 @@ export default class YggdrasilsTap extends DDBEnricherData {
     const tap = itemProperty(`Tap (${label} Die)`, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       condition: `You hit a creature with the weapon: spend your ${size} Hit Point Die, dealing its roll as extra damage, and enter the roll as the situational bonus of Tap: Regain Hit Points`,
       damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types: ["piercing"], scalingMode: "none" })],
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       noeffect: true,
       data: { duration: instantDuration() },
     });

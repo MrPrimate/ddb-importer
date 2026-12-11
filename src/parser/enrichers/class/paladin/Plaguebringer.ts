@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Plaguebringer extends DDBEnricherData {
 
@@ -27,7 +27,7 @@ export default class Plaguebringer extends DDBEnricherData {
           activationOverride: specialActivation("While the aura is active"),
           targetOverride: targetPatch({
             type: "enemy",
-            template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" }),
             override: true,
           }),
         },

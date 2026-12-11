@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Winter's Kiss (Book of Ebon Tides): when you take cold damage, on your next turn you can make
@@ -33,7 +33,7 @@ export default class RingOfWintersKiss extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

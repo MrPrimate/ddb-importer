@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, durationPatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Faeflame Torch (The Griffon's Saddlebag: Book Two): a bonus action lights eerie blue flames, bright
@@ -35,7 +35,7 @@ export default class FaeflameTorch extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -60,7 +60,7 @@ export default class FaeflameTorch extends DDBEnricherData {
         activationType: "action",
         condition: "While holding the lit torch, speak the second command word: each illusion within the torch's bright light is outlined in blue, green or violet (your choice)",
         period: "dawn",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
     ];
   }
@@ -86,7 +86,7 @@ export default class FaeflameTorch extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "20", units: "ft" }),
         }) as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],
       },

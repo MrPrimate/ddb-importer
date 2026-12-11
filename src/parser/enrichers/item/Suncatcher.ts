@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemFeature, itemProperty, itemUses, noExtraAttackDamage, optinSaveAdvantage } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { activityRoll, feetRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Suncatcher (Heliana's Guide to Monster Hunting: Part 2): 7 charges, 1d6 + 1 back at dawn (DDB's
@@ -39,15 +40,15 @@ export default class Suncatcher extends DDBEnricherData {
         condition: "A creature within 30 feet of you takes radiant damage: the damage it takes is reduced by the roll (minimum 1)",
         charges: "1",
         targetCreature: true,
-        range: { value: "30", units: "ft" },
-        roll: { formula: `max(1, ${dice}d8 + @attributes.spell.mod)`, name: "Damage Reduction" },
+        range: feetRange("30"),
+        roll: activityRoll({ formula: `max(1, ${dice}d8 + @attributes.spell.mod)`, name: "Damage Reduction" }),
       }),
       itemProperty("Radiant Deliverance", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["radiant"], scalingMode: "whole", scalingNumber: 1 })],
         condition: "You hit a target with a spell attack while holding the suncatcher: spend up to 3 charges, 1d6 radiant per charge, rolled as a critical if the spell attack was",
         charges: "1",
         scalingMax: "3",
-        range: { value: null, units: "spec", special: "The target of your spell attack" },
+        range: specialRange("The target of your spell attack"),
         noeffect: true,
         data: { damage: { critical: { allow: true } } } as Partial<I5eActivity>,
       }),

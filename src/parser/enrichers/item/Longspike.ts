@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, bonusActivation } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, bonusActivation, specialRange } from "../data/ActivityShapes";
 
 /**
  * Longspike (Heliana's Guide to Monster Hunting: Part 2), every record. DDB's +2 magic bonus (Very
@@ -25,13 +25,13 @@ export default class Longspike extends WeaponProperties {
     const dc = rarityValue(this.recordName, { uncommon: "13", "very rare": "16" });
     const strain = itemFeature("Hyphal Strain", {
       condition: "After you activate an Optional Attunement property: on a 1 or 2, that property can't be activated again until the next dawn",
-      roll: { formula: "1d6", name: "Strain" },
+      roll: activityRoll({ formula: "1d6", name: "Strain" }),
     });
     const grasp = itemProperty(Longspike.GRASP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       save: { ability: ["str"], dc: dc },
       activationType: "bonus",
       condition: "Speak the command word while holding the weapon: the next creature you hit with it within 1 minute makes the save. It repeats the save as an action, ending the effect on a success",
-      range: { value: null, units: "spec", special: "The next creature you hit" },
+      range: specialRange("The next creature you hit"),
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     for (const activity of [strain, grasp]) {

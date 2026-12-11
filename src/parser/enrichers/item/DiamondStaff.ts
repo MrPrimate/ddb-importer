@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityRange, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Diamond Staff: a +3 quarterstaff. DDB writes the +3 as a bonus to all of the wielder's melee
@@ -79,13 +79,13 @@ export default class DiamondStaff extends DDBEnricherData {
     // the table casts Tongues "self only"; the spell itself touches a creature
     setItemCastDetails(this.data, {
       "Tongues": {
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { bonusActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, bonusActivation, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Heavy Golem Armor (The Griffon's Saddlebag: Book Two): Strength 19 (DDB's effect) and Medium size
@@ -15,7 +15,7 @@ export default class HeavyGolemArmor extends DDBEnricherData {
     return [
       itemFeature("Overheat Chance", {
         condition: "At the end of each of your turns under the armor's haste, roll d100: the armor overheats on 20 or lower, then 40 or lower, and so on (cumulative 20 percent per turn)",
-        roll: { formula: "1d100", name: "Overheat Chance" },
+        roll: activityRoll({ formula: "1d100", name: "Overheat Chance" }),
       }),
       itemProperty("Overheat", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "When the armor overheats: you take the damage and the haste ends",
@@ -47,7 +47,7 @@ export default class HeavyGolemArmor extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
         }),
       },
     });

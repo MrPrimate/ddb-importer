@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, selfRange, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ravenflight Axe (Northlands Worldbook). Murder of Ravens: an extra 1d6 Slashing when one of your
@@ -15,7 +15,7 @@ export default class RavenflightAxe extends DDBEnricherData {
       itemProperty("Murder of Ravens", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You hit a creature with this axe while one of your allies is within 5 feet of it",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "slashing" })],
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         noeffect: true,
         requireMagic: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
@@ -40,7 +40,7 @@ export default class RavenflightAxe extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: true,
-          template: { count: "", contiguous: false, type: "cone", size: "60", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "cone", size: "60", width: "", height: "", units: "ft" }),
           override: true,
         }),
       }),

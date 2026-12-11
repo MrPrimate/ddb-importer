@@ -39,7 +39,7 @@ export default class ObviatorsLenses extends DDBEnricherData {
         charges: "1",
         condition: "Before a weapon attack roll (rank 4); on a hit, roll one additional weapon damage die",
         effects: true,
-        duration: { value: "", units: "spec", special: "Your next weapon attack roll" },
+        duration: specialDuration("Your next weapon attack roll"),
       }),
     ];
   }

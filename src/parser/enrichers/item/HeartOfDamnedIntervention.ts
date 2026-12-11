@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTemplate, feetRange, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Heart of Damned Intervention (The Griffon's Saddlebag: Book Two): fire resistance and Infernal
@@ -36,8 +36,8 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
       save: { ability: ["cha"], calculation: ability },
       damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `1d12 + @classes.${identifier}.levels`, types: ["fire"] })],
       onSave: "half",
-      range: { value: "120", units: "ft" },
-      template: { type: "radius", size: "10" } as I5eActivityTarget["template"],
+      range: feetRange("120"),
+      template: activityTemplate({ type: "radius", size: "10" }) as I5eActivityTarget["template"],
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
         visibility,
@@ -57,7 +57,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
       itemProperty(`Break the Chains (${className})`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "At the end of each of its turns, a creature bound by the hellish chains repeats the Charisma saving throw, ending the chains on itself on a success",
         save: { ability: ["cha"], calculation: ability },
-        range: { value: null, units: "spec", special: "A creature bound by the chains" },
+        range: specialRange("A creature bound by the chains"),
         noeffect: true,
         data: {
           duration: instantDuration(),
@@ -95,7 +95,7 @@ export default class HeartOfDamnedIntervention extends DDBEnricherData {
         condition: "A creature bound by the hellish chains takes this damage at the start of each of its turns",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["fire"] })],
         noeffect: true,
-        range: { value: null, units: "spec", special: "The creature bound by the chains" },
+        range: specialRange("The creature bound by the chains"),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemActivity("Summon Devil", DDBEnricherData.ACTIVITY_TYPES.SUMMON, {

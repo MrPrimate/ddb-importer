@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemFeature } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Honor's Last Stand, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened,
@@ -42,16 +42,16 @@ export default class HonorsLastStand extends DDBEnricherData {
       itemFeature("Reactive Shove", {
         activationType: "reaction",
         condition: "A creature within 5 feet of you misses you with an attack: attempt to shove it",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         targetCreature: true,
       }),
       ...(this.stage >= 2
         ? [itemFeature(HonorsLastStand.PROTECT, {
           activationType: "bonus",
           condition: "An ally within 5 feet of you; it ends early if the ally is no longer within 5 feet",
-          range: { value: "5", units: "ft" },
+          range: feetRange("5"),
           targetCreature: true,
-          duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+          duration: specialDuration("Until the start of your next turn"),
           effects: true,
         })]
         : []),

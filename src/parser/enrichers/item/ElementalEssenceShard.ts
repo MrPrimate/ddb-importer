@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
-import { activityRange, activitySave, activityTarget, specialRange } from "../data/ActivityShapes";
+import { activityRange, activitySave, activityTarget, activityTemplate, specialRange } from "../data/ActivityShapes";
 
 /**
  * Elemental Essence Shard (Tasha's Cauldron of Everything), the root and one record per essence;
@@ -81,7 +81,7 @@ export default class ElementalEssenceShard extends DDBEnricherData {
             target: activityTarget({
               type: "creature",
               choice: true,
-              template: { type: "radius", size: "10" },
+              template: activityTemplate({ type: "radius", size: "10" }),
             }),
             save: activitySave({ ability: ["str"], calculation: "spellcasting" }),
             damage: { onSave: "full", parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })] },

@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import _ReloadFirearm from "./_ReloadFirearm";
 import { itemProperty } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { limitedUses } from "../data/ActivityShapes";
+import { feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Splinterspray Tommybow (Heliana's Guide to Monster Hunting: Part 2), every tommybow record:
@@ -44,8 +44,8 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 4, bonus: "@mod", types: ["piercing"] })],
       activationType: "action",
       condition: `Pull the trigger extra hard: instead of the normal attack, make separate attack rolls against two creatures within 5 feet of each other. One charge, one shot and one bolt cover both: roll the first creature here and the second with ${SplintersprayTommybow.SECOND}, with no ammunition chosen`,
-      range: { value: String(range.range || 30), units: "ft", special: "" },
-      uses: { max: charges, period: "dawn" },
+      range: feetRange(String(range.range || 30)),
+      uses: limitedUses({ max: charges, period: "dawn" }),
       noeffect: true,
       data: { attack: { ability: "", type: { value: "ranged", classification: "weapon" } } } as Partial<I5eActivity>,
     });
@@ -54,7 +54,7 @@ export default class SplintersprayTommybow extends _ReloadFirearm {
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 4, bonus: "@mod", types: ["piercing"] })],
       activationType: "special",
       condition: "The second creature of the same Splinterspray, within 5 feet of the first: it spends no charge, shot or bolt",
-      range: { value: String(range.range || 30), units: "ft", special: "" },
+      range: feetRange(String(range.range || 30)),
       noeffect: true,
       data: { attack: { ability: "", type: { value: "ranged", classification: "weapon" } } } as Partial<I5eActivity>,
     });

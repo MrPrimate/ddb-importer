@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Fire Fire! (The Griffon's Saddlebag: Book One): a light crossbow with 3 charges, 1d3 back at dawn
@@ -27,8 +28,8 @@ export default class FireFire extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "fire" })],
         onSave: "half",
         charges: "1",
-        template: { type: "cone", size: "30", count: "1", contiguous: false } as I5eActivityTarget["template"],
-        range: { value: null, units: "self" },
+        template: activityTemplate({ count: "1", type: "cone", size: "30" }) as I5eActivityTarget["template"],
+        range: selfRange(),
         noeffect: true,
       })),
     ];

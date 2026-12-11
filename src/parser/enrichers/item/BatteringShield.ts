@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Battering Shield (Explorer's Guide to Wildemount): +1 AC on top of the shield's own (DDB's), and 3
@@ -16,7 +17,7 @@ export default class BatteringShield extends DDBEnricherData {
         condition: "While holding the shield you push a creature within your reach at least 5 feet: push it an additional 10 feet, knock it prone, or both",
         charges: "1",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         effects: true,
       }),
     ];

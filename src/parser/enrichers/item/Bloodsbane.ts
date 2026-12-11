@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, touchRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 interface IBloodsbaneComponent {
   name: string;
@@ -102,7 +102,7 @@ export default class Bloodsbane extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

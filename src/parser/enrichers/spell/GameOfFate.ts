@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the loser's damage on the Wisdom save, which only decides whether an unwilling creature is
@@ -35,7 +35,7 @@ export default class GameOfFate extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The loser of the game",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

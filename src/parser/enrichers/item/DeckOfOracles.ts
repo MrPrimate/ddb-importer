@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, moveItemUseToCast, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, activityRoll, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Deck of Oracles (The Book of Many Things): after a long rest, 10 minutes consulting the cards rolls
@@ -39,7 +39,7 @@ export default class DeckOfOracles extends DDBEnricherData {
         condition: "Immediately after a creature within 60 feet makes an ability check, attack roll or saving throw: it uses the omen in place of its d20",
         period: "lr",
         targetCreature: true,
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
       ...(shippedItemSpellNames(this).includes(DeckOfOracles.SPELL) ? [] : [itemCast(DeckOfOracles.SPELL, { perPeriod: "dawn" })]),
     ];

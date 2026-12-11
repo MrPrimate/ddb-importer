@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { activityDuration, feetRange } from "../data/ActivityShapes";
 
 /**
  * Turtle Dove Dagger (One-Shot Wonders: Holiday Adventure Pack): while wielding a pair, twice per Long
@@ -16,13 +17,13 @@ export default class TurtleDoveDagger extends DDBEnricherData {
         activationType: "action",
         condition: "While wielding a pair of Turtle Dove Daggers: the illusion lasts 1 minute or until you take damage. You can take an Attack or Magic action as if you were in its space, using your own senses; you have Advantage on attack rolls against a creature that can see the illusion while both of you are within 5 feet of it",
         charges: "1",
-        range: { value: "30", units: "ft" },
-        duration: { value: "1", units: "minute" },
+        range: feetRange("30"),
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemFeature("Move the Illusion", {
         activationType: "bonus",
         condition: "Move the illusion up to 30 feet to a space you can see; it must remain within 120 feet of you",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Lantern of Empty Light (Abomination Vaults): a Bonus Action channels its light like a Hooded
@@ -24,13 +25,13 @@ export default class LanternOfEmptyLight extends DDBEnricherData {
       itemFeature(LanternOfEmptyLight.HOODED, {
         activationType: "bonus",
         condition: "Make hand gestures to channel the lantern's light like a Hooded Lantern",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
       itemFeature(LanternOfEmptyLight.BULLSEYE, {
         activationType: "bonus",
         condition: "Make hand gestures to channel the lantern's light like a Bullseye Lantern",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

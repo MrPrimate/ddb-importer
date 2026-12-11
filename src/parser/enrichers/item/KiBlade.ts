@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Ki Blade (The Griffon's Saddlebag: Book Two, attunement by a monk): a +2 shortsword (DDB's) that
@@ -20,7 +21,7 @@ export default class KiBlade extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const strike = itemFeature("Strike the Missile", {
       condition: "You use Deflect Missiles (Deflect Attacks against a ranged attack) while holding the blade and attack the missile instead of catching it: the damage is reduced by an extra 1d10. Reduced to 0, the missile is destroyed, or falls at your feet if it is magical",
-      roll: { formula: "1d10", name: "Extra Damage Reduction" },
+      roll: activityRoll({ formula: "1d10", name: "Extra Damage Reduction" }),
     });
     const again = itemFeature("Deflect Again", {
       condition: this.hasKi

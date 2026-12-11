@@ -9310,8 +9310,8 @@ describe("The Griffon's Saddlebag: Book Two item pass, A and B (2026-12-03)", ()
     expect(data.system.activities.a.consumption.targets).toEqual([]);
     expect(data.system.activities.b.consumption.targets).toHaveLength(1);
 
-    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 20, longRange: 60 } } } as any)).toEqual({ value: "60", units: "ft" });
-    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 5, properties: [{ name: "Reach" }] } } } as any)).toEqual({ value: "10", units: "ft" });
+    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 20, longRange: 60 } } } as any)).toEqual({ override: true, value: "60", units: "ft", special: "" });
+    expect(weaponRange({ ddbParser: { ddbDefinition: { range: 5, properties: [{ name: "Reach" }] } } } as any)).toEqual({ override: true, value: "10", units: "ft", special: "" });
   });
 });
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dust of Disappearance: everything within 10 feet becomes Invisible for 2d4 minutes.
@@ -18,7 +18,7 @@ export default class DustOfDisappearance extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "", type: "radius", size: "10", units: "ft" }),
         }),
       },
     };

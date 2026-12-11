@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sundersludge Net (The Griffon's Saddlebag: Book One): a gray ooze net thrown as a Net (Throw the Net,
@@ -45,7 +45,7 @@ export default class SundersludgeNet extends DDBEnricherData {
         activationType: "action",
         condition: "Throw the net as the Net weapon at a Large or smaller creature. On a failure, apply Restrained, and use Corroding Grip while a creature is attuned to the net",
         save: { ability: ["dex"], calculation: "dex", dc: "" },
-        range: { value: "15", units: "ft" },
+        range: feetRange("15"),
         data: { duration: instantDuration() },
       }),
       itemCheck("Escape Check", {
@@ -57,7 +57,7 @@ export default class SundersludgeNet extends DDBEnricherData {
       itemProperty("Touch the Net", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "A creature other than you touches the net",
         damageParts: [SundersludgeNet.ACID],
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

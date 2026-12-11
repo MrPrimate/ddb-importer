@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Monster Tamer's Sword (The Griffon's Saddlebag: Book Two): one record per sword, and DDB's root.
@@ -21,7 +21,7 @@ export default class MonsterTamersSword extends WeaponProperties {
         save: { ability: ["cha"], dc: "15" },
         activationType: "reaction",
         condition: "You reduce a Large or smaller beast or monstrosity of challenge rating 3 or lower to 0 hit points with the sword: on a failed save it disappears into the sword with 1 hit point; on a success it falls to 0 hit points. Shapechangers succeed automatically. One captured creature at a time",
-        range: { value: null, units: "spec", special: "The creature reduced to 0 hit points" },
+        range: specialRange("The creature reduced to 0 hit points"),
         charges: "1",
         noeffect: true,
         data: instant,
@@ -47,7 +47,7 @@ export default class MonsterTamersSword extends WeaponProperties {
       itemHeal("Restore Captive", DDBEnricherData.basicDamagePart({ customFormula: "10 * @scaling", types: ["healing"] }), {
         activationType: "bonus",
         condition: "Speak the command word while holding the sword and the captured creature is in it or within 30 feet of you: 10 hit points per charge spent. A captured creature can regain hit points only this way",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         scalingMax: "6",
         data: instant,

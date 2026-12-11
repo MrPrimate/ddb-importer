@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Earthquake extends DDBEnricherData {
   override get override(): IDDBOverrideData {
@@ -10,7 +10,7 @@ export default class Earthquake extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "circle", size: "100", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "circle", size: "100", units: "ft" }),
         }),
       },
     };
@@ -28,7 +28,7 @@ export default class Earthquake extends DDBEnricherData {
         target: targetPatch({
           type: "space",
           count: "1",
-          template: { count: "1", type: "circle", size: "100", units: "ft" },
+          template: templatePatch({ count: "1", type: "circle", size: "100", units: "ft" }),
           prompt: true,
           override: true,
         }),
@@ -77,7 +77,7 @@ export default class Earthquake extends DDBEnricherData {
               type: "space",
               count: "6",
               choice: false,
-              template: { count: "6", contiguous: false, type: "line", size: "200", units: "ft" },
+              template: templatePatch({ count: "6", contiguous: false, type: "line", size: "200", units: "ft" }),
               prompt: true,
               override: true,
             }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, savePatch, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, activityTemplate, savePatch, spellcastingCheck, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The mass fills up to three 10-foot cubes of difficult terrain. Nothing is rolled as it appears:
@@ -29,7 +29,7 @@ export default class CreepingDarkness extends DDBEnricherData {
         behaviors: [DDBEnricherData.BehaviorHelper.difficultTerrain()],
         target: activityTarget({
           type: "creature",
-          template: { count: "3", contiguous: true, type: "cube", size: "10" },
+          template: activityTemplate({ count: "3", contiguous: true, type: "cube", size: "10" }),
         }),
       },
     };
@@ -45,7 +45,7 @@ export default class CreepingDarkness extends DDBEnricherData {
           value: 1,
           condition: "A creature in the area at the start of its turn, or one the darkness moves into",
         }),
-        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
+        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: templatePatch(), override: true }),
         build: {
           generateSave: true,
           saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),

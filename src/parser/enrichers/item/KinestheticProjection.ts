@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Kinesthetic Projection: a +2 shortsword with an extra 1d6 psychic on a hit (DDB's "On hit"
@@ -53,7 +53,7 @@ export default class KinestheticProjection extends WeaponProperties {
       itemProperty("Visceral Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: "17" },
         condition: "During Visceral Reach, when an action melee weapon attack with the sword hits a creature within 30 feet: it is pulled up to 25 feet directly toward you on a failure",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
       }),
       DDBEnricherData.longRestForward({

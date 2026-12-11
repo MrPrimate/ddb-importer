@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tyrannosaurus Rax (The Griffon's Saddlebag: Book Two), a +1 greataxe (DDB's). Twice per dawn a
@@ -34,7 +34,7 @@ export default class TyrannosaurusRax extends DDBEnricherData {
       condition: "While holding the axe. Ends early if you don't move through a hostile creature's space on your turn, or if you drop to 0 hit points",
       period: "dawn",
       periodUses: "2",
-      duration: { value: "1", units: "minute" },
+      duration: activityDuration({ units: "minute", value: "1" }),
       effects: true,
     });
     // midi would otherwise start a rampage after every hit with the axe

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface INaturesSanctuaryLand {
   origin: string;
@@ -50,7 +50,7 @@ export default class NaturesSanctuary extends DDBEnricherData {
         range: rangePatch({ units: "ft", value: "120", override: true }),
         target: targetPatch({
           type: "ally",
-          template: { contiguous: false, type: "cube", size: "15", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cube", size: "15", units: "ft" }),
           prompt: true,
           override: true,
         }),

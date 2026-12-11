@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Basilisk Dagger (The Griffon's Saddlebag: Book One): an extra 1d4 poison on every hit (DDB's
@@ -17,7 +17,7 @@ export default class BasiliskDagger extends WeaponProperties {
     const strike = itemProperty(BasiliskDagger.STRIKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       save: { ability: ["con"], dc: "15" },
       condition: "You roll a 20 on the d20 for an attack roll with the dagger against a Large or smaller creature",
-      range: { value: null, units: "spec", special: "The creature you hit" },
+      range: specialRange("The creature you hit"),
       noeffect: false,
       data: { duration: specialDuration("Until the end of your next turn") },
     });

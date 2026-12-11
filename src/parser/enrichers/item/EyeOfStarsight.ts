@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Starsight (Humblewood Tales): 3 charges, 1d3 at dusk (DDB's). Cosmic Insight is DDB's
@@ -26,12 +26,12 @@ export default class EyeOfStarsight extends DDBEnricherData {
     const open = "While the amulet is open (speak its command word)";
     return [
       itemFeature("Stellar Eye: Float the Orb", { activationType: "bonus", condition: `${open}: the orb floats out of its setting, or returns to rest` }),
-      itemFeature("Stellar Eye: Move the Orb", { activationType: "action", condition: "While the orb is floating: it moves up to 30 feet in any direction, through openings as small as 1 inch", range: { value: "30", units: "ft" } }),
+      itemFeature("Stellar Eye: Move the Orb", { activationType: "action", condition: "While the orb is floating: it moves up to 30 feet in any direction, through openings as small as 1 inch", range: feetRange("30") }),
       itemFeature("Stellar Eye: Orb's Sight", {
         activationType: "special",
         condition: "While the orb is floating: you receive visual information from it. The orb has Truesight out to 30 feet, sees in all directions and is blind beyond 30 feet",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
       }),
     ];
   }

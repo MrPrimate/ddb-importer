@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Heroic Leap (World of Warcraft Battle Master maneuver): a Bonus Action jump up to your Strength
@@ -22,7 +22,7 @@ export default class ManeuverHeroicLeap extends Maneuver {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
         save: activitySave({

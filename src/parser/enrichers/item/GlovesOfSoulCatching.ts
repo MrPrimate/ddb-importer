@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gloves of Soul Catching (Candlekeep Mysteries): Constitution 20 (DDB's modifier), and after an
@@ -55,7 +55,7 @@ export default class GlovesOfSoulCatching extends DDBEnricherData {
       },
       itemFeature("Soul Catching: Advantage", {
         condition: "Instead of hit points: Advantage on one attack roll, ability check or saving throw before the end of your next turn",
-        duration: { value: "1", units: "round", special: "Until you use it or the end of your next turn" },
+        duration: activityDuration({ units: "round", value: "1", special: "Until you use it or the end of your next turn" }),
         effects: true,
       }),
     ];

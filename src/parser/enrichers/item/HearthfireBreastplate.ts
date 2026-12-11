@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, setItemCastUses } from "./_ItemActivities";
-import { instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hearthfire Breastplate, by tier of attunement. Aspirant: the wearer casts shield a number of times
@@ -51,7 +51,7 @@ export default class HearthfireBreastplate extends DDBEnricherData {
       itemFeature(HearthfireBreastplate.CURSE, {
         activationType: "special",
         condition: "Master tier curse: when an ally you can see drops to 0 Hit Points (Paralyzed instead of Frightened if it dies)",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
       itemActivity(HearthfireBreastplate.TEMP_HP, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
@@ -75,9 +75,9 @@ export default class HearthfireBreastplate extends DDBEnricherData {
         activationType: "reaction",
         condition: "Master tier: when a creature you can see within 30 feet takes damage, including against the triggering damage",
         period: "lr",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
     ];

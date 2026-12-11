@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityActivation, activitySave, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, activitySave, feetRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Direstone Runic Wand (The Griffon's Saddlebag: Book Two): 7 charges, regaining 1d6 + 1 at dawn.
@@ -36,7 +36,7 @@ export default class DirestoneRunicWand extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -49,9 +49,9 @@ export default class DirestoneRunicWand extends DDBEnricherData {
         activationType: "action",
         charges: "3",
         condition: "Trace the Algiz rune in the air",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         targetCreature: true,
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Lash of Immolation (Bigby Presents: Glory of the Giants): a +1 whip dealing an extra 1d6 fire on
@@ -20,7 +20,7 @@ export default class LashOfImmolation extends DDBEnricherData {
     return [
       itemFeature("Fiery Bands", {
         condition: "You score a critical hit with the whip: the target is Restrained until the start of your next turn",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         targetCreature: true,
         effects: true,
       }),
@@ -28,7 +28,7 @@ export default class LashOfImmolation extends DDBEnricherData {
         activationType: "reaction",
         condition: "You hit with the whip: its extra fire damage becomes 2d6",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["fire"] })],
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         charges: "1",
         noeffect: true,
         data: { duration: instantDuration() },

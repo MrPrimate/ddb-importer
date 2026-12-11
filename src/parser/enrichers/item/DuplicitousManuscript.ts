@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
-import { actionActivation, instantDuration, rangePatch, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, instantDuration, rangePatch, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Duplicitous Manuscript (Tasha's Cauldron of Everything), a wizard spellbook that reads as romance
@@ -41,7 +41,7 @@ export default class DuplicitousManuscript extends DDBEnricherData {
           generateRange: true,
           activationOverride: actionActivation("Change the book's appearance and alter the plot of its romance"),
           rangeOverride: rangePatch({ units: "self" }),
-          targetOverride: targetPatch({ type: "self", count: "", choice: false, template: { type: "" } }),
+          targetOverride: targetPatch({ type: "self", count: "", choice: false, template: templatePatch({ type: "" }) }),
         },
         overrides: {
           noConsumeTargets: true,

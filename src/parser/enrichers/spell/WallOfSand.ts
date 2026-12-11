@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfSand extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class WallOfSand extends DDBEnricherData {
       name: "Place Wall",
       data: {
         target: targetPatch({
-          template: { type: "wall", size: "30", width: "10", height: "10", units: "ft" },
+          template: templatePatch({ type: "wall", size: "30", width: "10", height: "10", units: "ft" }),
           override: true,
         }),
       },

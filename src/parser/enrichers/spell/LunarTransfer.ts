@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activityTarget, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityTarget, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The save is DDB's, for an unwilling sleeper. The GM rolls on the transfer table; a mishap deals
@@ -38,7 +38,7 @@ export default class LunarTransfer extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The transferred creature or object",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

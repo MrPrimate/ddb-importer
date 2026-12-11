@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Frozen Dagger (The Griffon's Saddlebag: Book One): a dagger dealing Cold damage (DDB's damage type).
@@ -22,12 +22,12 @@ export default class FrozenDagger extends WeaponProperties {
       offMidiHitPath(itemProperty(FrozenDagger.FROZEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the dagger. On a success, use Chilled unless the target is immune to Paralyzed",
         save: { ability: ["con"], dc: "12" },
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemProperty(FrozenDagger.CHILLED, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "The target succeeds on the save against Frozen in Place and isn't immune to Paralyzed: its Speed is halved until the end of its next turn",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: specialDuration("Until the end of the target's next turn") },
       })),
     ];

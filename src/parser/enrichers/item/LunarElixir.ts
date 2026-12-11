@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SystemHelpers from "../../../lib/SystemHelpers";
-import { activityDuration, feetRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Lunar Elixir (Obojima: Tales from the Tall Grass): poured out, it gives a 20-foot-radius,
@@ -29,7 +29,7 @@ export default class LunarElixir extends DDBEnricherData {
           count: "",
           choice: false,
           special: "creature inside the cylinder",
-          template: { count: "1", contiguous: false, stationary: true, type: "cylinder", size: "20", height: "300", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, stationary: true, type: "cylinder", size: "20", height: "300", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "hour", value: "8" }),

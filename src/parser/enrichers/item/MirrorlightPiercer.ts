@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Mirrorlight Piercer (The Griffon's Saddlebag: Book One): a +2 spear with the Light property (DDB's).
@@ -18,7 +19,7 @@ export default class MirrorlightPiercer extends WeaponProperties {
       offMidiHitPath(itemFeature(MirrorlightPiercer.PROJECTION, {
         activationType: "action",
         condition: "Hold the spear in one hand with the other free and speak the command word: a projection with the spear's statistics appears in your free hand, and you can make one attack roll with either as part of this action. A thrown projection vanishes after the attack and reforms in your hand. It ends early if you dismiss it as a Bonus Action or another creature holds it; while you drop or stow the spear it disappears until you hold the spear again",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       })),
     ];

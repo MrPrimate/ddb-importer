@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Barrels (Valda's Spire of Secrets: Player Pack): 6 charges, regaining 1d6 at dawn. A Magic
@@ -39,7 +39,7 @@ export default class RingOfBarrels extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each Medium or smaller creature in a space where a barrel appears",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },

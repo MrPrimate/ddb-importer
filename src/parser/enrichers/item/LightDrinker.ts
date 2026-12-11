@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Light Drinker, in the Player Pack (150, 2014 rules) and the Campaign Guide (208, 2024 rules): +2 and
@@ -43,7 +43,7 @@ export default class LightDrinker extends DDBEnricherData {
         : itemFeature(LightDrinker.EMIT, {
           activationType: "bonus",
           period: "sr",
-          duration: { value: "1", units: "minute" },
+          duration: activityDuration({ units: "minute", value: "1" }),
           effects: true,
         }),
       itemFeature("Resize the Darkness", {

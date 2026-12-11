@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of the Dream Shepherd: once per dawn (the item's use) an action summons spectral sheep in
@@ -27,8 +27,8 @@ export default class StaffOfTheDreamShepherd extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "While holding the staff; creatures of your choice in the line. Once per dawn",
-        template: { type: "line", size: "20", width: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "line", size: "20", width: "10" }),
+        range: selfRange(),
         charges: "1",
         noeffect: false,
         data: { target: targetPatch({ choice: true }) },

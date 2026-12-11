@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ring of Ice-Shielding (Northlands Worldbook), 3 charges (1d3 at dawn). Ice Wall (Reaction, 1
@@ -39,7 +39,7 @@ export default class RingOfIceShielding extends DDBEnricherData {
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "cold" }),
         ],
         targetCount: "",
-        range: { value: null, units: "spec", special: "Enemies adjacent to the wall" },
+        range: specialRange("Enemies adjacent to the wall"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

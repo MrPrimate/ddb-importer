@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Quake Hammer: once per dawn, a Magic action smashes the hammer down within 5 feet or throws it to
@@ -30,8 +31,8 @@ export default class QuakeHammer extends DDBEnricherData {
         onSave: "half",
         activationType: "action",
         condition: "Smash the hammer into the ground within 5 feet, or throw it at a point on the ground within 60 feet; you are not affected",
-        template: { type: "radius", size: "10" },
-        range: { value: "60", units: "ft" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: feetRange("60"),
         // the parser reads the once-per-dawn limit onto the item's own uses
         charges: "1",
       }),

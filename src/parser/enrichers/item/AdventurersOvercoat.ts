@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Adventurer's Overcoat (The Griffon's Saddlebag: Book Two): while worn, you and friendly creatures
@@ -22,7 +22,7 @@ export default class AdventurersOvercoat extends DDBEnricherData {
         range: selfRange(),
         target: activityTarget({
           type: "ally",
-          template: { type: "radius", size: "5" },
+          template: activityTemplate({ type: "radius", size: "5" }),
         }),
         duration: specialDuration("While within 5 feet of the wearer"),
       },

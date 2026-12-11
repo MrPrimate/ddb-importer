@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Shadow Sibling (Exploring Eberron), a daelkyr symbiont. Shadow Shroud, a Bonus Action, wraps you in
@@ -21,8 +21,8 @@ export default class ShadowSibling extends DDBEnricherData {
     const shield = itemFeature(`${ShadowSibling.SHIELD} (${size} Hit Die)`, {
       activationType: "reaction",
       condition: "You are hit by an attack: roll the Hit Die and add the result to your AC, including against the triggering attack",
-      duration: { value: "1", units: "turn", special: "Until the end of your next turn" },
-      roll: { formula: "@consumed.hd", name: "AC Bonus" },
+      duration: activityDuration({ units: "turn", value: "1", special: "Until the end of your next turn" }),
+      roll: activityRoll({ formula: "@consumed.hd", name: "AC Bonus" }),
       effects: true,
     });
     foundry.utils.setProperty(shield, "overrides.noConsumeTargets", false);

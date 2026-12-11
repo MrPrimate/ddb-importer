@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class BondOfShelter extends DDBEnricherData {
 
@@ -17,7 +17,7 @@ export default class BondOfShelter extends DDBEnricherData {
         duration: durationPatch({ units: "hour", value: "1", override: true }),
         target: targetPatch({
           type: "enemy",
-          template: { count: "1", contiguous: false, type: "cylinder", size: "30", height: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "cylinder", size: "30", height: "20", units: "ft" }),
           override: true,
         }),
         behaviors: [

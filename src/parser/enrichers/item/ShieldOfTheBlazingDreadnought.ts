@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shield of the Blazing Dreadnought (Bigby Presents: Glory of the Giants): activated as a bonus
@@ -32,7 +32,7 @@ export default class ShieldOfTheBlazingDreadnought extends DDBEnricherData {
       itemFeature("Cleansing Fire", {
         activationType: "action",
         condition: "While the shield is active: end one disease or the Blinded, Charmed, Deafened or Poisoned condition on the creature (you can choose yourself)",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
       }),
       itemProperty("Shield Bash", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -43,7 +43,7 @@ export default class ShieldOfTheBlazingDreadnought extends DDBEnricherData {
         ],
         onSave: "half",
         condition: "While the shield is active, once per turn: in place of one attack when you take the Attack action",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         data: { duration: instantDuration() },
       }),
     ];

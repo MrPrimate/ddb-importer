@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Amethyst Lodestone (Fizban's Treasury of Dragons): Advantage on Strength saves while carried
@@ -35,7 +35,7 @@ export default class AmethystLodestone extends DDBEnricherData {
       itemFeature("Flight", {
         activationType: "bonus",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
     ];

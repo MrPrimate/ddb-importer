@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Hide of the Brimstone Behemoth (The Crooked Moon Part One), a relic cloak. DDB's records carry its
@@ -35,8 +35,8 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["fire"] })],
         onSave: "half",
         condition: "Once during your turn, when you emerge from burrowing",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
@@ -50,9 +50,9 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
           DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["necrotic"] }),
         ],
         onSave: "half",
-        template: { type: "cone", size: "30" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dusk" },
+        template: activityTemplate({ type: "cone", size: "30" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dusk" }),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));
     }

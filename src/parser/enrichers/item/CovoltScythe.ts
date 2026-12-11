@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Covolt Scythe (The Griffon's Saddlebag: Book Two): an extra 1d8 lightning on every hit against a
@@ -31,7 +32,7 @@ export default class CovoltScythe extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["lightning"] })],
         onSave: "none",
         condition: "Once on each of your turns when you hit a creature with this weapon: a different creature within 10 feet of the target",
-        range: { value: `${Number(reach.value) + 10}`, units: "ft" },
+        range: feetRange(`${Number(reach.value) + 10}`),
         noeffect: true,
       }),
     ];

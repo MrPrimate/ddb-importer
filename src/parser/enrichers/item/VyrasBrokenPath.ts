@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Vyra's Broken Path (The Griffon's Saddlebag: Book Two): a cloak giving Advantage on Stealth checks
@@ -69,8 +69,8 @@ export default class VyrasBrokenPath extends DDBEnricherData {
         activationType: "action",
         condition: "While the cloak or bow is on your person: sense whether aberrations, celestials, dragons, elementals, fey, fiends, or undead are within 1 mile, and their type, but not their identity, location or number",
         charges: "1",
-        range: { value: "1", units: "mi" },
-        duration: { value: "1", units: "hour" },
+        range: activityRange({ units: "mi", value: "1" }),
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
     ];
   }

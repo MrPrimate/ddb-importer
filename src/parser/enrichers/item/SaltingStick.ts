@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Salting Stick (D&D Beyond Drops, December 2026): a staff with 6 charges, regaining 1d6 + 1 at dawn.
@@ -24,8 +24,8 @@ export default class SaltingStick extends DDBEnricherData {
         save: { ability: ["dex"], dc: "15" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["acid"] })],
-        template: { type: "cone", size: "15" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "15" }),
+        range: selfRange(),
         charges: "1",
         noeffect: true,
         // the stick works only for someone attuned to it

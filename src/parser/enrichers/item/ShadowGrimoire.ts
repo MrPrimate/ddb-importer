@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import FabledItem from "./_FabledItem";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { bonusActivation, rangePatch } from "../data/ActivityShapes";
+import { activityTemplate, bonusActivation, limitedUses, rangePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Shadow Grimoire, a fabled sentient spellbook DDB ships as "(Base)", "(5th Level)" to "(17th
@@ -29,9 +29,9 @@ export default class ShadowGrimoire extends FabledItem {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5 + tier, denomination: 8, types: ["cold"] })],
         onSave: "half",
         condition: "The grimoire triggers its glyph when it feels threatened",
-        template: { type: "sphere", size: "20" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dusk" },
+        template: activityTemplate({ type: "sphere", size: "20" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dusk" }),
         noeffect: true,
       }),
     ];
@@ -40,7 +40,7 @@ export default class ShadowGrimoire extends FabledItem {
         activationType: "action",
         condition: "Cast the current scroll-page spell from the book as if from a scroll, with no material component",
         selfTarget: true,
-        uses: { max: "3", period: "dusk" },
+        uses: limitedUses({ max: "3", period: "dusk" }),
         noeffect: true,
       }));
     }
@@ -55,7 +55,7 @@ export default class ShadowGrimoire extends FabledItem {
         activationType: "action",
         condition: "Transport yourself and up to eight willing creatures to the Shadow Realm as if you had cast plane shift",
         targetCount: "9",
-        uses: { max: "1", period: "lr" },
+        uses: limitedUses({ max: "1", period: "lr" }),
         noeffect: true,
       }));
     }

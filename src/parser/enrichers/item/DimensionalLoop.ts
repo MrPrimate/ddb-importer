@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dimensional Loop (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -24,13 +24,13 @@ export default class DimensionalLoop extends DDBEnricherData {
         activationType: "bonus",
         period: "dawn",
         effects: true,
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemFeature("Fold Space", {
         period: "dawn",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         condition: "A space you can see within 60 feet counts as within 5 feet of you until the end of your turn: move there without opportunity attacks, or interact and make melee attacks into it",
-        duration: { value: "", units: "turn" },
+        duration: activityDuration({ units: "turn" }),
       }),
     ];
   }

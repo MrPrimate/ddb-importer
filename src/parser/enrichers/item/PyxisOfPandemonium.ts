@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activityTemplate, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Pyxis of Pandemonium (Mythic Odysseys of Theros). Touching it for a minute grants a short rest's
@@ -45,25 +45,25 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
       itemFeature(PyxisOfPandemonium.REST, {
         activationType: "minute",
         condition: "A creature touching the vessel for 1 minute gains the benefits of a short rest; not again until it finishes a long rest. Take the short rest's benefits before applying Bless, which ends at a rest",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         targetCreature: true,
         effects: true,
       }),
       itemProperty(PyxisOfPandemonium.WHISPERS, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: "17" },
         condition: "A creature that gained a short rest from the vessel; on a success it is immune to the whispers for 24 hours",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
         data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),
       itemFeature("Open the Vessel", {
         condition: "Roll on the Pyxis of Pandemonium table; the vessel disappears 1 minute later and reappears sealed 24 hours after that",
-        roll: { formula: "1d8", name: "Calamity" },
+        roll: activityRoll({ formula: "1d8", name: "Calamity" }),
       }),
       itemProperty(PyxisOfPandemonium.BERSERK, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: "17" },
         condition: "1 Androphagia: each creature within 60 feet of the vessel; a berserk creature repeats the save at the end of each of its turns",
-        template: { type: "radius", size: "60" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "60" }),
+        range: selfRange(),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       ...Object.keys(PyxisOfPandemonium.CALAMITIES)
@@ -88,7 +88,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         count: "",
         choice: false,
         special: "",
-        template: { count: "", contiguous: false, type: "sphere", size: "30", width: "", height: "", units: "ft" },
+        template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "30", width: "", height: "", units: "ft" }),
         prompt: true,
       }) as Omit<I5eActivityTarget, "override">,
       ignoreProperties: ["concentration"],

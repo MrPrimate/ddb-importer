@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class ThunderStep extends DDBEnricherData {
 
@@ -9,7 +9,7 @@ export default class ThunderStep extends DDBEnricherData {
         range: rangePatch({ units: "self", value: "", override: true }),
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
       },

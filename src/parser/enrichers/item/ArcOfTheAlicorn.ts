@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { actionActivation, bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Arc of the Alicorn (The Griffon's Saddlebag: Book Two): a longbow with a d10 damage die. Its 4
@@ -24,7 +24,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         activationType: "bonus",
         charges: "1",
         condition: "Wings appear on your feet until the end of your turn; at the end of each of your turns, spend another charge (no action) to extend them",
-        duration: { value: "", units: "turn" },
+        duration: activityDuration({ units: "turn" }),
         effects: true,
       }),
       itemActivity("Healing Horn", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
@@ -42,7 +42,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Barrow Guard Phantom Charger: when the ghostly steed Dashes, Disengages or Dodges, spend a Draugr
@@ -24,7 +24,7 @@ export default class TombCastellanPhantomCharger extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           choice: true,
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         save: activitySave({

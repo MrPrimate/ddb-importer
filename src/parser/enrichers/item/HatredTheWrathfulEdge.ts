@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Hatred, the Wrathful Edge (The Griffon's Saddlebag: Book Two): a +3 sentient greataxe (DDB's)
@@ -42,8 +42,8 @@ export default class HatredTheWrathfulEdge extends DDBEnricherData {
         condition: "Barbarian only: the first time you enter a rage after finishing a short or long rest, up to 6 creatures of your choice within 10 feet of you take the damage (choose fire or lightning)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: HatredTheWrathfulEdge.TYPES })],
         targetCount: "6",
-        range: { value: "10", units: "ft" },
-        uses: { max: "1", period: "sr" },
+        range: feetRange("10"),
+        uses: limitedUses({ max: "1", period: "sr" }),
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
       itemActivity("Raging Retribution", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Mageplate Ring (The Griffon's Saddlebag: Book Two): 3 charges, all back at dawn (DDB's). A bonus
@@ -23,7 +24,7 @@ export default class MageplateRing extends DDBEnricherData {
       activationType: "bonus",
       condition: `Expend ${charges} charge${charges > 1 ? "s" : ""}: your base AC becomes ${15 + charges} (your Dexterity modifier doesn't affect it)`,
       charges: `${charges}`,
-      duration: { value: "1", units: "minute" },
+      duration: activityDuration({ units: "minute", value: "1" }),
       effects: true,
     }));
   }

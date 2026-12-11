@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" places the warded area (a 20-foot cube by default; a door or window is a
@@ -22,7 +22,7 @@ export default class Alarm extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { count: "1", contiguous: false, type: "cube", size: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "cube", size: "20", units: "ft" }),
           override: true,
         }),
         behaviors: [

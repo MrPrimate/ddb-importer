@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityTarget, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, activityTemplate, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spiked Shield (Stranger Things: Welcome to the Hellfire Club): Shield Bash, one attack of the Attack
@@ -21,7 +21,7 @@ export default class SpikedShield extends DDBEnricherData {
         range: selfRange(),
         target: activityTarget({
           type: "creature",
-          template: { type: "cone", size: "30" },
+          template: activityTemplate({ type: "cone", size: "30" }),
         }),
         duration: instantDuration(),
       },

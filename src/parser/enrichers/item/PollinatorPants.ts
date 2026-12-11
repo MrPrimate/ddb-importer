@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, feetRange, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Pants (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). A charge
@@ -43,7 +43,7 @@ export default class PollinatorPants extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+            template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
             override: true,
           }),
           duration: permanentDuration(),
@@ -71,7 +71,7 @@ export default class PollinatorPants extends DDBEnricherData {
         onSave: "full",
         activationType: "special",
         condition: "You roll a 20 on the Sting attack roll: the target takes the extra poison damage and on a failed save is poisoned until the end of your next turn",
-        range: { value: null, units: "spec", special: "The creature you hit" },
+        range: specialRange("The creature you hit"),
         noeffect: false,
         data: { duration: instantDuration() },
       }),

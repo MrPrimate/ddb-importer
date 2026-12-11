@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityActivation, instantDuration } from "../data/ActivityShapes";
+import { activityActivation, activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Cube of Teleportation (The Griffon's Saddlebag: Book Two): 3 charges regaining 1d3 at dawn. Holding
@@ -34,8 +34,8 @@ export default class CubeOfTeleportation extends DDBEnricherData {
         activationType: "minute",
         period: "dawn",
         condition: "Hold the stamp side on the ground and focus on it for 1 minute, as if concentrating on a spell: a 10-foot-diameter circle with the cube's unique sigil, usable only as a destination",
-        range: { value: "5", units: "ft" },
-        duration: { value: "1", units: "hour" },
+        range: feetRange("5"),
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
       itemFeature("Generate a New Sigil", {
         activationType: "action",

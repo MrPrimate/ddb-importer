@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, limitedUses, reactionActivation, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -64,7 +64,7 @@ export default class RuinsWake extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -73,9 +73,9 @@ export default class RuinsWake extends DDBEnricherData {
           itemProperty(RuinsWake.BATTLE_CRY, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
             activationType: "bonus",
             condition: "While holding the spear: each creature you choose within 30 feet",
-            template: { type: "radius", size: "30" },
-            range: { value: null, units: "self" },
-            uses: { max: "1", period: "dawn" },
+            template: activityTemplate({ type: "radius", size: "30" }),
+            range: selfRange(),
+            uses: limitedUses({ max: "1", period: "dawn" }),
             data: { target: targetPatch({ type: "ally", choice: true }) },
           }),
           itemActivity("Bloodthirst", DDBEnricherData.ACTIVITY_TYPES.HEAL, {

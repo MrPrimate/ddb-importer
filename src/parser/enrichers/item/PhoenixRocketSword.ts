@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityTarget, activityTemplate, rangePatch } from "../data/ActivityShapes";
 
 export default class PhoenixRocketSword extends DDBEnricherData {
 
@@ -37,7 +37,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           ],
           targetOverride: activityTarget({
             type: "creature",
-            template: { type: "cone", size: "15" },
+            template: activityTemplate({ type: "cone", size: "15" }),
           }),
           rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },
@@ -74,7 +74,7 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           ],
           targetOverride: activityTarget({
             type: "self",
-            template: { units: "" },
+            template: activityTemplate({ units: "" }),
           }),
           rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Hecate's Lantern (Book of Ebon Tides), brandished to use: 12 charges regaining 1d12 + 1 at dawn.
@@ -40,7 +40,7 @@ export default class HecatesLantern extends DDBEnricherData {
         save: { ability: ["cha"], dc: "13" },
         activationType: "action",
         condition: "A shapeshifter you can see shifts its form; an unwilling one makes the save to negate it",
-        range: { value: "120", units: "ft" },
+        range: feetRange("120"),
         charges: "3",
         noeffect: true,
         data: { duration: instantDuration() },

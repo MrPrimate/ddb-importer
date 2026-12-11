@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll, feetRange } from "../data/ActivityShapes";
 
 /**
  * The Seals of Drakkenheim (Dungeons of Drakkenheim) share Crown Authority: as an action the bearer
@@ -32,10 +33,10 @@ export default abstract class SealOfDrakkenheim extends DDBEnricherData {
       itemFeature(SealOfDrakkenheim.REBUKE, {
         activationType: "action",
         condition: "Present the seal: an opposed Charisma check against each wall gargoyle or tower dragon that can see or hear you; a guardian that wins is immune to your rebuke for 24 hours",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
         targetCount: "",
-        roll: { formula: "1d20 + @abilities.cha.mod", name: "Charisma Check" },
+        roll: activityRoll({ formula: "1d20 + @abilities.cha.mod", name: "Charisma Check" }),
         effects: true,
       }),
     ];

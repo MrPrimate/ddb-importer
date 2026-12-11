@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 interface IDenierSave {
   ability: string;
@@ -95,7 +95,7 @@ export default class JoCatianDenier extends WeaponProperties {
     return this.saves.map((save) => itemProperty(JoCatianDenier.activityName(save.label), DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: `You hit a creature with the sword and spend a charge to call for a ${save.label} save: on a failure ${save.condition}`,
       save: { ability: [save.ability], dc: "13" },
-      range: { value: null, units: "spec", special: "The creature hit" },
+      range: specialRange("The creature hit"),
       charges: "1",
       noeffect: !save.effect,
       data: { duration: instantDuration() },

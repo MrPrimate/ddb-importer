@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Amulet of the Spirit Naga (The Griffon's Saddlebag: Book Two): immunity to poison damage and the
@@ -16,7 +17,7 @@ export default class AmuletOfTheSpiritNaga extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const revive = itemFeature("Return to Life", {
       condition: "When you die while wearing the amulet (not of old age): return to life with half your hit points, restoring missing body parts and curing poisons and normal diseases. The amulet then loses this property",
-      roll: { formula: "floor(@attributes.hp.max / 2)", name: "Hit Points Restored" },
+      roll: activityRoll({ formula: "floor(@attributes.hp.max / 2)", name: "Hit Points Restored" }),
     });
     foundry.utils.setProperty(revive, "overrides.addActivityConsume", true);
     foundry.utils.setProperty(revive, "overrides.noConsumeTargets", false);

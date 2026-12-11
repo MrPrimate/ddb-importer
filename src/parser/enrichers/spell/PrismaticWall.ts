@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class PrismaticWall extends DDBEnricherData {
 
@@ -13,7 +13,7 @@ export default class PrismaticWall extends DDBEnricherData {
       name: "Place Wall",
       data: {
         target: targetPatch({
-          template: { type: "wall", size: "90", width: "1/12", height: "30", units: "ft" },
+          template: templatePatch({ type: "wall", size: "90", width: "1/12", height: "30", units: "ft" }),
           override: true,
         }),
       },
@@ -50,7 +50,7 @@ export default class PrismaticWall extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "Within 20ft" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {
@@ -64,7 +64,7 @@ export default class PrismaticWall extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "Moving through" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Suneater Featherfrond (Heliana's Guide to Monster Hunting: Part 2), a socketed augment: while
@@ -41,7 +41,7 @@ export default class SuneaterFeatherfrond extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       } as Partial<I5eActivity>,

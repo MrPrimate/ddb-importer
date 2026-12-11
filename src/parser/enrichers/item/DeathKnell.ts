@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Death Knell (The Griffon's Saddlebag: Book One): a +2 halberd (DDB's bonus). Once per turn, reducing a
@@ -18,8 +18,8 @@ export default class DeathKnell extends WeaponProperties {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "psychic" })],
       onSave: "half",
       condition: "Once per turn, when you reduce a Small or larger creature to 0 Hit Points with the halberd: each enemy within 15 feet of it that is missing any Hit Points",
-      template: { count: "", contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" },
-      range: { value: null, units: "spec", special: "Centered on the creature you dropped" },
+      template: activityTemplate({ type: "radius", size: "15" }),
+      range: specialRange("Centered on the creature you dropped"),
       noeffect: true,
       midiOtherActivityCompatible: false,
       data: {

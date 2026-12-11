@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AugmentationCompoundsMaddeningFumes extends DDBEnricherData {
 
@@ -9,7 +9,7 @@ export default class AugmentationCompoundsMaddeningFumes extends DDBEnricherData
       data: {
         target: targetPatch({
           type: "enemy",
-          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
           override: true,
         }),
         save: activitySave({

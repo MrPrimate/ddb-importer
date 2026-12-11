@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { actionActivation, activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
 const INSTANT: I5eActivityDuration = instantDuration();
@@ -23,7 +23,7 @@ export default class DynamiteStick extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: targetPatch({ template: { count: "", type: "sphere", size: "5", units: "ft" } }),
+        target: targetPatch({ template: templatePatch({ count: "", type: "sphere", size: "5", units: "ft" }) }),
         duration: { ...INSTANT },
       },
     };
@@ -51,7 +51,7 @@ export default class DynamiteStick extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: false,
-          template: { count: "", contiguous: false, type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)", units: "ft" }),
           override: true,
         }),
         rangeOverride: feetRange("60"),

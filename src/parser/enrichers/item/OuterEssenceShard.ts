@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * Outer Essence Shard (Tasha's Cauldron of Everything), the root and one record per essence; each
@@ -37,7 +37,7 @@ export default class OuterEssenceShard extends DDBEnricherData {
       target: activityTarget({
         type: "creature",
         count: "1",
-        template: { units: "" },
+        template: activityTemplate({ units: "" }),
       }),
     };
   }

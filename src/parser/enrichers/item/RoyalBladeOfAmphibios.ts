@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Royal Blade of Amphibios (The Griffon's Saddlebag: Book Two): a +2 rapier (DDB's). While holding it
@@ -20,7 +20,7 @@ export default class RoyalBladeOfAmphibios extends WeaponProperties {
         activationType: "special",
         condition: "When you take the Attack action while holding the rapier: until the end of your turn its attacks are Tongue Lashes",
         charges: "1",
-        duration: { value: "1", units: "turn" },
+        duration: activityDuration({ units: "turn", value: "1" }),
       }),
       itemActivity("Tongue Lash", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         activationType: "action",
@@ -44,7 +44,7 @@ export default class RoyalBladeOfAmphibios extends WeaponProperties {
         save: { ability: ["str"], dc: "16" },
         activationType: "special",
         condition: "A Tongue Lash hits: on a failure the target is pulled up to 10 feet straight toward you",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

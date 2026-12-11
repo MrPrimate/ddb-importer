@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 type TMaskProperty = "lingeringShock" | "dragonFire" | "wintersFury";
 
@@ -47,7 +47,7 @@ export default abstract class _DragonMask extends DDBEnricherData {
         return itemProperty("Lingering Shock", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
           condition: "While you wear the mask: when you deal lightning damage to a creature",
           noeffect: false,
-          range: { value: null, units: "spec" },
+          range: specialRange(""),
           data: { ...INSTANT, range: specialRange("The creature you damaged") },
         });
       case "dragonFire":
@@ -56,7 +56,7 @@ export default abstract class _DragonMask extends DDBEnricherData {
         return itemProperty("Dragon Fire", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
           noeffect: false,
           condition: "While you wear the mask: when you deal fire damage to a creature or flammable object, it starts burning until a creature that can reach it uses an action to put it out",
-          range: { value: null, units: "spec" },
+          range: specialRange(""),
           data: { ...INSTANT, range: specialRange("The creature you damaged") },
         });
     }
@@ -67,13 +67,13 @@ export default abstract class _DragonMask extends DDBEnricherData {
       itemProperty("Legendary Resistance", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "While you wear the mask: when you fail a saving throw, you can choose to succeed instead",
         selfTarget: true,
-        uses: { max: `${this.legendaryResistances}`, period: "day" },
+        uses: limitedUses({ max: `${this.legendaryResistances}`, period: "day" }),
         data: INSTANT,
       }),
       itemProperty("Dragon Sight", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         condition: "While you wear the mask: gain Blindsight out to 30 feet for 5 minutes",
         selfTarget: true,
-        uses: { max: "1", period: "day" },
+        uses: limitedUses({ max: "1", period: "day" }),
         noeffect: false,
         data: { duration: activityDuration({ units: "minute", value: "5" }) },
       }),

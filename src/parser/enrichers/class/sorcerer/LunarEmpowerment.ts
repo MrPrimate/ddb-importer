@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class LunarEmpowerment extends DDBEnricherData {
 
@@ -36,7 +36,7 @@ export default class LunarEmpowerment extends DDBEnricherData {
           data: {
             target: targetPatch({
               type: "ally",
-              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
               override: true,
             }),
             behaviors: [

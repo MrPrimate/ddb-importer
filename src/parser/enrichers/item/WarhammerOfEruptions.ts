@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch, specialActivation } from "../data/ActivityShapes";
+import { activityTemplate, durationPatch, selfRange, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Warhammer of Eruptions: once smoldering (after its first hit in a combat) it adds 1d6 fire, and
@@ -51,8 +51,8 @@ export default class WarhammerOfEruptions extends WeaponProperties {
         ],
         onSave: "half",
         condition: "Automatically at the end of your third turn with the hammer smoldering, in a direction of your choice",
-        template: { type: "cone", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "30" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];

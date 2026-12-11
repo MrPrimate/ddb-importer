@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hedonic Motivator (The Griffon's Saddlebag: Book Two): a magic whip with 3 charges, 1d3 back at
@@ -17,7 +17,7 @@ export default class HedonicMotivator extends DDBEnricherData {
     const lash = {
       activationType: "bonus" as TActivationCost,
       charges: "1",
-      range: { value: "10", units: "ft" as TDistanceUnit },
+      range: feetRange("10"),
     };
     return [
       itemHeal("Lash of Vigor", DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "4", types: ["temphp"] }), {

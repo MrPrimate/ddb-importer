@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemCast, itemProperty, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { rangePatch, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dragon-Touched Focus (Fizban's). Slumbering's initiative advantage is a parser modifier. From
@@ -41,7 +41,7 @@ export default class DragonTouchedFocus extends HoardItem {
       itemActivity("Metallic: Advantage on a Save", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {}, {
         activationOverride: reactionActivation("A creature you can see within 30 feet of you makes a saving throw: it has advantage"),
         rangeOverride: rangePatch({ units: "ft", value: "30" }),
-        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
+        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: templatePatch({ type: "" }) }),
       }),
     ];
   }

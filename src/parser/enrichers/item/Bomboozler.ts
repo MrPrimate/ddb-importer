@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bomboozler (Heliana's Guide to Monster Hunting: Part 1): Caustic Calamity, the device's dawn use, is
@@ -55,7 +55,7 @@ export default class Bomboozler extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: false,
-          template: { count: "1", contiguous: false, type: "sphere", size: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: "20", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -70,7 +70,7 @@ export default class Bomboozler extends DDBEnricherData {
           ? "Each creature that failed the save: roll twice on the table, ignoring duplicates (a 10 rolls twice more, rerolling further 10s and duplicates), and apply only the rolled effects (the card selects the first effect by default)"
           : "Each creature that failed the save: roll on the table (a 10 rolls twice, rerolling further 10s and duplicates) and apply only the rolled effects (the card selects the first effect by default)",
         targetCreature: true,
-        roll: { formula: "1d10", name: this.veryRare ? "Biomantic Table (roll twice)" : "Biomantic Table" },
+        roll: activityRoll({ formula: "1d10", name: this.veryRare ? "Biomantic Table (roll twice)" : "Biomantic Table" }),
         effects: true,
       }),
       itemProperty("Biomantic Effect: End", DDBEnricherData.ACTIVITY_TYPES.SAVE, {

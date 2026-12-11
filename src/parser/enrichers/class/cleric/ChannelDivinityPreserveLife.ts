@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityPreserveLife extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -18,7 +18,7 @@ export default class ChannelDivinityPreserveLife extends DDBEnricherData {
         }),
         range: rangePatch({ units: "self", value: null }),
         target: targetPatch({
-          template: { type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ type: "radius", size: "30", units: "ft" }),
         }),
       },
     };

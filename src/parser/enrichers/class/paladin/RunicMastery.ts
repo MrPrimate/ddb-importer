@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
-import { activityActivation, activitySave, reactionActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, reactionActivation, targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Mastery (Oath of the Ebon Blade, World of Warcraft Death Knight): once per Long Rest, the
@@ -80,7 +80,7 @@ export default class RunicMastery extends DDBEnricherData {
             }),
             targetOverride: targetPatch({
               type: "creature",
-              template: { contiguous: false, type: "cone", size: "30", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "cone", size: "30", units: "ft" }),
               override: true,
             }),
             saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Ebon Fulcrum Lens (Abomination Vaults): while attuned you have the Incorporeal Movement trait,
@@ -41,14 +41,14 @@ export default class EbonFulcrumLens extends DDBEnricherData {
         activationType: "action",
         condition: "While holding the lens, stare intently into it: you gain an additional action on each of your turns, usable only to take the Attack (one attack only), Dash, Disengage, Hide, or Utilize action (or Corrupting Gaze, Etherealness, Horrifying Visage, or Possession, if you have them)",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
       itemFeature(EbonFulcrumLens.REJUVENATE, {
         condition: "You are an Undead that can revive itself when destroyed, reduced to 0 Hit Points: rejuvenate after 1 hour, regaining all Hit Points. For 24 hours you know whenever the creatures that killed you come within 90 feet of the lens",
         charges: "1",
         period: "dusk",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
         effects: true,
       }),
     ];

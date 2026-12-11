@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Novanite Armor (The Griffon's Saddlebag: Book Two): one record per armor and DDB's root. DDB's +1
@@ -26,7 +26,7 @@ export default class NovaniteArmor extends DDBEnricherData {
       activationType: "action",
       condition: "Speak the armor's command word and choose a space you can see: you vanish into a planar tear (resolve Planar Wake), remain in the Astral Plane, and reappear there at the start of your next turn (move the token then, and resolve Planar Wake again). Usable again after 12 hours: restore the use by hand",
       charges: "1",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
     });
     foundry.utils.setProperty(leap, "overrides.data.teleport", { override: true, units: "ft", value: "30" });
     return [
@@ -36,8 +36,8 @@ export default class NovaniteArmor extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })],
         onSave: "half",
         condition: "When you vanish and again when you reappear, each other creature within 10 feet (not you): on a failure a creature is pulled up to 10 feet toward the space you left, or pushed 10 feet away from the space you reappear in; on a success it isn't moved",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

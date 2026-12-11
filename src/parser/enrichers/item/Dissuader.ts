@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { finishOwnUseCasts, itemProperty } from "./_ItemActivities";
-import { actionActivation, durationPatch, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, durationPatch, instantDuration, limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dissuader (Arcana Unleashed): a +1 quarterstaff (DDB's) whose three properties are each once per
@@ -56,9 +56,9 @@ export default class Dissuader extends DDBEnricherData {
         save: { ability: ["str"], dc: "15" },
         activationType: "reaction",
         condition: "When a creature enters a space within 5 feet of you: each creature of your choice that fails is pushed up to 30 feet straight away from you",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dawn" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dawn" }),
         noeffect: true,
         data: {
           duration: instantDuration(),

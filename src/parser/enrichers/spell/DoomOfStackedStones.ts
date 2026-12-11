@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, activityTarget, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The caster and three creatures save on the cast and again at the start of each of the caster's
@@ -45,7 +45,7 @@ export default class DoomOfStackedStones extends DDBEnricherData {
           value: 1,
           condition: "Start of each of your turns: a failure adds the next condition, a success removes the latest (and ends the spell for a restrained target other than you)",
         }),
-        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
+        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: templatePatch(), override: true }),
         build: {
           generateSave: true,
           generateDamage: false,

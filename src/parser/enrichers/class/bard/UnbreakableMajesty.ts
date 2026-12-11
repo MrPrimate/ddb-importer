@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class UnbreakableMajesty extends DDBEnricherData {
 
@@ -44,7 +44,7 @@ export default class UnbreakableMajesty extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "creature",
             count: "1",
-            template: { contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
           }),
         },
         overrides: {

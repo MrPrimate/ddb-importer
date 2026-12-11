@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ouroboros Rapier (The Griffon's Saddlebag: Book One): a +1 rapier. An 8 on its damage die deals the
@@ -19,7 +19,7 @@ export default class OuroborosRapier extends WeaponProperties {
       offMidiHitPath(itemProperty("Coiling Venom", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "You roll an 8 on the damage die for an attack with the rapier",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "poison" })],
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: instantDuration() },
       })),
       offMidiHitPath(itemProperty(OuroborosRapier.BITE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
@@ -27,7 +27,7 @@ export default class OuroborosRapier extends WeaponProperties {
         save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" })],
         onSave: "half",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),
     ];

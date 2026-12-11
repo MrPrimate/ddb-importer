@@ -45,7 +45,7 @@ export default class BandOfFruitfulness extends DDBEnricherData {
       condition: "A feast of 2 or more charges, feasted on for its whole duration: pick the 24-hour effect for a 6-charge feast",
       targetCreature: true,
       targetCount: "5",
-      range: { value: "5", units: "ft" },
+      range: feetRange("5"),
       effects: true,
     });
     // one of the two durations applies: midi would apply both without the choice

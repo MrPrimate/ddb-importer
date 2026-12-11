@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" applies the fire immunity and cold resistance and places a 5-foot "radius" emanation that
@@ -25,7 +25,7 @@ export default class InvestitureOfFlame extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
         behaviors: [
@@ -54,7 +54,7 @@ export default class InvestitureOfFlame extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "1",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {
@@ -76,7 +76,7 @@ export default class InvestitureOfFlame extends DDBEnricherData {
         }),
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "line", size: "15", width: "5", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "line", size: "15", width: "5", units: "ft" }),
           override: true,
         }),
         build: {

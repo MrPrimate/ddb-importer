@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Sensory Stone (Planescape: Adventures in the Multiverse): as an action, you or a willing creature
@@ -31,7 +31,7 @@ export default class SensoryStone extends DDBEnricherData {
       itemFeature("Record Sensation", {
         activationType: "reaction",
         condition: "A sensation of no more than 6 seconds experienced by a creature of your choice; it replaces the stored one",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
       }),
       itemFeature("Siphon Sensation", {

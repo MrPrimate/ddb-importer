@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WandOfFear extends DDBEnricherData {
 
@@ -40,7 +40,7 @@ export default class WandOfFear extends DDBEnricherData {
           }),
           targetOverride: targetPatch({
             type: "creature",
-            template: { type: "cone", size: "60", units: "ft" },
+            template: templatePatch({ type: "cone", size: "60", units: "ft" }),
           }),
           rangeOverride: selfRange(),
         },

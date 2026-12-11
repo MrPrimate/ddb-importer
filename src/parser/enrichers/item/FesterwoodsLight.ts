@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, offMidiHitPath, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { activityRange, activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Festerwood's Light (The Griffon's Saddlebag: Book One): a +1 rapier with 5 charges, 1d3 + 2 back at
@@ -24,16 +25,16 @@ export default class FesterwoodsLight extends WeaponProperties {
         activationType: "action",
         condition: "Raise the blade and speak the command word: all other creatures within 30 feet are dusted with spores. Each ally can immediately take a Reaction to make one attack with a weapon or an Unarmed Strike, or move up to half its Speed without provoking Opportunity Attacks; enemies make the save",
         save: { ability: ["con"], dc: "17" },
-        template: { type: "radius", size: "30", count: "1", contiguous: false } as I5eActivityTarget["template"],
-        range: { value: null, units: "self" },
-        uses: { max: "1", period: "dusk" },
+        template: activityTemplate({ count: "1", type: "radius", size: "30" }) as I5eActivityTarget["template"],
+        range: selfRange(),
+        uses: limitedUses({ max: "1", period: "dusk" }),
       }),
       itemFeature("Spore Cleansing", {
         activationType: "action",
         condition: "Touch a willing creature with the rapier: remove 1 Spore Counter from it",
         charges: "1",
         targetCreature: true,
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
     ].map(offMidiHitPath);
   }

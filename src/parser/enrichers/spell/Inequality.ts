@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the disfavoured creature's Charisma save: a failure gives it Disfavoured (subtract 1d4
@@ -41,7 +41,7 @@ export default class Inequality extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The favoured creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: { generateDamage: false },

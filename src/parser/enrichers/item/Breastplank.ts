@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Breastplank (Heliana's Guide to Monster Hunting: Part 1), every armor record. Sticky Situation:
@@ -42,7 +43,7 @@ export default class Breastplank extends DDBEnricherData {
         activationType: "bonus",
         condition: "Attempt to grapple a creature",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }));
     }
     if (rarityAtLeast(this.recordName, "very rare", "uncommon")) {
@@ -51,7 +52,7 @@ export default class Breastplank extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning"] })],
         activationType: "bonus",
         condition: "A creature you can see within 15 feet: on a failure it is pulled up to 15 feet towards you, and if it ends within 5 feet you can try to grapple it as part of the Bonus Action. Huge or larger creatures succeed automatically",
-        range: { value: "15", units: "ft" },
+        range: feetRange("15"),
         noeffect: true,
       }));
     }

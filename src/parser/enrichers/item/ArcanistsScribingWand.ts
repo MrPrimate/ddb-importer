@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Arcanist's Scribing Wand (The Griffon's Saddlebag: Book Two): 7 charges, regaining 1d6 + 1 at
@@ -21,7 +22,7 @@ export default class ArcanistsScribingWand extends DDBEnricherData {
         activationType: "action",
         charges: "2",
         condition: "Up to 10 words of cloud or smoke appear in the sky; a wind of 10 miles per hour or more disperses them",
-        duration: { value: "1", units: "hour", concentration: true },
+        duration: activityDuration({ units: "hour", value: "1", concentration: true }),
       }),
       lastChargeCheck(),
     ];

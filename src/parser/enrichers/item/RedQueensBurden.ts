@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Red Queen's Burden (The Griffon's Saddlebag: Book Two): a +1 glaive (Strength 17 to wield) whose hits
@@ -47,8 +47,8 @@ export default class RedQueensBurden extends WeaponProperties {
         save: { ability: ["wis"], dc: "17" },
         activationType: "special",
         condition: "When you hit a target with the glaive: \"Cower.\" Hostile creatures within 15 feet; the target of the attack has Disadvantage on the save",
-        range: { value: null, units: "self" },
-        template: { type: "radius", size: "15" },
+        range: selfRange(),
+        template: activityTemplate({ type: "radius", size: "15" }),
         charges: "2",
         data: instant,
       }),
@@ -56,7 +56,7 @@ export default class RedQueensBurden extends WeaponProperties {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["fire"] })],
         activationType: "special",
         condition: "Immediately after you attack with the glaive as part of the Attack action: \"Execute.\" A willing creature other than you that can see and hear you makes one weapon attack with its reaction; the damage is its extra fire on a hit",
-        range: { value: null, units: "spec", special: "The creature the commanded ally hits" },
+        range: specialRange("The creature the commanded ally hits"),
         charges: "1",
         noeffect: true,
         data: instant,
@@ -64,7 +64,7 @@ export default class RedQueensBurden extends WeaponProperties {
       itemHeal("Survive", DDBEnricherData.basicDamagePart({ customFormula: "5 * @scaling + @abilities.str.mod", types: ["temphp"] }), {
         activationType: "bonus",
         condition: "\"Survive.\" A creature other than you that can see and hear you; scale it to the charges spent",
-        range: { value: null, units: "spec", special: "A creature that can see and hear you" },
+        range: specialRange("A creature that can see and hear you"),
         charges: "1",
         scalingMax: "7",
         data: instant,
@@ -73,7 +73,7 @@ export default class RedQueensBurden extends WeaponProperties {
         activationType: "special",
         condition: "At the start of your turn (no action required): become an unyielding pillar of defense until the start of your next turn",
         charges: "2",
-        duration: { value: "1", units: "round" },
+        duration: activityDuration({ units: "round", value: "1" }),
         effects: true,
       }),
       itemActivity("Pillar Strike", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
@@ -98,12 +98,12 @@ export default class RedQueensBurden extends WeaponProperties {
         save: { ability: ["wis"], dc: "15" },
         activationType: "special",
         condition: "While an unyielding pillar, when you hit a creature with the glaive",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: instant,
       }),
       itemFeature(RedQueensBurden.HOTHEADED, {
         condition: "After 24 consecutive hours attuned to the glaive: the curse takes hold. It lasts until greater restoration is cast on you while you aren't attuned to the glaive (delete the effect then)",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

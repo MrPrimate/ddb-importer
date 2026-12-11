@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacerData } from "../data/RegionBuilders";
-import { activityDuration, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spiritual Rebuke (Obojima: Tales from the Tall Grass): poured, it stains the earth into a 10-foot
@@ -47,7 +47,7 @@ export default class SpiritualRebuke extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "cube", size: "10", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "cube", size: "10", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "year", value: "1" }),

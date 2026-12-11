@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Control Water: the whirlpool option is the only one with a save and damage; the flood, part and redirect options share one utility.
@@ -12,7 +12,7 @@ export default class ControlWater extends DDBEnricherData {
       name: "Create Whirlpool",
       data: {
         target: targetPatch({
-          template: { count: "", type: "cylinder", size: "25", width: "", height: "25", units: "ft" },
+          template: templatePatch({ count: "", type: "cylinder", size: "25", width: "", height: "25", units: "ft" }),
         }),
       },
     };

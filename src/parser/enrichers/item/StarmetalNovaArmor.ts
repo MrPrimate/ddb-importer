@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemText } from "./_ItemActivities";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Starmetal Nova Armor (The Griffon's Saddlebag: Book Two), one record per part (a chain shirt and
@@ -25,7 +25,7 @@ export default class StarmetalNovaArmor extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Every creature other than you in the light",
-          template: { type: "radius", size: "30" },
+          template: activityTemplate({ type: "radius", size: "30" }),
           prompt: false,
         }),
         duration: instantDuration(),
@@ -39,7 +39,7 @@ export default class StarmetalNovaArmor extends DDBEnricherData {
       ? [itemFeature("Don or Doff Half Plate", {
         activationType: "action",
         condition: "While wearing the chain shirt, within 30 feet of the half plate: speak the command word to have it assemble itself around you, or fall to the ground at your feet",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
       })]
       : [];
     return [

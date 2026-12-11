@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Quickstep Weapon (Book of Ebon Tides), the dagger and rapier: when a creature you can see targets you
@@ -14,7 +15,7 @@ export default class QuickstepWeapon extends DDBEnricherData {
     const step = itemFeature("Quickstep", {
       activationType: "reaction",
       condition: "When a creature you can see targets you with an attack: move to an unoccupied space within 5 feet without provoking opportunity attacks; if that puts you out of the attacker's reach, the attack has Disadvantage",
-      range: { value: "5", units: "ft" },
+      range: feetRange("5"),
     });
     foundry.utils.setProperty(step, "overrides.requireMagic", true);
     return [step];

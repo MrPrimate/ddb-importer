@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, bonusActivation, feetRange, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wraps of the Restless (The Griffon's Saddlebag: Book Two): resistance to necrotic damage (DDB's;
@@ -50,7 +50,7 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -65,8 +65,8 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
         charges: "1",
         scalingMax: "@item.uses.value",
         condition: "Hold out your hand and expend 1 or more charges: the damage is per charge spent",
-        template: { type: "cone", size: "15", count: "1" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ count: "1", type: "cone", size: "15" }),
+        range: selfRange(),
         data: { duration: instantDuration() },
       }),
     ];

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Marlin Lunger (The Griffon's Saddlebag: Book Two): DDB's +1 rapier, which ignores the drawbacks of
@@ -12,7 +13,7 @@ export default class MarlinLunger extends DDBEnricherData {
     return [
       itemFeature("Glide", {
         condition: "Once on each of your turns, when you attack with the rapier while underwater: glide up to 15 feet through the water, immediately before or after the attack. You don't suffer the drawbacks of underwater fighting with it",
-        range: { value: "15", units: "ft" },
+        range: feetRange("15"),
       }),
     ];
   }

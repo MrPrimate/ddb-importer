@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Warding Staff (The Griffon's Saddlebag: Book Two): a magic quarterstaff dealing an extra 1d6
@@ -30,13 +31,9 @@ export default class WardingStaff extends DDBEnricherData {
       itemFeature(WardingStaff.ORB, {
         activationType: "bonus",
         condition: "A friendly creature within the staff's reach takes the orb, using its own bonus action",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         targetCreature: true,
-        duration: {
-          value: "",
-          units: "spec",
-          special: "Until the orb is more than 60 feet from you, you no longer hold the staff, you die or are incapacitated, or you end it (no action); the orb then returns to the staff",
-        },
+        duration: specialDuration("Until the orb is more than 60 feet from you, you no longer hold the staff, you die or are incapacitated, or you end it (no action); the orb then returns to the staff"),
         effects: true,
       }),
       itemFeature("Orb Teleport", {
@@ -44,7 +41,7 @@ export default class WardingStaff extends DDBEnricherData {
         activationType: "bonus",
         charges: "1",
         condition: "Speak the orb's command word: teleport up to 60 feet to an unoccupied space you can see within 5 feet of a creature carrying the orb, or that creature teleports to a space it can see within 5 feet of you",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
     ];
     // neither follows a staff attack; midi would otherwise run the orb's bond on every hit

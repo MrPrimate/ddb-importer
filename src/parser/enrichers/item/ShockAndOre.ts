@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, instantDuration, reactionActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Shock and Ore (Frontiers of Eberron: Quickstone), a pair of war picks attuned as one: while
@@ -19,7 +19,7 @@ export default class ShockAndOre extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["lightning"] })],
         activationType: "bonus",
         condition: "You hit a target with a melee attack using Shock",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         charges: "1",
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
@@ -44,13 +44,13 @@ export default class ShockAndOre extends DDBEnricherData {
     setItemCastDetails(this.data as { system?: { activities?: Record<string, I5eActivity> } }, {
       "Earth Tremor": {
         activation: reactionActivation("You hit a target with a melee attack using Ore: the tremor is centred on the target"),
-        range: { value: "", units: "spec", special: "Centred on the creature hit" },
+        range: activityRange({ units: "spec", value: "", special: "Centred on the creature hit" }),
         target: targetPatch({
           type: "creature",
           count: "",
           choice: false,
           special: "Each creature other than you within 10 feet of the creature hit",
-          template: { count: "1", contiguous: false, stationary: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, stationary: false, type: "radius", size: "10", width: "", height: "", units: "ft" }),
         }),
       },
     });

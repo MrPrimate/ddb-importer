@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Myceliaweave Armor (The Griffon's Saddlebag: Book Two): one record per armor (hide, leather, studded
@@ -19,8 +19,8 @@ export default class MyceliaweaveArmor extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const withdrawal = itemFeature(MyceliaweaveArmor.WITHDRAWAL, {
       condition: "Your attunement to the armor ends: your Constitution score is reduced by 2 (to a minimum of 1) until the rolled number of days pass or you attune to the armor again",
-      roll: { formula: "2d6 + 6", name: "Days" },
-      duration: { value: "", units: "spec", special: "2d6 + 6 days, or until you attune to the armor again" },
+      roll: activityRoll({ formula: "2d6 + 6", name: "Days" }),
+      duration: specialDuration("2d6 + 6 days, or until you attune to the armor again"),
       effects: true,
     });
     // used once attunement has ended, which the attunement default would hide it from

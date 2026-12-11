@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityRoll, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Warmind Wand (The Griffon's Saddlebag: Book One): 7 charges, 1d6 + 1 back at dawn (DDB's), in place of
@@ -23,19 +23,19 @@ export default class WarmindWand extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const inst = { duration: instantDuration() } as Partial<I5eActivity>;
-    const ally = { value: "30", units: "ft" as TDistanceUnit, special: "An ally who can see or hear you" };
+    const ally = activityRange({ units: "ft", value: "30", special: "An ally who can see or hear you" });
     return [
       itemFeature("Forced Endurance", {
         activationType: "reaction",
         charges: "2",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
         condition: "An ally within 30 feet who can see or hear you is reduced to 0 Hit Points but not killed outright: it drops to 1 Hit Point instead. A creature can't benefit again until it finishes a Long Rest",
       }),
       itemHeal("Form Ranks", DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "2", types: ["temphp"] }), {
         activationType: "action",
         condition: "Choose an ally who can see or hear you: it can also use its Reaction to move up to half its Speed without provoking Opportunity Attacks",
-        range: { value: null, units: "spec", special: "An ally who can see or hear you" },
+        range: specialRange("An ally who can see or hear you"),
         charges: "1",
         data: inst,
       }),
@@ -56,7 +56,7 @@ export default class WarmindWand extends DDBEnricherData {
       }),
       itemFeature("Last Charge", {
         condition: "You expend the wand's last charge: on a 1, its magic escapes in a small gasp, leaving a nonmagical sword hilt",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       }),
     ];
   }

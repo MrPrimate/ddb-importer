@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityRange, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityRange, instantDuration, selfRange, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 interface IDrakkenheimTrigger {
   /** the activity's name; the parsed activity when `additional` is not set */
@@ -229,7 +229,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
       target: targetPatch({
         type: "creature",
         count: this.trigger?.targetCount ?? "1",
-        template: { contiguous: false, type: "", units: "ft" },
+        template: templatePatch({ contiguous: false, type: "", units: "ft" }),
         override: true,
       }),
     };
@@ -278,7 +278,7 @@ export default class DrakkenheimConditionItem extends DDBEnricherData {
       itemProperty(trigger.activity, trigger.type, {
         activationType: trigger.activationType,
         condition: trigger.condition,
-        range: { value: null, units: "spec", special: trigger.range === "self" ? "" : trigger.range.special },
+        range: specialRange(trigger.range === "self" ? "" : trigger.range.special),
         noeffect: !trigger.effect,
         // midi runs an item's other activity on every attack hit; Daze needs a Critical Hit
         midiOtherActivityCompatible: false,

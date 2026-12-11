@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Spiritwalker Breastplate (The Griffon's Saddlebag: Book Two): once per dawn (DDB's use), when you
@@ -19,7 +20,7 @@ export default class SpiritwalkerBreastplate extends DDBEnricherData {
         activationType: "special",
         condition: "You drop to 0 hit points while wearing the armor: your spirit leaves your body until you regain consciousness",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

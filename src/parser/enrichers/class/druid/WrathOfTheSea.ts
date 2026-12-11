@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheSea extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -17,7 +17,7 @@ export default class WrathOfTheSea extends DDBEnricherData {
           identifier: this.classIdentifier("Druid"),
         },
         target: targetPatch({
-          template: { type: "radius", size: `@scale.${this.subclassIdentifier("Circle of the Sea")}.wrath-range`, units: "ft" },
+          template: templatePatch({ type: "radius", size: `@scale.${this.subclassIdentifier("Circle of the Sea")}.wrath-range`, units: "ft" }),
         }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({

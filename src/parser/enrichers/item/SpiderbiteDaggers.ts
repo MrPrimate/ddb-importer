@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, offMidiHitPath } from "./_ItemActivities";
+import { specialRange } from "../data/ActivityShapes";
 
 /**
  * Spiderbite Daggers (The Griffon's Saddlebag: Book One): a pair of daggers. Hitting the same creature
@@ -19,7 +20,7 @@ export default class SpiderbiteDaggers extends WeaponProperties {
         save: { ability: ["con"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["poison"] })],
         onSave: "none",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
       })),
     ];
   }

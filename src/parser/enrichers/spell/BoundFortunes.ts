@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The bond marks the willing target. Either of the pair can use a Reaction (Reroll) to let the
@@ -48,7 +48,7 @@ export default class BoundFortunes extends DDBEnricherData {
           count: "2",
           choice: false,
           special: "You and the bound creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

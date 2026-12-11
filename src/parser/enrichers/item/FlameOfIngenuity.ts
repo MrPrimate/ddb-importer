@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Flame of Ingenuity (Humblewood Tales): the lantern's flame always sheds bright light in 30 feet and
@@ -34,7 +34,7 @@ export default class FlameOfIngenuity extends DDBEnricherData {
       itemFeature(FlameOfIngenuity.DIM, {
         activationType: "bonus",
         condition: "Speak the command word to reduce the flame to dim light in a 5-foot radius, or again to restore it",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

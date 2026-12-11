@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, noExtraAttackDamage, weaponRange } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { feetRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Blade of Forlorn Hope: a +2 scimitar. A hit flares with a burning corona: either an extra 2d6
@@ -19,7 +19,7 @@ export default class BladeOfForlornHope extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const tempHp = itemProperty("Burning Corona: Temporary Hit Points", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: "When you hit a creature with the sword, instead of the radiant damage: one ally you can see within 30 feet of the target",
-      range: { value: "30", units: "ft" },
+      range: feetRange("30"),
       noeffect: true,
       data: { target: targetPatch({ type: "ally" }) },
     });

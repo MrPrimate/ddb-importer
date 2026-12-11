@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, limitedUses, selfRange, specialDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Ruling (Quests from the Infinite Staircase): a quarterstaff that, as an action while held,
@@ -23,7 +23,7 @@ export default class StaffOfRuling extends SRDSummonItem {
 
   static THUNDER = "Thunderclap";
 
-  static dawnUse: { max: string; period: TLimitedUsePeriod } = { max: "1", period: "dawn" };
+  static dawnUse: I5eSystemLimitedUses = limitedUses({ max: "1", period: "dawn" });
 
   override get clearAutoStatusEffect(): boolean {
     return true;
@@ -52,8 +52,8 @@ export default class StaffOfRuling extends SRDSummonItem {
       activationType: "action",
       condition: "A Small orb in an unoccupied space you can see; move it up to 20 feet as a bonus action. It detonates when your concentration ends or a creature enters or starts its turn in its space",
       period: "dawn",
-      range: { value: "60", units: "ft" },
-      duration: { value: "", units: "spec", special: "Until it detonates (concentration)" },
+      range: feetRange("60"),
+      duration: specialDuration("Until it detonates (concentration)"),
     });
     // held by concentration "as if concentrating on a spell"
     foundry.utils.setProperty(orb, "overrides.data.duration.concentration", true);
@@ -70,8 +70,8 @@ export default class StaffOfRuling extends SRDSummonItem {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "lightning" })],
         onSave: "half",
         condition: "The orb detonates: add 2d6 for each of your turns it lasted without detonating, to 10d6; end your concentration on the orb",
-        template: { type: "sphere", size: "20", count: "1" },
-        range: { value: null, units: "spec" },
+        template: activityTemplate({ count: "1", type: "sphere", size: "20" }),
+        range: specialRange(""),
         data: { duration: instantDuration() },
       }),
       ...summons,
@@ -79,8 +79,8 @@ export default class StaffOfRuling extends SRDSummonItem {
         save: { ability: ["con"], dc: "15" },
         activationType: "action",
         condition: "Each creature of your choice in the sphere centered on you",
-        template: { type: "radius", size: "30" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "30" }),
+        range: selfRange(),
         uses: StaffOfRuling.dawnUse,
         data: {
           target: targetPatch({ type: "creature", choice: true }),

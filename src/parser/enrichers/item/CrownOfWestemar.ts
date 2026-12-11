@@ -1,5 +1,6 @@
 import SealOfDrakkenheim from "./_SealOfDrakkenheim";
 import { itemFeature, itemUses, setItemCastCharges } from "./_ItemActivities";
+import { activityRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Westemär, a Seal of Drakkenheim (Dungeons of Drakkenheim): 3 charges (DDB's), one
@@ -17,8 +18,8 @@ export default class CrownOfWestemar extends SealOfDrakkenheim {
       itemFeature("Throne Link", {
         activationType: "action",
         condition: "While seated on the Throne of Drakkenheim: one dragon or twelve gargoyles within 100 miles of Castle Drakken; you can command them and use one creature's senses, while deaf and blind to your own",
-        range: { value: "100", units: "mi" },
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        range: activityRange({ units: "mi", value: "100" }),
+        duration: specialDuration("Until the start of your next turn"),
       }),
     ];
   }

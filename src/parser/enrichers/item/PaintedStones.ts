@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, reactionActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 interface IPaintedStone {
   /** what the stone does, for its effect */
@@ -144,7 +144,7 @@ export default class PaintedStones extends DDBEnricherData {
               type: "creature",
               count: "1",
               choice: false,
-              template: {},
+              template: templatePatch(),
               override: true,
             }),
           }),

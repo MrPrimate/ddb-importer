@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRange, activityRoll, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, feetRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Servitude Choker (The Griffon's Saddlebag: Book One): a Magic action drapes the necklace on a Small
@@ -36,7 +36,7 @@ export default class ServitudeChoker extends DDBEnricherData {
       itemFeature("Command the Servant", {
         activationType: "bonus",
         condition: "The servant is within 60 feet: it performs a simple task a Human servant could do until done, then waits. It does nothing if the task would endanger it or take it more than 60 feet away",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         targetCreature: true,
       }),
     ];

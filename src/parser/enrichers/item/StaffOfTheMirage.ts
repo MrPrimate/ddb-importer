@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of the Mirage (The Griffon's Saddlebag: Book One, attunement by a Wizard): 10 charges, 1d6 + 4 back
@@ -17,7 +18,7 @@ export default class StaffOfTheMirage extends DDBEnricherData {
     return [
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, it vanishes and is lost",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       })),
     ];
   }

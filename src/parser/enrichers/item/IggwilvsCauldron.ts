@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityActivation, activityDuration, activitySave, activityTarget, instantDuration, limitedUses, permanentDuration, selfRange } from "../data/ActivityShapes";
+import { activityActivation, activityDuration, activitySave, activityTarget, activityTemplate, instantDuration, limitedUses, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -66,8 +66,8 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       activationType: "minute",
       condition: "Wine stirred for 10 minutes fortifies up to four people per gallon; what isn't drunk within 1 hour vanishes",
       targetCount: "",
-      range: { value: null, units: "spec" },
-      uses: { max: "1", period: "dawn" },
+      range: specialRange(""),
+      uses: limitedUses({ max: "1", period: "dawn" }),
       noeffect: true,
       data: { duration: instantDuration() },
     });
@@ -95,7 +95,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       itemFeature("Broom of Flying", {
         condition: "Dip an ordinary broom's bristles in the water-filled cauldron: it becomes a broom of flying for 3 days",
         period: "dawn",
-        duration: { value: "3", units: "day" },
+        duration: activityDuration({ units: "day", value: "3" }),
       }),
     ];
   }
@@ -132,7 +132,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
             type: "creature",
             choice: true,
             special: "Humanoids not attuned to the cauldron or immune to being charmed",
-            template: { type: "radius", size: "100" },
+            template: activityTemplate({ type: "radius", size: "100" }),
           }),
         },
       }),
@@ -159,7 +159,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
             type: "creature",
             choice: true,
             special: "Creatures not attuned to the cauldron",
-            template: { type: "radius", size: "1000" },
+            template: activityTemplate({ type: "radius", size: "1000" }),
           }),
         },
       }),

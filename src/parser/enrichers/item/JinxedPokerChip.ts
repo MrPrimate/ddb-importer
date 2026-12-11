@@ -46,7 +46,7 @@ export default class JinxedPokerChip extends DDBEnricherData {
     return [
       itemFeature("Jinxed Luck: Aftermath", {
         condition: "After using Jinxed Luck: on a 1-5, mark the chip's use spent; Jinxed Luck can't be used again until the next dusk",
-        roll: { formula: "1d20", name: "Jinxed Luck: Aftermath" },
+        roll: activityRoll({ formula: "1d20", name: "Jinxed Luck: Aftermath" }),
       }),
       escalatingCurseSave(JinxedPokerChip.CURSE, {
         ability: "cha",

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, weaponStrike } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Hexaxe (The Griffon's Saddlebag: Book One): a magic handaxe whose +1 to attack and damage rolls the
@@ -26,7 +27,7 @@ export default class Hexaxe extends WeaponProperties {
         activationType: "reaction",
         condition: "You make a Constitution saving throw to maintain Concentration on a Warlock spell while holding the axe: add the roll to the save",
         charges: "1",
-        roll: { formula: "max(1, @abilities.cha.mod)", name: "Concentration Bonus" },
+        roll: activityRoll({ formula: "max(1, @abilities.cha.mod)", name: "Concentration Bonus" }),
       })),
     ];
   }

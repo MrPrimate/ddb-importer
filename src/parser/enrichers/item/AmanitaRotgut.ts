@@ -40,7 +40,7 @@ export default class AmanitaRotgut extends DDBEnricherData {
     return [
       itemFeature(AmanitaRotgut.HARDENED, {
         condition: "The minute of the mushroom's poison elapses",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
         effects: true,
       }),
     ];

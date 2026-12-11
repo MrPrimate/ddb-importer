@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Eye of the White Worm (The Crooked Moon Part One), a relic: a Spellcasting Focus whose spell
@@ -29,7 +29,7 @@ export default class EyeOfTheWhiteWorm extends CrookedMoonRelic {
       itemProperty("Thought Scour: Probe Deeper", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["psychic"] })],
         condition: "You probe deeper into a creature's mind with Detect Thoughts cast from the eye; a willing target takes none",
-        range: { value: null, units: "spec", special: "The creature whose mind you probe" },
+        range: specialRange("The creature whose mind you probe"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),
@@ -38,7 +38,7 @@ export default class EyeOfTheWhiteWorm extends CrookedMoonRelic {
       activities.push(itemProperty("Violation of the Real", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["psychic"] })],
         condition: "The first time in a turn a Conjuration spell you cast with a spell slot, or a creature it summons, deals damage: one target",
-        range: { value: null, units: "spec", special: "One target the spell or creature damages" },
+        range: specialRange("One target the spell or creature damages"),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }));

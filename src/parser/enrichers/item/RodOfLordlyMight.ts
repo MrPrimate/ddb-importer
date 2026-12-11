@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, limitedUses, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Lordly Might: a +3 magic mace, the three weapon buttons as attacks, and the Drain Life,
@@ -260,7 +260,7 @@ export default class RodOfLordlyMight extends DDBEnricherData {
             count: "",
             choice: false,
             special: "Each creature you can see",
-            template: { count: "", type: "radius", size: "30", width: "", units: "ft" },
+            template: templatePatch({ count: "", type: "radius", size: "30", width: "", units: "ft" }),
           }),
           usesOverride: RodOfLordlyMight.dawnUse(),
         },

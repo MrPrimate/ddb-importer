@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { actionActivation, activityActivation, activityDuration, feetRange, instantDuration, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, feetRange, instantDuration, specialDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -53,7 +53,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -66,7 +66,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       itemProperty(DwarvenBoozehoundsBackpack.DOUSE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "15" },
         condition: "A creature hit by the ale blast",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         data: { duration: specialDuration("Until the start of your next turn") },
       }),
       itemActivity("Ale Blast: Object", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -81,7 +81,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           type: "object",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -111,7 +111,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),
@@ -127,7 +127,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

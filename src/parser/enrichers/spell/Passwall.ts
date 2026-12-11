@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Passwall extends DDBEnricherData {
 
@@ -9,7 +9,7 @@ export default class Passwall extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "space",
-          template: { count: "1", contiguous: false, type: "line", size: "20", width: "5", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "line", size: "20", width: "5", units: "ft" }),
           override: true,
         }),
       },

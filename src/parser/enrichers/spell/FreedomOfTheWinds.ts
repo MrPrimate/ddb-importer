@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { rangePatch, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast grants a 60 ft flying speed and, under AC5e, Advantage on the initial save against an
@@ -31,7 +31,7 @@ export default class FreedomOfTheWinds extends DDBEnricherData {
         target: targetPatch({
           type: "self",
           count: "1",
-          template: {},
+          template: templatePatch(),
           prompt: false,
         }),
         build: {

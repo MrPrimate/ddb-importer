@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the World Tree: the parsed reaction save is the primary; "Branches
@@ -45,7 +45,7 @@ export default class BranchesOfTheTree extends DDBEnricherData {
           activationOverride: specialActivation("While your Rage is active"),
           targetOverride: targetPatch({
             type: "creature",
-            template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
             override: true,
           }),
         },

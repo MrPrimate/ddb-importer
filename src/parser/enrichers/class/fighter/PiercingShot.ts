@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * AU 2024. No attack roll: the ammunition becomes a 30 ft line from the archer, each creature
@@ -34,7 +34,7 @@ export default class PiercingShot extends _ArcaneShot2024Option {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
-          template: { type: "line", size: "30", width: "1", units: "ft" },
+          template: templatePatch({ type: "line", size: "30", width: "1", units: "ft" }),
         }),
       },
     };

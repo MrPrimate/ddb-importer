@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Crown of Whirling Comets (The Book of Many Things): 6 charges (1d6 at dawn, DDB's). Star Flight, a
@@ -40,7 +40,7 @@ export default class CrownOfWhirlingComets extends DDBEnricherData {
         activationType: "bonus",
         condition: "While wearing the crown: you glow faintly with starlight while flying",
         charges: "1",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
     ];

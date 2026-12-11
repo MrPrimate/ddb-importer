@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, feetRange, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, limitedUses, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -125,7 +125,7 @@ export default class FeyStep extends DDBEnricherData {
           data: {
             target: targetPatch({
               type: "enemy",
-              template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+              template: templatePatch({ contiguous: false, type: "radius", size: "5", units: "ft" }),
             }),
             damage: {
               parts: [

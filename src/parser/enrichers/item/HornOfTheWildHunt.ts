@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { hasItemSource, itemProperty, removeItemCasts } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Horn of the Wild Hunt. The Griffon's Saddlebag: Book Two horn (3 charges, 1d3 back at dawn, DDB's)
@@ -48,8 +49,8 @@ export default class HornOfTheWildHunt extends SRDSummonItem {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["force"] })],
         onSave: "half",
         charges: "1",
-        range: { value: null, units: "self" },
-        template: { type: "line", size: "60", width: "15" } as I5eActivityTarget["template"],
+        range: selfRange(),
+        template: activityTemplate({ type: "line", size: "60", width: "15" }) as I5eActivityTarget["template"],
       }),
     ];
   }

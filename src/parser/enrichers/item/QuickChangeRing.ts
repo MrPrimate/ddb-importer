@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRange } from "../data/ActivityShapes";
 
 /**
  * Quick Change Ring (The Griffon's Saddlebag: Book Two): binding one suit of unworn light, medium or
@@ -17,7 +18,7 @@ export default class QuickChangeRing extends DDBEnricherData {
     const store = itemFeature("Store Armor", {
       activationType: "action",
       condition: "While wearing the ring, speak its command word and touch the bound armor, even if you are wearing it, to shunt it into the ring. No effect on armor that magically prevents you from doffing it",
-      range: { value: "", units: "touch" },
+      range: activityRange({ units: "touch", value: "" }),
     });
     foundry.utils.setProperty(store, "build.targetOverride", {
       override: true,

@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, offMidiHitPath, setItemCastDetails } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Hurricane Lance (The Griffon's Saddlebag: Book One): a +2 lance (DDB's) with 4 charges, 1d4 back at
@@ -18,7 +19,7 @@ export default class HurricaneLance extends WeaponProperties {
         activationType: "action",
         condition: "Wind surrounds you: you can take the Disengage action as a Bonus Action. It ends early if you are Unconscious or no longer holding the lance",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       })),
       offMidiHitPath(itemFeature("Wind for the Mount", {

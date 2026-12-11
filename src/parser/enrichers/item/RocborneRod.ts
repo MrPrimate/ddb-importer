@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rocborne Rod (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -23,7 +23,7 @@ export default class RocborneRod extends DDBEnricherData {
         target: activityTarget({
           type: "creature",
           special: "Large or smaller creatures",
-          template: { type: "cylinder", size: "20", height: "60" },
+          template: activityTemplate({ type: "cylinder", size: "20", height: "60" }),
         }),
         range: feetRange("5"),
         duration: instantDuration(),
@@ -37,7 +37,7 @@ export default class RocborneRod extends DDBEnricherData {
         activationType: "reaction",
         condition: "You are falling (or take a Magic action instead): handles extend from the rod and wings appear above it. They vanish at the end of the fall, or of your next fall if summoned as a Magic action",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the end of the fall" },
+        duration: specialDuration("Until the end of the fall"),
         effects: true,
       }),
     ];

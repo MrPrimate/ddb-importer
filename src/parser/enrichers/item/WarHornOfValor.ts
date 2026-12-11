@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { selfRange, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { selfRange, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * War Horn of Valor (Bigby Presents: Glory of the Giants): blow it as a bonus action to end the
@@ -36,7 +36,7 @@ export default class WarHornOfValor extends DDBEnricherData {
       activationType: "special",
       condition: "When you blow the horn: you and creatures of your choice within 30 feet (target yourself too)",
       charges: "1",
-      duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+      duration: specialDuration("Until the start of your next turn"),
       effects: true,
     });
     return [{
@@ -48,7 +48,7 @@ export default class WarHornOfValor extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: true,
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
           override: true,
         }),
       },

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { bonusActivation, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { bonusActivation, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Whirling Weapons (The Griffon's Saddlebag: Book Two), every weapon record (the name hint) and the
@@ -42,7 +42,7 @@ export default class WhirlingWeapons extends WeaponProperties {
           type: "creature",
           count: "1",
           choice: false,
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
       }),

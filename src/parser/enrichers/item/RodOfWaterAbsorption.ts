@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRange, activityTemplate, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Water Absorption (The Griffon's Saddlebag: Book Two): holds up to 40 gallons, absorbing up to
@@ -21,7 +21,7 @@ export default class RodOfWaterAbsorption extends DDBEnricherData {
       itemFeature("Absorb Water", {
         activationType: "action",
         condition: "Hold the open end of the rod underwater and speak its first command word: submerged for the full minute, it absorbs 10 gallons of water (it holds up to 40 gallons and absorbs up to 100 each day)",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemProperty("Torrent", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], dc: "15" },
@@ -30,8 +30,8 @@ export default class RodOfWaterAbsorption extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the third command word: 10 or more gallons erupt from the rod, up to the water it holds. Scale it to the tens of gallons used (remove them by hand). A creature that fails is pushed 10 feet away from you",
         selfTarget: false,
-        template: { type: "line", size: "30", width: "1" },
-        range: { value: "", units: "self" },
+        template: activityTemplate({ type: "line", size: "30", width: "1" }),
+        range: activityRange({ units: "self", value: "" }),
         scalingMax: "4",
         data: { duration: instantDuration() },
       }),

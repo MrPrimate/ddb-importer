@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature, itemProperty, removeItemCasts, weaponRange } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Hour and Minute (The Griffon's Saddlebag: Book Two): a paired dagger (Hour) and shortsword
@@ -43,7 +43,7 @@ export default class HourAndMinute extends DDBEnricherData {
         ? [itemProperty(HourAndMinute.SLOW, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
           condition: "When you roll a 20 on an attack roll with Hour against a creature while holding both weapons: it is subjected to the slow spell until the end of your next turn",
           // the group record is no weapon: Hour is a dagger, thrown to 60 feet
-          range: this.hasMinute ? { value: "60", units: "ft" as TDistanceUnit } : weaponRange(this),
+          range: this.hasMinute ? feetRange("60") : weaponRange(this),
           data: { duration: specialDuration("Until the end of your next turn") } as Partial<I5eActivity>,
         })]
         : []),

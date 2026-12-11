@@ -81,7 +81,7 @@ export default class FeatheredHelm extends DDBEnricherData {
             activationType: "action",
             condition: "Luma feather: cast a random 1st-level sorcerer spell (save DC 16), then roll a d20: on a 1 the spell also targets you, or fizzles if you were its only target",
             charges: "1",
-            roll: { formula: "1d20", name: "Luma Feather" },
+            roll: activityRoll({ formula: "1d20", name: "Luma Feather" }),
           })]
           : []),
         itemFeature(FeatheredHelm.LUMA_REFUND, {

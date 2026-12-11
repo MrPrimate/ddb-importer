@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityTarget, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, feetRange, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Glowing Ember (Humblewood Tales): its command word, spoken within 60 feet, makes the crystal glow
@@ -24,7 +24,7 @@ export default class GlowingEmber extends DDBEnricherData {
         range: specialRange("The crystal"),
         target: activityTarget({
           type: "creature",
-          template: { type: "radius", size: "20" },
+          template: activityTemplate({ type: "radius", size: "20" }),
         }),
         duration: instantDuration(),
         // DDB's parse left the outcome blank; a success takes half
@@ -38,8 +38,8 @@ export default class GlowingEmber extends DDBEnricherData {
       condition: "Speak the command word within 60 feet of the crystal: it glows and gives off heat until the command word is spoken again. Creatures within 20 feet of it have Resistance to cold damage",
       targetCreature: true,
       targetCount: "",
-      range: { value: "60", units: "ft" },
-      duration: { value: "", units: "spec", special: "While the ember glows" },
+      range: feetRange("60"),
+      duration: specialDuration("While the ember glows"),
       effects: true,
     });
     foundry.utils.setProperty(glow, "build.targetOverride.template", { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" });
@@ -48,7 +48,7 @@ export default class GlowingEmber extends DDBEnricherData {
       glow,
       itemFeature("Float", {
         condition: "Speak the other command word: the crystal floats 5 feet off the ground and follows you if you move more than 20 feet from it, or stops floating",
-        duration: { value: "", units: "spec", special: "Until the command word is spoken again" },
+        duration: specialDuration("Until the command word is spoken again"),
       }),
     ];
   }

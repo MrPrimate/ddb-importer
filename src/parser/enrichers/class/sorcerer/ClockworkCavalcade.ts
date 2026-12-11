@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ClockworkCavalcade extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class ClockworkCavalcade extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
-          template: { contiguous: false, type: "cube", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "cube", size: "30", units: "ft" }),
         }),
       },
     };

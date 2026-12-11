@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Wand of Tides (Book of Ebon Tides): you can't be paralyzed while holding it (DDB's modifier). A
@@ -22,7 +23,7 @@ export default class WandOfTides extends DDBEnricherData {
         activationType: "action",
         condition: "Creatures moving toward you move as if in difficult terrain, and attack rolls against you have Disadvantage; you can end it early",
         charges: "1",
-        duration: { value: "3", units: "round" },
+        duration: activityDuration({ units: "round", value: "3" }),
         effects: true,
       }),
       lastChargeCheck(),

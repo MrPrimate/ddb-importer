@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Pneuma blades (Rare and Very Rare greatsword and longsword, and the "Varies" record, built as
@@ -77,8 +78,8 @@ export default class PneumaBlade extends DDBEnricherData {
         condition: veryRare
           ? "Both Heated Weapon fire dice roll an 8; each creature within 10 feet, including you"
           : "The Tetanus Blade poison die rolls an 8; each creature within 10 feet, including you",
-        template: { type: "radius", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "radius", size: "10" }),
+        range: selfRange(),
         noeffect: veryRare,
       }),
     ];

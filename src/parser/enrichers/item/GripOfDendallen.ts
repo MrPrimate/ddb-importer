@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, permanentDuration, specialDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration, permanentDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Grip of Dendallen (The Griffon's Saddlebag: Book One): while worn, your Unarmed Strikes deal 1d6
@@ -143,7 +143,7 @@ export default class GripOfDendallen extends DDBEnricherData {
   override async cleanup(): Promise<void> {
     const details = { dc: 16, attack: 8 };
     setItemCastDetails(this.data, {
-      "Blight": { ...details, range: { value: "", units: "touch" } },
+      "Blight": { ...details, range: activityRange({ units: "touch", value: "" }) },
       "Contagion": details,
       "Vampiric Touch": details,
     });

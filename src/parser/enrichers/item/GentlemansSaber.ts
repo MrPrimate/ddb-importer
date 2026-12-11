@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gentleman's Saber (The Griffon's Saddlebag: Book Two; the Longsword and Scimitar variants share
@@ -22,7 +22,7 @@ export default class GentlemansSaber extends WeaponProperties {
       itemProperty("Opportunity Attack Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["slashing"] })],
         condition: "You hit with an opportunity attack made with the sword",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: { damage: { critical: { allow: true } }, duration: instantDuration() },
       }),
@@ -30,8 +30,8 @@ export default class GentlemansSaber extends WeaponProperties {
         activationType: "reaction",
         condition: "You're hit by a ranged attack while holding the sword: roll a d6 and apply the barrier effect matching the result",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
-        roll: { formula: "1d6", name: "Barrier AC Bonus" },
+        duration: specialDuration("Until the start of your next turn"),
+        roll: activityRoll({ formula: "1d6", name: "Barrier AC Bonus" }),
         effects: true,
       }),
     ];

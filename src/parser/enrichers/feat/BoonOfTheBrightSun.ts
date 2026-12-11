@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class BoonOfTheBrightSun extends DDBEnricherData {
 
@@ -19,7 +19,7 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
           override: true,
         }),
       },
@@ -43,7 +43,7 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
           targetOverride: targetPatch({
             type: "ally",
             choice: true,
-            template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
           noeffect: true,
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The cast conjures the bulb in a space within range (DDB made it a 20-point heal, the bulb's total).
@@ -49,7 +49,7 @@ export default class EmeraldBlossom extends DDBEnricherData {
           type: "ally",
           choice: true,
           special: "Allies of your choice in the bulb's 10-foot emanation",
-          template: { stationary: true, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ stationary: true, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         build: {

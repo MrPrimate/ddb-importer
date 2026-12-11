@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Endless Light (The Griffon's Saddlebag: Book Two): an action and its command word light it
@@ -25,7 +25,7 @@ export default class RodOfEndlessLight extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "hour", value: "1" }),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activationPatch, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WallOfIce extends DDBEnricherData {
 
@@ -23,7 +23,7 @@ export default class WallOfIce extends DDBEnricherData {
         ],
         img: "icons/magic/water/barrier-ice-wall-snow.webp",
         target: targetPatch({
-          template: { count: "10", contiguous: true, type: "wall", size: "10", width: "1", height: "10", units: "ft" },
+          template: templatePatch({ count: "10", contiguous: true, type: "wall", size: "10", width: "1", height: "10", units: "ft" }),
           override: true,
         }),
       },
@@ -63,7 +63,7 @@ export default class WallOfIce extends DDBEnricherData {
         activation: activationPatch({ type: "special", condition: "Moving through/starting in Frigid Air" }),
         target: targetPatch({
           type: "creature",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

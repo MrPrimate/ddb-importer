@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, feetRange, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -44,7 +44,7 @@ export default class ShardOfXeluan extends DDBEnricherData {
           type: "creature",
           count: "",
           choice: false,
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         range: selfRange(),
@@ -57,13 +57,13 @@ export default class ShardOfXeluan extends DDBEnricherData {
     return [
       cursed(itemFeature(ShardOfXeluan.MISFORTUNE, {
         condition: "Cursed, when you roll a 1 on an attack roll, an ability check or a saving throw, unless a misfortune is already in effect",
-        roll: { formula: "1d6", name: "Misfortune" },
+        roll: activityRoll({ formula: "1d6", name: "Misfortune" }),
         effects: true,
       })),
       cursed(itemProperty("Force Darts", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Misfortune 4: three darts at one random creature within 30 feet of you (you, if none), each hitting automatically",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 4, bonus: "3", type: "force" })],
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         noeffect: true,
         data: { duration: INSTANT },
       })),

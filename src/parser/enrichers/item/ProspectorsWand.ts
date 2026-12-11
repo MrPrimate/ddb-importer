@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Prospector's Wand (Exploring Eberron): DDB's 5 charges (1d4 + 1 back at dawn) and its casts stand:
@@ -17,7 +18,7 @@ export default class ProspectorsWand extends DDBEnricherData {
     return [
       itemFeature("Last Charge", {
         condition: "You expend the wand's last charge: on a 1, the wand crumbles into ashes and is destroyed",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       }),
     ];
   }

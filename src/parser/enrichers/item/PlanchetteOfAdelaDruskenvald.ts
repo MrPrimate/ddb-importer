@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemUses, removeItemCasts } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Planchette of Adela Druskenvald (The Crooked Moon Part One), a relic necklace whose Intelligence
@@ -29,7 +30,7 @@ export default class PlanchetteOfAdelaDruskenvald extends CrookedMoonRelic {
     const activities: IDDBAdditionalActivity[] = [
       itemFeature(PlanchetteOfAdelaDruskenvald.WARD, {
         condition: "When you take Radiant damage, the star-sigils on the planchette shed light",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

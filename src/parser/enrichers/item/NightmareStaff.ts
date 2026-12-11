@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Nightmare Staff: a reaction and a charge when a creature within 60 feet damages you force an
@@ -17,13 +18,13 @@ export default class NightmareStaff extends WeaponProperties {
         save: { ability: ["int"], dc: "13" },
         activationType: "reaction",
         condition: "A creature you can see within 60 feet damages you while you hold the staff",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         charges: "1",
       }),
       itemProperty("Phantasm: Psychic", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
         condition: "The creature fails the save while already Frightened",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
         noeffect: true,
       }),
     ];

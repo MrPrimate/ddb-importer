@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fused Chimeric Hide (The Griffon's Saddlebag: Book Two): +1 AC (DDB's). When you enter a rage or use
@@ -43,7 +43,7 @@ export default class FusedChimericHide extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -52,11 +52,11 @@ export default class FusedChimericHide extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const minute: IActivityDurationShape = { value: "1", units: "minute" };
+    const minute = activityDuration({ value: "1", units: "minute" });
     const dragon = itemProperty(FusedChimericHide.DRAGON, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
       condition: `${FusedChimericHide.TRIGGER}: platelike scales`,
       selfTarget: true,
-      uses: { max: "1", period: "dawn" },
+      uses: limitedUses({ max: "1", period: "dawn" }),
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     return [

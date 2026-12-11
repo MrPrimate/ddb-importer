@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityActivation, limitedUses } from "../data/ActivityShapes";
+import { activityActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Occultant Abacus (Acquisitions Incorporated), one record for every rank, each property with its
@@ -40,7 +40,7 @@ export default class OccultantAbacus extends DDBEnricherData {
         targetCreature: true,
         effects: true,
         condition: "Study a creature killed by your franchise in the last 24 hours; its slayer gains the d10",
-        duration: { value: "1", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "1" }),
       }),
       itemFeature(OccultantAbacus.INSTANT, {
         activationType: "reaction",
@@ -55,7 +55,7 @@ export default class OccultantAbacus extends DDBEnricherData {
         targetCreature: true,
         effects: true,
         condition: "A creature you can see makes an ability check, attack roll or saving throw with Disadvantage; a different creature gains the d10",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       itemCheck("Correct the Balance", {
         ability: "int", skill: "rel", dc: "15", self: true, period: "dawn",

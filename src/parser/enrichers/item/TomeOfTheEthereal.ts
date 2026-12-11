@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Tome of the Ethereal (Flee, Mortals!): 3 charges regaining all at dusk (DDB's). When a creature
@@ -52,7 +52,7 @@ export default class TomeOfTheEthereal extends DDBEnricherData {
         activationType: "reaction",
         condition: `${TomeOfTheEthereal.TRIGGER}: teleport to an unoccupied space you can see`,
         charges: "1",
-        range: { value: "60", units: "ft" },
+        range: feetRange("60"),
       }),
     ];
   }

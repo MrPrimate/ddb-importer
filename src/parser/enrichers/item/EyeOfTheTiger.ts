@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Eye of the Tiger (Heliana's Guide to Monster Hunting: Part 2): Arcane Interference is a reaction and
@@ -41,7 +41,7 @@ export default class EyeOfTheTiger extends DDBEnricherData {
       damageParts: [scaledD6],
       onSave: "half",
       condition: "Arcane Interference rolled a 1: the spell's caster saves. Scale to the spell's level plus one (1 for a cantrip)",
-      range: { value: null, units: "spec", special: "The spell's caster" },
+      range: specialRange("The spell's caster"),
       noeffect: true,
       // the 1 minute in the text is Absorb's
       data: { ...this.spellLevelScaling, duration: instantDuration() } as Partial<I5eActivity>,
@@ -56,7 +56,7 @@ export default class EyeOfTheTiger extends DDBEnricherData {
         activationType: "reaction",
         condition: `You are the target of a spell of ${level} level or lower, or make a saving throw against its area: roll on the table immediately before the spell's effect. 1, Backlash; 2, an attack roll the spell requires has Disadvantage, and you have Advantage on its saving throw; 3, Absorb; 4, you are unaffected by the spell`,
         charges: "1",
-        roll: { formula: "1d4", name: "Interference" },
+        roll: activityRoll({ formula: "1d4", name: "Interference" }),
       }),
       backlash,
       absorb,

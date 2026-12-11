@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Seidr Rune Necklace (Northlands Worldbook). Read the Runes (once per dawn): name an individual you
@@ -19,14 +20,14 @@ export default class SeidrRuneNecklace extends DDBEnricherData {
         activationType: "action",
         period: "dawn",
         condition: "Choose an individual you are familiar with and a type of situation: battle, diplomacy, trade, trickery or other",
-        duration: { value: "", units: "spec", special: "The rest of the day" },
+        duration: specialDuration("The rest of the day"),
       }),
       itemFeature("Influence Fate", {
         activationType: "reaction",
         condition: "The individual you read makes a die roll during the foreseen situation: add or subtract the 1d10 from it",
         targetCreature: true,
         rangeSpecial: "The individual you read",
-        roll: { formula: "1d10", name: "Influence Fate" },
+        roll: activityRoll({ formula: "1d10", name: "Influence Fate" }),
       }),
     ];
   }

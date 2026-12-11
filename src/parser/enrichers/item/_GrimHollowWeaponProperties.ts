@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { checkPatch, specialDuration } from "../data/ActivityShapes";
+import { checkPatch, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow's own weapon properties, shared by the base weapons (Grim Hollow: Player's Guide) and
@@ -46,7 +46,7 @@ export default abstract class GrimHollowWeaponProperties {
         save: { ability: ["dex"], dc: "10 + @prof" },
         activationType: "bonus",
         condition: GrimHollowWeaponProperties.ENTANGLE_CONDITION,
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: {
           duration: specialDuration("Until it escapes or you release the weapon"),
         } as Partial<I5eActivity>,

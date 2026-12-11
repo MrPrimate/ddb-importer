@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Ring of the Assassin Lord (The Griffon's Saddlebag: Book Two), for a rogue: you can deal Sneak Attack
@@ -24,7 +25,7 @@ export default class RingOfTheAssassinLord extends DDBEnricherData {
       }),
       itemFeature(RingOfTheAssassinLord.MARKS, {
         condition: "The ring gains its 50th mark: your Dexterity and its maximum increase by 2. It stays with you, ring or no ring, until another creature attunes to the ring and gains this bonus (delete the effect then)",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

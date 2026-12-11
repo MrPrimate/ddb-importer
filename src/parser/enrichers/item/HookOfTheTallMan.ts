@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { bonusActivation, instantDuration } from "../data/ActivityShapes";
+import { bonusActivation, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Hook of the Tall Man (The Crooked Moon Part One), a relic war pick whose +1 to +3 is DDB's magic
@@ -46,7 +46,7 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
       itemProperty(HookOfTheTallMan.SNARE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], calculation: "str" },
         condition: "When you hit a creature with the hook: the Topple mastery, in addition to another mastery property you use with it",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: instant,
       }),
     ];
@@ -54,7 +54,7 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
       activities.push(itemProperty("Strike from Shadows", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["piercing"] })],
         condition: "You started your turn Invisible: Advantage on your first attack this turn, and this damage if it hits",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: instant,
       }));
@@ -64,13 +64,13 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
         itemProperty(HookOfTheTallMan.HUNTER, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
           condition: "You hit with an Opportunity Attack made with the hook",
-          range: { value: null, units: "spec", special: "The creature hit" },
+          range: specialRange("The creature hit"),
           data: instant,
         }),
         itemProperty(HookOfTheTallMan.STRIDE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["wis"], dc: "19" },
           condition: "Immediately after you use Fey Haunt's Stride: a creature within 20 feet",
-          range: { value: "20", units: "ft" },
+          range: feetRange("20"),
           data: instant,
         }),
       );

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Chimeric Collar (The Griffon's Saddlebag: Book Two): an action puts the collar on a willing Medium
@@ -36,7 +36,7 @@ export default class ChimericCollar extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "The creature bonded to the collar",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: activityDuration({ units: "minute", value: "1" }),
@@ -49,7 +49,7 @@ export default class ChimericCollar extends DDBEnricherData {
       itemFeature("Place the Collar", {
         activationType: "action",
         condition: "Place the collar on a willing Medium or smaller creature; speak the command word to bond a friendly beast companion or familiar to you until the collar is removed. A creature gains the benefits of only one magical collar at a time",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         targetCreature: true,
       }),
     ];

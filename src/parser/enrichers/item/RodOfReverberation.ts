@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Rod of Reverberation (The Griffon's Saddlebag: Book Two): 3 charges, all back at dawn (DDB's). When
@@ -23,7 +23,7 @@ export default class RodOfReverberation extends DDBEnricherData {
         activationType: "reaction",
         condition: "While holding the rod, another creature hits you with a melee attack: add the roll to your AC against that attack. If it now misses, the attacker makes the Reverberation save",
         charges: "1",
-        roll: { formula: "1d6", name: "AC Bonus" },
+        roll: activityRoll({ formula: "1d6", name: "AC Bonus" }),
       }),
       itemProperty(RodOfReverberation.REVERBERATION, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "15" },
@@ -34,7 +34,7 @@ export default class RodOfReverberation extends DDBEnricherData {
         onSave: "half",
         activationType: "special",
         condition: "The attack misses you because of the Reverberating Guard",
-        range: { value: null, units: "spec", special: "The attacker" },
+        range: specialRange("The attacker"),
         data: { duration: instantDuration() },
       }),
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class WarpingImplosion extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class WarpingImplosion extends DDBEnricherData {
         // DDB marks the action as a save but names no ability
         save: activitySave({ ability: ["str"], calculation: "spellcasting" }),
         target: targetPatch({
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
         }),
       },
     };

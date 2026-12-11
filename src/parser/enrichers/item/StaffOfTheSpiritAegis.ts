@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const AURA_NAME = "Aura of Haunted Power";
 
@@ -36,7 +36,7 @@ export default class StaffOfTheSpiritAegis extends DDBEnricherData {
             target: targetPatch({
               type: "ally",
               choice: true,
-              template: { type: "radius", size: "30", units: "ft" },
+              template: templatePatch({ type: "radius", size: "30", units: "ft" }),
               override: true,
             }),
             behaviors: [

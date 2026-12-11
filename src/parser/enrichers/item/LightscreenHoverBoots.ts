@@ -40,7 +40,7 @@ export default class LightscreenHoverBoots extends DDBEnricherData {
         activationType: "action",
         condition: "Speak the command word: move up to your walking speed across any horizontal or vertical surface without provoking opportunity attacks. At the end, the trail becomes a translucent wall of light up to 10 feet tall (immune to damage and dispel magic, destroyed by disintegrate) until the start of your next turn; creatures in its path are pushed to a side of your choice",
         charges: "1",
-        duration: { value: "", units: "spec", special: "Until the end of your turn" },
+        duration: specialDuration("Until the end of your turn"),
         effects: true,
       }),
     ];

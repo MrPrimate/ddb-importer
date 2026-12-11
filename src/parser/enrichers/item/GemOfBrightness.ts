@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The gem's 50 charges are the item uses. First Command Word is a free self utility applying Gem
@@ -66,7 +66,7 @@ export default class GemOfBrightness extends DDBEnricherData {
         activationCondition: "Targets repeat the save at each turn end, ending Blindness on success",
         data: {
           save,
-          target: targetPatch({ type: "creature", count: "", template: { type: "cone", size: "30", units: "ft" } }),
+          target: targetPatch({ type: "creature", count: "", template: templatePatch({ type: "cone", size: "30", units: "ft" }) }),
         },
       }),
       itemActivity("Extinguish Light", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

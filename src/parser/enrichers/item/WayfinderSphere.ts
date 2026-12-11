@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wayfinder Sphere (The Griffon's Saddlebag: Book Two): tapping it twice (an action, Activate or
@@ -31,20 +31,20 @@ export default class WayfinderSphere extends DDBEnricherData {
     return [
       itemFeature("Display Map", {
         condition: "Within 30 feet of the active orb, speak its first command word and describe a mapped location: an illusory map in a 5-foot sphere centered on the orb, which you can rotate, move and scale (25-foot to 1-mile radius) by gesture within 5 feet of it. Speak the word again to end it",
-        range: { value: "30", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until you speak the command word again" },
+        range: feetRange("30"),
+        duration: specialDuration("Until you speak the command word again"),
       }),
       itemFeature("Hover", {
         activationType: "action",
         condition: "Within 30 feet, speak the second command word: the orb floats up to 5 feet off the ground until grasped, following within 30 feet of you by the shortest route; if prevented from moving, it sinks to the ground and deactivates",
-        range: { value: "30", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until a creature grasps it" },
+        range: feetRange("30"),
+        duration: specialDuration("Until a creature grasps it"),
       }),
       itemFeature("Guide", {
         activationType: "action",
         condition: "Within 30 feet of the floating orb, speak the third command word and a recorded location within 1 mile: it floats up to 10 feet ahead of you, guiding you there, then follows you again",
-        range: { value: "30", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until you reach the destination or speak the command word again" },
+        range: feetRange("30"),
+        duration: specialDuration("Until you reach the destination or speak the command word again"),
       }),
     ];
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -59,7 +59,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })],
         activationType: "bonus",
         condition: "You hit a target with one of the quiver's magic arrows: the arrow becomes a field of thorns",
-        range: { value: null, units: "any" },
+        range: activityRange({ units: "any" }),
         noeffect: true,
       })),
       HoardItem.withDuration(itemActivity(BrambleheartQuiver.FIELD, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -84,7 +84,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
           type: "",
           count: "",
           choice: false,
-          template: { count: "1", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" }),
         }),
       }), "round", "1"),
       HoardItem.withDuration(itemActivity(BrambleheartQuiver.FIELD_DAMAGE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -95,7 +95,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })],
         activationOverride: specialActivation("Moves 5 feet in the thorn field (2d4 per 5 feet moved)"),
-        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
+        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: templatePatch({ type: "" }) }),
       })),
     ];
   }

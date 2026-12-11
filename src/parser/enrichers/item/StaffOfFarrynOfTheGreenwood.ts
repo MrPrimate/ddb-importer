@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemHeal, itemProperty, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTemplate, feetRange, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
 
 /**
  * Staff of Farryn of the Greenwood (The Crooked Moon Part One), a relic quarterstaff: a Spellcasting
@@ -38,7 +38,7 @@ export default class StaffOfFarrynOfTheGreenwood extends CrookedMoonRelic {
       itemProperty("Servant of the Cycle", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["necrotic"] })],
         condition: "The next time you hit with an attack before the end of your next turn, after casting Cure Wounds from the staff",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: instant,
       }),
@@ -48,8 +48,8 @@ export default class StaffOfFarrynOfTheGreenwood extends CrookedMoonRelic {
         itemProperty("Cycle's Balance", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["necrotic"] })],
           condition: "Within 1 hour of casting Revivify from the staff, the next time a creature fails a saving throw against a spell you cast: it and creatures of your choice within 20 feet of it",
-          template: { type: "radius", size: "20" },
-          range: { value: null, units: "spec", special: "Centred on the creature that failed" },
+          template: activityTemplate({ type: "radius", size: "20" }),
+          range: specialRange("Centred on the creature that failed"),
           noeffect: true,
           data: instant,
         }),
@@ -63,15 +63,15 @@ export default class StaffOfFarrynOfTheGreenwood extends CrookedMoonRelic {
         itemHeal(StaffOfFarrynOfTheGreenwood.BLOSSOM, DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["healing"] }), {
           activationType: "reaction",
           condition: "A creature you can see within 60 feet of you dies: creatures of your choice within 30 feet of it",
-          template: { type: "radius", size: "30" },
-          range: { value: "60", units: "ft" },
-          uses: { max: "1", period: "dusk" },
+          template: activityTemplate({ type: "radius", size: "30" }),
+          range: feetRange("60"),
+          uses: limitedUses({ max: "1", period: "dusk" }),
           data: instant,
         }),
         itemHeal(`${StaffOfFarrynOfTheGreenwood.BLOSSOM}: Temporary Hit Points`, DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["temphp"] }), {
           condition: "The creatures Death Blossom heals also gain these",
-          template: { type: "radius", size: "30" },
-          range: { value: "60", units: "ft" },
+          template: activityTemplate({ type: "radius", size: "30" }),
+          range: feetRange("60"),
           data: instant,
         }),
       );

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityTarget, permanentDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, activityTemplate, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Mudslick Tower (Phandelver and Below: The Shattered Obelisk): as an action, place the sphere and
@@ -19,7 +19,7 @@ export default class MudslickTower extends DDBEnricherData {
       data: {
         target: activityTarget({
           type: "creature",
-          template: { type: "cube", size: "20" },
+          template: activityTemplate({ type: "cube", size: "20" }),
           prompt: true,
         }),
         duration: permanentDuration(),
@@ -33,7 +33,7 @@ export default class MudslickTower extends DDBEnricherData {
       itemFeature("Shrink the Tower", {
         activationType: "action",
         condition: "Touch the tower and speak the command word; it must be empty",
-        range: { value: "", units: "touch" },
+        range: activityRange({ units: "touch", value: "" }),
       }),
       itemFeature("Open the Door", {
         activationType: "bonus",

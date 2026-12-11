@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, dropAutoChanges, itemCast, itemFeature, optinSkillAdvantage, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { activityRange, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Infiltrator's Key, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened,
@@ -81,7 +81,7 @@ export default class InfiltratorsKey extends DDBEnricherData {
           activationType: "bonus",
           condition: "Touch the key to a floor, wall, or ceiling no more than 5 feet thick: an opening up to 10 feet long and wide, lasting until the key passes through it",
           period: "dawn",
-          range: { value: "", units: "touch" },
+          range: activityRange({ units: "touch", value: "" }),
         })]
         : []),
       ...this.spells

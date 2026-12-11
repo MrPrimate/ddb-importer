@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Flail of Tiamat: a hit deals an extra 5d4 of ONE chromatic type of the wielder's choice (DDB
@@ -31,8 +32,8 @@ export default class FlailOfTiamat extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Speak a command word; one damage type of your choice",
-        template: { type: "cone", size: "90" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "90" }),
+        range: selfRange(),
         charges: "1",
         noeffect: true,
       }),

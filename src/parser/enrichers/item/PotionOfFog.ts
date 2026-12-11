@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { activityRange, bonusActivation, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Potion of Fog (Obojima: Tales from the Tall Grass): drinking it pours Fog Cloud from your mouth,
@@ -18,7 +18,7 @@ export default class PotionOfFog extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Fog Cloud": {
         activation: bonusActivation("Drink the potion: place the cloud on your own token so it is centred on you and moves with you; as an action you can expel the rest so it stays in that space for the rest of the hour (detach the area from your token)"),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         ignoreProperties: ["concentration"],
         duration: durationPatch({ units: "hour", value: "1", special: "" }),
         // a radius is an emanation that follows the drinker's token; expelling detaches it by hand
@@ -27,7 +27,7 @@ export default class PotionOfFog extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "radius", size: "20", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "20", units: "ft" }),
         }),
       },
     });

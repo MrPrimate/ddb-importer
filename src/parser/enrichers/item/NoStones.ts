@@ -1,6 +1,6 @@
 import { itemCheck, itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * No-Stones (The Griffon's Saddlebag: Book Two): a geode split in two halves, each usable once per
@@ -23,7 +23,7 @@ export default class NoStones extends DDBEnricherData {
         activationType: "action",
         condition: "Holding a half, speak the command word \"unturned\" and press its gem-encrusted side against a solid stone, natural metal or earthen surface: it fixes in place and projects a 3-foot map of the stone, metal and earth surfaces within 120 feet, with traps and gemstones as a red glow",
         period: "dawn",
-        duration: { value: "", units: "spec", special: "Until you speak the command word again (a bonus action), its surface moves, or it holds more than 100 pounds" },
+        duration: specialDuration("Until you speak the command word again (a bonus action), its surface moves, or it holds more than 100 pounds"),
       })),
       itemCheck("Pry Loose", {
         ability: "str",

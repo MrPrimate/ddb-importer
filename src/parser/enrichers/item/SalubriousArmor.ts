@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Salubrious Armor (D&D Beyond Drops), every armor record: +1 AC (DDB's magical bonus), rising to +2
@@ -20,7 +21,7 @@ export default class SalubriousArmor extends DDBEnricherData {
     return [
       itemFeature(SalubriousArmor.TINT, {
         condition: "Whenever you regain Hit Points",
-        duration: { value: "1", units: "turn", special: "Until the end of your next turn" },
+        duration: activityDuration({ units: "turn", value: "1", special: "Until the end of your next turn" }),
         effects: true,
       }),
     ];

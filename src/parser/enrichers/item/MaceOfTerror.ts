@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Mace of Terror: Wave of Terror, a DC 15 Wisdom save in a 30-foot radius that frightens for 1 minute, drawn from the 3 charges.
@@ -25,7 +25,7 @@ export default class MaceOfTerror extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "", type: "radius", size: "30", width: "", units: "ft" },
+            template: templatePatch({ count: "", type: "radius", size: "30", width: "", units: "ft" }),
           }),
         },
         overrides: {

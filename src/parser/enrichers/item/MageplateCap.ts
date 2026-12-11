@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const SELF_ONLY = "Targeting only yourself. Your base AC becomes 15 plus your Dexterity modifier instead of the AC the spell normally provides";
 
@@ -29,13 +29,13 @@ export default class MageplateCap extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Mage Armor": {
         activation: actionActivation(SELF_ONLY),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activitySave, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dragonband (The Griffon's Saddlebag: Book Two): an action and the command word shatter the band,
@@ -44,7 +44,7 @@ export default class Dragonband extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each creature other than you",
-          template: { count: "", contiguous: false, type: "radius", size: "20", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "radius", size: "20", units: "ft" }),
           override: true,
         }),
       },

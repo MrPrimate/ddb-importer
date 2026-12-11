@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * The shadowy road is a line up to 50 feet long and 10 feet wide between two points in range, so
@@ -13,7 +13,7 @@ export default class DarkPath extends DDBEnricherData {
       data: {
         target: activityTarget({
           type: "",
-          template: { type: "line", size: "50", width: "10" },
+          template: activityTemplate({ type: "line", size: "50", width: "10" }),
         }),
       },
     };

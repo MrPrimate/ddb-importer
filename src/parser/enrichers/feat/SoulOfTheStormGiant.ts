@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class SoulOfTheStormGiant extends DDBEnricherData {
 
@@ -39,7 +39,7 @@ export default class SoulOfTheStormGiant extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "self",
-          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         consumption: {

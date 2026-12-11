@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Monster Tamer's Shield (The Griffon's Saddlebag: Book Two): while holding it, a beast or
@@ -22,7 +22,7 @@ export default class MonsterTamersShield extends DDBEnricherData {
       itemProperty("Punish the Beast", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["psychic"] })],
         condition: "While holding the shield, you take damage from a melee attack made by a beast or monstrosity",
-        range: { value: null, units: "spec", special: "The attacking beast or monstrosity" },
+        range: specialRange("The attacking beast or monstrosity"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),
@@ -30,7 +30,7 @@ export default class MonsterTamersShield extends DDBEnricherData {
         condition: "While you hold the shield and are attuned to a monster tamer's sword: apply this to the creature the sword captured",
         targetCreature: true,
         rangeSpecial: "The creature captured by your monster tamer's sword",
-        duration: { value: "", units: "spec", special: "While you hold the shield and stay attuned to the sword" },
+        duration: specialDuration("While you hold the shield and stay attuned to the sword"),
         effects: true,
       }),
     ];

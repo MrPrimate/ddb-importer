@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
-import { activitySave, limitedUses, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, activitySave, limitedUses, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Dendallen (The Griffon's Saddlebag: Book One): attuning forces a DC 20 Wisdom save (Attunement
@@ -55,7 +55,7 @@ export default class EyeOfDendallen extends SRDSummonItem {
         activationType: "bonus",
         condition: "Focus on looking through the eye: you see through magical Darkness as if it were nonmagical",
         period: "dusk",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
       ...familiar,
     ];

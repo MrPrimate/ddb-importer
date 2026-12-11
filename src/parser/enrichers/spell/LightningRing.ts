@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places a 10-foot "radius" emanation that follows
@@ -24,7 +24,7 @@ export default class LightningRing extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
           override: true,
         }),
         behaviors: [
@@ -86,7 +86,7 @@ export default class LightningRing extends DDBEnricherData {
           ],
           targetOverride: targetPatch({
             type: "creature",
-            template: { type: "line", size: "60", width: "5", units: "ft" },
+            template: templatePatch({ type: "line", size: "60", width: "5", units: "ft" }),
           }),
         },
         overrides: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class RighteousArmament extends DDBEnricherData {
 
@@ -52,7 +52,7 @@ export default class RighteousArmament extends DDBEnricherData {
               ],
             },
             target: targetPatch({
-              template: { count: "", contiguous: false, type: "line", size: "45", width: "5", height: "", units: "ft" },
+              template: templatePatch({ count: "", contiguous: false, type: "line", size: "45", width: "5", height: "", units: "ft" }),
             }),
           },
         },

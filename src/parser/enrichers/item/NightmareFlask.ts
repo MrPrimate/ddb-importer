@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Nightmare Flask (The Griffon's Saddlebag: Book Two): the orb's uses are the nightmares it holds, up
@@ -31,7 +31,7 @@ export default class NightmareFlask extends DDBEnricherData {
     const dream = itemFeature("Nightmare Check", {
       activationType: "longRest",
       condition: "You finish a long rest in which you slept with the orb on your person: on a 1 the orb collects a nightmare (Collect Nightmare)",
-      roll: { formula: "1d4", name: "Nightmare Collected (1)" },
+      roll: activityRoll({ formula: "1d4", name: "Nightmare Collected (1)" }),
     });
     const collect = itemFeature("Collect Nightmare", {
       condition: "The nightmare check rolls a 1: the orb gains a nightmare (at most 1 every 24 hours, 10 in all)",
@@ -47,15 +47,15 @@ export default class NightmareFlask extends DDBEnricherData {
         save: { ability: ["wis"], dc: "13" },
         activationType: "action",
         condition: "Throw the flask at a point you can see: it shatters and is destroyed (delete it after the torment ends). A creature with less than half its hit points left makes the save with Disadvantage",
-        range: { value: "30", units: "ft" },
-        template: { type: "sphere", size: "20" },
+        range: feetRange("30"),
+        template: activityTemplate({ type: "sphere", size: "20" }),
         noeffect: false,
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),
       itemProperty("Nightmare Torment", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["psychic"] })],
         condition: "At the start of each of a sleeper's turns, up to as many turns as the orb held nightmares. It can't reduce a creature below 1 hit point",
-        range: { value: null, units: "spec", special: "A creature asleep from the flask" },
+        range: specialRange("A creature asleep from the flask"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),
@@ -64,7 +64,7 @@ export default class NightmareFlask extends DDBEnricherData {
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "(@item.uses.value)d10", types: ["psychic"] })],
         onSave: "none",
         condition: "The dream spell targets you: its caster saves. On a failure it takes 1d10 psychic per nightmare held, the flask cracks and is destroyed, and the spell fails; on a success the spell takes effect and the flask is unharmed",
-        range: { value: null, units: "spec", special: "The caster of the dream spell" },
+        range: specialRange("The caster of the dream spell"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),

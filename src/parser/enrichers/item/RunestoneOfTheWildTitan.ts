@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, feetRange, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Runestone of the Wild Titan (The Crooked Moon Part One), a relic whose Strength and Constitution
@@ -41,14 +41,14 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
         activationType: "bonus",
         condition: "Set the stone on a Prone creature within 5 feet of you",
         targetCreature: true,
-        range: { value: "5", units: "ft" },
-        duration: { value: "", units: "spec", special: "Until the creature pushes the stone free" },
+        range: feetRange("5"),
+        duration: specialDuration("Until the creature pushes the stone free"),
         effects: true,
       }),
       itemProperty(`${RunestoneOfTheWildTitan.WEIGHT}: Push Free`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str"], dc: `${this.dc}` },
         condition: "The Restrained creature takes an action to push the stone free, ending the condition on a success",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
         noeffect: true,
         data: instant,
       }),
@@ -77,14 +77,14 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
             type: "creatureOrObject",
             count: "1",
             choice: false,
-            template: {},
+            template: templatePatch(),
             override: true,
           }),
         }),
         itemProperty(RunestoneOfTheWildTitan.TOPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["str"], dc: `${this.dc}` },
           condition: "A creature hit by the thrown stone",
-          range: { value: null, units: "spec", special: "The creature hit" },
+          range: specialRange("The creature hit"),
           data: instant,
         }),
         itemFeature("Recall", {

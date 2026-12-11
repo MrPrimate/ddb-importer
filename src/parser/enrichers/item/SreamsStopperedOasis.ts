@@ -57,7 +57,7 @@ export default class SreamsStopperedOasis extends SRDSummonItem {
         targetCreature: true,
         targetCount: "",
         rangeSpecial: "Within the oasis",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
         effects: true,
       }),
       ...summons,

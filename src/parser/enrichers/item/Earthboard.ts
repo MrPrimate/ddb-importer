@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, instantDuration, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Earthboard (Tal'Dorei Campaign Setting Reborn): while standing on it, your speed becomes 60 feet and
@@ -29,7 +29,7 @@ export default class Earthboard extends DDBEnricherData {
         range: selfRange(),
         target: activityTarget({
           type: "creature",
-          template: { type: "radius", size: "20" },
+          template: activityTemplate({ type: "radius", size: "20" }),
           prompt: true,
         }),
         duration: instantDuration(),
@@ -42,13 +42,13 @@ export default class Earthboard extends DDBEnricherData {
     return [
       itemFeature(Earthboard.RIDE, {
         condition: "Step onto the board over solid ground, not liquid (dismounting needs no action); it ends when you end your turn not standing on it",
-        duration: { value: "", units: "spec", special: "While standing on the earthboard" },
+        duration: specialDuration("While standing on the earthboard"),
         effects: true,
       }),
       itemFeature(Earthboard.DIVE, {
         activationType: "action",
         condition: "While standing on the earthboard",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
     ];

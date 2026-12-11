@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Withered Hand (The Crooked Moon Part One), whose +1 to spell attack rolls and save DCs DDB's
@@ -40,7 +40,7 @@ export default class WitheredHand extends DDBEnricherData {
         condition: "You use Withering Grasp, unless your Hit Point maximum has already decreased since your last Long Rest. The item's uses count the Hit Points lost",
         selfTarget: true,
         charges: "1",
-        uses: { max: "1", period: "lr" },
+        uses: limitedUses({ max: "1", period: "lr" }),
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,
       }),

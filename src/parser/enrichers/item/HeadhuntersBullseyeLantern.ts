@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { targetPatch } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Headhunter's Bullseye Lantern (The Griffon's Saddlebag: Book Two): a red bullseye lantern lit by
@@ -23,7 +23,7 @@ export default class HeadhuntersBullseyeLantern extends DDBEnricherData {
           count: "",
           choice: false,
           special: "Each hostile creature within the lantern's bright light",
-          template: { count: "", contiguous: false, type: "cone", size: "60", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "cone", size: "60", units: "ft" }),
           override: true,
         }),
       } as Partial<I5eActivity>,
@@ -35,7 +35,7 @@ export default class HeadhuntersBullseyeLantern extends DDBEnricherData {
       itemFeature("Light", {
         condition: "The lantern magically creates its own brilliant red light: bright light in a 60-foot cone and dim light for an additional 60 feet",
         effects: true,
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
       }),
     ];
   }

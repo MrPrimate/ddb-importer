@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class CloakOfFlies extends DDBEnricherData {
 
@@ -13,7 +13,7 @@ export default class CloakOfFlies extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "creature",
-          template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
         behaviors: [

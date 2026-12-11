@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, activitySave, feetRange, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, feetRange, instantDuration, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Mizzium Mortar (Guildmasters' Guide to Ravnica): 4 charges, 1d4 back at dawn. Molten Spray
@@ -27,7 +27,7 @@ export default class MizziumMortar extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "1", contiguous: false, type: "cone", size: "30", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "cone", size: "30", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),
@@ -53,7 +53,7 @@ export default class MizziumMortar extends DDBEnricherData {
             count: "",
             choice: false,
             special: "",
-            template: { count: "1", contiguous: false, type: "cylinder", size: "20", height: "40", units: "ft" },
+            template: templatePatch({ count: "1", contiguous: false, type: "cylinder", size: "20", height: "40", units: "ft" }),
             override: true,
           }),
         },

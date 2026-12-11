@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRange, activityTarget, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Sunrise (Flee, Mortals!): a bonus action toggles red light (10 feet bright, 10 more dim),
@@ -44,7 +44,7 @@ export default class EyeOfSunrise extends DDBEnricherData {
     return [
       itemProperty("Damage to Structures", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "Part of the explosion: each structure and mundane object in its cone that isn't worn or carried",
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["fire"] }),
           DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["force"] }),
@@ -63,7 +63,7 @@ export default class EyeOfSunrise extends DDBEnricherData {
       itemFeature(EyeOfSunrise.LIGHT, {
         activationType: "bonus",
         condition: "Another bonus action extinguishes it: delete the light effect",
-        duration: { value: "", units: "perm" },
+        duration: permanentDuration(),
         effects: true,
       }),
     ];

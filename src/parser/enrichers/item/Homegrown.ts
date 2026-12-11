@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, targetPatch } from "../data/ActivityShapes";
+import { instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Homegrown (Obojima: Tales from the Tall Grass): poured over an unobstructed surface at least 50
@@ -20,7 +20,7 @@ export default class Homegrown extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "An unobstructed surface at least 50 feet square",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         duration: instantDuration(),

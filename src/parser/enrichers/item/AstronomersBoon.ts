@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { actionActivation, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Astronomer's Boon (The Griffon's Saddlebag: Book Two): with a constellation found in the night sky
@@ -38,13 +38,13 @@ export default class AstronomersBoon extends DDBEnricherData {
       itemFeature("The Drum", {
         activationType: "reaction",
         charges: "1",
-        range: { value: "10", units: "ft" },
+        range: feetRange("10"),
         condition: "Spend a Drum star: when you roll for initiative, you and friendly creatures within 10 feet add 1 to the roll, and each can Dash or Disengage as a bonus action on its first turn",
       }),
       itemProperty("The Knight", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["radiant"] })],
         condition: "Spend a Knight star: when you hit with a melee attack, or by reaction when a friendly creature you can see within 30 feet hits a target with one",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         charges: "1",
         noeffect: true,
       }),
@@ -53,7 +53,7 @@ export default class AstronomersBoon extends DDBEnricherData {
         charges: "1",
         targetCreature: true,
         condition: "Spend a Seer star: touch a creature; once within 10 minutes it can add 1d4 to an ability check or saving throw, before or after rolling",
-        duration: { value: "10", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "10" }),
         effects: true,
       }),
     ];

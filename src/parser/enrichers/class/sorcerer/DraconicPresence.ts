@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const SAVE_ACTIVITIES = [
   { label: "Awe", status: "Charmed", id: "ddbDracPresAweSv" },
@@ -43,7 +43,7 @@ export default class DraconicPresence extends DDBEnricherData {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "enemy",
-          template: { count: "1", contiguous: false, type: "radius", size: "60", units: "ft" },
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "60", units: "ft" }),
           override: true,
         }),
         duration: durationPatch({ units: "minute", value: "1" }),

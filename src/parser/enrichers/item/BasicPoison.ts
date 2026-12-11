@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityRange, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Basic Poison (the 2024 record) and Poison, Basic (vial) (the 2014 one): one vial coats a weapon or up
@@ -76,13 +76,13 @@ export default class BasicPoison extends DDBEnricherData {
         damageParts: [poison],
         onSave: "none",
         condition: "When the coated weapon or ammunition hits a creature",
-        range: { value: null, units: "any" },
+        range: activityRange({ units: "any" }),
         data: instant,
       })
       : itemProperty(BasicPoison.DAMAGE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [poison],
         condition: "When a creature takes Piercing or Slashing damage from the coated weapon or ammunition; the coating then ends",
-        range: { value: null, units: "any" },
+        range: activityRange({ units: "any" }),
         data: instant,
       });
     return [

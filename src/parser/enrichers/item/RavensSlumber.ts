@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration, specialRange } from "../data/ActivityShapes";
+import { feetRange, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Raven's Slumber (Tal'Dorei Campaign Setting Reborn): the pendant is an improvised weapon for a melee
@@ -35,11 +35,11 @@ export default class RavensSlumber extends DDBEnricherData {
       itemFeature("Release", {
         activationType: "bonus",
         condition: "Release the held creature to an unoccupied space within 5 feet of you",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }),
       itemFeature("Shelter Companion", {
         condition: "Your companion (granted by a feature) or tamed beast is reduced to 0 hit points within 100 feet and the pendant is empty: it is drawn in and stabilized",
-        range: { value: "100", units: "ft" },
+        range: feetRange("100"),
         targetCreature: true,
       }),
     ];

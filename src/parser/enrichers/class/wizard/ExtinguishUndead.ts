@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Death's Master (Necromancer, AU 2024): explode an Undead that drops to 0 HP. The dice count
@@ -28,7 +28,7 @@ export default class ExtinguishUndead extends DDBEnricherData {
         },
         target: targetPatch({
           type: "creature",
-          template: { type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
         }),
       },
     };

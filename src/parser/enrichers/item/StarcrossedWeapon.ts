@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses, weaponRange } from "./_ItemActivities";
+import { activityTemplate, feetRange } from "../data/ActivityShapes";
 
 /**
  * Starcrossed bows and crossbows: a charge on a ranged hit bursts the bolt in a flash; the target
@@ -17,9 +18,9 @@ export default class StarcrossedWeapon extends WeaponProperties {
       itemProperty(StarcrossedWeapon.FLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["con"], dc: "15" },
         condition: "When you hit with a ranged attack: the target and every creature within 10 feet of it",
-        template: { type: "sphere", size: "10" },
+        template: activityTemplate({ type: "sphere", size: "10" }),
         // the generic "bow or crossbow" record parses as ammunition and has no range of its own
-        range: this.data.type === "weapon" ? weaponRange(this) : { value: "150", units: "ft" },
+        range: this.data.type === "weapon" ? weaponRange(this) : feetRange("150"),
         charges: "1",
       }),
     ];

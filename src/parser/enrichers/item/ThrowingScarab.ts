@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemProperty } from "./_ItemActivities";
+import { feetRange } from "../data/ActivityShapes";
 
 /**
  * Throwing Scarab (Exploring Eberron), a daelkyr symbiont: each attack of your Attack action can use
@@ -19,7 +20,7 @@ export default class ThrowingScarab extends DDBEnricherData {
       activationType: "action",
       condition: `One attack of your Attack action: extrude a chitin shard into your empty hand. It dissolves as soon as it hits or misses. Finesse: set the attack's ability to Strength if it is higher${ranged ? ". Disadvantage on the attack beyond 20 feet" : ""}`,
       // the long range, so a range check does not refuse a throw past 20 feet
-      range: ranged ? { value: "60", units: "ft" } : { value: "5", units: "ft" },
+      range: ranged ? feetRange("60") : feetRange("5"),
       noeffect: true,
       requireMagic: true,
       data: {

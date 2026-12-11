@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
+import { feetRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Uror's Shears (Northlands Sagas): an action cuts through 5 feet of any single object. Against a
@@ -36,7 +36,7 @@ export default class UrorsShears extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -49,21 +49,21 @@ export default class UrorsShears extends DDBEnricherData {
         condition: "A creature the shears damage: on a failure its thread of fate is cut and it vanishes forever; on a success roll The Thread Holds. The shears then vanish (delete the item)",
         save: { ability: ["con"], dc: "18" },
         charges: "1",
-        range: { value: null, units: "spec", special: "The creature the shears hit" },
+        range: specialRange("The creature the shears hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),
       itemProperty(UrorsShears.HOLDS, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         condition: "When the creature succeeds on its Cut the Thread save",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, types: ["force"] })],
-        range: { value: null, units: "spec", special: "The creature the shears hit" },
+        range: specialRange("The creature the shears hit"),
         noeffect: true,
         data: { duration: instantDuration() },
       }),
       itemFeature("Fated Edge", {
         activationType: "action",
         condition: "Cut through 5 feet of any single object the shears touch, continuing with your action on later turns and changing direction as you go. Once the object is cut through (or a number of 5-foot squares equal to your Proficiency Bonus), the shears vanish (delete the item)",
-        range: { value: "5", units: "ft" },
+        range: feetRange("5"),
       }),
     ];
   }

@@ -3,7 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, selfRange } from "../data/ActivityShapes";
 
 /**
  * Spellsword: activating the blade with a 3rd or 4th level slot makes its damage die a d8 with +1
@@ -60,8 +60,8 @@ export default class Spellsword extends WeaponProperties {
         onSave: "half",
         activationType: "action",
         condition: "Deactivate the sword early. 4d8 if activated with a 3rd or 4th level slot, 5d10 with 5th or higher",
-        template: { type: "cone", size: "10" },
-        range: { value: null, units: "self" },
+        template: activityTemplate({ type: "cone", size: "10" }),
+        range: selfRange(),
         noeffect: true,
       }),
     ];

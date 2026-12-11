@@ -44,14 +44,14 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
     return [
       itemFeature(GiOfShiftingSeasons.SHIFT, {
         condition: "You use an action, bonus action or reaction to spend 1 or more focus points: shift one season forward (Winter, Spring, Summer, Autumn), gaining its benefits before or after that action",
-        duration: { value: "", units: "spec", special: "Until the gi changes season" },
+        duration: specialDuration("Until the gi changes season"),
         effects: true,
       }),
       itemFeature(GiOfShiftingSeasons.CHILL, {
         condition: "Winter: you hit a creature with an attack granted by your Flurry of Blows. Its speed can't drop below 15 feet",
         targetCreature: true,
         rangeSpecial: "The creature hit",
-        duration: { value: "", units: "spec", special: "Until the start of your next turn" },
+        duration: specialDuration("Until the start of your next turn"),
         effects: true,
       }),
       itemActivity(GiOfShiftingSeasons.RENEWAL, DDBEnricherData.ACTIVITY_TYPES.HEAL, {

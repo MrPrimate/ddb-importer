@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Move A Thing (Obojima: Tales from the Tall Grass): poured over an object of 500 pounds or less, it
@@ -20,7 +20,7 @@ export default class MoveAThing extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "object weighing 500 pounds or less",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
         roll: activityRoll({ formula: "1d100", name: "Weight Lost" }),

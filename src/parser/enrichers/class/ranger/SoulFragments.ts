@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, rangePatch, reactionActivation, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, rangePatch, reactionActivation, targetPatch, templatePatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Demon Hunter (World of Warcraft: the Ranger option and the WoW Demon Hunter): the soul fragment pool
@@ -44,7 +44,7 @@ export default class SoulFragments extends DDBEnricherData {
           }),
           targetOverride: targetPatch({
             type: "creature",
-            template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
             override: true,
           }),
           rangeOverride: rangePatch({ units: "self" }),
@@ -82,7 +82,7 @@ export default class SoulFragments extends DDBEnricherData {
           generateConsumption: false,
           targetOverride: targetPatch({
             type: "self",
-            template: { contiguous: false, type: "", size: "", units: "" },
+            template: templatePatch({ contiguous: false, type: "", size: "", units: "" }),
             override: true,
           }),
           activationOverride: reactionActivation("When an enemy you can see within 30 feet of you dies"),

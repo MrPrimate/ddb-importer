@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The dirge's aura is a 30-foot emanation; when it starts, and at the start of each of the caster's
@@ -41,7 +41,7 @@ export default class MurmursOfDoom extends DDBEnricherData {
           count: "1",
           choice: false,
           special: "One creature in the aura",
-          template: {},
+          template: templatePatch(),
           override: true,
         }),
         build: {

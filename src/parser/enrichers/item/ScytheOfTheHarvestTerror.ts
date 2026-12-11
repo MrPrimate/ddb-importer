@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Scythe of the Harvest Terror (The Crooked Moon Part One), a relic halberd whose +1 to +3 is DDB's
@@ -35,7 +35,7 @@ export default class ScytheOfTheHarvestTerror extends CrookedMoonRelic {
       itemProperty("Feed on Fear", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: this.legendary ? 2 : 1, denomination: 10, types: ["psychic"] })],
         condition: "Once during your turn, when you hit a Frightened creature with the scythe",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         noeffect: true,
         data: instant,
       }),
@@ -46,7 +46,7 @@ export default class ScytheOfTheHarvestTerror extends CrookedMoonRelic {
           activationType: "bonus",
           save: { ability: ["cha"], dc: `${this.dc}` },
           condition: "A Frightened creature you can see: on a failure you learn one fact it deliberately keeps secret, and it is immune to this for 24 hours",
-          range: { value: null, units: "spec", special: "A Frightened creature you can see" },
+          range: specialRange("A Frightened creature you can see"),
           noeffect: true,
           data: instant,
         }),
@@ -54,7 +54,7 @@ export default class ScytheOfTheHarvestTerror extends CrookedMoonRelic {
           activationType: "bonus",
           save: { ability: ["wis"], dc: `${this.dc}` },
           condition: "Immediately after you hit a creature with the scythe: one creature within 30 feet of it",
-          range: { value: null, units: "spec", special: "Within 30 feet of the creature hit" },
+          range: specialRange("Within 30 feet of the creature hit"),
           data: instant,
         }),
       );

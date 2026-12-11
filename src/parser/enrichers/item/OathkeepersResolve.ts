@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityTarget, selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, feetRange, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Oathkeeper's Resolve (The Griffon's Saddlebag: Book Two, attunement by a paladin): DDB's +2 AC on
@@ -42,9 +42,9 @@ export default class OathkeepersResolve extends DDBEnricherData {
         activationType: "action",
         condition: "As an action, or when you doff the shield: speak its command word and throw it to a friendly creature with a free hand, or an unoccupied space you can see. The shield's light moves with it: remove Holy Light from yourself. Usable again 8 hours after the aura ends: restore the use by hand",
         charges: "1",
-        range: { value: "30", units: "ft" },
+        range: feetRange("30"),
         targetCreature: true,
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
         effects: true,
       }),
     ];

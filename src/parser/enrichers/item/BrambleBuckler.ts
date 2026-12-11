@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, activityRange, activityTarget } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityTarget, activityTemplate } from "../data/ActivityShapes";
 
 /**
  * Bramble Buckler (The Griffon's Saddlebag: Book Two): once per dawn, an action doffs the shield
@@ -21,7 +21,7 @@ export default class BrambleBuckler extends DDBEnricherData {
         duration: activityDuration({ units: "minute", value: "10", concentration: false }),
         target: activityTarget({
           type: "creature",
-          template: { count: "1", type: "line", size: "20", width: "15" },
+          template: activityTemplate({ count: "1", type: "line", size: "20", width: "15" }),
         }),
       },
     };

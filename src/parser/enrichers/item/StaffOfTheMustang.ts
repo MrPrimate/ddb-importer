@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, offMidiHitPath } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Staff of the Mustang (The Griffon's Saddlebag: Book One): 10 charges, 1d6 + 4 back at dawn (DDB's). A
@@ -17,7 +18,7 @@ export default class StaffOfTheMustang extends DDBEnricherData {
       })),
       offMidiHitPath(itemFeature("Last Charge", {
         condition: "You expend the staff's last charge: on a 1, it breaks in two as if bitten and is destroyed",
-        roll: { formula: "1d20", name: "Last Charge" },
+        roll: activityRoll({ formula: "1d20", name: "Last Charge" }),
       })),
     ];
   }

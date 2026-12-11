@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll } from "../data/ActivityShapes";
 
 /**
  * Witchlight Watch (The Wild Beyond the Witchlight): the attuned owner packs up or unpacks the
@@ -35,7 +35,7 @@ export default class WitchlightWatch extends DDBEnricherData {
       this.openWatch,
       itemFeature("Invisibility Check", {
         condition: "After casting invisibility from the watch: on a 3 or 8 it can't cast invisibility again until the next dawn",
-        roll: { formula: "1d8", name: "Watch Invisibility" },
+        roll: activityRoll({ formula: "1d8", name: "Watch Invisibility" }),
       }),
     ];
   }

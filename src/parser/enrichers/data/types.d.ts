@@ -300,6 +300,9 @@ global {
     visible?: boolean;
   }
 
+  /** An area template's fields, each optional: the shape activityTemplate() and templatePatch() take. */
+  type TActivityTemplateShape = NonNullable<I5eSystemTargetData["template"]>;
+
   /**
    * An activity's own target; `count` defaults to "", `choice` to false, `special` to "",
    * `override` to true. `template` fields are laid over an empty template.

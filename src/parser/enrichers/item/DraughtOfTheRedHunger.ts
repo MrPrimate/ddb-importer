@@ -1,6 +1,6 @@
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
-import { actionActivation, bonusActivation, durationPatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, bonusActivation, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Draught of the Red Hunger (The Crooked Moon Part One): drinking (a Bonus Action) gives DDB's
@@ -31,13 +31,13 @@ export default class DraughtOfTheRedHunger extends CrookedMoonPotion {
         ignoreProperties: ["concentration"],
         activation: actionActivation("Heightened Potency only: during the minute while you aren't in sunlight; revert as a Magic action. The spell's effect keeps its own hour: remove it when the minute ends"),
         duration: durationPatch({ units: "spec", value: "", special: "Until the draught's minute ends" }),
-        range: { value: "", units: "self" },
+        range: activityRange({ units: "self", value: "" }),
         target: targetPatch({
           type: "self",
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }),
         }),
       },
     });

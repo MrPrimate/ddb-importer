@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, bonusActivation, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, bonusActivation, limitedUses, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class LunarPhenomenon extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
-          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
         }),
       },
     };
@@ -82,7 +82,7 @@ export default class LunarPhenomenon extends DDBEnricherData {
           rangeOverride: rangePatch({ units: "self", value: "" }),
           targetOverride: targetPatch({
             type: "creature",
-            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+            template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
           }),
           consumptionOverride: {
             targets: [

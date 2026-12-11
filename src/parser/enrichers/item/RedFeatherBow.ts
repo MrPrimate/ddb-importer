@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Red-Feather bows (Humblewood Campaign Setting): +1 (DDB's), 3 charges regaining 1d3 at dawn
@@ -28,7 +28,7 @@ export default class RedFeatherBow extends DDBEnricherData {
         activationType: "bonus",
         condition: "When you fire an arrow from this bow; if the arrow strikes a creature you see what it sees",
         charges: "1",
-        duration: { value: "1", units: "minute" },
+        duration: activityDuration({ units: "minute", value: "1" }),
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityDuration } from "../data/ActivityShapes";
 
 /**
  * Pisces Shield (The Griffon's Saddlebag: Book Two): submerged in water for 1 minute, its koi swim for
@@ -18,7 +19,7 @@ export default class PiscesShield extends DDBEnricherData {
       itemFeature("Wake the Koi", {
         activationType: "minute",
         condition: "Submerge the shield in water: the koi swim across it for up to 24 hours. Not within 24 hours after Lucky Koi stopped them",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
       }),
       itemFeature("Lucky Koi", {
         activationType: "special",

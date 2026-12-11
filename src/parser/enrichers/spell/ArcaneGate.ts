@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class ArcaneGate extends DDBEnricherData {
   // two 10-foot portal rings standing perpendicular to the ground, so a wall template on the map
@@ -8,7 +8,7 @@ export default class ArcaneGate extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "space",
-          template: { count: "2", contiguous: false, type: "wall", size: "10", width: "1", height: "10", units: "ft" },
+          template: templatePatch({ count: "2", contiguous: false, type: "wall", size: "10", width: "1", height: "10", units: "ft" }),
           override: true,
         }),
       },

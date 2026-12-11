@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
+import { activityRoll } from "../data/ActivityShapes";
 
 /**
  * Helm of the Chromatic Dragon (The Griffon's Saddlebag: Book Two): your breath weapon deals an extra
@@ -29,7 +30,7 @@ export default class HelmOfTheChromaticDragon extends DDBEnricherData {
     return [
       itemFeature("Renewed Breath", {
         condition: "When you use your breath weapon, roll a d6: on a 5 or 6 you regain a use of your breath weapon",
-        roll: { formula: "1d6", name: "Renewed Breath" },
+        roll: activityRoll({ formula: "1d6", name: "Renewed Breath" }),
       }),
     ];
   }

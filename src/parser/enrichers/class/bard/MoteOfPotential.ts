@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class MoteOfPotential extends DDBEnricherData {
 
@@ -34,7 +34,7 @@ export default class MoteOfPotential extends DDBEnricherData {
         target: targetPatch({
           type: "creature",
           count: "",
-          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: "10", units: "ft" }),
           prompt: false,
         }),
       },

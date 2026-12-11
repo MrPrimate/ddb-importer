@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses, specialDuration, targetPatch } from "../data/ActivityShapes";
+import { activityDuration, limitedUses, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dominic's Field Guide to Language (The Griffon's Saddlebag: Book Two): an action, the command
@@ -34,7 +34,7 @@ export default class DominicsFieldGuideToLanguage extends DDBEnricherData {
           count: "",
           choice: false,
           special: "",
-          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
       },
@@ -46,7 +46,7 @@ export default class DominicsFieldGuideToLanguage extends DDBEnricherData {
       itemFeature(DominicsFieldGuideToLanguage.READ, {
         activationType: "hour",
         condition: "Read the book for 1 hour, which can be done during a short rest; only one creature can read from it at a time",
-        duration: { value: "24", units: "hour" },
+        duration: activityDuration({ units: "hour", value: "24" }),
         effects: true,
       }),
     ];

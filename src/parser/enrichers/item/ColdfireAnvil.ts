@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Coldfire Anvil (The Griffon's Saddlebag: Book Two): a full workday at the anvil (half with smith's
@@ -40,8 +40,8 @@ export default class ColdfireAnvil extends DDBEnricherData {
     const shatter = itemProperty("Coldfire Shatter", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })],
       condition: "When an attack roll with a coldfire weapon rolls a 1, roll a d20: on a 9 or lower the weapon shatters and is destroyed, a burst of icy air hitting all creatures within 10 feet of it",
-      template: { type: "radius", size: "10" },
-      range: { value: null, units: "self" },
+      template: activityTemplate({ type: "radius", size: "10" }),
+      range: selfRange(),
       noeffect: true,
       data: { duration: instantDuration() },
     });

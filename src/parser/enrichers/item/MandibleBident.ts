@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivityId, itemCheck, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mandible Bident (The Griffon's Saddlebag: Book Two): once on each of your turns, a melee hit on a
@@ -20,7 +20,7 @@ export default class MandibleBident extends WeaponProperties {
       itemProperty(MandibleBident.GRIP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["str", "dex"], dc: "13" },
         condition: "Once on each of your turns, you hit a Medium or smaller creature with a melee attack with the bident (the creature picks the ability)",
-        range: { value: null, units: "spec", special: "The creature hit" },
+        range: specialRange("The creature hit"),
         data: { duration: specialDuration("Until it escapes or you release it, let go of the weapon or are incapacitated") },
       }),
       itemCheck("Pry Free", {
@@ -31,7 +31,7 @@ export default class MandibleBident extends WeaponProperties {
       itemProperty("Clamp Down", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"] })],
         condition: "In place of an attack with the bident as part of the Attack action, while it grapples a creature: the damage hits automatically. The bident can't attack another target while it grapples",
-        range: { value: null, units: "spec", special: "The creature the bident grapples" },
+        range: specialRange("The creature the bident grapples"),
         noeffect: true,
         data: instant,
       }),

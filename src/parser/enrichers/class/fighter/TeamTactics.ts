@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch } from "../../data/ActivityShapes";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class TeamTactics extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class TeamTactics extends DDBEnricherData {
       data: {
         target: targetPatch({
           type: "ally",
-          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Banneret")}.group-recovery`, units: "ft" },
+          template: templatePatch({ contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Banneret")}.group-recovery`, units: "ft" }),
         }),
       },
     };
