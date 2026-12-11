@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Oath of the Ebon Blade and the World of Warcraft Death Knight: Resistance to Cold, Necrotic and
@@ -19,14 +20,9 @@ export default class AuraOfDeathlyEndurance extends DDBEnricherData {
       targetType: "ally",
       activationType: "special",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Aura of Deathly Endurance",

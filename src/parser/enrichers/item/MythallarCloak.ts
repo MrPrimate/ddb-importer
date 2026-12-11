@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mythallar Cloak (Netheril's Fall): 10 charges, 1d10 back at dawn (DDB's). A Bonus Action and a
@@ -44,7 +44,7 @@ export default class MythallarCloak extends DDBEnricherData {
           generateTarget: true,
           activationOverride: { type: "special", value: null, condition: "Once on each of your turns while the cloak is active, when you hit a creature with an attack roll and deal damage" },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["radiant"] })],
-          targetOverride: { override: true, affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
         },
         overrides: {
           noConsumeTargets: true,

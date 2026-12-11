@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Malleus Macabre (Grim Hollow Campaign Guide): +4 to damage rolls only (the weapon's damage bonus,
@@ -61,10 +62,13 @@ export default class MalleusMacabre extends DDBEnricherData {
     },
     spellbook: false,
     range: { value: "", units: "self" as TDistanceUnit },
-    target: {
-      affects: { type: "", count: "", choice: false, special: "" },
+    target: targetPatch({
+      type: "",
+      count: "",
+      choice: false,
+      special: "",
       template: { count: "1", contiguous: false, type: "sphere", size: "20", width: "", height: "", units: "ft" },
-    } as Omit<I5eActivityTarget, "override">,
+    }) as Omit<I5eActivityTarget, "override">,
   };
 
   override async cleanup(): Promise<void> {

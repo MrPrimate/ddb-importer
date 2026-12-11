@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WavesOfExhaustion extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class WavesOfExhaustion extends DDBEnricherData {
       name: "Cast",
       targetType: "self",
       noTemplate: true,
-      data: { save: { ability: [] }, damage: { parts: [] } },
+      data: { save: savePatch({ ability: [] }), damage: { parts: [] } },
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
     };
   }
@@ -29,11 +29,11 @@ export default class WavesOfExhaustion extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
-          targetOverride: {
-            affects: { type: "creature" },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
+          targetOverride: targetPatch({
+            type: "creature",
             template: { type: "cone", size: "60", units: "ft" },
-          },
+          }),
         },
         overrides: {
           activationType: "action",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * No save on the cast: creatures of the caster's choice in the sphere (not deafened, and able to be
@@ -30,7 +31,7 @@ export default class LeilochsInterminableYarn extends DDBEnricherData {
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
         },
       }),
     ];

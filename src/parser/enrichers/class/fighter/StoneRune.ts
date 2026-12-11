@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class StoneRune extends DDBEnricherData {
 
@@ -12,13 +12,10 @@ export default class StoneRune extends DDBEnricherData {
     return {
       name: "Invoke Rune",
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
       },
     };
   }
@@ -42,19 +39,11 @@ export default class StoneRune extends DDBEnricherData {
             type: "special",
             condition: "Places the 30-foot aura the rune watches",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
             override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {

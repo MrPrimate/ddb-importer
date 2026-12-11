@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gate: the portal can be vertical or horizontal and 5 or 20 feet across; each is its own template.
@@ -39,9 +39,9 @@ export default class Gate extends DDBEnricherData {
     return {
       name: "Small Vertical Portal",
       data: {
-        target: {
-          template: { type: "wall", size: "5", width: "1", height: "", units: "ft", count: "" },
-        },
+        target: targetPatch({
+          template: { count: "", type: "wall", size: "5", width: "1", height: "", units: "ft" },
+        }),
       },
     };
   }
@@ -54,9 +54,9 @@ export default class Gate extends DDBEnricherData {
         overrides: {
           name: "Large Vertical Portal",
           data: {
-            target: {
-              template: { type: "wall", size: "20", width: "1", height: "", units: "ft", count: "" },
-            },
+            target: targetPatch({
+              template: { count: "", type: "wall", size: "20", width: "1", height: "", units: "ft" },
+            }),
           },
         },
       },
@@ -66,9 +66,9 @@ export default class Gate extends DDBEnricherData {
         overrides: {
           name: "Small Horizontal Portal",
           data: {
-            target: {
-              template: { type: "circle", size: "5", width: "1", height: "", units: "ft", count: "" },
-            },
+            target: targetPatch({
+              template: { count: "", type: "circle", size: "5", width: "1", height: "", units: "ft" },
+            }),
           },
         },
       },
@@ -78,9 +78,9 @@ export default class Gate extends DDBEnricherData {
         overrides: {
           name: "Large Horizontal Portal",
           data: {
-            target: {
-              template: { type: "circle", size: "20", width: "1", height: "", units: "ft", count: "" },
-            },
+            target: targetPatch({
+              template: { count: "", type: "circle", size: "20", width: "1", height: "", units: "ft" },
+            }),
           },
         },
       },

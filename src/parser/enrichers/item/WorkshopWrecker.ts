@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * AU 2024 (with a DMAU reprint). activating the bouncing ball is a
@@ -55,15 +55,14 @@ export default class WorkshopWrecker extends DDBEnricherData {
         generateDamage: true,
         generateTarget: true,
         activationOverride: { type: "special", value: null, condition: "When activated or at the start of your turn while active" },
-        saveOverride: { ability: ["dex"], dc: { calculation: "", formula: area.dc } },
+        saveOverride: activitySave({ ability: ["dex"], dc: area.dc }),
         damageParts: [WorkshopWrecker.damagePart(area)],
         onSave: "half",
-        targetOverride: {
-          override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "cube", size: area.size, width: "", height: "", units: "ft" },
+        targetOverride: activityTarget({
+          type: "creature",
+          template: { type: "cube", size: area.size },
           prompt: true,
-        },
+        }),
       },
       overrides: { noConsumeTargets: true },
     }));

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A hit applies the spell's effect: the target has Disadvantage on attack rolls, Constitution checks
@@ -13,11 +14,13 @@ export default class BlackHand extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -36,7 +39,7 @@ export default class BlackHand extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
       }),
     ];

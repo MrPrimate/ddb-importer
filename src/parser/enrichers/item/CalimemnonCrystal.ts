@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The parser's single save is the once-a-day ray action, reshaped here into the damage ray with
@@ -29,7 +29,7 @@ export default class CalimemnonCrystal extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, bonus: "6", types: ["radiant"] }),
       ],
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "18" } },
+        save: activitySave({ ability: ["dex"], dc: "18" }),
         damage: { onSave: "half" },
         range: rangePatch({ units: "ft", value: "60", override: true }),
       },
@@ -48,7 +48,7 @@ export default class CalimemnonCrystal extends DDBEnricherData {
           generateConsumption: false,
           healingPart: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "2", types: ["healing"] }),
           activationOverride: { type: "special", value: null, condition: "One of the six rays" },
-          targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           rangeOverride: rangePatch({ units: "ft", value: "60", override: true }),
         },
         overrides: { noConsumeTargets: true, noTemplate: true },

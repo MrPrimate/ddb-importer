@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class StandardBearer extends DDBEnricherData {
 
@@ -9,12 +10,10 @@ export default class StandardBearer extends DDBEnricherData {
       addItemConsume: true,
       activationType: "special",
       data: {
-        target: {
-          affects: {
-            count: "3",
-            type: "ally",
-          },
-        },
+        target: targetPatch({
+          type: "ally",
+          count: "3",
+        }),
       },
     };
   }

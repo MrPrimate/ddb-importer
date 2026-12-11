@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB made this a utility with no save. A failed Strength save buries the target (Restrained and
@@ -18,10 +19,10 @@ export default class BuriedAlive extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

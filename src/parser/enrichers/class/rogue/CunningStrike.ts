@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class CunningStrike extends DDBEnricherData {
 
@@ -14,10 +14,10 @@ export default class CunningStrike extends DDBEnricherData {
       activationCondition: "Dealing Sneak Attack damage",
       data: {
         name: "Poison",
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "dex", formula: "" },
-        },
+          calculation: "dex",
+        }),
         // the Poisoned effect carries its own minute
         duration: durationPatch({ units: "minute", value: "1" }),
       },
@@ -43,18 +43,16 @@ export default class CunningStrike extends DDBEnricherData {
             type: "special",
             condition: "Dealing Sneak Attack damage",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: { calculation: "dex", formula: "" },
-          },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-          },
+            calculation: "dex",
+          }),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+          }),
         },
       },
       {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * The effigy is an object set down within 30 feet, so its aura is a fixed 30-foot circle dropped
@@ -18,11 +18,11 @@ export default class BewitchedEffigyWard extends DDBEnricherData {
       targetType: "ally",
       activationType: "bonus",
       data: {
-        target: {
-          override: true,
-          affects: { type: "ally" },
+        target: targetPatch({
+          type: "ally",
           template: { contiguous: false, type: "circle", size: "30", units: "ft" },
-        },
+          override: true,
+        }),
         range: rangePatch({ units: "ft", value: "30", override: true }),
         duration: durationPatch({ units: "minute", value: "1", override: true }),
         behaviors: [

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, rollPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, rollPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpiritsFromBeyond extends DDBEnricherData {
 
@@ -131,13 +131,10 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
           activationType: "action",
           targetType: "creature",
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               onSave: "half",
               parts: [
@@ -168,13 +165,10 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
         overrides: {
           activationType: "special",
           data: {
-            save: {
+            save: activitySave({
               ability: ["con"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -184,21 +178,11 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ],
             },
             range: rangePatch({ units: "spec" }),
-            target: {
-              affects: {
-                type: "creature",
-                choice: true,
-              },
-              template: {
-                count: "",
-                contiguous: false,
-                type: "radius",
-                size: "5",
-                width: "",
-                height: "",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "creature",
+              choice: true,
+              template: { count: "", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+            }),
           },
         },
       },
@@ -211,13 +195,10 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
           activationType: "action",
           targetType: "creature",
           data: {
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               onSave: "half",
               parts: [
@@ -238,29 +219,16 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
         overrides: {
           activationType: "action",
           data: {
-            save: {
+            save: activitySave({
               ability: ["wis"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             range: rangePatch({ units: "spec" }),
-            target: {
-              affects: {
-                type: "creature",
-                choice: true,
-              },
-              template: {
-                count: "",
-                contiguous: false,
-                type: "radius",
-                size: "30",
-                width: "",
-                height: "",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "creature",
+              choice: true,
+              template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+            }),
           },
         },
       },
@@ -272,13 +240,10 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
         overrides: {
           activationType: "action",
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               onSave: "half",
               parts: [
@@ -289,21 +254,11 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ],
             },
             range: rangePatch({ units: "spec" }),
-            target: {
-              affects: {
-                type: "creature",
-                choice: true,
-              },
-              template: {
-                count: "",
-                contiguous: false,
-                type: "radius",
-                size: "30",
-                width: "",
-                height: "",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "creature",
+              choice: true,
+              template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+            }),
           },
         },
       },

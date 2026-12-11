@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the Intelligence save for 4d10 psychic (+1d10 per slot level above 3rd), half on a
@@ -35,7 +35,7 @@ export default class FirthersShadow extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["int"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

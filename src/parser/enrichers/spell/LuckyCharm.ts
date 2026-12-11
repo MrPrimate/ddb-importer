@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The creature carrying the charmed object has Advantage on D20 Tests, and the caster has
@@ -14,11 +15,13 @@ export default class LuckyCharm extends DDBEnricherData {
       name: "Infuse Charm",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "Another creature carrying the object",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "Another creature carrying the object" },
-          template: {},
-        },
+        }),
       },
     };
   }

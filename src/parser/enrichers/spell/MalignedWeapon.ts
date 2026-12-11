@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * The cast enchants the touched weapon: it becomes magical (an already magic weapon can be chosen)
@@ -21,11 +22,11 @@ export default class MalignedWeapon extends DDBEnricherData {
       name: "Imbue Weapon",
       noTemplate: true,
       data: {
-        target: {
-          override: true,
-          affects: { count: "1", type: "", choice: false, special: "A weapon you touch" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "",
+          count: "1",
+          special: "A weapon you touch",
+        }),
         restrictions: {
           type: "weapon",
           allowMagical: true,
@@ -44,16 +45,17 @@ export default class MalignedWeapon extends DDBEnricherData {
         name: "Dark Burst",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "bonus", value: 1, condition: "While holding the weapon; ends the spell" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: true, special: "Creatures of your choice you can see" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          choice: true,
+          special: "Creatures of your choice you can see",
+          template: { type: "radius", size: "30" },
+        }),
         build: {
           generateRange: true,
           rangeOverride: SELF_RANGE,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [
@@ -68,7 +70,7 @@ export default class MalignedWeapon extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
         },
       }),

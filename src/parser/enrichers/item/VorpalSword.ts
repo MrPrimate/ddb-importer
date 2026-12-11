@@ -1,7 +1,7 @@
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The vorpal weapons (Vorpal Sword and DDB's per-weapon copies) and Snicker-Snack: the weapon ignores
@@ -72,7 +72,7 @@ export default class VorpalSword extends DDBEnricherData {
         damageParts: [part],
         // the attack's target, at the weapon's own range
         rangeOverride: null,
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } } as I5eActivityTarget,
+        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       }),
     ];
   }

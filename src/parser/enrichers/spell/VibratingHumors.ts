@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieDamageActivities } from "./_HitDiceSpell";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: one Hit Point Die (one more per slot level above 1st) is spent with the
@@ -23,7 +24,14 @@ export default class VibratingHumors extends DDBEnricherData {
         perLevel: true,
         save: "con",
         onSave: "none",
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
+          template: {},
+          override: true,
+        }),
       }).map((activity) => ({ ...activity, build: { ...activity.build, noeffect: false } })),
       repeatSave("con", "At the end of each of the target's turns; a success ends the spell"),
     ];

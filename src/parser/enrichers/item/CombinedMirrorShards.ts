@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Combined Mirror Shards (Tales from the Shadows): the five shards held together cast sacred flame
@@ -33,7 +33,7 @@ export default class CombinedMirrorShards extends DDBEnricherData {
       itemConsumeValue: charges,
       noConsumeTargets: false,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         damage: {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ ...damage, types: ["radiant"] })],
@@ -43,7 +43,13 @@ export default class CombinedMirrorShards extends DDBEnricherData {
     }, {
       activationOverride: { type: "action", value: 1, condition },
       rangeOverride: feetRange("60"),
-      targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     });
   }
 

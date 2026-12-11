@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Necromancer (AU 2024), the Undead Vitality action of Necromancy Spellbook: an Undead within
@@ -24,9 +24,11 @@ export default class UndeadVitality extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
-        target: {
-          affects: { type: "creature", count: "1", special: "Undead you can see" },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          special: "Undead you can see",
+        }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@scaling + @classes.${this.classIdentifier("Wizard")}.levels`,
           types: ["healing"],

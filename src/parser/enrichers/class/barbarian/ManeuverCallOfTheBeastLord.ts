@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
 
@@ -43,13 +43,11 @@ export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
         match: {
           disposition: true,
         },
-        target: {
-          affects: {
-            count: "1",
-            type: "space",
-            special: "unoccupied",
-          },
-        },
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          special: "unoccupied",
+        }),
       },
     };
   }

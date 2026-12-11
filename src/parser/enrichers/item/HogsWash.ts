@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hogs' Wash (Grim Hollow Campaign Guide): drinking it gives you the effect of a Remove Curse spell,
@@ -11,10 +12,13 @@ export default class HogsWash extends DDBEnricherData {
     setItemCastDetails(this.data, {
       "Remove Curse": {
         range: { value: "", units: "self" },
-        target: {
-          affects: { type: "self", count: "", choice: false, special: "" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as Omit<I5eActivityTarget, "override">,
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

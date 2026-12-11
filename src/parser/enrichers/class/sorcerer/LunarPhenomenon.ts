@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class LunarPhenomenon extends DDBEnricherData {
 
@@ -13,25 +13,15 @@ export default class LunarPhenomenon extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            formula: "",
-            calculation: "spellcasting",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         range: rangePatch({ units: "self" }),
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
-          affects: {
-            type: "creature",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+        }),
       },
     };
   }
@@ -59,12 +49,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
             denomination: 8,
             type: "healing",
           }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
       },
@@ -85,13 +73,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 3,
@@ -100,17 +85,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
             }),
           ],
           rangeOverride: rangePatch({ units: "self", value: "" }),
-          targetOverride: {
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-            affects: {
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          }),
           consumptionOverride: {
             targets: [
               {
@@ -156,12 +134,10 @@ export default class LunarPhenomenon extends DDBEnricherData {
             condition: "",
           },
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "willing",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "willing",
+            count: "1",
+          }),
           consumptionOverride: {
             targets: [
               {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * A failed save incapacitates the target with a speed of 0 that its speed increases can't lift.
@@ -12,12 +13,12 @@ export default class MaddeningWhispers extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "Can hear you",
           prompt: false,
-          affects: { count: "1", type: "creature", choice: false, special: "Can hear you" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

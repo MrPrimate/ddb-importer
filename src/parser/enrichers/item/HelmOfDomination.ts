@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Helm of Domination (Icecrown Citadel): attuning calls for a DC 18 Charisma save; a success deals
@@ -21,7 +22,7 @@ export default class HelmOfDomination extends DDBEnricherData {
       // made as the creature attunes, so usable before the item is attuned
       requireMagic: false,
       data: {
-        save: { ability: ["cha"], dc: { calculation: "", formula: "18" } },
+        save: activitySave({ ability: ["cha"], dc: "18" }),
         damage: {
           onSave: "full",
           parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["psychic"] })],

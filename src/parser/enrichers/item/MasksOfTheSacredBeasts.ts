@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { durationPatch, instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { activityTarget, durationPatch, instantDuration, permanentDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -124,7 +124,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         // otherwise it takes the beam's parsed range, target and duration
         foundry.utils.mergeObject(summon.overrides?.data as object, {
           range: specialRange("The space of the humanoid the beam killed"),
-          target: { override: true, affects: { count: "", type: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+          target: activityTarget({ type: "" }),
           duration: durationPatch({ value: "", override: true }),
         });
         activities.push(summon);
@@ -249,7 +249,14 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
       "Feather Fall": {
         activation: { type: "reaction", value: 1, condition: "While wearing the hawk mask: targeting only yourself" },
         range: { value: "", units: "self" },
-        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          prompt: false,
+        }),
       },
     });
   }

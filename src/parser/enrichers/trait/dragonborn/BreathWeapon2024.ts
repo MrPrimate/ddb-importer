@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class BreathWeapon2024 extends DDBEnricherData {
 
@@ -37,17 +38,10 @@ export default class BreathWeapon2024 extends DDBEnricherData {
             type: this.damageType,
           })],
         },
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "cone",
-            size: "15",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "cone", size: "15", units: "ft" },
+        }),
       },
     };
   }
@@ -64,17 +58,10 @@ export default class BreathWeapon2024 extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "@scale.dragonborn.breath-weapon", type: this.damageType })],
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-            template: {
-              contiguous: false,
-              type: "line",
-              size: "30",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { contiguous: false, type: "line", size: "30", units: "ft" },
+          }),
         },
         overrides: {
           rangeSelf: true,

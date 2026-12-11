@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, rangePatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The Eye and Hand of Vecna together. The parser's single save merged the hand's Icy Touch dice
@@ -71,7 +71,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
         targetCount: "1",
         data: {
           range: rangePatch({ units: "touch", override: true }),
-          save: { ability: ["con"], dc: { calculation: "", formula: "18" } },
+          save: activitySave({ ability: ["con"], dc: "18" }),
           damage: { onSave: "none", parts: [] },
           duration: instantDuration(),
         },
@@ -86,7 +86,7 @@ export default class EyeAndHandOfVecna extends DDBEnricherData {
       targetCount: "1",
       data: {
         range: rangePatch({ units: "ft", value: "5", override: true }),
-        save: { ability: ["con"], dc: { calculation: "", formula: "18" } },
+        save: activitySave({ ability: ["con"], dc: "18" }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 7, denomination: 6, types: ["necrotic"] })],

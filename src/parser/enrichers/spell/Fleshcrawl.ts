@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the Constitution save for 8d10 Necrotic, half on a success. On a failure the target's
@@ -27,12 +28,12 @@ export default class Fleshcrawl extends DDBEnricherData {
         init: { name: "Cast", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 10, type: "necrotic", scalingMode: "none", scalingNumber: null })],
           generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
         },
         overrides: { data: { sort: 1 } },
       },

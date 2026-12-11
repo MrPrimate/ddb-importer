@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Awakening the snake head is a self-enchantment whose riders are the snake's attack (and its
@@ -71,7 +71,7 @@ export default class StaffOfTheAdder extends DDBEnricherData {
           targetCount: "1",
           rangeType: "any",
           data: {
-            save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+            save: activitySave({ ability: ["con"], dc: "15" }),
             damage: {
               includeBase: false,
               onSave: "none",

@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, specialDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, specialDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -48,7 +48,14 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"] })],
         },
         range: feetRange("30"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };
@@ -74,7 +81,13 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
           condition: "With a free hand, point the hose at an object you can see that isn't worn or carried and weighs no more than 300 pounds: 1 gallon of ale knocks it over or pushes it up to 15 feet away from you",
         },
         rangeOverride: feetRange("30"),
-        targetOverride: { override: true, affects: { type: "object", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       itemActivity("Brew Elixirs", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
         noConsumeTargets: false,
@@ -98,7 +111,13 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       }, {
         activationOverride: { type: "action", value: 1, condition: "A creature that isn't a dwarf drinks one of the elixirs" },
         rangeOverride: touchRange(),
-        targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       itemActivity(DwarvenBoozehoundsBackpack.DWARF, DDBEnricherData.ACTIVITY_TYPES.HEAL, {
         data: {
@@ -108,7 +127,13 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       }, {
         activationOverride: { type: "action", value: 1, condition: "A dwarf drinks one of the elixirs: 10 temporary hit points instead" },
         rangeOverride: touchRange(),
-        targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -15,25 +16,15 @@ export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnrich
       itemConsumeValue: "3",
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       data: {
-        target: {
-          affects: {
-            type: "creature",
-            choice: true,
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "20",
-            units: "ft",
-          },
-        },
-        save: {
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "20", units: "ft" },
+        }),
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "wis",
-            formula: "",
-          },
-        },
+          calculation: "wis",
+        }),
         damage: {
           onSave: "half",
           parts: [

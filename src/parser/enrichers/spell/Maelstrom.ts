@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A 30-foot-radius, 5-foot-deep swirl of water centred on a point within range: a fixed cylinder,
@@ -42,23 +42,18 @@ export default class Maelstrom extends DDBEnricherData {
           type: "special",
           condition: "Starts its turn in the area",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "bludgeoning", scalingMode: "none" }),

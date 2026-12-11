@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialDuration, specialRange, touchRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialDuration, specialRange, targetPatch, touchRange } from "../data/ActivityShapes";
 
 interface IBloodsbaneComponent {
   name: string;
@@ -91,7 +91,7 @@ export default class Bloodsbane extends DDBEnricherData {
       itemActivity(Bloodsbane.HIT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         noeffect: false,
         data: {
-          save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          save: activitySave({ ability: ["con"], dc: "15" }),
           damage: { onSave: "none", parts: [] },
           duration: instantDuration(),
         },
@@ -102,7 +102,13 @@ export default class Bloodsbane extends DDBEnricherData {
           condition: "A creature hit with the coated weapon or ammunition; on a failure it also gains a seal if the blood came from an illrigger (not counted against Baleful Interdict)",
         },
         rangeOverride: specialRange(""),
-        targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

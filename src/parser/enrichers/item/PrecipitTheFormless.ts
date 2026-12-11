@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -168,7 +168,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
     }, {
       activationOverride: { type: "action", value: 1, condition: "" },
       rangeOverride: rangePatch({ units: "ft", value: "60" }),
-      targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
+      targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       generateDuration: true,
       durationOverride: durationPatch({ units: "inst", value: "", override: true }),
     });

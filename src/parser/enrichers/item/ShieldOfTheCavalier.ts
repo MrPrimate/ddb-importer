@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Shield of the Cavalier: Forceful Bash (2d6 force, knocks prone) and the once-per-dawn Protective Field reaction.
@@ -18,9 +19,12 @@ export default class ShieldOfTheCavalier extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           activationOverride: { type: "action", value: null, condition: "" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",
@@ -40,10 +44,13 @@ export default class ShieldOfTheCavalier extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: true,
           activationOverride: { type: "reaction", value: null, condition: "When a creature within 5 feet is hit by an attack" },
-          targetOverride: {
-            template: { type: "radius", size: "5", width: "", units: "ft", count: "" },
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+            template: { count: "", type: "radius", size: "5", width: "", units: "ft" },
+          }),
         },
         overrides: {
           rangeType: "ft",

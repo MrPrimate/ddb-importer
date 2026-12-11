@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { feetRange, instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Pants (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). A charge
@@ -38,7 +38,14 @@ export default class PollinatorPants extends DDBEnricherData {
         activationCondition: "Beekeeper's Commitment (attuned to three items with it): enchant your Unarmed Strike to gain the Sting attack. Remove the enchantment if the commitment ends",
         data: {
           restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
-          target: { override: true, affects: { type: "", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+          target: targetPatch({
+            type: "",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+            override: true,
+          }),
           duration: permanentDuration(),
         } as Partial<I5eActivity>,
       }),

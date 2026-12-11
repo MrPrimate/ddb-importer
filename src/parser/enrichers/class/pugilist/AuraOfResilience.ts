@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class AuraOfResilience extends DDBEnricherData {
 
@@ -17,17 +17,11 @@ export default class AuraOfResilience extends DDBEnricherData {
       addItemConsume: true,
       data: {
         duration: durationPatch({ units: "minute", value: "10", special: "" }),
-        target: {
+        target: targetPatch({
+          type: "ally",
+          template: { type: "radius", size: "10", units: "ft" },
           override: true,
-          template: {
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-          affects: {
-            type: "ally",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: [

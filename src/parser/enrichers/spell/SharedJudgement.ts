@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the damage as the cast. Cast starts the concentration; Judgement is the slot-free
@@ -33,7 +33,14 @@ export default class SharedJudgement extends DDBEnricherData {
         name: "Judgement",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", value: 1, condition: "Once on each of your turns, you reduce an Undead to 0 Hit Points" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see within 60 feet" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see within 60 feet",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateRange: true,

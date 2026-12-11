@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDescriptions from "../../lib/DDBDescriptions";
 import * as DDBTemplateStrings from "../../lib/DDBTemplateStrings";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * How a familiar summon is paid for:
@@ -166,11 +167,9 @@ export default class _FamiliarFeat extends DDBEnricherData {
           type: "special",
           condition: "Enchant your Find Familiar spell",
         },
-        targetOverride: {
-          affects: {
-            type: "object",
-          },
-        },
+        targetOverride: targetPatch({
+          type: "object",
+        }),
       },
       overrides: {
         noConsumeTargets: true,

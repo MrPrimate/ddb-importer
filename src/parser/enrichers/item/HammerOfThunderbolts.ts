@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class HammerOfThunderbolts extends DDBEnricherData {
 
@@ -20,18 +21,13 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
         build: {
           generateSave: true,
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-          },
-          saveOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+          }),
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "",
-              formula: "17",
-            },
-          },
+            dc: "17",
+          }),
         },
       },
       {
@@ -58,12 +54,10 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
             // long: "60",
             units: "ft",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
         },
       },
       {
@@ -74,23 +68,14 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
         build: {
           generateSave: true,
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-            template: {
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
-          saveOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { type: "radius", size: "30", units: "ft" },
+          }),
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "",
-              formula: "17",
-            },
-          },
+            dc: "17",
+          }),
         },
       },
     ];

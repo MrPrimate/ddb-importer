@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the claw as the cast. The cast surrounds the caster with the form: AC at least 20, a
@@ -20,7 +20,7 @@ export default class CrustaceanForm extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         range: rangePatch({ units: "self", override: true }),
-        target: { override: true, affects: { type: "self" }, template: {} },
+        target: targetPatch({ type: "self", override: true }),
       },
     };
   }

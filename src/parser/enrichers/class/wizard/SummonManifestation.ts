@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SummonManifestation extends DDBEnricherData {
 
@@ -12,25 +12,14 @@ export default class SummonManifestation extends DDBEnricherData {
       targetType: "creature",
       activationType: "action",
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         range: rangePatch({ units: "ft", value: "120" }),
-        target: {
-          template: {
-            type: "radius",
-            size: "30",
-            units: "ft",
-            count: "",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        target: targetPatch({
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
         damage: {
           onSave: "half",
           parts: [

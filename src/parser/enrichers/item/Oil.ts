@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { durationPatch, rangePatch, selfRange } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 const BURNING = "Burning Oil Damage";
 
@@ -58,14 +58,11 @@ export default class Oil extends DDBEnricherData {
             type: "special",
             condition: "Enters the burning oil or ends its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
           rangeOverride: selfRange(),
           damageParts: [
             DDBEnricherData.basicDamagePart({
@@ -88,14 +85,11 @@ export default class Oil extends DDBEnricherData {
           activationOverride: {
             type: "action",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           addItemConsume: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Ring of Surtr (Northlands Worldbook): when you deal Fire damage to an object while wearing the
@@ -18,7 +18,7 @@ export default class RingOfSurtr extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: specialRange("The object you damaged"),
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: activityTarget({ type: "object", count: "1" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

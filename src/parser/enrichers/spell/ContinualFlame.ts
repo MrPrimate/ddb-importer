@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class ContinualFlame extends DDBEnricherData {
 
@@ -6,10 +7,13 @@ export default class ContinualFlame extends DDBEnricherData {
     // a target override keeps the spell's Touch range, which targetType would replace with Self
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "" },
-        },
+        }),
       },
     };
   }

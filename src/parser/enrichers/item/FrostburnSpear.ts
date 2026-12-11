@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import utils from "../../../lib/Utils";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Frostburn Spear (The Griffon's Saddlebag: Book Two): a returning spear that, held, is covered in ice
@@ -64,7 +65,13 @@ export default class FrostburnSpear extends WeaponProperties {
       "Fire Shield": {
         activation: { type: "action", value: 1, condition: "While holding the spear: this version targets any creature you can see within range" },
         range: { value: "30", units: "ft" },
-        target: { affects: { type: "creature", count: "1", choice: false, special: "A creature you can see" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

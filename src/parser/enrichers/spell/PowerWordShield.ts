@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Until the end of its next turn the creature is immune to every damage type but psychic and has
@@ -10,7 +11,7 @@ export default class PowerWordShield extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
       },
     };
   }

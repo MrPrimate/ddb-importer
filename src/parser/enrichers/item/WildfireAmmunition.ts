@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Wildfire Ammunition (The Griffon's Saddlebag: Book Two), the root and its arrow and bolt records:
@@ -21,12 +21,11 @@ export default class WildfireAmmunition extends DDBEnricherData {
       addConsumptionScalingMax: "4",
       data: {
         range: activityRange({ units: "ft", value: "120", special: "From where you fired it" }),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { count: "1", type: "cylinder", size: "20", height: "40" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "1", contiguous: false, type: "cylinder", size: "20", width: "", height: "40", units: "ft" },
-        },
+        }),
         duration: instantDuration(),
         damage: {
           onSave: "half",

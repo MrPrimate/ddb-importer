@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
@@ -47,7 +47,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         ? condition
         : `${condition}; Uncommon shown (Rare 3d10, DC 15; Very Rare 4d10, DC 16)`,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: String(tier.dc) } },
+        save: activitySave({ ability: ["dex"], dc: String(tier.dc) }),
         damage: {
           onSave: "half",
           parts: [
@@ -60,10 +60,10 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
           ],
         },
         range: rangePatch({ units: "self" }),
-        target: {
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "cone", size: "15", units: "ft" },
-        },
+        }),
       },
     };
   }
@@ -76,7 +76,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
       activationType: "bonus",
       noConsumeTargets: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
+        save: activitySave({ ability: ["dex"], dc: "13" }),
         damage: {
           onSave: "half",
           parts: [
@@ -89,10 +89,10 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
           ],
         },
         range: rangePatch({ units: "self" }),
-        target: {
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "cone", size: "15", units: "ft" },
-        },
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
@@ -119,10 +119,10 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         overrides: {
           name: "Exhale (Line)",
           data: {
-            target: {
-              affects: { type: "creature" },
+            target: targetPatch({
+              type: "creature",
               template: { type: "line", size: "30", width: "5", units: "ft" },
-            },
+            }),
           },
         },
       },

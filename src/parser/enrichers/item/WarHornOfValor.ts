@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { selfRange, specialDuration } from "../data/ActivityShapes";
+import { selfRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * War Horn of Valor (Bigby Presents: Glory of the Giants): blow it as a bonus action to end the
@@ -44,11 +44,13 @@ export default class WarHornOfValor extends DDBEnricherData {
       overrides: { ...invoke.overrides, noTemplate: false },
       build: {
         ...invoke.build,
-        targetOverride: {
-          override: true,
-          affects: { count: "", type: "creature", choice: true },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "",
+          choice: true,
           template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        } as IDDBActivityBuild["targetOverride"],
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       },
     }];
   }

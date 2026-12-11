@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class TheThirdEye extends DDBEnricherData {
 
@@ -29,11 +29,9 @@ export default class TheThirdEye extends DDBEnricherData {
         build: {
           generateConsumption: true,
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
         },
       },
       {
@@ -44,11 +42,9 @@ export default class TheThirdEye extends DDBEnricherData {
         build: {
           generateConsumption: true,
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
         },
       },
     ];

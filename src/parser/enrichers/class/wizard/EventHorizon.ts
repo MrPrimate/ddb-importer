@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class EventHorizon extends DDBEnricherData {
 
@@ -22,17 +22,9 @@ export default class EventHorizon extends DDBEnricherData {
           }),
         ],
         range: rangePatch({ units: "self" }),
-        target: {
-          template: {
-            type: "radius",
-            size: "30",
-            units: "ft",
-            count: "",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        target: targetPatch({
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
       },
     };
   }
@@ -51,13 +43,10 @@ export default class EventHorizon extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           onSave: "half",
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "force" }),
           ],
@@ -65,14 +54,11 @@ export default class EventHorizon extends DDBEnricherData {
             type: "special",
             condition: "Hostile creature starts its turn in the sphere",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

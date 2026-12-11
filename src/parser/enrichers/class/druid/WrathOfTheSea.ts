@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheSea extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -15,13 +16,9 @@ export default class WrathOfTheSea extends DDBEnricherData {
         visibility: {
           identifier: this.classIdentifier("Druid"),
         },
-        target: {
-          template: {
-            type: "radius",
-            size: `@scale.${this.subclassIdentifier("Circle of the Sea")}.wrath-range`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { type: "radius", size: `@scale.${this.subclassIdentifier("Circle of the Sea")}.wrath-range`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Ocean Spray",
@@ -45,12 +42,10 @@ export default class WrathOfTheSea extends DDBEnricherData {
             type: "bonus",
           },
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({
@@ -59,10 +54,10 @@ export default class WrathOfTheSea extends DDBEnricherData {
             }),
           ],
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
         },
         overrides: {
           noConsumeTargets: true,

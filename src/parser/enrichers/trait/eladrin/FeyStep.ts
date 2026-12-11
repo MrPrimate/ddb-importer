@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, feetRange, limitedUses } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -27,15 +27,12 @@ export default class FeyStep extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: feetRange("30"),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: {
-            count: "1",
-            type: "self",
-          },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -99,16 +96,13 @@ export default class FeyStep extends DDBEnricherData {
               value: "30",
             },
             range: feetRange("5"),
-            target: {
-              override: true,
+            target: targetPatch({
+              type: "creature",
+              count: "1",
+              special: "One willing creature you touch within 5 feet.",
               prompt: false,
-              affects: {
-                count: "1",
-                type: "creature",
-                special: "One willing creature you touch within 5 feet.",
-              },
-              template: {},
-            },
+              override: true,
+            }),
             duration: durationPatch({ units: "inst", override: true }),
           },
         },
@@ -129,17 +123,10 @@ export default class FeyStep extends DDBEnricherData {
           rangeSelf: true,
           activationType: "special",
           data: {
-            target: {
-              affects: {
-                type: "enemy",
-              },
-              template: {
-                contiguous: false,
-                type: "radius",
-                size: "5",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "enemy",
+              template: { contiguous: false, type: "radius", size: "5", units: "ft" },
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

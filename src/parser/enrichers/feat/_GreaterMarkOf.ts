@@ -4,7 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
-import { activityDuration, activityRange, rangePatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activitySave, activityTarget, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -210,7 +210,7 @@ export default class _GreaterMarkOf extends Generic {
           value: null,
           condition: `Applied to ${enchantment.target} on import; apply to it by hand otherwise`,
         },
-        targetOverride: { affects: { type: "object" } },
+        targetOverride: targetPatch({ type: "object" }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -237,7 +237,7 @@ export default class _GreaterMarkOf extends Generic {
         generateSave: true,
         generateConsumption: false,
         activationOverride: { type: "action", value: 1, condition: "" },
-        saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+        saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -248,11 +248,10 @@ export default class _GreaterMarkOf extends Generic {
         data: {
           duration: activityDuration({ units: "minute", value: "1", concentration: true }),
           range: activityRange({ units: "self", value: "" }),
-          target: {
-            override: true,
-            template: { count: "", contiguous: false, type: "line", size: "60", width: "10", height: "", units: "ft" },
-            affects: { count: "", type: "creature", choice: false, special: "" },
-          },
+          target: activityTarget({
+            type: "creature",
+            template: { type: "line", size: "60", width: "10" },
+          }),
           behaviors: GustOfWind.castBehaviors(false),
         },
       },
@@ -288,7 +287,11 @@ export default class _GreaterMarkOf extends Generic {
             generateHealing: true,
             generateConsumption: true,
             activationOverride: { type: "special", value: null, condition: "You cast Purify Food and Drink and modify it" },
-            targetOverride: { affects: { type: "creature", choice: true, special: "Creatures of your choice within 30 feet" } },
+            targetOverride: targetPatch({
+              type: "creature",
+              choice: true,
+              special: "Creatures of your choice within 30 feet",
+            }),
             rangeOverride: rangePatch({ units: "ft", value: "30" }),
             healingPart: DDBEnricherData.basicDamagePart({ customFormula: `@prof + @abilities.${ability}.mod`, types: ["temphp"] }),
           },
@@ -303,7 +306,12 @@ export default class _GreaterMarkOf extends Generic {
             generateRange: true,
             generateConsumption: true,
             activationOverride: { type: "special", value: null, condition: "You cast Comprehend Languages and modify it" },
-            targetOverride: { affects: { count: "3", type: "ally", choice: true, special: "Willing creatures you can see" } },
+            targetOverride: targetPatch({
+              type: "ally",
+              count: "3",
+              choice: true,
+              special: "Willing creatures you can see",
+            }),
             rangeOverride: rangePatch({ units: "ft", value: "30" }),
           },
           overrides: { addItemConsume: true },

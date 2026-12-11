@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import MagusMark from "./_MagusMark";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Knights Stygian level 3: Aegis makes the attacker save (Constitution) or take Necrotic damage
@@ -20,10 +21,10 @@ export default class ObsidianMark extends MagusMark {
       MagusMark.markActivity("Aegis", DDBEnricherData.ACTIVITY_TYPES.SAVE, MagusMark.aegis({
         activationCondition: "A creature you can see within 30 feet is hit by an attack; on a failed save the attacker takes Necrotic damage equal to half the attack's damage",
         data: {
-          save: {
+          save: activitySave({
             ability: ["con"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
         },
       }), { generateSave: true }),
       MagusMark.markActivity("Enspell", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, ObsidianMark.enspellDamage(1), { generateDamage: true }),

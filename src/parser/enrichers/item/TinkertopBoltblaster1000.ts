@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tinkertop Boltblaster 1000 (Tal'Dorei Campaign Setting Reborn): a +1 hand crossbow (DDB's). Rolling a
@@ -25,7 +25,13 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
       }, {
         activationOverride: { type: "special", value: null, condition: "You roll a 20 on an attack roll with this weapon: after resolving the critical hit" },
         rangeOverride: { override: true, value: `${range?.value ?? 30}`, long: range?.long ?? 120, units: "ft", special: "" },
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       itemProperty("Springing Gears", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["dex"], formula: "14" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Heavy Golem Armor (The Griffon's Saddlebag: Book Two): Strength 19 (DDB's effect) and Medium size
@@ -42,10 +42,13 @@ export default class HeavyGolemArmor extends DDBEnricherData {
         activation: { type: "bonus", value: 1, condition: "Speak the command word: the armor moves more rapidly" },
         ignoreProperties: ["concentration"],
         range: { value: "", units: "self" },
-        target: {
-          affects: { type: "self", count: "", choice: false, special: "" },
-          template: { type: "", size: "", units: "ft", count: "", contiguous: false },
-        },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }),
       },
     });
   }

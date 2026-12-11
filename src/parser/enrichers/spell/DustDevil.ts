@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A 5-foot cube of air that damages a creature ending its turn within 5 feet of it, so the area is
@@ -41,23 +41,18 @@ export default class DustDevil extends DDBEnricherData {
           type: "special",
           condition: "Ends its turn within 5 feet of the dust devil",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),

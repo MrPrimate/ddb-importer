@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed "Evolving Magic Items" property tables (Rare, Very Rare and Legendary).
@@ -546,7 +546,7 @@ export default class EvolvedItemProperties {
         data: {
           activation: { type: use.activation, value: null, condition: use.condition ?? "" },
           description: { value: EvolvedItemProperties.descriptionHtml(property) },
-          target: { affects: { type: "self", count: "" } },
+          target: targetPatch({ type: "self", count: "" }),
           uses: dawnUses(use.max),
           ...ownUseConsumption(),
           ...(use.roll ? { roll: activityRoll({ formula: use.roll, name: use.name }) } : {}),
@@ -648,7 +648,7 @@ export default class EvolvedItemProperties {
       img: ENCHANTMENT_IMG,
       description: { value: EvolvedItemProperties.descriptionHtml(property) },
       activation: { type: "special", value: null, condition: "The DM evolves a magic item" },
-      target: { affects: { type: "object", count: "1" } },
+      target: targetPatch({ type: "object", count: "1" }),
       effects: [{
         _id: enchantment._id,
         level: { min: null, max: null },

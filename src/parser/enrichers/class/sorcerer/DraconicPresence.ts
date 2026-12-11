@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 const SAVE_ACTIVITIES = [
   { label: "Awe", status: "Charmed", id: "ddbDracPresAweSv" },
@@ -41,19 +41,11 @@ export default class DraconicPresence extends DDBEnricherData {
           }),
         ],
         range: rangePatch({ units: "self" }),
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          template: { count: "1", contiguous: false, type: "radius", size: "60", units: "ft" },
           override: true,
-          affects: {
-            type: "enemy",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "60",
-            units: "ft",
-          },
-        },
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
@@ -84,25 +76,19 @@ export default class DraconicPresence extends DDBEnricherData {
           generateSave: true,
           // the description parser would otherwise take "immune to the aura for 24 hours"
           durationOverride: durationPatch({ units: "minute", value: "1" }),
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             condition: "Hostile creature starts its turn in the aura",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

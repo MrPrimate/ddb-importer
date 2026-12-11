@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Demon Hunter (World of Warcraft: the Ranger option and the WoW Demon Hunter): the soul fragment pool
@@ -42,13 +42,13 @@ export default class SoulFragments extends DDBEnricherData {
             value: 1,
             condition: "Once on each of your turns, in place of one attack of the Attack action",
           },
-          targetOverride: {
-            override: true,
-            affects: { type: "creature" },
+          targetOverride: targetPatch({
+            type: "creature",
             template: { contiguous: false, type: "radius", size: "10", units: "ft" },
-          },
+            override: true,
+          }),
           rangeOverride: rangePatch({ units: "self" }),
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           damageParts: [
             // a custom formula, or the level scale pass swaps in DDB's "Soul Fragments" dice scale and drops the modifier
             DDBEnricherData.basicDamagePart({ customFormula: `${this.cleaveDice}d12 + @abilities.wis.mod`, types: ["psychic"] }),
@@ -66,7 +66,7 @@ export default class SoulFragments extends DDBEnricherData {
           generateHealing: true,
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "When a creature fails its save against Soul Cleave" },
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "@abilities.wis.mod", types: ["healing"] }),
         },
       },
@@ -76,7 +76,11 @@ export default class SoulFragments extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           generateConsumption: false,
-          targetOverride: { override: true, affects: { type: "self" }, template: { contiguous: false, type: "", size: "", units: "" } },
+          targetOverride: targetPatch({
+            type: "self",
+            template: { contiguous: false, type: "", size: "", units: "" },
+            override: true,
+          }),
           activationOverride: { type: "reaction", value: 1, condition: "When an enemy you can see within 30 feet of you dies" },
         },
         overrides: {

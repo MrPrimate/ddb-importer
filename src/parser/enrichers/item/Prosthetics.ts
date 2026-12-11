@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, selfRange } from "../data/ActivityShapes";
+import { limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Prosthetics (Grim Hollow): while a creature with a Grievous Wound wears a Prosthetic that replaces
@@ -17,7 +17,12 @@ export default class Prosthetics extends DDBEnricherData {
       activationCondition: "While worn in place of the lost or wounded body part, you ignore that Grievous Wound's penalties",
       data: {
         range: selfRange(),
-        target: { override: true, affects: { count: "", type: "self" }, template: { contiguous: false, units: "ft", type: "" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          template: { contiguous: false, type: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

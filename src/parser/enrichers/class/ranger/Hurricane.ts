@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Rocborne: a Reaction to damage gives you resistance to it, and creatures of your choice within 15
@@ -19,15 +19,16 @@ export default class Hurricane extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "self", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "15", units: "ft" },
           override: true,
-          affects: { type: "creature", choice: true },
-          template: { type: "radius", size: "15", units: "ft", contiguous: false },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["str"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `@classes.${this.classIdentifier("Ranger")}.levels`, types: ["bludgeoning"] })],

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 export default class CarrierOfRot extends DDBEnricherData {
 
@@ -12,13 +12,10 @@ export default class CarrierOfRot extends DDBEnricherData {
       targetType: "creature",
       activationType: "action",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
         range: rangePatch({ units: "ft", value: "10" }),
         damage: {
           onSave: "half",

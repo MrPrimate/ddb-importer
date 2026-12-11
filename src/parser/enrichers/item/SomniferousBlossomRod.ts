@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import FloweringBlossomRod from "./FloweringBlossomRod";
 import { itemActivity } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * AU rod, the Somniferous stage: the Flowering rod's casts, plus a once-per-dawn puff of sleep
@@ -21,11 +21,12 @@ export default class SomniferousBlossomRod extends FloweringBlossomRod {
       activationType: "action",
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          template: { count: "1", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-          affects: { count: "", type: "creature", choice: true, special: "Creatures of your choice" },
-        },
+        target: activityTarget({
+          type: "creature",
+          choice: true,
+          special: "Creatures of your choice",
+          template: { count: "1", type: "radius", size: "30" },
+        }),
       },
     };
   }

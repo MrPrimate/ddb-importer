@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpiritTotem extends DDBEnricherData {
 
@@ -20,18 +20,11 @@ export default class SpiritTotem extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "ally",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `5+@classes.${this.classIdentifier("Druid")}.levels`,
@@ -57,18 +50,11 @@ export default class SpiritTotem extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "ally",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
         overrides: {
@@ -90,18 +76,11 @@ export default class SpiritTotem extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "ally",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
         },
         overrides: {
@@ -123,12 +102,10 @@ export default class SpiritTotem extends DDBEnricherData {
           generateHealing: true,
           generateActivation: true,
           generateRange: true,
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "ally",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@classes.${this.classIdentifier("Druid")}.levels`,

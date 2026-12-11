@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { durationPatch, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, feetRange, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -25,12 +25,11 @@ export default class GnomengardeGrenade extends DDBEnricherData {
     return {
       activation: { type: "action", value: 1, condition: GnomengardeGrenade.CONDITION, override: true },
       range: feetRange("120"),
-      target: {
-        override: true,
+      target: activityTarget({
+        type: "creature",
+        template: { count: "1", type: "sphere", size: "60" },
         prompt: true,
-        affects: { count: "", type: "creature", choice: false, special: "" },
-        template: { count: "1", contiguous: false, type: "sphere", size: "60", width: "", height: "", units: "ft" },
-      },
+      }),
       duration: instantDuration(),
     } as Partial<I5eActivity>;
   }
@@ -73,7 +72,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
         build: {
           generateSave: true,
           // the thunder grenade calls for a Constitution save, the fire one Dexterity
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "15" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, type: "thunder" })],
@@ -86,11 +85,13 @@ export default class GnomengardeGrenade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: specialRange(""),
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "Each creature within 60 feet of the grenade when it explodes",
             override: true,
-            affects: { count: "", type: "creature", choice: false, special: "Each creature within 60 feet of the grenade when it explodes" },
-            template: {},
-          } as IDDBActivityBuild["targetOverride"],
+          }) as IDDBActivityBuild["targetOverride"],
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", value: "", override: true }),
         },

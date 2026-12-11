@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, activityTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * The trigger every Tasha's Cauldron of Everything planar shard shares: its property fires when
@@ -28,11 +28,10 @@ export function essenceRollActivity(): IDDBActivityData {
     rangeSelf: true,
     noTemplate: true,
     data: {
-      target: {
-        override: true,
-        affects: { type: "self", count: "", choice: false, special: "" },
-        template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "" },
-      },
+      target: activityTarget({
+        type: "self",
+        template: { units: "" },
+      }),
       duration: INSTANT_DURATION,
       roll: activityRoll({ formula: "1d4", name: "Essence" }),
     },

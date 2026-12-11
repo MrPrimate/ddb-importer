@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -67,7 +67,7 @@ export default class IllusoryDragon extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
         },
         overrides: {
           activationType: "special",
@@ -92,7 +92,7 @@ export default class IllusoryDragon extends DDBEnricherData {
           generateRange: true,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["int"], calculation: "spellcasting" }),
           onSave: "half",
           damageParts: [
             DDBEnricherData.basicDamagePart({
@@ -102,10 +102,10 @@ export default class IllusoryDragon extends DDBEnricherData {
               scalingMode: "none",
             }),
           ],
-          targetOverride: {
-            affects: { type: "creature" },
+          targetOverride: targetPatch({
+            type: "creature",
             template: { type: "cone", size: "60", units: "ft" },
-          },
+          }),
         },
         overrides: {
           activationType: "bonus",

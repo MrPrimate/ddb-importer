@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class Grapple extends DDBEnricherData {
 
@@ -13,13 +14,11 @@ export default class Grapple extends DDBEnricherData {
       removeDamageParts: true,
       damageParts: [],
       data: {
-        save: {
+        save: activitySave({
           ability: ["str", "dex"],
-          dc: {
-            calculation: martialArtist ? "" : "str",
-            formula: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
-          },
-        },
+          calculation: martialArtist ? "" : "str",
+          dc: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
+        }),
       },
     };
   }

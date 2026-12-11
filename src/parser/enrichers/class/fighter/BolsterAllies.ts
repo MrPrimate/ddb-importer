@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /** Bolstering Presence: at the start of your turn (no action), chosen creatures within 30 feet regain 2d6 + half your fighter level. */
 export default class BolsterAllies extends DDBEnricherData {
@@ -15,7 +15,7 @@ export default class BolsterAllies extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "30", override: true }),
-        target: { override: true, affects: { type: "ally", choice: true } },
+        target: targetPatch({ type: "ally", choice: true, override: true }),
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: `floor(@classes.${this.classIdentifier("Fighter")}.levels / 2)`, types: ["healing"] }),
       },
     };

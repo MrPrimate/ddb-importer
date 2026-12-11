@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class AnimalMessenger extends DDBEnricherData {
 
@@ -9,13 +10,10 @@ export default class AnimalMessenger extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

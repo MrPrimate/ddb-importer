@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Parasite Patron Larval Regeneration: the parasite you control after death. Burrowing Possession is
@@ -20,7 +21,7 @@ export default class CommandParasite extends DDBEnricherData {
           generateActivation: true,
           generateSave: true,
           generateDamage: true,
-          saveOverride: { ability: ["str", "dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str", "dex"], calculation: "spellcasting" }),
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `@classes.${this.classIdentifier("Warlock")}.levels`, types: ["piercing"] })],
           activationOverride: { type: "action", value: 1, condition: "The parasite targets a Humanoid within 5 feet" },
         },

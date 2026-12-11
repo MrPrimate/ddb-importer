@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** One target, plus one for every two slot levels above 1st. */
 const TARGETS = "1 + floor((@item.level - 1) / 2)";
@@ -16,7 +17,7 @@ export default class LivingFlame extends DDBEnricherData {
       name: "Searing Flames",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: TARGETS, type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: TARGETS, choice: false, special: "", override: true }),
       },
     };
   }
@@ -33,7 +34,7 @@ export default class LivingFlame extends DDBEnricherData {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "healing", scalingMode: "none", scalingNumber: null }),
           generateTarget: true,
-          targetOverride: { override: true, affects: { count: TARGETS, type: "creature", choice: false, special: "" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: TARGETS, choice: false, special: "", override: true }),
         },
         overrides: { data: { sort: 2 } },
       },

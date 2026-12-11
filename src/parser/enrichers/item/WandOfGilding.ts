@@ -8,7 +8,7 @@ import {
   setItemCastDetails,
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
-import { activityDuration, limitedUses, touchRange } from "../data/ActivityShapes";
+import { activityDuration, limitedUses, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Wand of Gilding (The Griffon's Saddlebag: Book Two): Enhance Beauty (an action, a living target
@@ -69,7 +69,13 @@ export default class WandOfGilding extends DDBEnricherData {
           condition: "Touch the wand to a target no larger than 1 foot in any dimension: it looks and feels like gold, at its own weight. A DC 15 Intelligence (Investigation) check reveals the illusion",
         },
         rangeOverride: touchRange(),
-        targetOverride: { override: true, affects: { type: "creatureOrObject", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creatureOrObject",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       ...WandOfGilding.CASTS.map((cast) => itemCast(cast.spell, cast)),
       itemFeature(WandOfGilding.TONGUE, {

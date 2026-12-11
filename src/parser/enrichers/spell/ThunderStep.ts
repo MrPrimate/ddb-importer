@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class ThunderStep extends DDBEnricherData {
 
@@ -7,18 +7,11 @@ export default class ThunderStep extends DDBEnricherData {
     return {
       data: {
         range: rangePatch({ units: "self", value: "", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -42,15 +35,12 @@ export default class ThunderStep extends DDBEnricherData {
             type: "special",
             condition: "As part of casting Thunder Step",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "willing",
+            count: "2",
+            special: "Control the caster and, optionally, one willing creature within 5 feet of the caster.",
             prompt: false,
-            affects: {
-              count: "2",
-              type: "willing",
-              special: "Control the caster and, optionally, one willing creature within 5 feet of the caster.",
-            },
-            template: {},
-          },
+          }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {

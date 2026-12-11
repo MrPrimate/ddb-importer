@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wardancer's Spear (The Griffon's Saddlebag: Book Two): held in one hand it has the finesse
@@ -36,7 +36,13 @@ export default class WardancersSpear extends DDBEnricherData {
           condition: "When you take the Attack action and make a melee attack with the spear in one hand (roll it One-Handed). Afterwards you can move up to 10 feet, within your remaining movement, without provoking opportunity attacks",
         },
         rangeOverride: feetRange("5"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

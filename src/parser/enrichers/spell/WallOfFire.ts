@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfFire extends DDBEnricherData {
 
@@ -21,16 +22,10 @@ export default class WallOfFire extends DDBEnricherData {
           }),
         ],
         img: "icons/magic/fire/flame-burning-fence.webp",
-        target: {
+        target: targetPatch({
+          template: { type: "wall", size: "60", width: "1", height: "20", units: "ft" },
           override: true,
-          template: {
-            type: "wall",
-            size: "60",
-            width: "1",
-            height: "20",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -79,13 +74,11 @@ export default class WallOfFire extends DDBEnricherData {
         name: "Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", condition: "" },
-        target: {
-          override: true,
-          affects: {
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           img: "icons/magic/fire/flame-burning-skeleton-explosion.webp",
           generateDamage: true,

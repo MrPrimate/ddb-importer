@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** Up to ten willing creatures can dream lucidly for the duration; the marker carries the reminder. */
 export default class Dreamwalk extends DDBEnricherData {
@@ -6,11 +7,13 @@ export default class Dreamwalk extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "willing",
+          count: "10",
+          choice: true,
+          special: "Up to ten willing creatures you can see",
           override: true,
-          affects: { count: "10", type: "willing", choice: true, special: "Up to ten willing creatures you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

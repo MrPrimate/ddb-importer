@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Creating the bubble around a Large or smaller creature or object (one more bubble per slot level
@@ -17,12 +17,12 @@ export default class PolychromaticBubble extends DDBEnricherData {
     return {
       name: "Create Bubble",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creatureOrObject",
+          count: "@item.level - 3",
+          special: "Large or smaller",
           prompt: true,
-          affects: { count: "@item.level - 3", type: "creatureOrObject", choice: false, special: "Large or smaller" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }
@@ -39,22 +39,21 @@ export default class PolychromaticBubble extends DDBEnricherData {
           durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
             override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-            template: {},
-          },
+          }),
           generateRange: true,
           generateActivation: true,
           generateEffects: true,
           noSpellslot: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             value: null,

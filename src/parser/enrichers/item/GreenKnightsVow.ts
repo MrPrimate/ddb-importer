@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemCastSpellName, itemFeature, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Green Knight's Vow (The Griffon's Saddlebag: Book Two): 7 charges, all back at dawn (DDB's).
@@ -32,7 +32,14 @@ export default class GreenKnightsVow extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("30"),
-        target: { override: true, affects: { type: "creature", count: "", choice: false, special: "One creature for 2 charges, and a different creature for each additional charge" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "One creature for 2 charges, and a different creature for each additional charge",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: specialDuration("Until the end of your next turn"),
       },
     };

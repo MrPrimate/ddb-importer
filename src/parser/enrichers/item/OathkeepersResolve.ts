@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Oathkeeper's Resolve (The Griffon's Saddlebag: Book Two, attunement by a paladin): DDB's +2 AC on
@@ -28,12 +28,10 @@ export default class OathkeepersResolve extends DDBEnricherData {
         duration: specialDuration("Until you extinguish it (a bonus action) or drop to 0 hit points"),
         // the light is on the bearer, who applies it without targeting their own token
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { type: "self", count: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        target: activityTarget({
+          type: "self",
           prompt: false,
-        },
+        }),
       },
     };
   }

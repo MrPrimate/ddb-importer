@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class EnergyRedirection extends DDBEnricherData {
 
@@ -7,13 +8,10 @@ export default class EnergyRedirection extends DDBEnricherData {
       name: "Energy Redirection",
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
         damage: {
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, bonus: "@abilities.con.mod", types: DDBEnricherData.allDamageTypes() })],
         },

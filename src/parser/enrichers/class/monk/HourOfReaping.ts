@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class HourOfReaping extends DDBEnricherData {
 
@@ -9,10 +10,10 @@ export default class HourOfReaping extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "wis", formula: "" },
-        },
+          calculation: "wis",
+        }),
       },
     };
   }

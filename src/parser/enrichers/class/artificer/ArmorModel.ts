@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -58,11 +58,9 @@ export default class ArmorModel extends DDBEnricherData {
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           id: this._modelIds.guardian,
@@ -181,13 +179,10 @@ export default class ArmorModel extends DDBEnricherData {
           targetType: "creature",
           addActivityConsume: true,
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: {
-                calculation: "int",
-                formula: "",
-              },
-            },
+              calculation: "int",
+            }),
             range: rangePatch({ units: "ft", value: "30" }),
             visibility: {
               "level": {
@@ -228,11 +223,9 @@ export default class ArmorModel extends DDBEnricherData {
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           id: this._modelIds.infiltrator,
@@ -408,11 +401,9 @@ export default class ArmorModel extends DDBEnricherData {
           // the model lasts until it is swapped at a rest; without this the description parser's
           // 1-minute reading would be stamped onto the applied enchantment by dnd5e 6.0
           durationOverride: durationPatch({ units: "spec", value: "", special: "Until the model is changed" }),
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           id: this._modelIds.dreadnaught,
@@ -485,11 +476,9 @@ export default class ArmorModel extends DDBEnricherData {
           activationOverride: {
             type: "bonus",
           },
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           id: "ddbGiantStatue00",
@@ -526,11 +515,9 @@ export default class ArmorModel extends DDBEnricherData {
           activationOverride: {
             type: "bonus",
           },
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           id: "ddbGiantStatue01",

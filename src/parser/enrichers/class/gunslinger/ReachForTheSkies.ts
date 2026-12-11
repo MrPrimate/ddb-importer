@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch } from "../../data/ActivityShapes";
 
 export default class ReachForTheSkies extends DDBEnricherData {
 
@@ -14,13 +14,10 @@ export default class ReachForTheSkies extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You score a Critical Hit against a creature and call for its surrender",
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "dex",
-            formula: "",
-          },
-        },
+          calculation: "dex",
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import MagusMark from "./_MagusMark";
+import { activitySave } from "../../data/ActivityShapes";
 
 /** Arcane Order level 3: Aegis swaps places with a hit ally, Enspell teleports the target 10 feet on a failed Charisma save. */
 export default class AmethystMark extends MagusMark {
@@ -11,10 +12,10 @@ export default class AmethystMark extends MagusMark {
       })),
       MagusMark.markActivity("Enspell", DDBEnricherData.ACTIVITY_TYPES.SAVE, MagusMark.enspell({
         data: {
-          save: {
+          save: activitySave({
             ability: ["cha"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
         },
       }), { generateSave: true }),
     ];

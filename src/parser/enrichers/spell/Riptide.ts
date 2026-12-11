@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB built the cast as an attack. It is a utility on one creature in at least 2 feet of water,
@@ -19,11 +20,13 @@ export default class Riptide extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see in at least 2 feet of water",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see in at least 2 feet of water" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -40,7 +43,7 @@ export default class Riptide extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "The start of each of the target's turns; a failure drags it 30 feet in the chosen direction" },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

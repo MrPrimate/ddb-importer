@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /** Four 10-foot squares have no template shape; a 20-foot square stands in for them. */
 export default class GraveGround extends DDBEnricherData {
@@ -10,11 +10,11 @@ export default class GraveGround extends DDBEnricherData {
       id: "ddbGraveGround01",
       targetType: "enemy",
       data: {
-        target: {
-          override: true,
-          affects: { type: "enemy" },
+        target: targetPatch({
+          type: "enemy",
           template: { type: "square", size: "20", units: "ft" },
-        },
+          override: true,
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),
           DDBEnricherData.BehaviorHelper.activity({
@@ -41,7 +41,7 @@ export default class GraveGround extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: rangePatch({ units: "spec", override: true }),
-            target: { override: true },
+            target: targetPatch({ override: true }),
             behaviors: [],
           },
         },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class CacophonicShield extends DDBEnricherData {
 
@@ -15,14 +15,9 @@ export default class CacophonicShield extends DDBEnricherData {
       name: "Cast",
       targetType: "self",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Cacophonic Shield Aura",

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this an Intelligence save with damage on the cast. There is no save: the target is
@@ -18,11 +19,13 @@ export default class BanishToTheSpaceBetweenWorlds extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

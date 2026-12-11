@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Generic from "../Generic";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class AuraOfTheGuardian extends Generic {
 
@@ -12,18 +13,11 @@ export default class AuraOfTheGuardian extends Generic {
       name: "Place Aura",
       activationType: "special",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oath of Redemption")}.aura-of-the-guardian`, units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.subclassIdentifier("Oath of Redemption")}.aura-of-the-guardian`,
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Aura of the Guardian",

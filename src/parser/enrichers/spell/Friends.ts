@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { savePatch } from "../data/ActivityShapes";
 
 export default class Friends extends DDBEnricherData {
 
@@ -10,12 +11,10 @@ export default class Friends extends DDBEnricherData {
     if (this.is2014) return null;
     return {
       data: {
-        save: {
+        save: savePatch({
           ability: ["wis"],
-          dc: {
-            calculation: "spellcasting",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

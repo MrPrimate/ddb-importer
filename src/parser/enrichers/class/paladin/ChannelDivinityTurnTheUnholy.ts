@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTurnTheUnholy extends DDBEnricherData {
 
@@ -14,22 +15,14 @@ export default class ChannelDivinityTurnTheUnholy extends DDBEnricherData {
       activationCondition: "Each fiend or undead that see or hear you",
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "cha",
-            formula: "",
-          },
-        },
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
+          calculation: "cha",
+        }),
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

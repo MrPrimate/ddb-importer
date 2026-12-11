@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Homegrown (Obojima: Tales from the Tall Grass): poured over an unobstructed surface at least 50
@@ -15,11 +15,14 @@ export default class Homegrown extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "After 1 minute a furnished home of grand size appears in the space",
       data: {
-        target: {
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "An unobstructed surface at least 50 feet square",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "space", count: "1", choice: false, special: "An unobstructed surface at least 50 feet square" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

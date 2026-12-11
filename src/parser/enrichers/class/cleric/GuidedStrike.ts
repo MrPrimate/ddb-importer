@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class GuidedStrike extends DDBEnricherData {
 
@@ -33,12 +33,10 @@ export default class GuidedStrike extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          targetOverride: {
-            affects: {
-              type: "ally",
-              count: "1",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
       },

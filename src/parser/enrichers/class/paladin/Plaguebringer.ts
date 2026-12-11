@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class Plaguebringer extends DDBEnricherData {
 
@@ -27,18 +28,11 @@ export default class Plaguebringer extends DDBEnricherData {
             type: "special",
             condition: "While the aura is active",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
             override: true,
-            affects: {
-              type: "enemy",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`,
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {
@@ -66,12 +60,10 @@ export default class Plaguebringer extends DDBEnricherData {
             value: null,
             condition: "An enemy starts its turn within your Aura of Protection",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@abilities.cha.mod + @prof",

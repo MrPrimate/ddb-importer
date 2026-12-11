@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Evoker): creatures of your choice in a 10-foot Emanation are empowered until the
@@ -15,11 +16,12 @@ export default class EbonMight extends DDBEnricherData {
     return {
       name: "Empower",
       data: {
-        target: {
-          override: true,
-          affects: { type: "creature", choice: true },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
           template: { contiguous: false, type: "radius", size: "10", units: "ft" },
-        },
+          override: true,
+        }),
       },
     };
   }

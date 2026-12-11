@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, savePatch } from "../data/ActivityShapes";
 
 export default class HeatMetal extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -28,10 +28,10 @@ export default class HeatMetal extends DDBEnricherData {
           generateDamage: false,
           generateSave: true,
           noSpellslot: true,
-          saveOverride: {
+          saveOverride: savePatch({
             ability: ["con"],
-            dc: { calculation: "spellcasting" },
-          },
+            calculation: "spellcasting",
+          }),
         },
       },
     ];

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast ends the target's Charmed and Frightened effects and any possession, which is done by
@@ -12,11 +13,13 @@ export default class EctoplasmicExpulsion extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "One creature you can see within range",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "One creature you can see within range" },
-          template: {},
-        },
+        }),
       },
     };
   }

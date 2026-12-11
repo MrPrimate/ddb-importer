@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
 const INSTANT: I5eActivityDuration = instantDuration();
@@ -23,7 +23,7 @@ export default class DynamiteStick extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { template: { type: "sphere", size: "5", units: "ft", count: "" } },
+        target: targetPatch({ template: { count: "", type: "sphere", size: "5", units: "ft" } }),
         duration: { ...INSTANT },
       },
     };
@@ -40,7 +40,7 @@ export default class DynamiteStick extends DDBEnricherData {
         generateDamage: true,
         generateTarget: true,
         generateRange: true,
-        saveOverride: { ability: ["dex"], dc: { calculation: "", formula: "12" } },
+        saveOverride: activitySave({ ability: ["dex"], dc: "12" }),
         activationOverride: {
           type: "action",
           value: 1,
@@ -49,11 +49,13 @@ export default class DynamiteStick extends DDBEnricherData {
             : "Sticks bound together beforehand (1 minute): the scaling value plus one",
         },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: [type] })],
-        targetOverride: {
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          template: { count: "", contiguous: false, type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false },
-          template: { type: "sphere", size: "min(10 + 5 * @scaling.increase, 20)", units: "ft", count: "", contiguous: false },
-        },
+        }),
         rangeOverride: feetRange("60"),
       },
       overrides: {

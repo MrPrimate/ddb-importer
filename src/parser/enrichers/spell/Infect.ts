@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the save and damage on the cast. The cast infects the target, which makes a
@@ -19,11 +20,13 @@ export default class Infect extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -41,7 +44,7 @@ export default class Infect extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, type: "necrotic", scalingMode: "half", scalingNumber: 1 }),

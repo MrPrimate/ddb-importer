@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { activityRange, durationPatch, rangePatch, specialRange } from "../data/ActivityShapes";
+import { activityRange, durationPatch, rangePatch, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magic items that put a creature or an object on the map: figurines, bags of tricks, horns,
@@ -100,7 +100,13 @@ export default class SRDSummonItem extends DDBEnricherData {
         ...(entry.rangeSpecial
           ? {
             range: specialRange(entry.rangeSpecial),
-            target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
+            target: targetPatch({
+              type: "space",
+              count: "1",
+              choice: false,
+              special: entry.rangeSpecial,
+              override: true,
+            }),
           }
           : {}),
       },
@@ -226,7 +232,13 @@ export default class SRDSummonItem extends DDBEnricherData {
             ...(entry.rangeSpecial
               ? {
                 range: specialRange(entry.rangeSpecial),
-                target: { override: true, affects: { count: "1", type: "space", choice: false, special: entry.rangeSpecial } },
+                target: targetPatch({
+                  type: "space",
+                  count: "1",
+                  choice: false,
+                  special: entry.rangeSpecial,
+                  override: true,
+                }),
               }
               : {}),
           },

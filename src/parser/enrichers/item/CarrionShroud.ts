@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, itemUses, optinSaveAdvantage } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Carrion Shroud (The Griffon's Saddlebag: Book Two): while worn, +2 Constitution (to 20) and
@@ -33,7 +33,14 @@ export default class CarrionShroud extends DDBEnricherData {
       targetType: "self",
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

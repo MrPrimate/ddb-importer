@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** The rune stone gives the creature holding it Advantage on Charisma checks, applied to the holder. */
 export default class SpeechmastersRune extends DDBEnricherData {
@@ -6,7 +7,13 @@ export default class SpeechmastersRune extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature holding the stone" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature holding the stone",
+          override: true,
+        }),
       },
     };
   }

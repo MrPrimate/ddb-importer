@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activitySave, limitedUses } from "../../data/ActivityShapes";
 
 export default class RelentlessRage extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,13 +12,10 @@ export default class RelentlessRage extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "",
-            formula: "10 + (@item.uses.spent * 5)",
-          },
-        },
+          dc: "10 + (@item.uses.spent * 5)",
+        }),
       },
     };
   }

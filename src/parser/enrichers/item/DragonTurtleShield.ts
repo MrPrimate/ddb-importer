@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dragon Turtle Shield (The Griffon's Saddlebag: Book One): when you take fire damage while holding it,
@@ -20,11 +20,10 @@ export default class DragonTurtleShield extends DDBEnricherData {
       data: {
         uses: limitedUses({ max: "1", period: "dawn" }),
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { type: "", count: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "22.5", width: "", height: "", units: "ft", stationary: true },
-        },
+        target: activityTarget({
+          type: "",
+          template: { stationary: true, type: "radius", size: "22.5" },
+        }),
         duration: activityDuration({ units: "minute", value: "1" }),
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Eight kinds of ammunition, each with its own rider, and none of them reachable by
@@ -86,11 +87,11 @@ export default class QuiverOfElementalChaos extends DDBEnricherData {
         ...(template
           ? {
             data: {
-              target: {
-                override: true,
+              target: targetPatch({
+                type: "creature",
                 template: { type: template.type, size: template.size, units: "ft" },
-                affects: { type: "creature" },
-              },
+                override: true,
+              }),
             },
           }
           : {}),

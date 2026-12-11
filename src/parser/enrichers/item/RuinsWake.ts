@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, unrestrictedDamageParts } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ruin's Wake, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -60,7 +60,13 @@ export default class RuinsWake extends DDBEnricherData {
       }, {
         activationOverride: { type: "reaction", value: 1, condition: "You are hit by a melee attack: attack the attacker with Advantage" },
         rangeOverride: feetRange("5"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       ...(this.stage >= 2
         ? [
@@ -70,7 +76,7 @@ export default class RuinsWake extends DDBEnricherData {
             template: { type: "radius", size: "30" },
             range: { value: null, units: "self" },
             uses: { max: "1", period: "dawn" },
-            data: { target: { affects: { type: "ally", choice: true } } },
+            data: { target: targetPatch({ type: "ally", choice: true }) },
           }),
           itemActivity("Bloodthirst", DDBEnricherData.ACTIVITY_TYPES.HEAL, {
             addActivityConsume: true,

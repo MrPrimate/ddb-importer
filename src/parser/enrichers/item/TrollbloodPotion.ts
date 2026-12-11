@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import utils from "../../../lib/Utils";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Trollblood Potion (Monsters of Drakkenheim): for 1 minute after drinking you regain 5 Hit Points
@@ -44,7 +45,7 @@ export default class TrollbloodPotion extends DDBEnricherData {
               ? "Midi-QOL heals you at the start of each of your turns while the potion lasts; use this if it did not"
               : "At the start of each of your turns while the potion lasts; it ends early if you take Fire or Acid damage",
           },
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "5", types: ["healing"] }),
         },
         overrides: { noConsumeTargets: true },

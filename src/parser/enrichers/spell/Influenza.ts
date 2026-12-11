@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Dexterity save (3d6 poison, half on a success, Poisoned for the duration on a
@@ -44,7 +44,7 @@ export default class Influenza extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "Each creature within 5 feet of a creature that has a coughing fit" },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         // the spread poisoning lasts the spell's duration, so it ends with its concentration

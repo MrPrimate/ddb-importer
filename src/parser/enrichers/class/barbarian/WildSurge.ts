@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -32,31 +32,19 @@ export default class WildSurge extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "enemy",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "10",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+          }),
         },
         overrides: {
           rangeSelf: true,
           data: {
-            save: {
+            save: activitySave({
               ability: ["con"],
-              dc: {
-                calculation: "con",
-                formula: "",
-              },
-            },
+              calculation: "con",
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -108,31 +96,19 @@ export default class WildSurge extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "enemy",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "5",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+          }),
         },
         overrides: {
           rangeSelf: true,
           data: {
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "con",
-                formula: "",
-              },
-            },
+              calculation: "con",
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -153,11 +129,9 @@ export default class WildSurge extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateActivation: true,
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
           durationOverride: durationPatch({ units: "spec", value: "" }),
           activationOverride: {
             type: "special",
@@ -192,12 +166,10 @@ export default class WildSurge extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
         },
         overrides: {
           data: {
@@ -230,14 +202,9 @@ export default class WildSurge extends DDBEnricherData {
           targetType: "ally",
           rangeSelf: true,
           data: {
-            target: {
-              template: {
-                contiguous: false,
-                type: "radius",
-                size: "10",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+            }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.applyEffect({
                 effects: "Multicolored Light AC Bonus",
@@ -259,20 +226,11 @@ export default class WildSurge extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "space",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "15",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "space",
+            count: "",
+            template: { contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" },
+          }),
         },
         overrides: {
           targetType: "self",
@@ -293,23 +251,18 @@ export default class WildSurge extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
+          }),
         },
         overrides: {
           data: {
             range: rangePatch({ units: "ft", value: 30 }),
-            save: {
+            save: activitySave({
               ability: ["con"],
-              dc: {
-                calculation: "con",
-                formula: "",
-              },
-            },
+              calculation: "con",
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({

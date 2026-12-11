@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB put both options' damage on one Dexterity save. Each option is its own cast in the 20-foot
@@ -14,7 +15,7 @@ export default class ShadowyEruption extends DDBEnricherData {
       name: "The Darkness Hides Terrors",
       data: {
         sort: 1,
-        save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [
@@ -31,7 +32,7 @@ export default class ShadowyEruption extends DDBEnricherData {
         init: { name: "Tomb of Shadows", type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

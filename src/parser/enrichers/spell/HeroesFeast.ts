@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class HeroesFeast extends DDBEnricherData {
 
@@ -14,9 +14,9 @@ export default class HeroesFeast extends DDBEnricherData {
       noSpellslot: true,
       noTemplate: true,
       data: {
-        target: {
+        target: targetPatch({
           prompt: false,
-        },
+        }),
         duration: durationPatch({ units: "day", value: "1", override: true }),
       },
     };

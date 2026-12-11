@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
 
 export default class PhoenixRocketSword extends DDBEnricherData {
 
@@ -32,34 +32,17 @@ export default class PhoenixRocketSword extends DDBEnricherData {
             value: 1,
             condition: "Speak the command word and expend 1 to 5 charges",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              calculation: "",
-              formula: "16",
-            },
-          },
+            dc: "16",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "fire", scalingMode: "whole", scalingNumber: 1 }),
           ],
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-            template: {
-              count: "",
-              contiguous: false,
-              type: "cone",
-              size: "15",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-          },
+          targetOverride: activityTarget({
+            type: "creature",
+            template: { type: "cone", size: "15" },
+          }),
           rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },
         overrides: {
@@ -97,24 +80,10 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           ],
-          targetOverride: {
-            override: true,
-            affects: {
-              count: "",
-              type: "self",
-              choice: false,
-              special: "",
-            },
-            template: {
-              count: "",
-              contiguous: false,
-              type: "",
-              size: "",
-              width: "",
-              height: "",
-              units: "",
-            },
-          },
+          targetOverride: activityTarget({
+            type: "self",
+            template: { units: "" },
+          }),
           rangeOverride: rangePatch({ units: "self", value: "", override: true }),
         },
         overrides: {

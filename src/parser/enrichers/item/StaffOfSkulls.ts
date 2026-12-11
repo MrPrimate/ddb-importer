@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { shippedItemSpellNames } from "./_ItemActivities";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The three AU Staff of Skulls variants share one enricher and branch on the item name. The
@@ -37,7 +37,7 @@ export default class StaffOfSkulls extends DDBEnricherData {
               generateActivation: true,
               generateConsumption: true,
               generateRange: true,
-              saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
+              saveOverride: activitySave({ ability: ["con"], dc: "17" }),
               onSave: "half",
               damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 8, type: "necrotic", scalingMode: "none" })],
               rangeOverride: rangePatch({ units: "ft", value: "60", special: "" }),

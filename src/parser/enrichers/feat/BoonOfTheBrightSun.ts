@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class BoonOfTheBrightSun extends DDBEnricherData {
 
@@ -14,11 +14,14 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
       data: {
         duration: durationPatch({ units: "perm", override: true }),
         // the light is on you; the area marks where it dispels spell Darkness
-        target: {
-          override: true,
-          affects: { type: "self", count: "", choice: false, special: "" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -37,10 +40,11 @@ export default class BoonOfTheBrightSun extends DDBEnricherData {
           generateRange: true,
           rangeOverride: rangePatch({ units: "self" }),
           generateTarget: true,
-          targetOverride: {
-            affects: { type: "ally", choice: true },
+          targetOverride: targetPatch({
+            type: "ally",
+            choice: true,
             template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
-          },
+          }),
           noeffect: true,
         },
       },

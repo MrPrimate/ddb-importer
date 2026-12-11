@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { quantityUses, determineQuantity } from "./_ItemQuantity";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class UniversalSolvent extends DDBEnricherData {
 
@@ -21,10 +22,11 @@ export default class UniversalSolvent extends DDBEnricherData {
       overrideRange: true,
       overrideTarget: true,
       data: {
-        target: {
-          affects: { type: "object", count: "" },
+        target: targetPatch({
+          type: "object",
+          count: "",
           template: { type: "square", size: this.is2014 ? "1" : "sqrt(@scaling)", units: "ft" },
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024) level 10: when the vestige would drop to 0 HP, a reaction and a pact
@@ -60,11 +60,11 @@ export default class VestigeRecovery extends DDBEnricherData {
           generateTarget: true,
           activationOverride: { type: "none", value: null, condition: "After Vestige Recovery: to an unoccupied space you can see within 30 feet of the vestige" },
           rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             prompt: false,
-            affects: { count: "1", type: "creature" },
-            template: {},
-          },
+          }),
         },
         overrides: {
           noConsumeTargets: true,

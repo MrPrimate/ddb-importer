@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ThronesCommand from "./ThronesCommand";
 import { hasNickname } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hoopak (and Forcebreaker Hoopak, Hoopak of Throne's Command): one stick that is a melee weapon
@@ -68,9 +68,12 @@ export default class Hoopak extends DDBEnricherData {
           // an activity range has no long range (that lives on the item, the melee weapon), so
           // the sling's 160 ft long range is only noted here
           activationOverride: { type: "action", value: 1, condition: "Long range 160 ft (Disadvantage beyond 40 ft)" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           noConsumeTargets: true,

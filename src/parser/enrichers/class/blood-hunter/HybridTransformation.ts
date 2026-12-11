@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -200,10 +200,10 @@ export default class HybridTransformation extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateConsumption: false,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: { calculation: "", formula: "8" },
-          },
+            dc: "8",
+          }),
           activationOverride: {
             type: "turnStart",
             condition: "You start your turn with fewer hit points than half your hit point maximum",

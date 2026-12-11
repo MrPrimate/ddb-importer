@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. Three uses of a Bardic Inspiration die: temporary
@@ -40,13 +41,10 @@ export default class Suturer extends DDBEnricherData {
           generateRange: true,
           generateActivation: true,
           generateEffects: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "action",
             value: 1,
@@ -111,13 +109,10 @@ export default class Suturer extends DDBEnricherData {
           generateRange: true,
           generateActivation: true,
           generateEffects: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             value: null,

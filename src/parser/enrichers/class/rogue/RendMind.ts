@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class RendMind extends DDBEnricherData {
 
@@ -12,10 +13,10 @@ export default class RendMind extends DDBEnricherData {
       addItemConsume: true,
       targetType: "creature",
       data: {
-        save: {
-          dc: { formula: "", calculation: "dex" },
+        save: activitySave({
           ability: ["wis"],
-        },
+          calculation: "dex",
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activityTarget, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Purple Dragon Rook's Rallying Cry (DDB's action): when you roll Initiative, up to your
@@ -18,11 +18,11 @@ export default class RallyingCry extends DDBEnricherData {
       activationCondition: "When you roll Initiative and don't have the Incapacitated condition",
       data: {
         range: rangePatch({ units: "ft", value: "30", override: true }),
-        target: {
-          override: true,
-          affects: { count: "@prof", type: "creature", choice: true, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "@prof",
+          choice: true,
+        }),
       },
     };
   }

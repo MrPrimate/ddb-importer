@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Underworld Asphodel Regalia: the wearer casts animate dead from it a number of times equal to
@@ -34,7 +34,7 @@ export default class UnderworldAsphodelRegalia extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 60,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
         damage: { onSave: "none", parts: [] },
         uses: limitedUses({ max: "@attributes.spell.mod", period: "dusk" }),
         duration: activityDuration({ units: "minute", value: "1" }),
@@ -77,7 +77,13 @@ export default class UnderworldAsphodelRegalia extends DDBEnricherData {
       Sanctuary: {
         activation: { type: "special", value: null, condition: "Always on while worn: on yourself, against undead only" },
         range: { value: "", units: "self" },
-        target: { affects: { count: "1", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft", stationary: false } },
+        target: targetPatch({
+          type: "self",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class StormSphere extends DDBEnricherData {
 
@@ -18,12 +18,10 @@ export default class StormSphere extends DDBEnricherData {
             activityId: "ddbStormSpZoneS1",
           }),
         ],
-        save: {
+        save: savePatch({
           ability: ["str"],
-          dc: {
-            calculation: "spellcasting",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -54,9 +52,9 @@ export default class StormSphere extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: rangePatch({ units: "spec", override: true }),
-            target: {
+            target: targetPatch({
               override: true,
-            },
+            }),
             behaviors: [],
           },
         },

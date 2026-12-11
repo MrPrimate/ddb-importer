@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Chain Devil Gloves (The Griffon's Saddlebag: Book Two): an ethereal chain (60 feet) ties each
@@ -25,8 +25,15 @@ export default class ChainDevilGloves extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: feetRange("60"),
-        target: { override: true, affects: { count: "", type: "creature", choice: false, special: "Each creature in the path of a returning weapon" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature in the path of a returning weapon",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] },
         duration: instantDuration(),
       },

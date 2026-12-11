@@ -11,7 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
-import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -120,7 +120,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
       template: { type: "radius", size: "60" },
       range: { value: null, units: "self" },
       data: {
-        target: { affects: { choice: true } },
+        target: targetPatch({ choice: true }),
         duration: activityDuration({ units: "minute", value: "1", concentration: false }),
       },
     });

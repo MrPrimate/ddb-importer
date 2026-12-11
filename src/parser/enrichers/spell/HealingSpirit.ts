@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class HealingSpirit extends DDBEnricherData {
 
@@ -38,14 +38,12 @@ export default class HealingSpirit extends DDBEnricherData {
           type: "special",
           condition: "Moves into the spirit's space for the first time on a turn or starts its turn there (1 + spellcasting modifier uses)",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "healing", scalingMode: "whole", scalingNumber: 1 }),

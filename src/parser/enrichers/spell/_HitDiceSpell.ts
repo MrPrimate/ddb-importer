@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 /** The Hit Point Die sizes a character can hold. */
 export const HIT_DIE_SIZES = [6, 8, 10, 12];
@@ -112,7 +112,7 @@ export function hitDieDamageActivities({
       generateAttack: attack,
       ...(attackData ? { attackData } : {}),
       generateSave: !!save,
-      ...(save ? { saveOverride: { ability: [save], dc: { calculation: "spellcasting", formula: "" } } } : {}),
+      ...(save ? { saveOverride: activitySave({ ability: [save], calculation: "spellcasting" }) } : {}),
       ...(save ? { onSave } : {}),
       generateDamage: true,
       noeffect: true,

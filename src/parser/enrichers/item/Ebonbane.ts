@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class Ebonbane extends DDBEnricherData {
 
@@ -28,7 +29,7 @@ export default class Ebonbane extends DDBEnricherData {
         targetType: "self",
         activationCondition:
           "At dawn after three days without slaying a Celestial or Humanoid; on success use Resisted Rage Damage",
-        data: { save: { ability: ["cha"], dc: { calculation: "", formula: "17" } } },
+        data: { save: activitySave({ ability: ["cha"], dc: "17" }) },
       }),
       itemActivity("Resisted Rage Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         targetType: "self",

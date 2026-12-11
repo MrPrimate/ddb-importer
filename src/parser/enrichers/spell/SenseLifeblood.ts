@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities, hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_TARGET } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: two Hit Point Dice are spent with the slot, one cast per die size, and
@@ -23,7 +24,14 @@ export default class SenseLifeblood extends DDBEnricherData {
         spend: false,
         allowCritical: true,
         activation: { type: "special", value: 1, condition: "Once on each of your turns, you hit a Bloodied creature with a weapon, Unarmed Strike or spell attack" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The Bloodied creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The Bloodied creature",
+          template: {},
+          override: true,
+        }),
       }),
     ];
   }

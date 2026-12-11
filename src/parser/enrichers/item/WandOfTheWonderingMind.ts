@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange } from "../data/ActivityShapes";
+import { activityTarget, feetRange } from "../data/ActivityShapes";
 
 /**
  * Wand of the Wondering Mind (Dr Dhrolin's Dictionary of Dinosaurs): DDB's 3 charges and DC 12
@@ -16,11 +16,11 @@ export default class WandOfTheWonderingMind extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("40"),
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "One beast" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "One beast",
+        }),
       } as Partial<I5eActivity>,
     };
   }

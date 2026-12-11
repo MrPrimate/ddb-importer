@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /** Waxwork Rogue (2014 Spirit Flame): falling prone with the candle lit needs a DC 15 Dexterity save to keep it burning. */
 export default class SaveCandle extends DDBEnricherData {
@@ -14,7 +15,7 @@ export default class SaveCandle extends DDBEnricherData {
       activationCondition: "You fall prone while the candle burns",
       noTemplate: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
       },
     };
   }

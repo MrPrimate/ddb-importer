@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the transformation's effect and its Crimson
@@ -51,12 +51,10 @@ export default class BloodKnight extends DDBEnricherData {
             value: null,
             condition: "A creature within your Aura of Protection becomes Bloodied by an enemy",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ bonus: "30", types: ["temphp"] }),
         },
         overrides: {
@@ -79,13 +77,11 @@ export default class BloodKnight extends DDBEnricherData {
             value: null,
             condition: "You hit a creature with a melee attack roll using a weapon or Unarmed Strike",
           },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "enemy",
-              special: "Creatures within 5 feet of the original target and within your reach",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "",
+            special: "Creatures within 5 feet of the original target and within your reach",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "max(1, @abilities.cha.mod) + @prof",

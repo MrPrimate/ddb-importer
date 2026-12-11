@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the ammunition's hit as the cast. The cast imbues one to three pieces of ammunition (a
@@ -18,12 +19,14 @@ export default class MushroomBallista extends DDBEnricherData {
       name: "Imbue Ammunition",
       removeDamageParts: true,
       data: {
-        save: { ability: [] },
-        target: {
+        save: savePatch({ ability: [] }),
+        target: targetPatch({
+          type: "object",
+          count: "3",
+          choice: false,
+          special: "One to three pieces of ammunition",
           override: true,
-          affects: { count: "3", type: "object", choice: false, special: "One to three pieces of ammunition" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -54,7 +57,7 @@ export default class MushroomBallista extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: false,
         },
       }),

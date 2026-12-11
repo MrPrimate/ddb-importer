@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Unarmed Strike's alternative damage (1d6 + Strength, a d8 while holding no weapons or
@@ -41,7 +42,7 @@ export default class UnarmedFighting extends DDBEnricherData {
           activationOverride: { type: "action", value: null, condition: "" },
           generateConsumption: false,
           generateTarget: true,
-          targetOverride: { affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1" }),
         },
         overrides: {
           data: this.#attackData(6),
@@ -56,7 +57,7 @@ export default class UnarmedFighting extends DDBEnricherData {
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "bludgeoning" })],
           generateTarget: true,
-          targetOverride: { affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1" }),
           noeffect: true,
         },
       },

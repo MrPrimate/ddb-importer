@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, specialDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Birdcage of Innocuousness (Northlands Sagas): a creature with a Fly Speed that enters the cage makes
@@ -24,10 +24,17 @@ export default class BirdcageOfInnocuousness extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: "14" } },
+        save: activitySave({ ability: ["wis"], dc: "14" }),
         range: specialRange("The creature inside the birdcage"),
         duration: specialDuration("Until it leaves the cage"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

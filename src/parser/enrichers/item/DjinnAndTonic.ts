@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Djinn and Tonic (The Griffon's Saddlebag: Book Two): the common potion's wind tussles your hair
@@ -38,7 +38,14 @@ export default class DjinnAndTonic extends DDBEnricherData {
       targetType: "self",
       data: {
         duration: activityDuration({ units: "hour", value: "1" }),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }
@@ -89,7 +96,13 @@ export default class DjinnAndTonic extends DDBEnricherData {
         activation: { type: "action", value: 1, condition: "Drink the potion: you gain the effect of gaseous form for 10 minutes, with no concentration, or until you end it with an action. The spell's effect keeps its own 1-hour duration: end it after 10 minutes" },
         duration: durationPatch({ units: "minute", value: "10", special: "", concentration: false }),
         range: { value: "", units: "self" },
-        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }) as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],
       },
     });

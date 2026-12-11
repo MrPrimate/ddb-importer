@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, savePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class NecroticHusk extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -51,28 +51,16 @@ export default class NecroticHusk extends DDBEnricherData {
                 }),
               ],
             },
-            save: {
+            save: savePatch({
               ability: ["con"],
-              dc: {
-                calculation: "spellcasting",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             range: rangePatch({ units: "spec", value: null }),
-            target: {
-              affects: {
-                type: "enemy",
-                choice: true,
-              },
-              template: {
-                count: "",
-                contiguous: false,
-                type: "radius",
-                size: "10",
-                width: "",
-                height: "",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "enemy",
+              choice: true,
+              template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+            }),
           },
         },
       },

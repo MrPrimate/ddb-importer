@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { selfRange } from "../data/ActivityShapes";
+import { activityTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * Charged Rapier (The Griffon's Saddlebag: Book Two), +1 with DDB's extra 1d4 lightning on every
@@ -25,11 +25,10 @@ export default class ChargedRapier extends WeaponProperties {
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", types: ["lightning"] })],
           },
           range: selfRange(),
-          target: {
-            override: true,
-            affects: { count: "", type: "creature", choice: false, special: "" },
-            template: { count: "", contiguous: false, type: "line", size: "20", width: "5", height: "", units: "ft" },
-          },
+          target: activityTarget({
+            type: "creature",
+            template: { type: "line", size: "20", width: "5" },
+          }),
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

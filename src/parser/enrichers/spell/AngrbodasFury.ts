@@ -1,6 +1,7 @@
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A failed Wisdom save makes the target Vulnerable to the damage type the caster picks, one effect
@@ -16,7 +17,7 @@ export default class AngrbodasFury extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
         midiProperties: { chooseEffects: true },
       },
     };

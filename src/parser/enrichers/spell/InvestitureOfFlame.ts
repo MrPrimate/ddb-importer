@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" applies the fire immunity and cold resistance and places a 5-foot "radius" emanation that
@@ -22,18 +23,11 @@ export default class InvestitureOfFlame extends DDBEnricherData {
       name: "Cast",
       targetType: "self",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "5", units: "ft" },
           override: true,
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "5",
-            units: "ft",
-          },
-          affects: {
-            type: "creature",
-          },
-        },
+        }),
         behaviors: [
           ...DDBEnricherData.BehaviorHelper.activityPerEvent({
             events: ["tokenEnter", "tokenTurnEnd"],
@@ -57,14 +51,12 @@ export default class InvestitureOfFlame extends DDBEnricherData {
           type: "special",
           condition: "Moves within 5 feet for the first time on a turn or ends its turn there",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: true,
           damageParts: [
@@ -82,30 +74,19 @@ export default class InvestitureOfFlame extends DDBEnricherData {
         activation: {
           type: "action",
         },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "line", size: "15", width: "5", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "line",
-            size: "15",
-            width: "5",
-            units: "ft",
-          },
-        },
+        }),
         build: {
           generateSave: true,
           generateDamage: true,
           onSave: "half",
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 4,

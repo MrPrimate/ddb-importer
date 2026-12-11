@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Bag of Sundrops (The Griffon's Saddlebag: Book One): 1d6 + 4 sundrops (uses at their maximum, never
@@ -20,12 +20,11 @@ export default class BagOfSundrops extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         range: feetRange("30"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "",
+          template: { count: "1", type: "cylinder", size: "5", height: "40" },
           prompt: true,
-          affects: { type: "", count: "", choice: false, special: "" },
-          template: { count: "1", contiguous: false, type: "cylinder", size: "5", width: "", height: "40", units: "ft" },
-        },
+        }),
         duration: specialDuration("Until the start of your next turn"),
       },
     };

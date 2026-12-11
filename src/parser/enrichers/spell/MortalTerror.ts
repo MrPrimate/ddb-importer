@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. The save only frightens; the Psychic die is extra damage whenever the caster
@@ -44,7 +45,7 @@ export default class MortalTerror extends DDBEnricherData {
         build: {
           generateTarget: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         },
       }),
     ];

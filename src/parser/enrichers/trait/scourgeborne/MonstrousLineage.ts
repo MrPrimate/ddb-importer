@@ -1,6 +1,6 @@
 import Lineage from "../generic/Lineage";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch } from "../../data/ActivityShapes";
 
 type TMonstrousLineage = "Aranea" | "Belua" | "Cervus" | "Vespertilio";
 
@@ -83,10 +83,10 @@ export default class MonstrousLineage extends Lineage {
         data: {
           visibility: MonstrousLineage.LEVEL_3,
           duration: durationPatch({ units: "inst", value: "" }),
-          save: {
+          save: activitySave({
             ability: ["str"],
-            dc: { calculation: "str", formula: "" },
-          },
+            calculation: "str",
+          }),
         } as Partial<I5eActivity>,
       };
       case "Vespertilio": return {

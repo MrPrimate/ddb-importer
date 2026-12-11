@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, feetRange, rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { durationPatch, feetRange, rangePatch, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class TravelAlongTheTree extends DDBEnricherData {
 
@@ -15,15 +15,12 @@ export default class TravelAlongTheTree extends DDBEnricherData {
       data: {
         name: "Teleport 60 ft",
         range: feetRange("60"),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: {
-            count: "1",
-            type: "self",
-          },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -41,15 +38,12 @@ export default class TravelAlongTheTree extends DDBEnricherData {
           generateRange: true,
           generateDuration: true,
           generateActivation: true,
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "willing",
+            count: "7",
+            special: "Control the barbarian and up to six willing creatures within 10 feet of the barbarian.",
             prompt: false,
-            affects: {
-              count: "7",
-              type: "willing",
-              special: "Control the barbarian and up to six willing creatures within 10 feet of the barbarian.",
-            },
-            template: {},
-          },
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "150", special: "" }),
           durationOverride: durationPatch({ units: "inst" }),
           activationOverride: {

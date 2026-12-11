@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the breath's 5d6 cone as the cast. The cast gives the caster wings (a 60-foot flying
@@ -32,9 +32,9 @@ export default class BecomeNightwing extends DDBEnricherData {
       removeDamageParts: true,
       ...(this.hasDDBUses ? {} : { addItemConsume: true, itemConsumeValue: "-@item.uses.spent" }),
       data: {
-        save: { ability: [] },
+        save: savePatch({ ability: [] }),
         range: rangePatch({ units: "self", override: true }),
-        target: { override: true, affects: { type: "self" }, template: {} },
+        target: targetPatch({ type: "self", override: true }),
       },
     };
   }
@@ -50,17 +50,16 @@ export default class BecomeNightwing extends DDBEnricherData {
         name: "Nightwing Breath",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "action", value: 1, condition: "While you have the wings (Recharge 4-6)" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "cone", size: "30", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { type: "cone", size: "30" },
+        }),
         build: {
           generateRange: true,
           rangeOverride: SELF_RANGE,
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

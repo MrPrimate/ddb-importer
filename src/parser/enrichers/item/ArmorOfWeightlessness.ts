@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Armor of Weightlessness (The Book of Many Things), every armor record (the hint): 5 charges (1d4 + 1
@@ -21,7 +22,13 @@ export default class ArmorOfWeightlessness extends DDBEnricherData {
     const self = {
       activation: { type: "bonus", value: 1, condition: "While wearing the armor: targeting yourself" },
       range: { value: "", units: "self" },
-      target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+      target: targetPatch({
+        type: "self",
+        count: "",
+        choice: false,
+        special: "",
+        template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+      }),
     } as const;
     setItemCastDetails(this.data, Object.fromEntries(Object.keys(ArmorOfWeightlessness.SPELLS).map((spell) => [spell, self])));
   }

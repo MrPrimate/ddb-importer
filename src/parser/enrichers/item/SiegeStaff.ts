@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SiegeArtillery from "./_SiegeArtillery";
 import { hasItemSource } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Siege Staff. Exploring Eberron's record (source 225) is the family's root: its models (Blast,
@@ -135,13 +135,10 @@ export default class SiegeStaff extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "3",
           data: {
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               onSave: "half",
               includeBase: false,

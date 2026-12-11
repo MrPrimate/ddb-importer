@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activitySave, activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 const COLOR_TYPES: Record<string, string> = {
   Black: "acid",
@@ -46,13 +46,12 @@ export default class ChromaticRose extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "cone", size: "20", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { type: "cone", size: "20" },
+        }),
         duration: instantDuration(),
-        save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["con"], dc: "15" }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, types: this.damageTypes })],

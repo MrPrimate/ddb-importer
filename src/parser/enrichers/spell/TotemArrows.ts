@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /** The spirits a quiver can hold, with the slot-free activity a hit (or for Hawk, a target) gets. */
 const SPIRITS: { name: string; text: string }[] = [
@@ -35,7 +36,7 @@ export default class TotemArrows extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { type: "self" }, template: {} },
+        target: targetPatch({ type: "self", override: true }),
         midiProperties: { chooseEffects: true },
       },
     };
@@ -53,7 +54,7 @@ export default class TotemArrows extends DDBEnricherData {
       activation: { type: "special", value: 1, condition: `A creature is hit by ammunition from the quiver while it holds the ${name.split(" ")[0]} spirit` },
       build: {
         generateSave: true,
-        saveOverride: { ability: [ability], dc: { calculation: "spellcasting", formula: "" } },
+        saveOverride: activitySave({ ability: [ability], calculation: "spellcasting" }),
         generateDamage: !!damage,
         ...(damage ? { onSave: "full", damageParts: [damage] } : {}),
       },

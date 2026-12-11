@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Charmed immunity for the paladin and allies inside the Aura of Protection. With auraeffects
@@ -17,14 +18,9 @@ export default class AuraOfDevotion extends DDBEnricherData {
       targetType: "ally",
       activationType: "special",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Aura of Devotion",

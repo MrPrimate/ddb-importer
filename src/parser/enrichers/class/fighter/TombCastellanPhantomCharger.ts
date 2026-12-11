@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Barrow Guard Phantom Charger: when the ghostly steed Dashes, Disengages or Dodges, spend a Draugr
@@ -21,15 +21,16 @@ export default class TombCastellanPhantomCharger extends DDBEnricherData {
       itemConsumeTargetName: "death-knight",
       data: {
         range: rangePatch({ units: "ft", value: "60", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: { type: "creature", choice: true },
-          template: { type: "radius", size: "10", units: "ft", contiguous: false },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "", formula: "8 + @abilities.con.mod + @prof" },
-        },
+          dc: "8 + @abilities.con.mod + @prof",
+        }),
         damage: {
           onSave: "half",
           parts: [

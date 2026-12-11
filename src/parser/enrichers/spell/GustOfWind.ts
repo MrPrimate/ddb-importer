@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activityTarget, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gust of Wind: a line save whose region runs the ongoing save each turn. Greater Mark of Storm's
@@ -25,24 +25,10 @@ export default class GustOfWind extends DDBEnricherData {
       name: "Cast",
       data: {
         behaviors: GustOfWind.castBehaviors(this.is2014),
-        target: {
-          override: true,
-          template: {
-            count: "",
-            contiguous: false,
-            type: "line",
-            size: "60",
-            width: "10",
-            height: "",
-            units: "ft",
-          },
-          affects: {
-            count: "",
-            type: "creature",
-            choice: false,
-            special: "",
-          },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { type: "line", size: "60", width: "10" },
+        }),
       },
     };
   }
@@ -62,9 +48,9 @@ export default class GustOfWind extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: rangePatch({ units: "spec", override: true }),
-            target: {
+            target: targetPatch({
               override: true,
-            },
+            }),
             behaviors: [],
           },
         },

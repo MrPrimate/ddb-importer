@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Northlands Greater Blessing of Jormungandr, the "Serpent's Aspect" DDB action: up to Proficiency
@@ -20,7 +21,7 @@ export default class SerpentsAspect extends DDBEnricherData {
       targetChoice: true,
       addItemConsume: true,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "cha", formula: "" } },
+        save: activitySave({ ability: ["wis"], calculation: "cha" }),
       },
     };
   }

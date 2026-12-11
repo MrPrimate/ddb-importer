@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB halves the 1d6 thunder on a save, but the cast's damage falls only on a success: a creature
@@ -55,7 +56,7 @@ export default class LeilochsIrritatingKazoo extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
       }),
     ];

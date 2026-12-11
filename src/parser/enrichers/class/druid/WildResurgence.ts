@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class WildResurgence extends DDBEnricherData {
 
@@ -72,12 +73,10 @@ export default class WildResurgence extends DDBEnricherData {
             // always a level 1 slot
             scaling: { allowed: false, max: "" },
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
+          }),
           usesOverride: uses,
         },
       },

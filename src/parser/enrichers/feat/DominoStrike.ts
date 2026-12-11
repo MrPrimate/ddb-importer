@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", label: /strength/i, name: "Strength" },
@@ -22,7 +22,7 @@ export default class DominoStrike extends DDBEnricherData {
 
   #data(ability: typeof ABILITIES[number]): IDDBActivityData["data"] {
     return {
-      save: { ability: ["dex"], dc: { calculation: ability.key, formula: "" } },
+      save: activitySave({ ability: ["dex"], calculation: ability.key }),
       damage: {
         onSave: "none",
         parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["bludgeoning"] })],

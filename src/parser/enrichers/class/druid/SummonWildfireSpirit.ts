@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class SummonWildfireSpirit extends DDBEnricherData {
 
@@ -41,30 +42,17 @@ export default class SummonWildfireSpirit extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
-          targetOverride: {
-            template: {
-              count: "",
-              contiguous: false,
-              type: "radius",
-              size: "10",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-            affects: {
-              count: "",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 2,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import utils from "../../../lib/Utils";
-import { durationPatch, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activitySave, durationPatch, instantDuration, limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Poison Soaked Kukri (Stranger Things: Welcome to the Hellfire Club), as the Dagger of Venom: once per
@@ -52,10 +52,10 @@ export default class PoisonSoakedKukri extends DDBEnricherData {
           generateSave: true,
           generateDamage: true,
           generateTarget: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "13" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "13" }),
           activationOverride: { type: "special", value: null, condition: "When a coated attack hits a creature; the coat then wipes off" },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["poison"] })],
-          targetOverride: { override: true, affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
         },
         overrides: {
           noConsumeTargets: true,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -15,15 +15,10 @@ export default class DelayedBlastFireball extends DDBEnricherData {
       targetType: "space",
       data: {
         img: "systems/dnd5e/icons/svg/damage/force.svg",
-        target: {
+        target: targetPatch({
+          template: { contiguous: false, type: "sphere", size: "1", units: "ft" },
           override: true,
-          template: {
-            contiguous: false,
-            type: "sphere",
-            size: "1",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -52,13 +47,10 @@ export default class DelayedBlastFireball extends DDBEnricherData {
           data: {
             img: "systems/dnd5e/icons/svg/trait-skills.svg",
             range: rangePatch({ units: "any", override: true }),
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
           },
         },
       },

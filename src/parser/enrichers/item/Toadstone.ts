@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Toadstone (The Griffon's Saddlebag: Book One): a cursed necklace giving a Swim Speed equal to your
@@ -25,7 +26,13 @@ export default class Toadstone extends DDBEnricherData {
     setItemCastDetails(this.data, {
       Jump: {
         range: { value: "", units: "self" },
-        target: { affects: { count: "", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

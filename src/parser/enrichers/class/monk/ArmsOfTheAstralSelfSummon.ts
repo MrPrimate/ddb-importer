@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmsOfTheAstralSelfSummon extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -10,17 +11,10 @@ export default class ArmsOfTheAstralSelfSummon extends DDBEnricherData<DDBClassF
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       rangeSelf: true,
       data: {
-        target: {
-          affects: {
-            type: "enemy",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "enemy",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

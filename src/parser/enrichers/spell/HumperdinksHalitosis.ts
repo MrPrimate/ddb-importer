@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the cone's Constitution save for 3d4 acid, half on a success (DDB rolled the lingering
@@ -33,7 +34,7 @@ export default class HumperdinksHalitosis extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

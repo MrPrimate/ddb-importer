@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: one Hit Point Die is spent with the slot and rolled as Fire damage to a
@@ -16,7 +17,7 @@ export default class BoilBlood extends DDBEnricherData {
       name: "Fire Damage",
       count: 1,
       type: "fire",
-      target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+      target: targetPatch({ type: "willing", count: "1", choice: false, special: "", template: {}, override: true }),
     });
   }
 

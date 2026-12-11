@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Elixir of Elemental Spittle (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -51,7 +51,7 @@ export default class ElixirOfElementalSpittle extends DDBEnricherData {
         targetCount: "1",
         overrideTarget: true,
         data: {
-          save: { ability: ["dex"], dc: { calculation: "", formula: "12" } },
+          save: activitySave({ ability: ["dex"], dc: "12" }),
           damage: {
             includeBase: false,
             onSave: "none",

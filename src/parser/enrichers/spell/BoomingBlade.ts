@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The caster attacks with their own weapon, so the spell carries the extra thunder damage on a hit
@@ -48,10 +48,10 @@ export default class BoomingBlade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: rangePatch({ units: "ft", value: "5" }),
           generateTarget: true,
-          targetOverride: {
-            affects: { type: "creature", count: "1" },
-            template: {},
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           activationOverride: { type: "special", condition: "The weapon attack hits" },
         },
         overrides: {
@@ -87,10 +87,10 @@ export default class BoomingBlade extends DDBEnricherData {
           generateRange: true,
           rangeOverride: rangePatch({ units: "any" }),
           generateTarget: true,
-          targetOverride: {
-            affects: { type: "creature", count: "1" },
-            template: {},
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           activationOverride: { type: "special", condition: "The target willingly moves 5 feet or more" },
         },
         overrides: {

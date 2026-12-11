@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast dresses a willing creature (DDB made it a Wisdom save). Elegant Flair (a Charisma D20 Test
@@ -20,7 +20,7 @@ export default class MandysMarvelousDress extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
       },
     };
   }
@@ -38,7 +38,7 @@ export default class MandysMarvelousDress extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
           generateRange: true,
           rangeOverride: rangePatch({ units: "spec", special: "The creature attacking the wearer", override: true }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class ProduceFlame extends DDBEnricherData {
 
@@ -14,11 +15,10 @@ export default class ProduceFlame extends DDBEnricherData {
           generateTarget: true,
           generateRange: false,
           generateActivation: true,
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "",
             override: true,
-            affects: { type: "" },
-            template: {},
-          },
+          }),
         },
       },
     ];

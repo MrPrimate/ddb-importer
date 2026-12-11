@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The target's Wisdom save is modified by how well the caster knows it and by the connection held,
@@ -37,7 +38,7 @@ export default class Scrying extends DDBEnricherData {
     return {
       name: first.name,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: first.formula } },
+        save: activitySave({ ability: ["wis"], dc: first.formula }),
       },
     };
   }
@@ -56,7 +57,7 @@ export default class Scrying extends DDBEnricherData {
       overrides: {
         name: mode.name,
         data: {
-          save: { ability: ["wis"], dc: { calculation: "", formula: mode.formula } },
+          save: activitySave({ ability: ["wis"], dc: mode.formula }),
         },
       },
     }));

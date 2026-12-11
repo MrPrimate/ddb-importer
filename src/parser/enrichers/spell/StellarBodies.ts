@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class StellarBodies extends DDBEnricherData {
 
@@ -28,7 +29,7 @@ export default class StellarBodies extends DDBEnricherData {
           generateSave: true,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           activationOverride: { type: "special", condition: "Hit by a Star Attack" },
         },
         overrides: {
@@ -48,7 +49,7 @@ export default class StellarBodies extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           noeffect: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               number: 1,

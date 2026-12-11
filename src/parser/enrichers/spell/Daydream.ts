@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A humanoid that fails the Wisdom save has disadvantage on Wisdom (Perception) checks while the
@@ -10,11 +11,13 @@ export default class Daydream extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level",
+          choice: false,
+          special: "A humanoid you can see, plus one per slot level above 1st (or 30 more feet of range per level instead)",
           override: true,
-          affects: { count: "@item.level", type: "creature", choice: false, special: "A humanoid you can see, plus one per slot level above 1st (or 30 more feet of range per level instead)" },
-          template: {},
-        },
+        }),
       },
     };
   }

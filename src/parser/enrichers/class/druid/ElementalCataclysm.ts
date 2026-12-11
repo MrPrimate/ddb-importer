@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of Entropy: a Magic action and a spell slot burst elemental energy in a 10-foot-radius
@@ -18,15 +18,15 @@ export default class ElementalCataclysm extends DDBEnricherData {
       activationType: "action",
       data: {
         range: rangePatch({ units: "ft", value: "60", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: { type: "creature" },
-          template: { type: "radius", size: "10", units: "ft", contiguous: false },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
         consumption: {
           targets: [
             { type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } },

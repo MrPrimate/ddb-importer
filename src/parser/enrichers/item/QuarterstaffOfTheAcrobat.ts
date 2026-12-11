@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Quarterstaff of the Acrobat: the once-per-short-rest reaction to deflect an attack.
@@ -18,9 +19,12 @@ export default class QuarterstaffOfTheAcrobat extends DDBEnricherData {
           generateUtility: true,
           generateConsumption: true,
           activationOverride: { type: "reaction", value: null, condition: "When you are hit by an attack roll while holding the staff, gain +5 AC against it" },
-          targetOverride: {
-            affects: { count: "", type: "self", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+            count: "",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeSelf: true,

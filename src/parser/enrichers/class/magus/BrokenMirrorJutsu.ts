@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Shadow Court level 7. Mirror Image is always prepared (FEATURE_SPELLS_FORCE_PREPARED keeps a
@@ -41,7 +42,7 @@ export default class BrokenMirrorJutsu extends DDBEnricherData {
           generateDamage: true,
           generateTarget: true,
           activationOverride: { type: "special", value: null, condition: "A duplicate is destroyed by an attack" },
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["int"], calculation: "spellcasting" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@classes.magus.levels + @abilities.int.mod",

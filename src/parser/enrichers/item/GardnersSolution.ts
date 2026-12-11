@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gardner's Solution (Obojima: Tales from the Tall Grass): rubbed on a plant, the plant grows to
@@ -15,11 +15,14 @@ export default class GardnersSolution extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "The plant grows to full maturity at once, stopping when it fills the space; drunk, it does nothing",
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A plant",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "A plant" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "./DDBEnricherData";
+import { targetPatch } from "./ActivityShapes";
 
 /**
  * Builders for any document that places a Region, whatever kind of enricher it belongs to: a
@@ -232,11 +233,11 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
       generateDuration: true,
       durationOverride: { override: true, value: "", units: "inst" },
       activationOverride: { type: "special", value: null, condition: trigger.condition },
-      targetOverride: {
+      targetOverride: targetPatch({
+        type: trigger.affects ?? "creature",
+        count: "1",
         override: true,
-        affects: { count: "1", type: trigger.affects ?? "creature" },
-        template: {},
-      },
+      }),
       rangeOverride: { override: true, value: null, units: "self", special: "" },
     },
     overrides: {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class Pyrotechnics extends DDBEnricherData {
 
@@ -10,18 +11,11 @@ export default class Pyrotechnics extends DDBEnricherData {
     return {
       name: "Fireworks",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -38,17 +32,10 @@ export default class Pyrotechnics extends DDBEnricherData {
           generateConsumption: false,
           noeffect: true,
           generateTarget: true,
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "20",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { contiguous: false, type: "radius", size: "20", units: "ft" },
+          }),
         },
       },
     ];

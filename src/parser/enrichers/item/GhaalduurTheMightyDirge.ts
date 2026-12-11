@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ghaal'duur, the Mighty Dirge (Exploring Eberron), an artifact warhorn. DDB's +4 Charisma (to 24)
@@ -38,11 +38,14 @@ export default class GhaalduurTheMightyDirge extends DDBEnricherData {
       noTemplate: true,
       data: {
         // every ally in range; DDB's parse counted one
-        target: {
+        target: targetPatch({
+          type: "ally",
+          count: "",
+          choice: false,
+          special: "Each ally within 600 feet that can hear you",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "ally", count: "", choice: false, special: "Each ally within 600 feet that can hear you" },
-          template: { type: "", size: "", units: "ft", count: "", contiguous: false },
-        },
+        }),
         range: feetRange("600"),
         duration: activityDuration({ units: "minute", value: "10" }),
       },

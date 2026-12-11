@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityDuration, feetRange, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of the Pack Master (Grim Hollow Campaign Guide): once per dawn a Magic action casts Polymorph
@@ -26,7 +26,14 @@ export default class RodOfThePackMaster extends DDBEnricherData {
           uses: limitedUses({ max: "1", period: "dawn" }),
           duration: activityDuration({ units: "hour", value: "24", concentration: false }),
           range: feetRange("30"),
-          target: { affects: { type: "willing", count: "", choice: true, special: "Any number of willing Humanoids you can see" }, template: { type: "" }, override: true },
+          target: targetPatch({
+            type: "willing",
+            count: "",
+            choice: true,
+            special: "Any number of willing Humanoids you can see",
+            template: { type: "" },
+            override: true,
+          }),
           transform: { customize: true, mode: "", preset: "polymorph" },
           settings: {
             effects: ["origin", "otherOrigin", "spell"],

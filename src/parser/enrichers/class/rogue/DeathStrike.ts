@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class DeathStrike extends DDBEnricherData {
 
@@ -12,13 +13,10 @@ export default class DeathStrike extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Hit with Sneak Attack in first round",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "dex",
-            formula: "",
-          },
-        },
+          calculation: "dex",
+        }),
       },
     };
   }

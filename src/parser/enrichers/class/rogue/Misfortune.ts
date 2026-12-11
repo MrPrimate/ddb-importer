@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activitySave, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Shared shape for the Misfortune Bringer rogue's Misfortunes. Each chosen option arrives as a
@@ -41,13 +41,10 @@ export default class Misfortune extends DDBEnricherData {
   /** Wisdom save against the Misfortunist DC (8 + Cha or Int modifier + proficiency). */
   get wisdomSave(): IDDBActivityData["data"] {
     return {
-      save: {
+      save: activitySave({
         ability: ["wis"],
-        dc: {
-          calculation: "",
-          formula: Misfortune.SAVE_DC,
-        },
-      },
+        dc: Misfortune.SAVE_DC,
+      }),
     };
   }
 

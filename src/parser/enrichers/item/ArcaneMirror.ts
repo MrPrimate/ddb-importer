@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails } from "./_ItemActivities";
-import { specialRange } from "../data/ActivityShapes";
+import { specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Arcane Mirror (The Griffon's Saddlebag: Book One): a Shield with 10 charges, 1d6 + 4 back at dawn
@@ -29,7 +29,14 @@ export default class ArcaneMirror extends DDBEnricherData {
       addConsumptionScalingMax: "6",
       data: {
         range: specialRange("The spell's caster"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "radiant", scalingMode: "whole", scalingNumber: 1 })],

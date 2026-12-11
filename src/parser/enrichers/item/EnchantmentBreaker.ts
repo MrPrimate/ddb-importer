@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityRoll, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Enchantment Breaker (The Griffon's Saddlebag: Book One): when a spell restores your Hit Points, a
@@ -45,11 +45,14 @@ export default class EnchantmentBreaker extends DDBEnricherData {
           value: 1,
           condition: "You fail a save against an Enchantment spell: you and your allies within 10 feet the spell targeted reroll the save. The use returns after the rolled number of days (by hand)",
         },
-        targetOverride: {
+        targetOverride: targetPatch({
+          type: "ally",
+          count: "",
+          choice: false,
+          special: "You and allies the spell targeted",
+          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: { type: "ally", count: "", choice: false, special: "You and allies the spell targeted" },
-          template: { type: "radius", size: "10", units: "ft", count: "1", contiguous: false },
-        } as IDDBActivityBuild["targetOverride"],
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

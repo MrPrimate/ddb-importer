@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Mighty Servant of Leuk-o (Tasha's Cauldron of Everything), the artifact construct (the official
@@ -29,12 +29,12 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: specialRange("Each creature attuned to the servant"),
-        target: {
-          override: true,
-          affects: { type: "creature", count: "2", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "" },
-        },
-        save: { ability: ["wis"], dc: { calculation: "", formula: "20" } },
+        target: activityTarget({
+          type: "creature",
+          count: "2",
+          template: { units: "" },
+        }),
+        save: activitySave({ ability: ["wis"], dc: "20" }),
         duration: activityDuration({ units: "hour", value: "24" }),
       },
     };

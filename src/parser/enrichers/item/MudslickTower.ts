@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { activityTarget, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Mudslick Tower (Phandelver and Below: The Shattered Obelisk): as an action, place the sphere and
@@ -17,12 +17,11 @@ export default class MudslickTower extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Place the sphere on the ground and speak its command word; each creature in the area is pushed to an unoccupied space next to the tower, and objects there not worn or carried take the damage and are pushed automatically",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { type: "cube", size: "20" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "cube", size: "20", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: permanentDuration(),
         damage: { onSave: "half" },
       },

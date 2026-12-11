@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Timepiece of Travel (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to
@@ -39,7 +39,13 @@ export default class TimepieceOfTravel extends DDBEnricherData {
     setItemCastDetails(data, {
       [TimepieceOfTravel.LONGSTRIDER]: {
         range: { value: "", units: "self" },
-        target: { affects: { count: "", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

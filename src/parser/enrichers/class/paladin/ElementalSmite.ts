@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class ElementalSmite extends DDBEnricherData {
 
@@ -102,13 +103,10 @@ export default class ElementalSmite extends DDBEnricherData {
           targetType: "creature",
           activationCondition: "You use Divine Smite",
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
           },
         },
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class EnvenomedWeapons extends DDBEnricherData {
 
@@ -13,13 +14,10 @@ export default class EnvenomedWeapons extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Coat a weapon or up to 5 pieces of ammunition; venom lasts 1 minute",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "",
-            formula: "10 + @prof",
-          },
-        },
+          dc: "10 + @prof",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

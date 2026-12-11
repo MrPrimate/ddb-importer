@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Relentlessness (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -57,7 +57,7 @@ export default class PotionOfRelentlessness extends DDBEnricherData {
         activationType: "special",
         activationCondition: "When the potion's effect ends after 1 minute: on a failure you gain 1 Exhaustion level for each Hit Die spent during its duration (use Reckoning: Exhaustion)",
         data: {
-          save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          save: activitySave({ ability: ["con"], dc: "15" }),
           duration: instant,
         },
       }),

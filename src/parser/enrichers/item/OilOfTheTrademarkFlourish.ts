@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Oil of the Trademark Flourish (Obojima: Tales from the Tall Grass): applied to an object, it gives
@@ -15,11 +15,14 @@ export default class OilOfTheTrademarkFlourish extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "The object makes the signature sound you assign whenever it is used; removed only as a curse is",
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The name makes the generic parser treat this as a wall spell; it is really a
@@ -18,15 +19,12 @@ export default class SongOfTheShieldWall extends DDBEnricherData {
       overrideTemplate: true,
       overrideTarget: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@mod",
+          choice: true,
           override: true,
-          affects: {
-            type: "creature",
-            count: "@mod",
-            choice: true,
-          },
-          template: {},
-        },
+        }),
       },
     };
   }

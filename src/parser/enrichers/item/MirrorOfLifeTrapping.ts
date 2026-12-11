@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class MirrorOfLifeTrapping extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class MirrorOfLifeTrapping extends DDBEnricherData {
       overrideRange: true,
       activationCondition:
         "When another creature sees its reflection in the active mirror. Knowledge of the mirror grants advantage; Constructs automatically succeed. Track occupied cells manually.",
-      data: { save: { ability: ["cha"], dc: { calculation: "", formula: "15" } } },
+      data: { save: activitySave({ ability: ["cha"], dc: "15" }) },
     };
   }
 

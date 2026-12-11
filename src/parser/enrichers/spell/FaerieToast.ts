@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast offers one effect per toast, and the chosen one is applied to each participant. DDB's
@@ -46,12 +46,12 @@ export default class FaerieToast extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "6",
+          special: "You and up to five other creatures within 10 feet",
           prompt: true,
-          affects: { count: "6", type: "creature", choice: false, special: "You and up to five other creatures within 10 feet" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
         midiProperties: { chooseEffects: true },
       },
     };
@@ -70,9 +70,9 @@ export default class FaerieToast extends DDBEnricherData {
           durationOverride: durationPatch({ units: "minute", value: "1", concentration: false }),
           generateActivation: true,
           activationOverride: { type: "special", value: 1, condition: "Nightmares: the first time a creature comes within 30 feet of a participant" },
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
         },
         overrides: { noConsumeTargets: true, noSpellslot: true },
       },
@@ -86,7 +86,13 @@ export default class FaerieToast extends DDBEnricherData {
           generateActivation: true,
           activationOverride: { type: "special", value: 1, condition: "Playfulness: for 10 rounds within the duration" },
           generateTarget: true,
-          targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A participant" }, template: {} },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "A participant",
+            override: true,
+          }),
         },
         overrides: { noConsumeTargets: true, noSpellslot: true },
       },

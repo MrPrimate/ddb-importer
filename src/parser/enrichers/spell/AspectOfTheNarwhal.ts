@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The willing target's Speed becomes 5 feet and it gains a 50-foot Swim Speed. Its Cold Resistance
@@ -15,7 +16,7 @@ export default class AspectOfTheNarwhal extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
       },
     };
   }

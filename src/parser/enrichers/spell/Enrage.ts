@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the Charisma save (DDB also made a spell attack): a humanoid that fails is Enraged,
@@ -19,7 +20,7 @@ export default class Enrage extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        save: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
       },
     };
   }

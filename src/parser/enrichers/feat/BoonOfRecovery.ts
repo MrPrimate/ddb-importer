@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Last Stand spends the feat's once-per-Long-Rest use. Recover Vitality is a separate pool of ten
@@ -42,7 +42,7 @@ export default class BoonOfRecovery extends DDBEnricherData {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["healing"], scalingMode: "whole", scalingFormula: "1" }),
           generateTarget: true,
-          targetOverride: { affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self" }),
           generateRange: true,
           rangeOverride: rangePatch({ units: "self" }),
         },

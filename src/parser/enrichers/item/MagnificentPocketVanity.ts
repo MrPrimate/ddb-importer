@@ -7,6 +7,7 @@ import {
   setItemCastDetails,
   shippedItemSpellNames,
 } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magnificent Pocket Vanity (The Griffon's Saddlebag: Book Two): makeup for 3 uses that never come
@@ -51,7 +52,14 @@ export default class MagnificentPocketVanity extends DDBEnricherData {
       [MagnificentPocketVanity.SPELL]: {
         activation: { type: "action", value: 1, condition: MagnificentPocketVanity.CONDITION },
         range: { value: "", units: "touch" },
-        target: { affects: { type: "creature", count: "1", choice: false, special: "You or a willing creature within reach" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "You or a willing creature within reach",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          prompt: false,
+        }),
       },
     });
   }

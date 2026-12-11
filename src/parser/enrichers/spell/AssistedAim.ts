@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Up to three creatures (one more per slot level above 1st) get +1 to Ranged weapon attack rolls
@@ -9,7 +10,13 @@ export default class AssistedAim extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "3", type: "creature", choice: true, special: "One more creature per slot level above 1st" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "3",
+          choice: true,
+          special: "One more creature per slot level above 1st",
+          override: true,
+        }),
       },
     };
   }

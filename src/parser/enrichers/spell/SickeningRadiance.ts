@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places DDB's 30-foot sphere, a fixed area, and
@@ -42,23 +42,18 @@ export default class SickeningRadiance extends DDBEnricherData {
           type: "special",
           condition: "Moves into the area for the first time on a turn or starts its turn there",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "radiant" }),

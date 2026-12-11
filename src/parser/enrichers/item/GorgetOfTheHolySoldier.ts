@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemCast, itemCastId, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRange, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityRange, activityTarget, durationPatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 interface IGorgetProperty {
   /** the character class (10th level) that unlocks the property */
@@ -274,11 +274,9 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
             data: {
               uses: limitedUses({ max: "1", period: "sr" }),
               range: activityRange({ units: "self", value: "" }),
-              target: {
-                affects: { type: "self", count: "", choice: false, special: "" },
-                template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-                override: true,
-              },
+              target: activityTarget({
+                type: "self",
+              }),
             },
           }),
         ].map((activity) => this.ignoreConcentration(activity)),

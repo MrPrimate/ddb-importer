@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
-import { activityRange } from "../data/ActivityShapes";
+import { activityRange, activityTarget } from "../data/ActivityShapes";
 
 /**
  * Tempest Griffon Feather Cape (The Griffon's Saddlebag: Book One): DDB's Lightning Resistance, and
@@ -21,12 +21,12 @@ export default class TempestGriffonFeatherCape extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: activityRange({ units: "self", value: "" }),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          special: "Other creatures in the Line or within 5 feet of either end",
+          template: { count: "1", type: "line", size: "120", width: "5" },
           prompt: true,
-          template: { count: "1", contiguous: false, type: "line", size: "120", width: "5", height: "", units: "ft" },
-          affects: { count: "", type: "creature", choice: false, special: "Other creatures in the Line or within 5 feet of either end" },
-        },
+        }),
         damage: { onSave: "half" },
       } as Partial<I5eActivity>,
     };

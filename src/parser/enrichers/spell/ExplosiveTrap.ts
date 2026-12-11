@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the explosion the cast). The first time a
@@ -20,7 +20,13 @@ export default class ExplosiveTrap extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "space", choice: false, special: "A point on the ground" }, template: {} },
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "A point on the ground",
+          override: true,
+        }),
       },
     };
   }
@@ -35,11 +41,17 @@ export default class ExplosiveTrap extends DDBEnricherData {
         name: "Explosion",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "The first time a creature comes within 5 feet of the trap; the spell then ends" },
-        target: { override: true, affects: { type: "creature", choice: false, special: "" }, template: { type: "sphere", size: "20", units: "ft" } },
+        target: targetPatch({
+          type: "creature",
+          choice: false,
+          special: "",
+          template: { type: "sphere", size: "20", units: "ft" },
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, type: "fire", scalingMode: "none", scalingNumber: null })],

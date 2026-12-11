@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class ShadowGrasp extends DDBEnricherData {
 
@@ -16,13 +17,10 @@ export default class ShadowGrasp extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Dealing Sneak Attack damage",
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "",
-            formula: "8 + @prof + @abilities.dex.mod",
-          },
-        },
+          dc: "8 + @prof + @abilities.dex.mod",
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 interface IDarkGiftFlaw {
   ability: string;
@@ -30,7 +31,7 @@ export default abstract class _DarkGiftFlaw extends DDBEnricherData {
       rangeSelf: true,
       noConsumeTargets: true,
       data: {
-        save: { ability: [this.flaw.ability], dc: { calculation: "", formula: "13 + @prof" } },
+        save: activitySave({ ability: [this.flaw.ability], dc: "13 + @prof" }),
       },
     };
   }

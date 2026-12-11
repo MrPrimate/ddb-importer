@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, limitedUses } from "../data/ActivityShapes";
+import { activitySave, durationPatch, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tsunami: the wave loses 1d10 of damage each round, tracked as six uses that the cast fills and each start-of-turn save spends.
@@ -37,19 +37,22 @@ export default class Tsunami extends DDBEnricherData {
             value: null,
             condition: "At the start of each of your turns the wave moves 50 feet and loses 1d10 of damage",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(@item.uses.value)d10",
               types: ["bludgeoning"],
             }),
           ],
-          targetOverride: {
-            affects: { count: "", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           addItemConsume: true,

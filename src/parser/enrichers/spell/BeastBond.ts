@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The link rides the touched beast. With AC5e the beast's attacks gain advantage against a
@@ -15,10 +16,11 @@ export default class BeastBond extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           override: true,
-          affects: { count: "1", type: "creature" },
-        },
+        }),
       },
     };
   }

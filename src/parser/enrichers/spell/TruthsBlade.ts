@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The save curses the target for 10 minutes; the psychic damage only lands whenever it lies, so
@@ -28,9 +29,12 @@ export default class TruthsBlade extends DDBEnricherData {
           value: null,
           condition: "Whenever the cursed creature lies",
         },
-        target: {
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+        }),
         build: {
           generateDamage: true,
           generateRange: true,

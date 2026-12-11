@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tome of the Dragon (Forgotten Realms: Adventures in Faerûn): DDB's 12d6 necrotic damage to the ritual's
@@ -12,7 +12,13 @@ export default class TomeOfTheDragon extends DDBEnricherData {
       activationCondition: "The dracolich ritual completes; you and each assistant take the damage",
       data: {
         duration: instantDuration(),
-        target: { override: true, affects: { count: "", type: "creature", choice: false, special: "You and each assistant in the ritual" } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "You and each assistant in the ritual",
+          override: true,
+        }),
       },
     };
   }

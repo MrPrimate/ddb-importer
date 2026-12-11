@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WandOfFireballs extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -7,13 +7,10 @@ export default class WandOfFireballs extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "",
-            formula: "15",
-          },
-        },
+          dc: "15",
+        }),
         damage: {
           onSave: "half",
           parts: [
@@ -33,18 +30,11 @@ export default class WandOfFireballs extends DDBEnricherData {
           },
         },
         range: rangePatch({ units: "ft", value: "150" }),
-        target: {
-          affects: {
-            count: "",
-            type: "",
-          },
-          template: {
-            contiguous: false,
-            type: "sphere",
-            size: "20",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "",
+          count: "",
+          template: { contiguous: false, type: "sphere", size: "20", units: "ft" },
+        }),
       },
     };
   }

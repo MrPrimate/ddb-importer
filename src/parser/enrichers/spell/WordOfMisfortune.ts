@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * The target's next saving throw within the duration subtracts 1d4, and then the spell ends, as
@@ -13,12 +14,11 @@ export default class WordOfMisfortune extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
           prompt: false,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

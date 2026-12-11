@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class SoulOfTheStormGiant extends DDBEnricherData {
 
@@ -37,19 +37,11 @@ export default class SoulOfTheStormGiant extends DDBEnricherData {
       activationType: "bonus",
       targetType: "self",
       data: {
-        target: {
+        target: targetPatch({
+          type: "self",
+          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: {
-            type: "self",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        }),
         consumption: {
           targets: [
             {
@@ -86,25 +78,19 @@ export default class SoulOfTheStormGiant extends DDBEnricherData {
         generateConsumption: false,
         generateTarget: true,
         generateSave: true,
-        saveOverride: {
+        saveOverride: activitySave({
           ability: ["str"],
-          dc: {
-            formula: "",
-            calculation: ability,
-          },
-        },
+          calculation: ability,
+        }),
         activationOverride: {
           type: "special",
           condition: "Starts its turn in the aura",
         },
-        targetOverride: {
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
           override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-          template: {},
-        },
+        }),
       },
       overrides: {
         data: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Detonate extends DDBEnricherData {
 
@@ -9,7 +9,7 @@ export default class Detonate extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        save: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, type: "fire", scalingMode: "none" })],
@@ -29,13 +29,13 @@ export default class Detonate extends DDBEnricherData {
           activationType: "special",
           activationCondition: "Immediately after the seed's save; excludes the target",
           data: {
-            save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+            save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
             range: rangePatch({ units: "spec", value: null, override: true }),
-            target: {
-              override: true,
-              affects: { type: "creature" },
+            target: targetPatch({
+              type: "creature",
               template: { type: "radius", size: "60", units: "ft" },
-            },
+              override: true,
+            }),
           },
         },
       },

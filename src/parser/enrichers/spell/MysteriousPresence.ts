@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A willing creature touched is shrouded: other creatures subtract 1d4 from Wisdom (Insight or
@@ -10,11 +11,13 @@ export default class MysteriousPresence extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A willing creature you touch",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A willing creature you touch" },
-          template: {},
-        },
+        }),
       },
     };
   }

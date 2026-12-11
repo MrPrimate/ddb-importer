@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
-import { usesPatch } from "../../data/ActivityShapes";
+import { activitySave, targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Mastery (Oath of the Ebon Blade, World of Warcraft Death Knight): once per Long Rest, the
@@ -46,7 +46,7 @@ export default class RunicMastery extends DDBEnricherData {
               value: 1,
               condition: `A creature hits another creature you can see within 10 feet of you; reduce its damage by your levels`,
             },
-            targetOverride: { override: true, affects: { count: "1", type: "ally" } },
+            targetOverride: targetPatch({ type: "ally", count: "1", override: true }),
           },
           overrides,
         },
@@ -58,7 +58,7 @@ export default class RunicMastery extends DDBEnricherData {
             generateDamage: true,
             generateConsumption: false,
             activationOverride: { type: "special", value: 1, condition: "After the Blood reaction" },
-            targetOverride: { override: true, affects: { type: "self" } },
+            targetOverride: targetPatch({ type: "self", override: true }),
             damageParts: [DDBEnricherData.basicDamagePart({ customFormula: this.levels, types: [] })],
           },
         },
@@ -74,12 +74,12 @@ export default class RunicMastery extends DDBEnricherData {
             generateSave: true,
             generateConsumption: false,
             activationOverride: { type: "special", value: 1, condition: "Replace one attack of the Attack action" },
-            targetOverride: {
-              override: true,
-              affects: { type: "creature" },
+            targetOverride: targetPatch({
+              type: "creature",
               template: { contiguous: false, type: "cone", size: "30", units: "ft" },
-            },
-            saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+              override: true,
+            }),
+            saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
             onSave: "half",
             damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["cold"] })],
           },
@@ -95,7 +95,7 @@ export default class RunicMastery extends DDBEnricherData {
           generateTarget: true,
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "You cast Summon Undead" },
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
         },
         overrides,
       },

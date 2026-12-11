@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 export default class Dragonscarred extends DDBEnricherData {
 
@@ -26,13 +26,10 @@ export default class Dragonscarred extends DDBEnricherData {
           activationCondition: "You dealt damage to a creature as part of the Attack or Magic action this turn",
           targetType: "creature",
           data: {
-            save: {
+            save: activitySave({
               ability: ["wis"],
-              dc: {
-                calculation: "wis",
-                formula: "",
-              },
-            },
+              calculation: "wis",
+            }),
             range: rangePatch({ units: "ft", value: 30 }),
           },
         },

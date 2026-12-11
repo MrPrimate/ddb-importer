@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Enchantment: once before a charming Enchantment spell ends, an action forces the chosen creature
@@ -19,13 +20,10 @@ export default class AlterMemories extends DDBEnricherData {
       activationType: "action",
       activationCondition: "Once before your charming Enchantment spell ends",
       data: {
-        save: {
+        save: activitySave({
           ability: ["int"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         duration: {
           override: true,
           units: "inst",

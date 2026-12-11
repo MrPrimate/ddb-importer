@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class IncineratingWrath extends DDBEnricherData {
 
@@ -15,13 +15,10 @@ export default class IncineratingWrath extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
         damage: {
           onSave: "half",
           parts: [

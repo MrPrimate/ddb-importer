@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class JallarzisStormOfRadiance extends DDBEnricherData {
 
@@ -42,9 +42,9 @@ export default class JallarzisStormOfRadiance extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             range: rangePatch({ units: "spec", override: true }),
-            target: {
+            target: targetPatch({
               override: true,
-            },
+            }),
             behaviors: [],
           },
         },

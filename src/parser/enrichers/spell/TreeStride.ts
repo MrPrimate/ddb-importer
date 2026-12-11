@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class TreeStride extends DDBEnricherData {
 
@@ -12,15 +12,12 @@ export default class TreeStride extends DDBEnricherData {
       name: "Cast",
       targetSelf: true,
       data: {
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: {
-            count: "1",
-            type: "self",
-          },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -50,14 +47,11 @@ export default class TreeStride extends DDBEnricherData {
             units: "ft",
             special: "Between eligible living trees; tree restrictions are adjudicated manually.",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
             prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
+          }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {

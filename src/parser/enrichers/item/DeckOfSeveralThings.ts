@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Deck of Several Things (Lost Laboratory of Kwalish): a deck whose cards' effects are text, as the
@@ -13,7 +13,14 @@ export default class DeckOfSeveralThings extends DDBEnricherData {
       name: "Draw a Card",
       noTemplate: true,
       data: {
-        target: { override: true, affects: { type: "", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: instantDuration(),
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Strike of the Giants, one feat definition per strike. DDB's
@@ -45,10 +46,10 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
         },
         ...(saveAbility
           ? {
-            save: {
+            save: activitySave({
               ability: [saveAbility],
-              dc: { calculation: "", formula: "8 + @prof + max(@abilities.str.mod, @abilities.con.mod)" },
-            },
+              dc: "8 + @prof + max(@abilities.str.mod, @abilities.con.mod)",
+            }),
           }
           : {}),
       },

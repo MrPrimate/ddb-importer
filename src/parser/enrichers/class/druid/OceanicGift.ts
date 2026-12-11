@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Oceanic Gift (Circle of the Sea, 2024): the DDB action "Grant Wrath of the Sea" gives the
@@ -45,14 +45,12 @@ export default class OceanicGift extends DDBEnricherData {
             condition: "Expend two uses of Wild Shape to manifest the emanation around you and the willing creature",
           },
           durationOverride: durationPatch({ units: "minute", value: "10" }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "willing",
-              choice: false,
-              special: "",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "willing",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",

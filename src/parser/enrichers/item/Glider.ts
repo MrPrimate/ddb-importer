@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Glider (Obojima: Tales from the Tall Grass): held in both hands while falling, you descend 10 feet
@@ -33,7 +33,7 @@ export default class Glider extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "min(1, @item.uses.value)",
       data: {
-        save: { ability: ["str"], dc: { calculation: "", formula: "min(20, 10 + 2 * @item.uses.spent)" } },
+        save: activitySave({ ability: ["str"], dc: "min(20, 10 + 2 * @item.uses.spent)" }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

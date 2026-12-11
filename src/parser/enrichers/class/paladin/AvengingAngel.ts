@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class AvengingAngel extends DDBEnricherData {
 
@@ -26,7 +27,7 @@ export default class AvengingAngel extends DDBEnricherData {
           generateConsumption: false,
           saveOverride: save,
           activationOverride: { type: "special", value: null, condition },
-          targetOverride: { affects: { count: "1", type: "enemy", choice: false, special: "" } },
+          targetOverride: targetPatch({ type: "enemy", count: "1", choice: false, special: "" }),
         },
         overrides: { noConsumeTargets: true },
       };
@@ -75,18 +76,11 @@ export default class AvengingAngel extends DDBEnricherData {
             type: "special",
             condition: "While the aura is active",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            template: { contiguous: false, type: "radius", size: "30", units: "ft" },
             override: true,
-            affects: {
-              type: "enemy",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {

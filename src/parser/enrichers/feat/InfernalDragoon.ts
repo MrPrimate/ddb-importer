@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _UsesOptin from "./_UsesOptin";
 import { chosenAbility } from "./_ChosenAbility";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "con", label: /constitution/i, name: "Constitution" },
@@ -36,7 +36,7 @@ export default class InfernalDragoon extends _UsesOptin {
   }
 
   #save(ability: typeof ABILITIES[number]): IDDBActivityData["data"] {
-    return { save: { ability: ["cha"], dc: { calculation: ability.key, formula: "" } } };
+    return { save: activitySave({ ability: ["cha"], calculation: ability.key }) };
   }
 
   // the feat's text names the Frightened its own effect carries
@@ -62,11 +62,11 @@ export default class InfernalDragoon extends _UsesOptin {
       data: {
         ...this.#save(ability),
         range: rangePatch({ units: "self", value: null, override: true }),
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: true, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          choice: true,
+          template: { type: "radius", size: "30" },
+        }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },
     };

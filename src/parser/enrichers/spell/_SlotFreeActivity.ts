@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 /**
  * A follow-up activity on a leveled spell that is used while the spell lasts without spending a
@@ -62,7 +62,7 @@ export function repeatSave(ability: string, condition: string, name = "Repeat Sa
     build: {
       noeffect: true,
       generateSave: true,
-      saveOverride: { ability: [ability], dc: { calculation: "spellcasting", formula: "" } },
+      saveOverride: activitySave({ ability: [ability], calculation: "spellcasting" }),
       generateDamage: false,
     },
     overrides: sort === null ? {} : { data: { sort } },

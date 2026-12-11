@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Uror's Shears (Northlands Sagas): an action cuts through 5 feet of any single object. Against a
@@ -31,7 +31,14 @@ export default class UrorsShears extends DDBEnricherData {
         damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ bonus: "1", types: ["force"] })] },
         range: feetRange("5"),
         duration: instantDuration(),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

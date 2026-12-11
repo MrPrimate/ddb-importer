@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 2nd adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -24,12 +25,11 @@ export default class WarpBolt extends DDBEnricherData {
       name: "Cast",
       data: {
         // the activity owns its target so the count can scale; targetType would also set range to self
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "@item.level - 1",
           prompt: true,
-          affects: { count: "@item.level - 1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
       removeDamageParts: true,
       damageParts: [WarpBolt.boltDamage()],
@@ -46,11 +46,14 @@ export default class WarpBolt extends DDBEnricherData {
           value: 1,
           condition: "On a later turn while the spell lasts",
         },
-        target: {
-          override: true,
-          affects: { count: "@item.level - 1", type: "creature", choice: false, special: "" },
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level - 1",
+          choice: false,
+          special: "",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateAttack: true,
           generateDamage: true,

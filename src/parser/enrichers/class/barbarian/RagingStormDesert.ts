@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class RagingStormDesert extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -19,26 +20,16 @@ export default class RagingStormDesert extends DDBEnricherData {
             }),
           ],
         },
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
+          calculation: "con",
+        }),
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

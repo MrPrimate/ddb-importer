@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { activityTarget, feetRange } from "../data/ActivityShapes";
 
 /**
  * Bane Shield (The Griffon's Saddlebag: Book Two): 3 charges, regaining 1d3 at dawn. When a creature
@@ -21,11 +21,10 @@ export default class BaneShield extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("5"),
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+        }),
       },
     };
   }

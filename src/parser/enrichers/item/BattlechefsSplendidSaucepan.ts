@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Battlechef's Splendid Saucepan: functions as a +1 Mace (stubbed as the SRD mace so dnd5e applies
@@ -52,9 +53,12 @@ export default class BattlechefsSplendidSaucepan extends DDBEnricherData {
             condition: "When you hit a target wearing metal armor or made of metal or stone",
           },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["thunder"] })],
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           noConsumeTargets: true,

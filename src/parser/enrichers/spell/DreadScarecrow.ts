@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A creature of the caster's choice that fails the Wisdom save is Frightened for the duration, and
@@ -15,7 +16,13 @@ export default class DreadScarecrow extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { type: "creature", choice: true, special: "Creatures of your choice" }, template: { type: "radius", size: "30", units: "ft" } },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          special: "Creatures of your choice",
+          template: { type: "radius", size: "30", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

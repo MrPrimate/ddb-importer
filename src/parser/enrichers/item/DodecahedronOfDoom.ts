@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRange, activityRoll, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activitySave, feetRange, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -37,7 +37,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         activationOverride: { type: "special", value: null, condition },
         // measured from where the die came to rest, not from the thrower
         rangeOverride: specialRange(range),
-        targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+        targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -76,7 +76,14 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
       data: {
         roll: activityRoll({ formula: "1d12", name: "Doom Roll" }),
         range: feetRange("60"),
-        target: { override: true, affects: { type: "space", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: INSTANT,
       },
     };
@@ -99,14 +106,17 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         activationCondition: "The die explodes and is destroyed",
         noTemplate: false,
         data: {
-          save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
+          save: activitySave({ ability: ["dex"], dc: "13" }),
           damage: { onSave: "half", parts: force },
           range: specialRange("The die"),
-          target: {
+          target: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "1", contiguous: false, type: "radius", size: "20", units: "ft" },
             override: true,
-            affects: { type: "creature", count: "", choice: false, special: "" },
-            template: { type: "radius", size: "20", units: "ft", count: "1", contiguous: false },
-          },
+          }),
           duration: INSTANT,
         },
       }, {
@@ -124,11 +134,14 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         data: {
           duration: activityDuration({ units: "minute", value: "10" }),
           range: specialRange("The die"),
-          target: {
+          target: targetPatch({
+            type: "",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "1", contiguous: false, type: "sphere", size: "15", units: "ft" },
             override: true,
-            affects: { type: "", count: "", choice: false, special: "" },
-            template: { type: "sphere", size: "15", units: "ft", count: "1", contiguous: false },
-          },
+          }),
         },
       }),
       {

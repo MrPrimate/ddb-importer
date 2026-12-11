@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { savePatch } from "../data/ActivityShapes";
 
 export default class RayOfSickness extends DDBEnricherData {
 
@@ -26,7 +27,7 @@ export default class RayOfSickness extends DDBEnricherData {
             generateSave: true,
             generateTarget: true,
             noSpellslot: true,
-            saveOverride: { ability: ["con"], dc: { calculation: "spellcasting" } },
+            saveOverride: savePatch({ ability: ["con"], calculation: "spellcasting" }),
           },
         },
       ];

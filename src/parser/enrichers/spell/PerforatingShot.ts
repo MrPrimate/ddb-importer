@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each creature in the Line makes a Dexterity save against force damage equal to the triggering
@@ -18,15 +19,17 @@ export default class PerforatingShot extends DDBEnricherData {
       name: "Save",
       noTemplate: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature in a 5-foot-wide Line out to the weapon's normal range, including the attack's target",
           override: true,
-          affects: { count: "", type: "creature", choice: false, special: "Each creature in a 5-foot-wide Line out to the weapon's normal range, including the attack's target" },
-          template: {},
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "half",
           parts: [

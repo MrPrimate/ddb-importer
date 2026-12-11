@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, activitySave } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i, name: "Intelligence" },
@@ -52,10 +52,10 @@ export default class MythalTouched extends DDBEnricherData {
           value: null,
           condition: "A Mythal-Touched Magic effect calls for a saving throw",
         },
-        saveOverride: {
+        saveOverride: activitySave({
           ability: ["dex", "con"],
-          dc: { calculation: ability, formula: "" },
-        },
+          calculation: ability,
+        }),
       },
       overrides: {
         noConsumeTargets: true,

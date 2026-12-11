@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB applies the restraint on a hit as well as on the failed save. The cast is the first melee
@@ -51,7 +52,7 @@ export default class ShadowTendrils extends DDBEnricherData {
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         },
         overrides: {
           data: { flags: { ddbimporter: { joinConcentration: true } } },

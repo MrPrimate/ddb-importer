@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { activitySave, limitedUses } from "../data/ActivityShapes";
 
 export default class StaffOfCharming extends DDBEnricherData {
 
@@ -30,13 +30,10 @@ export default class StaffOfCharming extends DDBEnricherData {
         },
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: [""],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
         },
       },
     ];

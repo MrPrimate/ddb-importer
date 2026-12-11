@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId, itemCastSpellName, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Warp Anchor (The Griffon's Saddlebag: Book Two): the rod's first command word splits it into two
@@ -41,7 +41,13 @@ export default class WarpAnchor extends DDBEnricherData {
       [WarpAnchor.SPELL]: {
         activation: { type: "action", value: 1, condition: WarpAnchor.CONDITION },
         range: { value: "", units: "self" },
-        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
     this.rekeyTeleport();

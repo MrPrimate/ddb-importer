@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfForce extends DDBEnricherData {
 
@@ -11,18 +12,10 @@ export default class WallOfForce extends DDBEnricherData {
       name: "Place Panels",
       data: {
         img: "icons/magic/water/barrier-ice-wall-snow.webp",
-        target: {
+        target: targetPatch({
+          template: { count: "10", contiguous: true, type: "wall", size: "10", width: "0.02", height: "10", units: "ft" },
           override: true,
-          template: {
-            count: "10",
-            contiguous: true,
-            type: "wall",
-            size: "10",
-            width: "0.02",
-            height: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }

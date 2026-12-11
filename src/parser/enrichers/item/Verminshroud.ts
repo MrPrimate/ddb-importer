@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemCast, itemProperty, optinSkillAdvantage, setItemCastDetails, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Verminshroud, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened, Exalted,
@@ -59,7 +59,13 @@ export default class Verminshroud extends DDBEnricherData {
           }, {
             activationOverride: { type: "bonus", value: 1, condition: "An unarmed strike with your razor-sharp teeth; you can also make it as part of the Attack action" },
             rangeOverride: feetRange("5"),
-            targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+            targetOverride: targetPatch({
+              type: "creature",
+              count: "1",
+              choice: false,
+              template: {},
+              override: true,
+            }) as IDDBActivityBuild["targetOverride"],
           }),
           itemProperty(Verminshroud.VENOM, helper.ACTIVITY_TYPES.SAVE, {
             save: { ability: ["con"], formula: "17" },
@@ -77,11 +83,14 @@ export default class Verminshroud extends DDBEnricherData {
       [Verminshroud.POLYMORPH]: {
         activation: { type: "action", value: 1, condition: `On yourself only, transforming into ${this.forms} while retaining your Intelligence, Wisdom, and Charisma scores and the cloak's properties` },
         range: { value: "", units: "self" },
-        target: {
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          affects: { count: "", type: "self", choice: false, special: "" },
           prompt: false,
-        },
+        }),
       },
       [Verminshroud.PLAGUE]: { dc: 15 },
     });

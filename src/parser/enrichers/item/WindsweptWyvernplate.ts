@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { attunedChange, finishOwnUseCasts, ownUseCasts, weaponDamageEnchantment } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Windswept Wyvernplate (The Griffon's Saddlebag: Book One's Half Plate): holding your breath at any
@@ -15,10 +16,13 @@ export default class WindsweptWyvernplate extends DDBEnricherData {
     atWill: true,
     activation: { type: "reaction" as TActivationCost, value: 1, condition: "You fall while wearing the armor: hold your breath to cast it on yourself only" },
     range: { value: "", units: "self" as TDistanceUnit },
-    target: {
-      affects: { count: "", type: "self", choice: false, special: "" },
+    target: targetPatch({
+      type: "self",
+      count: "",
+      choice: false,
+      special: "",
       template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-    } as Omit<I5eActivityTarget, "override">,
+    }) as Omit<I5eActivityTarget, "override">,
   }];
 
   override get stopDefaultActivity(): boolean {

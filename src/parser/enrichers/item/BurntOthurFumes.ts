@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class BurntOthurFumes extends DDBEnricherData {
 
@@ -23,7 +24,7 @@ export default class BurntOthurFumes extends DDBEnricherData {
       targetCount: "1",
       damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" })],
       data: {
-        save: { ability: ["con"], dc: { calculation: "", formula: "13" } },
+        save: activitySave({ ability: ["con"], dc: "13" }),
         damage: { includeBase: false, onSave: "none" },
       },
     };
@@ -40,7 +41,7 @@ export default class BurntOthurFumes extends DDBEnricherData {
         targetCount: "1",
         rangeType: "any",
         data: {
-          save: { ability: ["con"], dc: { calculation: "", formula: "13" } },
+          save: activitySave({ ability: ["con"], dc: "13" }),
           damage: {
             includeBase: false,
             onSave: "none",

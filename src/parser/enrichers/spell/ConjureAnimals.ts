@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class ConjureAnimals extends DDBEnricherData {
 
@@ -53,26 +54,21 @@ export default class ConjureAnimals extends DDBEnricherData {
           value: null,
           condition: "A creature within 10 feet of the pack",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateRange: true,
           generateDamage: true,
           generateSave: true,
           noeffect: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "slashing", scalingMode: "whole", scalingNumber: 1 })],
         },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class MaddeningDarkness extends DDBEnricherData {
 
@@ -31,23 +31,18 @@ export default class MaddeningDarkness extends DDBEnricherData {
           type: "special",
           condition: "Starts its turn in the sphere",
         },
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, type: "psychic" }),

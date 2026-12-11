@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Priest): a ward on a willing creature heals it for 1d8 + the spellcasting
@@ -19,7 +20,7 @@ export default class PrayerOfMending extends DDBEnricherData {
       stopHealSpellActivity: true,
       removeDamageParts: true,
       data: {
-        target: { override: true, affects: { count: "1", type: "ally" } },
+        target: targetPatch({ type: "ally", count: "1", override: true }),
       },
     };
   }
@@ -30,7 +31,7 @@ export default class PrayerOfMending extends DDBEnricherData {
         name: "Ward Heals",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
         activation: { type: "special", value: null, condition: "The warded creature takes damage; then the ward jumps to an ally within 30 feet" },
-        target: { override: true, affects: { count: "1", type: "ally" } },
+        target: targetPatch({ type: "ally", count: "1", override: true }),
         build: {
           generateHealing: true,
           healingPart: DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", types: ["healing"], scalingMode: "none" }),

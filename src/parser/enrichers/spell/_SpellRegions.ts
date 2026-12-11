@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { MOVEMENT_EVENTS } from "../data/RegionBuilders";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Builders for spells whose area keeps rolling after the cast. Two shapes, chosen by whether the
@@ -86,11 +86,11 @@ export function ongoingTrigger({
       generateDamage: !noDamage,
       ...(damageParts ? { partialDamageParts: damageParts } : {}),
       ...(saveAbility
-        ? { saveOverride: { ability: [saveAbility], dc: { calculation: "spellcasting", formula: "" } } }
+        ? { saveOverride: activitySave({ ability: [saveAbility], calculation: "spellcasting" }) }
         : {}),
       noSpellslot: true,
       activationOverride: { type: "special", value: null, condition },
-      targetOverride: { override: true, affects: { count: "1", type: affects }, template: {} },
+      targetOverride: targetPatch({ type: affects, count: "1", override: true }),
     },
     overrides: {
       data: {
@@ -124,7 +124,7 @@ export function ongoingClone(
       data: {
         duration,
         range: rangePatch({ units: "spec", override: true }),
-        target: { override: true },
+        target: targetPatch({ override: true }),
         behaviors: [],
       },
     },
@@ -156,7 +156,7 @@ export function ongoingAttack({
       generateDamage: true,
       noSpellslot: true,
       activationOverride: { type: activation, value: activation === "special" ? null : 1, condition },
-      targetOverride: { override: true, affects: { count: "1", type: affects }, template: {} },
+      targetOverride: targetPatch({ type: affects, count: "1", override: true }),
     },
     overrides: {
       noTemplate: true,

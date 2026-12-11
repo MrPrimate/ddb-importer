@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, specialDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Blade of the Medusa (Lost Laboratory of Kwalish), one record per sword: on a 20 on the attack
@@ -51,7 +51,7 @@ export default class BladeOfTheMedusa extends DDBEnricherData {
         noeffect: false,
         data: {
           duration: activityDuration({ units: "hour", value: "1" }),
-          target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
+          target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
           range: specialRange("The restrained creature"),
         },
       }),

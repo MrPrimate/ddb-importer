@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Orphan's Cradle: a +1 Morningstar with Reach in both forms. Untransformed it has Cleansing
@@ -68,7 +68,12 @@ export default class OrphansCradle extends TrickWeapon {
             value: 1,
             condition: "Untransformed, Magic action; it can also end Charmed, Frightened or Poisoned. A creature benefits once per hour",
           },
-          targetOverride: { affects: { count: "1", type: "creature", choice: false, special: "One Humanoid you can see" } },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "One Humanoid you can see",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "10" }),
         },
         overrides: {

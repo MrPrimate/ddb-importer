@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class TheEndIsNigh extends DDBEnricherData {
 
@@ -14,25 +14,14 @@ export default class TheEndIsNigh extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         range: rangePatch({ units: "self" }),
-        target: {
-          template: {
-            type: "radius",
-            size: "30",
-            units: "ft",
-            count: "",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        target: targetPatch({
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
         damage: {
           onSave: "half",
           parts: [

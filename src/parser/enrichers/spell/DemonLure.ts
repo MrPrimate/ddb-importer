@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ONGOING, castPlacer, ongoingTrigger } from "./_SpellRegions";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Demon Lure (OTFY): a 150-foot Emanation around the totem that rolls nothing as it is cast. The
@@ -23,11 +24,14 @@ export default class DemonLure extends DDBEnricherData {
         }),
       ], {
         // a point on the ground, not an area that follows the caster
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "sphere", size: "150", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { type: "sphere", size: "150", units: "ft", count: "", contiguous: false },
-        },
+        }),
       }),
     };
   }

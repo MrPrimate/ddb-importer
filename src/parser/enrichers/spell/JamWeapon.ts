@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction makes the triggering attack fail, which is left to the table. The attacker's weapon
@@ -15,11 +16,13 @@ export default class JamWeapon extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature attacking with a Ranged weapon",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The creature attacking with a Ranged weapon" },
-          template: {},
-        },
+        }),
       },
     };
   }

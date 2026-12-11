@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Orlassk's Reach: dominate monster on an Aberration once per dawn (the item's use), and a touch
@@ -21,11 +21,14 @@ export default class OrlassksReach extends DDBEnricherData {
         noTemplate: false,
         data: {
           duration: instantDuration(),
-          target: {
+          target: targetPatch({
+            type: "",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "1", contiguous: false, stationary: true, type: "radius", size: "30", units: "ft" },
             override: true,
-            affects: { type: "", count: "", choice: false, special: "" },
-            template: { type: "radius", size: "30", units: "ft", count: "1", contiguous: false, stationary: true },
-          },
+          }),
         },
       }, {
         activationOverride: {

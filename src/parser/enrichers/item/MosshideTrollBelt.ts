@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Mosshide Troll Belt (The Griffon's Saddlebag: Book Two): DDB's +2 Constitution (max 20). In combat
@@ -18,7 +18,7 @@ export default class MosshideTrollBelt extends DDBEnricherData {
       data: {
         duration: instantDuration(),
         range: selfRange(),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
+        target: activityTarget({ type: "self", prompt: false }),
       },
     };
   }

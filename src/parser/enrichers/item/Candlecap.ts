@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityRange, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityRange, instantDuration, limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Candlecap (Obojima: Tales from the Tall Grass): for 1 hour your flaming locks shed bright light in a
@@ -67,11 +67,14 @@ export default class Candlecap extends DDBEnricherData {
           uses: limitedUses({ max: "1" }),
           damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["fire"] })] },
           range: selfRange(),
-          target: {
+          target: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "Each other creature within 5 feet of you",
+            template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
             override: true,
-            affects: { type: "creature", count: "", choice: false, special: "Each other creature within 5 feet of you" },
-            template: { contiguous: false, type: "radius", size: "5", units: "ft", count: "1" },
-          },
+          }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

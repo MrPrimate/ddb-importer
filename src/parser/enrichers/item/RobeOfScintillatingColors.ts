@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class RobeOfScintillatingColors extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class RobeOfScintillatingColors extends DDBEnricherData {
       overrideTarget: true,
       activationCondition:
         "Until your next turn ends: bright light 30 feet, dim light another 30 feet; sighted attackers have disadvantage",
-      data: { target: { affects: { type: "self", count: "" }, template: { type: "radius", size: "30", units: "ft" } } },
+      data: { target: targetPatch({ type: "self", count: "", template: { type: "radius", size: "30", units: "ft" } }) },
     };
   }
 
@@ -41,7 +42,7 @@ export default class RobeOfScintillatingColors extends DDBEnricherData {
         rangeValue: 30,
         overrideRange: true,
         activationCondition: "When the robe is activated, for creatures in its bright light that can see you",
-        data: { save: { ability: ["wis"], dc: { calculation: "", formula: "15" } } },
+        data: { save: activitySave({ ability: ["wis"], dc: "15" }) },
       }),
     ];
   }

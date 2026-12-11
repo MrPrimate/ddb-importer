@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities, hitDieDamageActivities } from "./_HitDiceSpell";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: three Hit Point Dice (one more per slot level above 3rd) are spent with the
@@ -20,7 +21,14 @@ export default class SanguinePoppet extends DDBEnricherData {
       ...hitDieCastActivities({
         count: 3,
         perLevel: true,
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "The spell's material component" }, template: {} },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "The spell's material component",
+          template: {},
+          override: true,
+        }),
       }),
       ...hitDieDamageActivities({
         name: "Detonate",

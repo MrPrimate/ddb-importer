@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the disfavoured creature's Charisma save: a failure gives it Disfavoured (subtract 1d4
@@ -14,7 +15,13 @@ export default class Inequality extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The disfavoured creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The disfavoured creature",
+          override: true,
+        }),
       },
     };
   }
@@ -25,7 +32,14 @@ export default class Inequality extends DDBEnricherData {
         name: "Favour",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
         activation: { type: "special", value: 1, condition: "The disfavoured creature fails the save" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The favoured creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The favoured creature",
+          template: {},
+          override: true,
+        }),
         build: { generateDamage: false },
         // Favoured ends with the spell's concentration
         overrides: { data: { sort: 2, flags: { ddbimporter: { joinConcentration: true } } } },

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import CrookedMoonPotion from "./_CrookedMoonPotion";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Nectar of the Green Man (The Crooked Moon Part One): DDB's Commune with Nature cast, five facts
@@ -28,7 +29,7 @@ export default class NectarOfTheGreenMan extends CrookedMoonPotion {
       activationCondition: "Then cast Commune with Nature from the potion. Immunity to the Frightened condition passes the save",
       data: {
         ...drink.data,
-        save: { ability: ["wis"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["wis"], dc: "15" }),
       },
     };
   }

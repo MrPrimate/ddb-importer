@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class MagesManacle extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class MagesManacle extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         range: rangePatch({ units: "ft", value: "5" }),
         duration: durationPatch({ units: "hour", value: "8" }),
       },

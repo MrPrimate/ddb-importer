@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ythryn Mythallar (Icewind Dale: Rime of the Frostmaiden): a 50-foot globe shedding bright light in
@@ -90,10 +90,13 @@ export default class YthrynMythallar extends DDBEnricherData {
       "Control Weather": {
         // the spell's own 5-mile radius, widened
         range: { value: "50", units: "mi" },
-        target: {
-          affects: { type: "", count: "", choice: false, special: "" },
+        target: targetPatch({
+          type: "",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "1", contiguous: false, type: "radius", size: "50", width: "", height: "", units: "mi" },
-        },
+        }),
         activation: {
           type: "minute",
           value: 10,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -50,7 +50,7 @@ export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnrich
           generateTarget: true,
           generateActivation: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "wis", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "wis" }),
           activationOverride: { type: "special", value: 1, condition: "You hit with a Boxing Lessons strike" },
         },
         overrides: {

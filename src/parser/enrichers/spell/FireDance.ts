@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB splits the trance into separate Charmed and Incapacitated effects; a failed save gives one
@@ -12,12 +13,12 @@ export default class FireDance extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          choice: true,
+          special: "Creatures of your choice that see the dance",
           prompt: true,
-          affects: { count: "", type: "creature", choice: true, special: "Creatures of your choice that see the dance" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

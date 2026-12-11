@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled by the cast itself. The area is forced to a "radius" template, an emanation
@@ -70,23 +70,18 @@ export default class SpiritGuardians extends DDBEnricherData {
         },
         // the region takes its dispositions from this save rather than from Cast, so this is
         // what keeps the caster's designated allies out of it
-        target: {
-          override: true,
-          affects: {
-            count: "1",
-            type: "enemy",
-          },
+        target: targetPatch({
+          type: "enemy",
+          count: "1",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           damageParts: [
             DDBEnricherData.basicDamagePart({

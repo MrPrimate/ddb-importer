@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The mass fills up to three 10-foot cubes of difficult terrain. Nothing is rolled as it appears:
@@ -24,13 +25,12 @@ export default class CreepingDarkness extends DDBEnricherData {
       name: "Cast",
       removeDamageParts: true,
       data: {
-        save: { ability: [] },
+        save: savePatch({ ability: [] }),
         behaviors: [DDBEnricherData.BehaviorHelper.difficultTerrain()],
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "3", contiguous: true, type: "cube", size: "10", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { count: "3", contiguous: true, type: "cube", size: "10" },
+        }),
       },
     };
   }
@@ -41,10 +41,10 @@ export default class CreepingDarkness extends DDBEnricherData {
         name: "Turn Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "A creature in the area at the start of its turn, or one the darkness moves into" },
-        target: { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [CreepingDarkness.necrotic()],

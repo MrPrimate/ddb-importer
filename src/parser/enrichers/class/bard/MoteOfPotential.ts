@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class MoteOfPotential extends DDBEnricherData {
 
@@ -12,13 +12,10 @@ export default class MoteOfPotential extends DDBEnricherData {
       name: "Attack Save vs Mote of Potential",
       noConsumeTargets: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -34,19 +31,12 @@ export default class MoteOfPotential extends DDBEnricherData {
             max: `@scale.${this.classIdentifier("Bard")}.inspiration.faces`,
           },
         },
-        target: {
-          affects: {
-            count: "",
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

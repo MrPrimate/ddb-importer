@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pariah's Shield (Guildmasters' Guide to Ravnica): +1 AC for every two allies within 5 feet of
@@ -21,7 +21,7 @@ export default class PariahsShield extends DDBEnricherData {
       activationCondition: "A creature you can see within 5 feet of you takes damage: you take it instead, and its type becomes force",
       data: {
         range: feetRange("5"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
         duration: instantDuration(),
       },
     };

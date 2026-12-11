@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Prismatic Spray: the indigo and violet rays call for follow-up saves at the end of the target's turns; the parser already applies the Restrained and Blinded riders.
@@ -27,14 +27,17 @@ export default class PrismaticSpray extends DDBEnricherData {
             value: null,
             condition: "At the end of each of the Restrained target's turns; three successes end it, three failures petrify",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
           rangeOverride: rangePatch({ units: "any" }),
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
       },
       {
@@ -56,14 +59,17 @@ export default class PrismaticSpray extends DDBEnricherData {
             value: null,
             condition: "At the end of the Blinded target's next turn; failure sends it to another plane",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
           rangeOverride: rangePatch({ units: "any" }),
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
       },
     ];

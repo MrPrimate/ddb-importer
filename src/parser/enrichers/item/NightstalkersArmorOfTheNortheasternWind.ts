@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, durationPatch, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -24,12 +24,11 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
       data: {
         uses: limitedUses({ max: "" }),
         range: specialRange("The creature within 5 feet that damaged you"),
-        target: {
-          override: true,
-          affects: { type: "creature", count: "1", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
           prompt: true,
-        },
+        }),
         duration: instantDuration(),
       },
     };
@@ -78,7 +77,14 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
       "Gaseous Form": {
         activation: { type: "bonus", value: 1, condition: "Speak the armor's command word: targeting only yourself, as a frigid cloud of fog that leaves illusory frost on what you touch" },
         range: { value: "", units: "self" },
-        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          prompt: false,
+        }),
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: true }),
       },
     });

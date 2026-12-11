@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The spectral copy's melee spell attack against a creature within 20 feet deals 1d8 of the
@@ -14,7 +15,7 @@ export default class SpectralSlash extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: DDBEnricherData.allDamageTypes(), scalingMode: "whole", scalingNumber: 1 }),
       ],
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
       },
     };
   }

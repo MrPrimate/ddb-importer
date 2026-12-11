@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Chimeric Collar (The Griffon's Saddlebag: Book Two): an action puts the collar on a willing Medium
@@ -31,7 +31,14 @@ export default class ChimericCollar extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, bonus: "4", types: ["temphp"] }),
         range: feetRange("30"),
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature bonded to the collar" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature bonded to the collar",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: activityDuration({ units: "minute", value: "1" }),
       },
     };

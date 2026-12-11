@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The touch heals 1d6 and puts the creature into the healing sleep (Unconscious, 10 minutes per hit
@@ -40,7 +41,7 @@ export default class Hibernation extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
       }),
     ];

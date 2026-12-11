@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i, name: "Intelligence" },
@@ -36,17 +36,15 @@ export default class Telekinetic extends DDBEnricherData {
         generateSave: true,
         generateRange: true,
         generateTarget: true,
-        saveOverride: {
+        saveOverride: activitySave({
           ability: ["str"],
-          dc: { calculation: ability, formula: "" },
-        },
+          calculation: ability,
+        }),
         rangeOverride: rangePatch({ units: "ft", value: "30" }),
-        targetOverride: {
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-        },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+        }),
       },
       overrides: {
         activationType: "bonus",

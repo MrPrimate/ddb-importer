@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialRange } from "../data/ActivityShapes";
+import { specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Helm of the Ruby Dragon (The Griffon's Saddlebag: Book Two): Advantage on Investigation and
@@ -19,11 +19,14 @@ export default class HelmOfTheRubyDragon extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: specialRange("Your breath weapon's area"),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature that fails the save against your breath weapon",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "Each creature that fails the save against your breath weapon" },
-          template: { type: "", size: "", units: "ft", count: "", contiguous: false },
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

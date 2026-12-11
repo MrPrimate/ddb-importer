@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Lordly Might: a +3 magic mace, the three weapon buttons as attacks, and the Drain Life,
@@ -50,9 +50,12 @@ export default class RodOfLordlyMight extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         activationOverride: { type: "action", value: 1, condition: "" },
-        targetOverride: {
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-        },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+        }),
       },
       overrides: {
         noConsumeTargets: true,
@@ -145,13 +148,16 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateRange: true,
           generateUses: true,
           includeBaseDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "17" }),
           activationOverride: { type: "special", value: null, condition: RodOfLordlyMight.ON_HIT },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["necrotic"] })],
           onSave: "none",
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
           usesOverride: RodOfLordlyMight.dawnUse(),
         },
         overrides: {
@@ -218,11 +224,14 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateRange: true,
           generateUses: true,
           // 2014 calls for a Strength save, the 2024 reprint a Constitution save
-          saveOverride: { ability: [this.is2014 ? "str" : "con"], dc: { calculation: "", formula: "17" } },
+          saveOverride: activitySave({ ability: [this.is2014 ? "str" : "con"], dc: "17" }),
           activationOverride: { type: "special", value: null, condition: RodOfLordlyMight.ON_HIT },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
           usesOverride: RodOfLordlyMight.dawnUse(),
         },
         overrides: {
@@ -244,12 +253,15 @@ export default class RodOfLordlyMight extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUses: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "", formula: "17" } },
+          saveOverride: activitySave({ ability: ["wis"], dc: "17" }),
           activationOverride: { type: "action", value: 1, condition: "While holding the rod" },
-          targetOverride: {
-            template: { type: "radius", size: "30", width: "", units: "ft", count: "" },
-            affects: { count: "", type: "creature", choice: false, special: "Each creature you can see" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "Each creature you can see",
+            template: { count: "", type: "radius", size: "30", width: "", units: "ft" },
+          }),
           usesOverride: RodOfLordlyMight.dawnUse(),
         },
         overrides: {

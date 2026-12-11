@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the start-of-turn damage as the cast. The paw grapples with the caster's spellcasting
@@ -22,11 +23,13 @@ export default class MonkeysGrasp extends DDBEnricherData {
       data: {
         save: { ability: ["str", "dex"], dc: MonkeysGrasp.DC },
         damage: { onSave: "none" },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level - 1",
+          choice: false,
+          special: "A Huge or smaller creature on the ground (one more per slot level above 2nd), within 60 feet of each other",
           override: true,
-          affects: { count: "@item.level - 1", type: "creature", choice: false, special: "A Huge or smaller creature on the ground (one more per slot level above 2nd), within 60 feet of each other" },
-          template: {},
-        },
+        }),
       },
     };
   }

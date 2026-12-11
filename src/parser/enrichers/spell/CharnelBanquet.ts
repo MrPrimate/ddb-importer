@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast lays out the feast; each creature of the caster's choice that eats heals with the slot-free
@@ -44,15 +45,18 @@ export default class CharnelBanquet extends DDBEnricherData {
           value: 1,
           condition: "At the end of the duration, each creature that ate",
         },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
         overrides: {
           noTemplate: true,

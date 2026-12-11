@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /** Bolas: a creature hit by a bolas projectile saves with Strength or Dexterity (its choice) against 8 + Wisdom + proficiency or is Grappled. */
 export default class FireBolasProjectileEnsnare extends DDBEnricherData {
@@ -10,7 +11,7 @@ export default class FireBolasProjectileEnsnare extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        save: { ability: ["str", "dex"], dc: { calculation: "", formula: "8 + @abilities.wis.mod + @prof" } },
+        save: activitySave({ ability: ["str", "dex"], dc: "8 + @abilities.wis.mod + @prof" }),
       },
     };
   }

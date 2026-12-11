@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Fearsome Flourisher, the "Fearsome Flourisher: Flourish Enhancement" DDB action: after a
@@ -18,13 +18,10 @@ export default class FearsomeFlourisherFlourishEnhancement extends DDBEnricherDa
       targetCount: 1,
       data: {
         range: rangePatch({ units: "ft", value: 5, override: true }),
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: "8 + @abilities.dex.mod + min(1, floor(@skills.itm.value)) * @prof",
-          },
-        },
+          dc: "8 + @abilities.dex.mod + min(1, floor(@skills.itm.value)) * @prof",
+        }),
       },
     };
   }

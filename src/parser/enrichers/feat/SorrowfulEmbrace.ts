@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { activitySave } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "str", label: /strength/i, name: "Strength" },
@@ -21,7 +22,7 @@ export default class SorrowfulEmbrace extends DDBEnricherData {
 
   #data(ability: typeof ABILITIES[number]): IDDBActivityData["data"] {
     return {
-      save: { ability: ["wis"], dc: { calculation: ability.key, formula: "" } },
+      save: activitySave({ ability: ["wis"], calculation: ability.key }),
       damage: {
         onSave: "none",
         parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: `@abilities.${ability.key}.mod`, types: ["psychic"] })],

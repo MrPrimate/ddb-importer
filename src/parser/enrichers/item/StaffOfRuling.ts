@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Ruling (Quests from the Infinite Staircase): a quarterstaff that, as an action while held,
@@ -83,7 +83,7 @@ export default class StaffOfRuling extends SRDSummonItem {
         range: { value: null, units: "self" },
         uses: StaffOfRuling.dawnUse,
         data: {
-          target: { affects: { type: "creature", choice: true } },
+          target: targetPatch({ type: "creature", choice: true }),
           duration: specialDuration("Until the end of your next turn"),
         } as Partial<I5eActivity>,
       }),

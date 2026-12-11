@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
 
@@ -35,13 +35,10 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: rangePatch({ units: "ft", value: "60", override: true }),
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: `${16 + this.bonus}`,
-          },
-        },
+          dc: `${16 + this.bonus}`,
+        }),
         uses: limitedUses({
           max: "1",
           period: "dusk",
@@ -90,13 +87,10 @@ export default class BanjoOfOlJerichoSticks extends DDBEnricherData {
             value: 1,
             condition: "A creature you have Charmed; the banjo holds one creature for up to 24 hours",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["cha"],
-            dc: {
-              calculation: "",
-              formula: "19",
-            },
-          },
+            dc: "19",
+          }),
         },
         overrides: {
           targetType: "creature",

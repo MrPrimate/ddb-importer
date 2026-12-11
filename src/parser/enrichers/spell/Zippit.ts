@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the tearing damage on the cast. The cast is the Constitution save that fuses the target's
@@ -16,11 +17,13 @@ export default class Zippit extends DDBEnricherData {
       data: {
         sort: 1,
         activation: { type: "reaction", value: 1, condition: "A creature you can see within 60 feet vocalizes" },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The vocalizing creature",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The vocalizing creature" },
-          template: {},
-        },
+        }),
         damage: { onSave: "none", parts: [] },
       },
     };
@@ -35,7 +38,7 @@ export default class Zippit extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemUses } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Memento Mori (Valda's Spire of Secrets: Player Pack): a sealed letter. Once a creature reads it, it
@@ -36,7 +36,14 @@ export default class MementoMori extends DDBEnricherData {
       targetType: "self",
       data: {
         duration: specialDuration("Until the reader dies and is restored to life"),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

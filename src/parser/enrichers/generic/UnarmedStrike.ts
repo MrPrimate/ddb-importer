@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class UnarmedStrike extends DDBEnricherData {
 
@@ -35,13 +36,11 @@ export default class UnarmedStrike extends DDBEnricherData {
         },
         overrides: {
           data: {
-            save: {
+            save: activitySave({
               ability: ["str", "dex"],
-              dc: {
-                calculation: martialArtist ? "" : "str",
-                formula: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
-              },
-            },
+              calculation: martialArtist ? "" : "str",
+              dc: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
+            }),
           },
         },
       },
@@ -59,13 +58,11 @@ export default class UnarmedStrike extends DDBEnricherData {
         },
         overrides: {
           data: {
-            save: {
+            save: activitySave({
               ability: ["str", "dex"],
-              dc: {
-                calculation: martialArtist ? "" : "str",
-                formula: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
-              },
-            },
+              calculation: martialArtist ? "" : "str",
+              dc: martialArtist ? "8 + max(@abilities.dex.mod, @abilities.str.mod) + @prof" : "",
+            }),
           },
         },
       },

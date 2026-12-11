@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost, bundleSize, itemFeature } from "./_ItemActivities";
-import { rangePatch, selfRange } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spilling the bag rolls nothing: it places a 10-foot square whose region fires the
@@ -24,18 +24,11 @@ export default class BallBearings extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: bagCost(this),
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "square", size: "10", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "square",
-            size: "10",
-            units: "ft",
-          },
-        },
+        }),
         range: rangePatch({ units: "ft", value: "10", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
@@ -68,21 +61,18 @@ export default class BallBearings extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "", formula: "10" } },
+          saveOverride: activitySave({ ability: ["dex"], dc: "10" }),
           activationOverride: {
             type: "special",
             condition: this.is2014
               ? "Enters the area (not needed when moving through at half speed)"
               : "Enters the area for the first time on a turn",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
           // the square is placed by "Spill Ball Bearings", so this rolls against whoever entered it
           rangeOverride: selfRange(),
         },

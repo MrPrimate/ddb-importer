@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _FamiliarFeat from "./_FamiliarFeat";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU general feat, three ability variants collapse here. Elemental Energy imbues the familiar as
@@ -33,19 +33,14 @@ export default class ElementalFamiliar extends _FamiliarFeat {
       activationCondition: "Your familiar, within 120 feet, takes a Reaction to unleash the burst",
       data: {
         // the emanation comes from the familiar, so no template is placed on the caster
-        target: {
-          override: true,
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          affects: { count: "", type: "creature", choice: false, special: "" },
-        },
+        target: activityTarget({
+          type: "creature",
+        }),
         range: rangePatch({ units: "spec", special: "5-foot Emanation from your familiar", override: true }),
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: this.ability,
-            formula: "",
-          },
-        },
+          calculation: this.ability,
+        }),
         damage: {
           onSave: "none",
           parts: [

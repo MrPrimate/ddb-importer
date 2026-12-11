@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class CrushingSteps extends DDBEnricherData {
 
@@ -12,13 +13,10 @@ export default class CrushingSteps extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You move through the space of a smaller enemy",
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
+          calculation: "str",
+        }),
       },
     };
   }

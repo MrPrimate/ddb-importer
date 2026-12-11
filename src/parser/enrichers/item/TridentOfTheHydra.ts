@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Trident of the Hydra (The Griffon's Saddlebag: Book One): a +1 Trident without the Versatile property.
@@ -31,7 +32,13 @@ export default class TridentOfTheHydra extends WeaponProperties {
         value: 1,
         condition: "Throw the trident: make three ranged attack rolls, one per spear (use this once per spear)",
       },
-      targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     });
     return [hydra];
   }

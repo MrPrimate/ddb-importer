@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfWater extends DDBEnricherData {
 
@@ -10,16 +11,10 @@ export default class WallOfWater extends DDBEnricherData {
     return {
       name: "Place Wall",
       data: {
-        target: {
+        target: targetPatch({
+          template: { type: "wall", size: "30", width: "1", height: "10", units: "ft" },
           override: true,
-          template: {
-            type: "wall",
-            size: "30",
-            width: "1",
-            height: "10",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["liquid"] }),
         ],

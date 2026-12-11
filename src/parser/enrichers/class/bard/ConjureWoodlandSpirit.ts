@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -22,13 +22,10 @@ export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatu
         },
         range: rangePatch({ units: "ft", value: 60 }),
         duration: durationPatch({ units: "minute", value: "10" }),
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "wis",
-            formula: "",
-          },
-        },
+          calculation: "wis",
+        }),
         damage: {
           onSave: "none",
           parts: [

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemText } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Starmetal Nova Armor (The Griffon's Saddlebag: Book Two), one record per part (a chain shirt and
@@ -22,12 +22,12 @@ export default class StarmetalNovaArmor extends DDBEnricherData {
       activationCondition: "While wearing both the chain shirt and the half plate: speak the armor's other command word. You end any grapple on yourself, and the half plate falls at your feet. Creatures behind total cover are unaffected",
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { type: "creature", count: "", choice: false, special: "Every creature other than you in the light" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        target: activityTarget({
+          type: "creature",
+          special: "Every creature other than you in the light",
+          template: { type: "radius", size: "30" },
           prompt: false,
-        },
+        }),
         duration: instantDuration(),
         damage: { onSave: "half" },
       } as Partial<I5eActivity>,

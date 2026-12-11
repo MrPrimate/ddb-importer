@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class DeflectAttackRedirectAttack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,10 +14,10 @@ export default class DeflectAttackRedirectAttack extends DDBEnricherData {
       activationType: "special",
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "wis", formula: "" },
-        },
+          calculation: "wis",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

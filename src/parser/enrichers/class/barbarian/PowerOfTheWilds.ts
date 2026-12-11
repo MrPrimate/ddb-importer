@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class PowerOfTheWilds extends DDBEnricherData {
 
@@ -32,11 +33,9 @@ export default class PowerOfTheWilds extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+          }),
         },
       },
       {
@@ -50,11 +49,9 @@ export default class PowerOfTheWilds extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+          }),
         },
       },
     ];

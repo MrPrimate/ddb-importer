@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Boots of the Winding Path: a Bonus Action teleport of up to 15 feet to an unoccupied space you can
@@ -14,10 +14,13 @@ export default class BootsOfTheWindingPath extends DDBEnricherData {
     return {
       data: {
         range: feetRange("15"),
-        target: {
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "An unoccupied space you can see that you occupied earlier this turn",
           override: true,
-          affects: { count: "1", type: "space", choice: false, special: "An unoccupied space you can see that you occupied earlier this turn" },
-        },
+        }),
         duration: instantDuration(),
       },
     };

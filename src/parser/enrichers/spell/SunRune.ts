@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast etches the rune into a stone (DDB made the blast the cast). Once while the spell lasts,
@@ -20,7 +20,7 @@ export default class SunRune extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "The rune stone" }, template: {} },
+        target: targetPatch({ type: "object", count: "1", choice: false, special: "The rune stone", override: true }),
       },
     };
   }
@@ -35,15 +35,17 @@ export default class SunRune extends DDBEnricherData {
         name: "Rune Triggers",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "action", value: 1, condition: "The creature holding the stone throws it; once while the spell lasts" },
-        target: {
-          override: true,
-          affects: { type: "creature", choice: false, special: "" },
+        target: targetPatch({
+          type: "creature",
+          choice: false,
+          special: "",
           template: { type: "sphere", size: "30", units: "ft" },
-        },
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

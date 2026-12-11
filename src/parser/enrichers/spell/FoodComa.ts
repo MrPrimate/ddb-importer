@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The enchanted drumstick (one more per slot level above 3rd) puts the willing creature that eats
@@ -11,7 +12,13 @@ export default class FoodComa extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "@item.level - 2", type: "willing", choice: false, special: "A creature that eats a whole enchanted drumstick" }, template: {} },
+        target: targetPatch({
+          type: "willing",
+          count: "@item.level - 2",
+          choice: false,
+          special: "A creature that eats a whole enchanted drumstick",
+          override: true,
+        }),
       },
     };
   }

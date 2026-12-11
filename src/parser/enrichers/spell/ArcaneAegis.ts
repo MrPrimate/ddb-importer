@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent an empty damage roll beside the Temporary Hit Points. Cast grants the 2d10 Temporary Hit
@@ -33,7 +34,14 @@ export default class ArcaneAegis extends DDBEnricherData {
         name: "Retaliation",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", value: 1, condition: "A creature hits you with a melee attack roll while the spell lasts" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The attacker" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The attacker",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

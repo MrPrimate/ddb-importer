@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * The cantrip has four uses. DDB built one healing activity over a 5-foot cube. The temporary hit
@@ -21,11 +22,11 @@ export default class MendPlants extends DDBEnricherData {
       noTemplate: true,
       data: {
         sort: 1,
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A living plant or plant creature you touch" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "A living plant or plant creature you touch",
+        }),
       },
     };
   }

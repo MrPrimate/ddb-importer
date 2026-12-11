@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Rocborne Rod (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -20,11 +20,11 @@ export default class RocborneRod extends DDBEnricherData {
       activationCondition: "Hold the rod aloft. Creatures that fail are launched 30 feet upward before crashing to the ground, as are objects under 200 pounds. You can choose to succeed or fail; failing with the wings summoned launches you 60 feet",
       overrideActivation: true,
       data: {
-        target: {
-          override: true,
-          affects: { type: "creature", count: "", choice: false, special: "Large or smaller creatures" },
-          template: { count: "", contiguous: false, type: "cylinder", size: "20", width: "", height: "60", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          special: "Large or smaller creatures",
+          template: { type: "cylinder", size: "20", height: "60" },
+        }),
         range: feetRange("5"),
         duration: instantDuration(),
       } as Partial<I5eActivity>,

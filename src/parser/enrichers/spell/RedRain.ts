@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 const AREA_CREATURES: I5eActivityTarget = { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -27,7 +28,7 @@ export default class RedRain extends DDBEnricherData {
         target: { ...AREA_CREATURES, affects: { ...AREA_CREATURES.affects, special: "Each Beast and Plant within 5 miles" } },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 10, flags: { ddbimporter: { joinConcentration: true } } } },

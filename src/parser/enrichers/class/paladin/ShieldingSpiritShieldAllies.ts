@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /** Obojima paladin: extending Shielding Spirit costs a spell slot and covers one creature within 10 feet per slot level. */
 export default class ShieldingSpiritShieldAllies extends DDBEnricherData {
@@ -19,10 +19,12 @@ export default class ShieldingSpiritShieldAllies extends DDBEnricherData {
       ],
       data: {
         range: rangePatch({ units: "ft", value: "10", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@scaling",
+          choice: true,
           override: true,
-          affects: { type: "creature", count: "@scaling", choice: true },
-        },
+        }),
       },
     };
   }

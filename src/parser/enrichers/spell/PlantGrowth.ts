@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Plant Growth: the overgrowth option covers a 100-foot radius; the enrichment option is an 8-hour casting with no area.
@@ -9,9 +10,9 @@ export default class PlantGrowth extends DDBEnricherData {
     return {
       name: "Overgrowth",
       data: {
-        target: {
-          template: { type: "sphere", size: "100", units: "ft", count: "" },
-        },
+        target: targetPatch({
+          template: { count: "", type: "sphere", size: "100", units: "ft" },
+        }),
       },
     };
   }

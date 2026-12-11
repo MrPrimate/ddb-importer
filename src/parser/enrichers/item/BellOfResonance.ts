@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Bell of Resonance (Obojima: Tales from the Tall Grass): once per dawn, ringing the bell as an action
@@ -15,11 +15,14 @@ export default class BellOfResonance extends DDBEnricherData {
       noTemplate: false,
       data: {
         range: selfRange(),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature wielding a metal weapon, which drops it on a failed save",
+          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "Each creature wielding a metal weapon, which drops it on a failed save" },
-          template: { contiguous: false, type: "radius", size: "30", units: "ft", count: "1" },
-        },
+        }),
         duration: instantDuration(),
       },
     };

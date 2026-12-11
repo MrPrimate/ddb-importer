@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { finishOwnUseCasts, itemFeature, itemUses, ownUseCasts } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Skysail (Tal'Dorei Campaign Setting Reborn): with its wings open and riding it, you glide with a
@@ -18,11 +18,14 @@ export default class Skysail extends DDBEnricherData {
     activation: { type: "action" as const, value: 1, condition: "On yourself, while in contact with the skysail; it ends if you lose contact" },
     duration: durationPatch({ units: "minute" as const, value: "1", special: "" }),
     range: { value: "", units: "self" as const },
-    target: {
-      prompt: false,
-      affects: { count: "", type: "self", choice: false, special: "" },
+    target: targetPatch({
+      type: "self",
+      count: "",
+      choice: false,
+      special: "",
       template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-    } as Omit<I5eActivityTarget, "override">,
+      prompt: false,
+    }) as Omit<I5eActivityTarget, "override">,
   }];
 
   override get clearAutoEffects(): boolean {

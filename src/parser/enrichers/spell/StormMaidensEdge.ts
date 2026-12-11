@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast imbues a weapon for the minute (DDB made it a spell attack). Each hit deals the
@@ -19,7 +20,13 @@ export default class StormMaidensEdge extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "A weapon you touch" }, template: {} },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A weapon you touch",
+          override: true,
+        }),
       },
     };
   }
@@ -48,7 +55,7 @@ export default class StormMaidensEdge extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 3 } },

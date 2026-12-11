@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Winter's Kiss (Book of Ebon Tides): when you take cold damage, on your next turn you can make
@@ -29,7 +29,13 @@ export default class RingOfWintersKiss extends DDBEnricherData {
       }, {
         activationOverride: { type: "special", value: null, condition: "On your turn after you took cold damage: the target takes the same cold damage (add it as a situational bonus)" },
         rangeOverride: feetRange("30"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

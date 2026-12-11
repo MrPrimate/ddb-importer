@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Aura of Vitality: the cast creates the 30-foot aura and Heal Creature heals one creature inside it
@@ -17,9 +17,12 @@ export default class AuraOfVitality extends DDBEnricherData {
         activation: this.is2014
           ? { type: "bonus", value: null, condition: "While the aura lasts, one creature inside it" }
           : { type: "special", value: null, condition: "Start of each of your turns while the aura persists, one creature inside it" },
-        target: {
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+        }),
         build: {
           generateRange: true,
           generateHealing: true,

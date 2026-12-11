@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class MantleOfInspiration extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,24 +13,14 @@ export default class MantleOfInspiration extends DDBEnricherData {
           chatFlavor: "Each creature can immediately use its reaction to move up to its speed, without provoking opportunity attacks.",
         },
         range: rangePatch({ units: "self" }),
-        target: {
-          template: {
-            count: "",
-            contiguous: false,
-            type: "radius",
-            size: "60",
-            width: "",
-            height: "",
-            units: "ft",
-          },
-          affects: {
-            count: "@abilities.cha.mod",
-            type: "ally",
-            choice: true,
-            special: "",
-          },
+        target: targetPatch({
+          type: "ally",
+          count: "@abilities.cha.mod",
+          choice: true,
+          special: "",
+          template: { count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" },
           prompt: false,
-        },
+        }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: this.is2014 ? `@scale.${this.subclassIdentifier("College of Glamour")}.mantle-of-inspiration` : `2 * @scale.${this.subclassIdentifier("College of Glamour")}.mantle-of-inspiration`,
           types: ["temphp"],

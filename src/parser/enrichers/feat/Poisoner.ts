@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class Poisoner extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -58,12 +58,10 @@ export default class Poisoner extends DDBEnricherData {
             value: 1,
             condition: "",
           },
-          targetOverride: {
-            affects: {
-              type: "creature",
-              count: "1",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           consumptionOverride: {
             targets: [
               {
@@ -106,13 +104,10 @@ export default class Poisoner extends DDBEnricherData {
               type: "poison",
             }),
           ],
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              formula: "14",
-              calculation: "",
-            },
-          },
+            dc: "14",
+          }),
         },
       });
     } else {
@@ -141,13 +136,10 @@ export default class Poisoner extends DDBEnricherData {
                 type: "poison",
               }),
             ],
-            saveOverride: {
+            saveOverride: activitySave({
               ability: ["con"],
-              dc: {
-                formula: "",
-                calculation: "dex",
-              },
-            },
+              calculation: "dex",
+            }),
           },
         },
         {
@@ -174,13 +166,10 @@ export default class Poisoner extends DDBEnricherData {
                 type: "poison",
               }),
             ],
-            saveOverride: {
+            saveOverride: activitySave({
               ability: ["con"],
-              dc: {
-                formula: "",
-                calculation: "int",
-              },
-            },
+              calculation: "int",
+            }),
           },
         },
       );

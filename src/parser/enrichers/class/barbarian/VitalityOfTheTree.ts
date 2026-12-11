@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class VitalityOfTheTree extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -41,12 +41,10 @@ export default class VitalityOfTheTree extends DDBEnricherData {
             value: 1,
             condition: "At the start of each of your turns (whilst raging)",
           },
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "ally",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `(@scale.${this.classIdentifier("Barbarian")}.rage-damage)d6`,
             type: "temphp",

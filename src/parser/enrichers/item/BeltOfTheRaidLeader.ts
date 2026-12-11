@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Belt of the Raid Leader (The Griffon's Saddlebag: Book One): once per dawn (DDB's use), a Magic
@@ -21,7 +21,14 @@ export default class BeltOfTheRaidLeader extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("60"),
-        target: { override: true, affects: { type: "ally", count: "6", choice: true, special: "You and up to five allies who can hear you" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "ally",
+          count: "6",
+          choice: true,
+          special: "You and up to five allies who can hear you",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: specialDuration("Until the start of your next turn"),
       },
     };

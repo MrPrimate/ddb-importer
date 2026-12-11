@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasItemSource, itemActivity } from "./_ItemActivities";
-import { activityDuration, activityRoll, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Powered Armor (Lost Laboratory of Kwalish): +1 AC, Strength 18 and Advantage on death saves
@@ -77,7 +77,7 @@ export default class PoweredArmor extends DDBEnricherData {
           attack: { ability: "none", bonus: "8", flat: true, type: { value: "ranged", classification: "weapon" } },
           damage: { includeBase: false, parts: laser },
           range: feetRange("120"),
-          target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: {} },
+          target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
           duration: instantDuration(),
         },
       }, {

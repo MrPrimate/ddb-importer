@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannonProtector extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -17,17 +17,10 @@ export default class EldritchCannonProtector extends DDBEnricherData {
           customFormula: this.is2014 ? null : `@scale.${this.subclassIdentifier("Artillerist")}.healing-dice + @abilities.int.mod`,
           types: ["temphp"],
         }),
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
       },
     };
   }

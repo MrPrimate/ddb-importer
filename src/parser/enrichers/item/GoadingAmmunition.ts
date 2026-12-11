@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /** Goading Arrows/Bolts/Needles/Bullets: a hit forces a save or the target loses its Reaction. */
 export default class GoadingAmmunition extends DDBEnricherData {
@@ -12,7 +12,7 @@ export default class GoadingAmmunition extends DDBEnricherData {
           generateSave: true,
           generateActivation: true,
           generateConsumption: false,
-          saveOverride: { ability: ["cha"], dc: { calculation: "", formula: "13" } },
+          saveOverride: activitySave({ ability: ["cha"], dc: "13" }),
         },
         overrides: {
           targetType: "creature",

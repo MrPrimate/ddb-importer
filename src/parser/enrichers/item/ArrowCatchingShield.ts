@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Arrow-Catching Shield: a standing +2 AC against ranged attacks while the shield is worn, and a
@@ -22,9 +23,12 @@ export default class ArrowCatchingShield extends DDBEnricherData {
           generateRange: true,
           generateUtility: true,
           activationOverride: { type: "reaction", value: null, condition: "When an attacker makes a ranged attack roll against a target within 5 feet of you" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",

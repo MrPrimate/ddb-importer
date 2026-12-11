@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Soul Figurine (Valda's Spire of Secrets: Player Pack 2): dropping to 0 Hit Points while attuned
@@ -26,7 +26,14 @@ export default class SoulFigurine extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, bonus: "10", types: ["healing"] }),
         duration: instantDuration(),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

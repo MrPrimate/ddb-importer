@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 interface ISymbolGlyph {
   name: string;
@@ -146,13 +147,10 @@ export default class Symbol extends DDBEnricherData {
         build: {
           generateSave: true,
           generateEffect: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: [symbol.save],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
         },
         overrides: {
           noSpellslot: true,

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { TITANS, titanKey } from "../../companions/types/_titans";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and calls the titan the DM picks or rolls on its table. The titans
@@ -54,7 +54,7 @@ export default class ScrollOfTitanSummoning extends DDBEnricherData {
       },
       data: {
         range,
-        target: { affects: { count: "1", type: "space", special: "unoccupied, on the ground or in water" } },
+        target: targetPatch({ type: "space", count: "1", special: "unoccupied, on the ground or in water" }),
       },
     };
   }

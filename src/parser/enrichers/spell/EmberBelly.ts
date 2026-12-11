@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the exhaled line as the cast. The cast swallows the oil (a marker effect on the caster
@@ -18,7 +19,7 @@ export default class EmberBelly extends DDBEnricherData {
       removeDamageParts: true,
       noTemplate: true,
       data: {
-        save: { ability: [] },
+        save: savePatch({ ability: [] }),
         range: SELF_RANGE,
         target: SELF_TARGET,
       },
@@ -35,16 +36,15 @@ export default class EmberBelly extends DDBEnricherData {
         name: "Exhale",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "bonus", value: 1, condition: "Once before the spell ends; the spell then ends" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "line", size: "30", width: "5", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { type: "line", size: "30", width: "5" },
+        }),
         build: {
           generateRange: true,
           rangeOverride: SELF_RANGE,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

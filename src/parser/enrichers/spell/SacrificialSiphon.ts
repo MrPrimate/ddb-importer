@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Sacrificial Siphon: a Charisma save. The cursed target subtracts 1d4 from attack rolls and ability
@@ -16,13 +17,10 @@ export default class SacrificialSiphon extends DDBEnricherData {
     return {
       name: "Cast Spell",
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

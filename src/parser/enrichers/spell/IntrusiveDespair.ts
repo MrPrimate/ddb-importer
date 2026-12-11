@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The curse has no initial save. Each time the target takes the Attack or Magic action it makes the
@@ -13,11 +14,13 @@ export default class IntrusiveDespair extends DDBEnricherData {
       name: "Curse",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -31,7 +34,7 @@ export default class IntrusiveDespair extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

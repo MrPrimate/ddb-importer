@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Ebon Fulcrum Lens (Abomination Vaults): while attuned you have the Incorporeal Movement trait,
@@ -27,11 +27,9 @@ export default class EbonFulcrumLens extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "", type: "self", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        target: activityTarget({
+          type: "self",
+        }),
         duration: instantDuration(),
       },
     };

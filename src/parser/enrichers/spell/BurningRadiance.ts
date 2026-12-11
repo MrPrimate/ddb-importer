@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the burn's 1d10 fire with the line's 10d8 radiant, so a save halves both. The burn is
@@ -12,12 +13,11 @@ export default class BurningRadiance extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { type: "line", size: "60", width: "5" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "line", size: "60", width: "5", height: "", units: "ft" },
-        },
+        }),
       },
       removeDamageParts: true,
       damageParts: [

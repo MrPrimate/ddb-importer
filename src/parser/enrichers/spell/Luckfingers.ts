@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each touched Medium or smaller creature (one more per slot level above 3rd) has Advantage on
@@ -9,7 +10,13 @@ export default class Luckfingers extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "@item.level - 2", type: "creature", choice: false, special: "Medium or smaller" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level - 2",
+          choice: false,
+          special: "Medium or smaller",
+          override: true,
+        }),
       },
     };
   }

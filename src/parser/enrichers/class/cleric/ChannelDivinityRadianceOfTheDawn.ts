@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityRadianceOfTheDawn extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -9,7 +10,7 @@ export default class ChannelDivinityRadianceOfTheDawn extends DDBEnricherData {
     return {
       targetType: "enemy",
       data: {
-        save: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [
@@ -19,13 +20,9 @@ export default class ChannelDivinityRadianceOfTheDawn extends DDBEnricherData {
             }),
           ],
         },
-        target: {
-          template: {
-            size: "30",
-            units: "ft",
-            type: "radius",
-          },
-        },
+        target: targetPatch({
+          template: { type: "radius", size: "30", units: "ft" },
+        }),
       },
     };
   }

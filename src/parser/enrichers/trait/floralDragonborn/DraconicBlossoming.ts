@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * A Bonus Action self buff: 1d4 regained at the start of each of your turns for
@@ -51,13 +51,10 @@ export default class DraconicBlossoming extends DDBEnricherData {
             type: "special",
             condition: "A creature targets you with an attack while Draconic Blossoming is active",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["cha"],
-            dc: {
-              calculation: "cha",
-              formula: "",
-            },
-          },
+            calculation: "cha",
+          }),
         },
         overrides: {
           id: DraconicBlossoming.SAVE_ID,

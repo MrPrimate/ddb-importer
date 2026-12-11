@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Splinterguard (The Griffon's Saddlebag: Book Two), splint armor for a druid or ranger whose first
@@ -43,7 +43,7 @@ export default class Splinterguard extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         ...Splinterguard.area(),
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: { onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["piercing"] })] },
       } as Partial<I5eActivity>,
     };

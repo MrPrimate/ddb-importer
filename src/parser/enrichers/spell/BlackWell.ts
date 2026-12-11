@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 6d8 on a Strength save with both conditions as the cast. The cast only places the
@@ -25,13 +26,12 @@ export default class BlackWell extends DDBEnricherData {
       name: "Cast",
       removeDamageParts: true,
       data: {
-        save: { ability: [] },
+        save: savePatch({ ability: [] }),
         // the well is 5 feet in diameter, and a sphere template's size is its radius
-        target: {
-          override: true,
-          affects: { count: "", type: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "sphere", size: "2.5", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "",
+          template: { type: "sphere", size: "2.5" },
+        }),
       },
     };
   }
@@ -48,7 +48,7 @@ export default class BlackWell extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
         },
       }),
       slotFreeActivity({

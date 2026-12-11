@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A failed Wisdom save improves the Giant's attitude toward the caster by one step, a reminder.
@@ -10,7 +11,7 @@ export default class InbarsGiantFriend extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A Giant" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "A Giant", override: true }),
       },
     };
   }

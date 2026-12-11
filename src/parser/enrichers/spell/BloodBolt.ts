@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class BloodBolt extends DDBEnricherData {
 
@@ -13,14 +13,12 @@ export default class BloodBolt extends DDBEnricherData {
           type: "special",
           condition: "On a hit",
         },
-        target: {
-          prompt: false,
-          affects: {
-            count: "1",
-            type: "self",
-          },
+        target: targetPatch({
+          type: "self",
+          count: "1",
           template: {},
-        },
+          prompt: false,
+        }),
         build: {
           generateAttack: false,
           generateDamage: false,

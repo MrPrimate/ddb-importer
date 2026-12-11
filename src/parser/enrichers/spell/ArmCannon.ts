@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack for 4d8 Piercing (+1d8 per slot level above 2nd); DDB put the
@@ -33,7 +34,7 @@ export default class ArmCannon extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

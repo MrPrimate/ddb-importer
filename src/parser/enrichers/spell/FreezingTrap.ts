@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast sets the invisible trap at a point (DDB made the triggered save the cast). The first
@@ -19,7 +19,13 @@ export default class FreezingTrap extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "space", choice: false, special: "A point on the ground" }, template: {} },
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "A point on the ground",
+          override: true,
+        }),
       },
     };
   }
@@ -34,10 +40,17 @@ export default class FreezingTrap extends DDBEnricherData {
         name: "Frost Burst",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "The first time a creature comes within 5 feet of the trap; the spell then ends" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The triggering creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The triggering creature",
+          template: {},
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: false,
           generateRange: true,
           rangeOverride: rangePatch({ units: "spec", special: "Within 5 feet of the trap", override: true }),

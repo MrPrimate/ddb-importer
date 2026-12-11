@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Runeforging (Oath of the Ebon Blade, World of Warcraft Death Knight): on a Long Rest a rune goes on
@@ -48,7 +49,7 @@ export default class Runeforging extends DDBEnricherData {
         generateTarget: true,
         generateConsumption: false,
         activationOverride: { type: "longRest", value: 1, condition: "" },
-        targetOverride: { override: true, affects: { type: "self" } },
+        targetOverride: targetPatch({ type: "self", override: true }),
       },
     };
   }
@@ -71,7 +72,7 @@ export default class Runeforging extends DDBEnricherData {
             value: 1,
             condition: "You inscribe the rune, finish a Long Rest with it, or reduce an enemy to 0 Hit Points while wielding it",
           },
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({
             customFormula: `@abilities.cha.mod + ${this.levels}`,
             types: ["temphp"],

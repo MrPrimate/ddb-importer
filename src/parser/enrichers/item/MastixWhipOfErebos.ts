@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mastix, Whip of Erebos (Mythic Odysseys of Theros): +3 (DDB's modifier) and an extra 2d8
@@ -80,11 +80,14 @@ export default class MastixWhipOfErebos extends DDBEnricherData {
       [MastixWhipOfErebos.DOMINATE]: {
         dc: 18,
         activation: { type: "action", value: 1, condition: "While carrying the whip" },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "Undead only",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          affects: { count: "1", type: "creature", choice: false, special: "Undead only" },
           prompt: false,
-        } as Omit<I5eActivityTarget, "override">,
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

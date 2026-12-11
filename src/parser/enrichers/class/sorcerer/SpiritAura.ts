@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Spirit Caller: a bonus action raises a 10-foot aura on the sorcerer or a
@@ -36,21 +36,11 @@ export default class SpiritAura extends DDBEnricherData {
           }),
         ],
         range: rangePatch({ units: "self" }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { count: "1", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            type: "radius",
-            size: "10",
-            units: "ft",
-            count: "1",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
@@ -68,25 +58,19 @@ export default class SpiritAura extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             condition: "An enemy enters the aura or starts its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {
@@ -107,14 +91,11 @@ export default class SpiritAura extends DDBEnricherData {
             type: "special",
             condition: "An ally enters the aura or starts its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "ally",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

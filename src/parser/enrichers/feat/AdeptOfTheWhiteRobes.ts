@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import Generic from "./Generic";
-import { activityRoll, rangePatch, rollPatch } from "../data/ActivityShapes";
+import { activityRoll, rangePatch, rollPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dragonlance Adept of the White Robes. The 2nd-level spell is DDB's grant. Protective Ward is DDB's
@@ -59,7 +59,7 @@ export default class AdeptOfTheWhiteRobes extends Generic {
             ],
             scaling: { allowed: false, max: "" },
           },
-          targetOverride: { affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1" }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
         },
         overrides: {

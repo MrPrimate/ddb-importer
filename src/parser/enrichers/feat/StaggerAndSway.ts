@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Stagger and Sway (World of Warcraft): Defer Damage reduces each damage taken by the Dex mod and
@@ -52,10 +53,10 @@ export default class StaggerAndSway extends DDBEnricherData {
             value: 1,
             condition: "Remove up to your Wisdom modifier in dice from your Delayed Reaction pool",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "self",
             override: true,
-            affects: { type: "self" },
-          },
+          }),
         },
       },
     ];

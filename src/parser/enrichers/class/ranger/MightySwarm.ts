@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Mighty Swarm (Swarmkeeper, 2014). The Gathered Swarm damage increase is handled by that
@@ -20,13 +21,10 @@ export default class MightySwarm extends DDBEnricherData {
       targetCount: 1,
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Opteran: the larval form's String Shot restrains a creature within 15 feet (Dexterity save, DC 8 +
@@ -21,10 +21,10 @@ export default class Metamorphosis extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "15", override: true }),
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "", formula: "8 + @abilities.con.mod + @prof" },
-        },
+          dc: "8 + @abilities.con.mod + @prof",
+        }),
       },
     };
   }

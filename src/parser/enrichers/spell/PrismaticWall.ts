@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class PrismaticWall extends DDBEnricherData {
 
@@ -11,16 +12,10 @@ export default class PrismaticWall extends DDBEnricherData {
     return {
       name: "Place Wall",
       data: {
-        target: {
+        target: targetPatch({
+          template: { type: "wall", size: "90", width: "1/12", height: "30", units: "ft" },
           override: true,
-          template: {
-            type: "wall",
-            size: "90",
-            width: "1/12",
-            height: "30",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -53,11 +48,11 @@ export default class PrismaticWall extends DDBEnricherData {
         name: "Blinding Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", condition: "Within 20ft" },
-        target: {
-          override: true,
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: false,
           generateSave: true,
@@ -67,16 +62,16 @@ export default class PrismaticWall extends DDBEnricherData {
         name: "Damage Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", condition: "Moving through" },
-        target: {
-          override: true,
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: true,
           generateSave: true,
           // DDB's save on the spell is the Constitution blinding save; each layer is a Dexterity save
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: this.is2024 ? 12 : 10, denomination: 6, types: ["fire", "acid", "lightning", "poison", "cold"] })],
         },
       }),

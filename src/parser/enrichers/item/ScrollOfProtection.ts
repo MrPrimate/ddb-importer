@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and surrounds the reader with a 5-foot barrier that moves with them
@@ -22,11 +22,14 @@ export default class ScrollOfProtection extends DDBEnricherData {
       data: {
         duration: durationPatch({ units: "minute", value: "5", override: true }),
         range: rangePatch({ units: "self", value: null, override: true }),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
-          affects: { type: "self", count: "", choice: false, special: "" },
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -41,9 +44,9 @@ export default class ScrollOfProtection extends DDBEnricherData {
           activationOverride: { type: "action", value: null, condition: "A creature within 5 feet of the barrier" },
           generateConsumption: false,
           generateSave: true,
-          saveOverride: { ability: ["cha"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["cha"], dc: "15" }),
           generateTarget: true,
-          targetOverride: { affects: { type: "creature", count: "1" } },
+          targetOverride: targetPatch({ type: "creature", count: "1" }),
           noeffect: true,
         },
         overrides: {

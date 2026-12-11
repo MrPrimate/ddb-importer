@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * A cursed graft with two unrelated Constitution saves: one when you attune,
@@ -23,13 +24,10 @@ export default class MuscleGraft extends DDBEnricherData {
       // made as the creature attunes, so usable before the item is attuned
       requireMagic: false,
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "",
-            formula: "15",
-          },
-        },
+          dc: "15",
+        }),
       },
     };
   }
@@ -51,13 +49,10 @@ export default class MuscleGraft extends DDBEnricherData {
             type: "special",
             condition: "At the end of each week while the curse lasts",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "",
-              formula: "10",
-            },
-          },
+            dc: "10",
+          }),
         },
         overrides: {
           targetType: "self",

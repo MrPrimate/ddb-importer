@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _StormAura from "./_StormAura";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class StormAuraSea extends _StormAura {
 
@@ -28,26 +29,16 @@ export default class StormAuraSea extends _StormAura {
             }),
           ],
         },
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            count: "1",
-            choice: true,
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+          calculation: "con",
+        }),
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
       },
     };
   }

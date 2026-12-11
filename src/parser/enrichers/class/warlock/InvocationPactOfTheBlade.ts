@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Pact of the Blade (2024 invocation): a bonus-action enchant that turns a simple or martial
@@ -79,9 +79,9 @@ export default class InvocationPactOfTheBlade extends DDBEnricherData {
               includeBase: true,
               parts: [],
             },
-            target: {
+            target: targetPatch({
               prompt: true,
-            },
+            }),
           },
         },
       },

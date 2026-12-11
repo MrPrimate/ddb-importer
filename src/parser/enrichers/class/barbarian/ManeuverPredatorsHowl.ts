@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverPredatorsHowl extends DDBEnricherData {
 
@@ -20,13 +20,10 @@ export default class ManeuverPredatorsHowl extends DDBEnricherData {
       targetCount: "2",
       data: {
         range: rangePatch({ units: "ft", value: "30" }),
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
       },
     };
   }

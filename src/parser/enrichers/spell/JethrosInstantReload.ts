@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched Ranged weapon ignores the Loading and Reload properties for 8 hours, so the
@@ -16,11 +17,13 @@ export default class JethrosInstantReload extends DDBEnricherData {
       name: "Enchant Weapon",
       noTemplate: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "",
+          count: "1",
+          choice: false,
+          special: "A Ranged weapon you touch",
           override: true,
-          affects: { count: "1", type: "", choice: false, special: "A Ranged weapon you touch" },
-          template: {},
-        },
+        }),
         restrictions: {
           type: "weapon",
           allowMagical: true,

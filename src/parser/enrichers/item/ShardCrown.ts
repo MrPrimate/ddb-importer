@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCastSpellName, itemFeature, itemUses, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Shard Crown (Heliana's Guide to Monster Hunting: Part 1): 5, 8 or 12 charges (1d4 + 1, 1d4 + 4 or
@@ -39,7 +39,7 @@ export default class ShardCrown extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: this.tier({ rare: "15", "very rare": "16", legendary: "17" }) } },
+        save: activitySave({ ability: ["wis"], dc: this.tier({ rare: "15", "very rare": "16", legendary: "17" }) }),
         // the parser reads the Legendary crown's shard damage into the save
         damage: { onSave: "none", parts: [] },
         range: feetRange("30"),
@@ -73,7 +73,13 @@ export default class ShardCrown extends DDBEnricherData {
         } as Partial<I5eActivity>,
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "A shard that bends around corners and ignores half and three-quarters cover" },
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }));
     }
     return result;

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class AuraOfMalevolence extends DDBEnricherData {
 
@@ -14,10 +15,11 @@ export default class AuraOfMalevolence extends DDBEnricherData {
       activationType: "reaction",
       data: {
         // each creature of your choice within 10 feet of the space you left or your destination
-        target: {
-          template: { count: "1", size: "10", units: "ft", type: "radius" },
-          affects: { type: "creature", choice: true },
-        },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { count: "1", type: "radius", size: "10", units: "ft" },
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

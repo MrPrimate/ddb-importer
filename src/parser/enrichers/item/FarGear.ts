@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Far Gear (Acquisitions Incorporated, a component of the Orrery of the Wanderer): +1 to Charisma
@@ -43,7 +43,13 @@ export default class FarGear extends DDBEnricherData {
     setItemCastDetails(data, {
       [FarGear.SPELL]: {
         dc: 15,
-        target: { affects: { count: "", type: "creature", choice: true, special: "Any number of creatures within range" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: true,
+          special: "Any number of creatures within range",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, activityTarget } from "../data/ActivityShapes";
 
 /**
  * Each slot level above 6th adds a target, not damage: DDB's extra-target scaling arrives on the
@@ -14,12 +14,11 @@ export default class RayOfContamination extends DDBEnricherData {
       name: "Cast",
       data: {
         // the activity owns its target so the count can scale; targetType would also set range to self
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "@item.level - 5",
           prompt: true,
-          affects: { count: "@item.level - 5", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
       removeDamageParts: true,
       damageParts: [

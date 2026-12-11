@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Helm of Disjunction (Legendary Magic Items): as an action, an antimagic pulse in a 300-foot
@@ -22,12 +22,11 @@ export default class HelmOfDisjunction extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { type: "radius", size: "30" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: instantDuration(),
         damage: { onSave: "none", parts: [] },
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /** Daemonic Accursed: after a minute of conversation, a nonhostile creature saves (Wisdom, 8 + Charisma + proficiency) or is Charmed for an hour, unaware of the attempt. */
 export default class CalculatingListener extends DDBEnricherData {
@@ -16,10 +17,10 @@ export default class CalculatingListener extends DDBEnricherData {
       activationCondition: "Converse with a nonhostile creature for at least 1 minute",
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "", formula: "8 + @abilities.cha.mod + @prof" },
-        },
+          dc: "8 + @abilities.cha.mod + @prof",
+        }),
       },
     };
   }

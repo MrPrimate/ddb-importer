@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Circlet of the Sharpened Mind (The Griffon's Saddlebag: Book Two): a special Attack action
@@ -26,7 +26,7 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
         },
         range: feetRange("10"),
         duration: instantDuration(),
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: activityTarget({ type: "creature", count: "1" }),
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,
@@ -52,7 +52,14 @@ export default class CircletOfTheSharpenedMind extends DDBEnricherData {
       targetType: "self",
       data: {
         duration: specialDuration("Until you dismiss them, fall unconscious or remove the circlet"),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class QuiveringPalm extends DDBEnricherData {
 
@@ -31,13 +32,10 @@ export default class QuiveringPalm extends DDBEnricherData {
             }),
           ],
         },
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "wis",
-            formula: "",
-          },
-        },
+          calculation: "wis",
+        }),
       },
     };
   }

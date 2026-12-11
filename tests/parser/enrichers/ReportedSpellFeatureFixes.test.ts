@@ -37,7 +37,7 @@ describe("Fiendish Vigor", () => {
 describe("Song of the Shield Wall", () => {
   it("targets creatures in range rather than placing a wall", () => {
     const enricher = build(SongOfTheShieldWall, { name: "Song of the Shield Wall" });
-    expect(enricher.activity.data.target).toMatchObject({ affects: { type: "creature", count: "@mod" }, template: {} });
+    expect(enricher.activity.data.target).toMatchObject({ override: true, affects: { type: "creature", count: "@mod" } });
     expect(enricher.override.data["system.target"].template.type).toBe("");
   });
 

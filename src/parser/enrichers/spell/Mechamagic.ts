@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched item (one more per slot level above 4th) gains one property by its type, applied to
@@ -19,7 +20,13 @@ export default class Mechamagic extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "@item.level - 3", type: "creature", choice: false, special: "The creature wearing each touched item" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level - 3",
+          choice: false,
+          special: "The creature wearing each touched item",
+          override: true,
+        }),
         midiProperties: { chooseEffects: true },
       },
     };

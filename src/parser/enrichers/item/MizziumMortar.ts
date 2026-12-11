@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Mizzium Mortar (Guildmasters' Guide to Ravnica): 4 charges, 1d4 back at dawn. Molten Spray
@@ -22,11 +22,14 @@ export default class MizziumMortar extends DDBEnricherData {
       data: {
         damage: { onSave: "half" },
         range: selfRange(),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "1", contiguous: false, type: "cone", size: "30", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { type: "cone", size: "30", units: "ft", count: "1", contiguous: false },
-        },
+        }),
         duration: instantDuration(),
       },
     };
@@ -41,15 +44,18 @@ export default class MizziumMortar extends DDBEnricherData {
         itemConsumeValue: "3",
         noTemplate: false,
         data: {
-          save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+          save: activitySave({ ability: ["dex"], dc: "15" }),
           damage: { onSave: "half", parts },
           duration: instantDuration(),
           range: feetRange("60"),
-          target: {
+          target: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "1", contiguous: false, type: "cylinder", size: "20", height: "40", units: "ft" },
             override: true,
-            affects: { type: "creature", count: "", choice: false, special: "" },
-            template: { type: "cylinder", size: "20", height: "40", units: "ft", count: "1", contiguous: false },
-          },
+          }),
         },
       }, {
         generateDamage: true,

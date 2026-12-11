@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The smite's damage is part of the hit, so it is never halved and can crit. In 2014 a failed
@@ -34,7 +35,7 @@ export default class BlindingSmite extends DDBEnricherData {
         target: null,
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: false,
           noeffect: true,
         },

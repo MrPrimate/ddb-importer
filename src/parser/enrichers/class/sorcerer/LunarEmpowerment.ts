@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class LunarEmpowerment extends DDBEnricherData {
 
@@ -34,18 +35,11 @@ export default class LunarEmpowerment extends DDBEnricherData {
         },
         overrides: {
           data: {
-            target: {
+            target: targetPatch({
+              type: "ally",
+              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
               override: true,
-              affects: {
-                type: "ally",
-              },
-              template: {
-                contiguous: false,
-                type: "radius",
-                size: "10",
-                units: "ft",
-              },
-            },
+            }),
             behaviors: [
               DDBEnricherData.BehaviorHelper.applyEffect({
                 effects: "Full Moon Aura",

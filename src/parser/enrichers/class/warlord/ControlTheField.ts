@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Tactician's Presence level 7. Deceptive Movement: when the warlord moves allies (Urgent Orders,
@@ -22,10 +23,10 @@ export default class ControlTheField extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        save: {
+        save: activitySave({
           ability: ["int"],
-          dc: { calculation: "int", formula: "" },
-        },
+          calculation: "int",
+        }),
       },
     };
   }

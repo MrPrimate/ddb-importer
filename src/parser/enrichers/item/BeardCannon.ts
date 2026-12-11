@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityRange } from "../data/ActivityShapes";
+import { activityRange, activityTarget } from "../data/ActivityShapes";
 
 /**
  * Beard Cannon (The Griffon's Saddlebag: Book Two): 6 beads, 1d6 of the fired ones returning at
@@ -30,11 +30,10 @@ export default class BeardCannon extends DDBEnricherData {
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["bludgeoning"] })],
         },
         range: activityRange({ units: "ft", value: "15", special: "Long range 30 feet" }),
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+        }),
       },
     };
   }

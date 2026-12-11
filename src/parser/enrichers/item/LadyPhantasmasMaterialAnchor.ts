@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Lady Phantasma's Material Anchor (The Griffon's Saddlebag: Book Two): an action within 30 feet of
@@ -24,7 +24,14 @@ export default class LadyPhantasmasMaterialAnchor extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: specialDuration("Until the ship returns to the Ethereal Plane"),
       } as Partial<I5eActivity>,
     };

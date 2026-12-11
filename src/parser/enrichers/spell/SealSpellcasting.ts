@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} };
 
@@ -39,7 +40,7 @@ export default class SealSpellcasting extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

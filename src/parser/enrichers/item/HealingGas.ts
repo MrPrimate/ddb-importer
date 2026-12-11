@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Healing Gas (Obojima: Tales from the Tall Grass): thrown at a point within 60 feet, it releases a
@@ -20,11 +20,14 @@ export default class HealingGas extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: feetRange("60"),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "1", contiguous: false, type: "sphere", size: "5", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { contiguous: false, type: "sphere", size: "5", units: "ft", count: "1" },
-        },
+        }),
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "1", types: ["healing"] }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,

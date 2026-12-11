@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activitySave } from "../data/ActivityShapes";
 
 /**
  * Dark Gift. A free Alter Self with no components or concentration, plus the
@@ -45,13 +45,10 @@ export default class SecondSkin extends DDBEnricherData {
           generateTarget: true,
           generateActivation: true,
           generateEffects: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["cha"],
-            dc: {
-              calculation: "",
-              formula: "13 + @prof",
-            },
-          },
+            dc: "13 + @prof",
+          }),
           activationOverride: {
             type: "special",
             value: null,

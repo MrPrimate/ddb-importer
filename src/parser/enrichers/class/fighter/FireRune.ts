@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class FireRune extends DDBEnricherData {
 
@@ -47,10 +48,10 @@ export default class FireRune extends DDBEnricherData {
           activationType: "special",
           // a rune's save DC is 8 + proficiency bonus + Constitution modifier, not the spell DC
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: { calculation: "con", formula: "" },
-            },
+              calculation: "con",
+            }),
           },
         },
       },

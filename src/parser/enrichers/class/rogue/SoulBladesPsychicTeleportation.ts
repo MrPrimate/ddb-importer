@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
 
@@ -41,14 +41,11 @@ export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
             units: "ft",
             special: "Maximum possible distance; use the rolled distance result.",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
             prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
+          }),
           durationOverride: durationPatch({ units: "inst" }),
         },
         overrides: {

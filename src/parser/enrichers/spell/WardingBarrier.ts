@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ONGOING, castPlacer, ongoingTrigger } from "./_SpellRegions";
+import { targetPatch } from "../data/ActivityShapes";
 
 const ENTRY = "Entry Save";
 
@@ -31,11 +32,14 @@ export default class WardingBarrier extends DDBEnricherData {
         }),
       ], {
         // DDB records the Sphere without a size
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "sphere", size: "15", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { type: "sphere", size: "15", units: "ft", count: "", contiguous: false },
-        },
+        }),
       }),
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The companion factory builds the Brute, Flyer and Stalker stat blocks and the summon activity.
@@ -40,11 +40,13 @@ export default class BattleFamiliar extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           rangeOverride: rangePatch({ units: "any" }),
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "Your familiar from Find Familiar",
             override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "Your familiar from Find Familiar" },
-            template: {},
-          },
+          }),
         },
         overrides: {
           activationCondition: "Target your familiar from Find Familiar when casting, then select it to Transform",

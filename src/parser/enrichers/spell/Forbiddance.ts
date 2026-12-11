@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The ward covers up to 40,000 square feet, so "Cast" places a 200 x 200 ft
@@ -19,19 +20,11 @@ export default class Forbiddance extends DDBEnricherData {
       name: "Cast",
       targetType: "creature",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { count: "1", contiguous: false, type: "square", size: "200", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "square",
-            size: "200",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           // 2024 ends-its-turn damage is its own trigger; the 2014 enter and turn-start share one limit
           ...DDBEnricherData.BehaviorHelper.activityPerEvent({

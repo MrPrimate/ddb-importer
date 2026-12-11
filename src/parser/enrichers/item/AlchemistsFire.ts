@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
 
 export default class AlchemistsFire extends DDBEnricherData {
 
@@ -36,21 +36,18 @@ export default class AlchemistsFire extends DDBEnricherData {
         noTemplate: true,
         data: {
           range: feetRange("20"),
-          target: {
-            override: true,
+          target: activityTarget({
+            type: "creatureOrObject",
+            count: "1",
+            special: "You can see",
             prompt: true,
-            affects: { count: "1", type: "creatureOrObject", choice: false, special: "You can see" },
-            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          },
+          }),
           // an instantaneous throw stamps no expiry on Burning, which lasts until put out
           duration: instantDuration(),
-          save: {
+          save: activitySave({
             ability: ["dex"],
-            dc: {
-              calculation: "dex",
-              formula: "",
-            },
-          },
+            calculation: "dex",
+          }),
           damage: { onSave: "none" },
         },
       };

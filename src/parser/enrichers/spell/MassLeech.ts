@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Constitution save against each creature of the caster's choice within 20 feet
@@ -14,11 +15,13 @@ export default class MassLeech extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
-          override: true,
-          affects: { type: "creature", choice: true, special: "" },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          special: "",
           template: { type: "radius", size: "20", units: "ft" },
-        },
+          override: true,
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made the cast the venom Line. Cast gives the caster Immunity to Poison damage and the Poisoned
@@ -33,14 +34,13 @@ export default class InvestitureOfVenom extends DDBEnricherData {
         name: "Venom Line",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "action", value: 1, condition: "Magic action while the spell lasts" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "1", contiguous: false, type: "line", size: "15", width: "5", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { count: "1", type: "line", size: "15", width: "5" },
+        }),
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "poison", scalingMode: "none", scalingNumber: null })],
@@ -51,10 +51,10 @@ export default class InvestitureOfVenom extends DDBEnricherData {
         name: "Weaken",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "bonus", value: 1, condition: "A creature you can see within 30 feet" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", template: {}, override: true }),
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 3, flags: { ddbimporter: { joinConcentration: true } } } },

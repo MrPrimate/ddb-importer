@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 /** Sorrow Knight Solemn Gaze: reading a creature's looming emotion is a Wisdom save against 8 + Wisdom + proficiency. */
 export default class EmpatheticInquiry extends DDBEnricherData {
@@ -16,13 +16,10 @@ export default class EmpatheticInquiry extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "30", override: true }),
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: "8 + @abilities.wis.mod + @prof",
-          },
-        },
+          dc: "8 + @abilities.wis.mod + @prof",
+        }),
       },
     };
   }

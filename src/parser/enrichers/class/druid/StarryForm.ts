@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -80,12 +80,10 @@ export default class StarryForm extends DDBEnricherData {
               type: "radiant",
             }),
           ],
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
           activationOverride: {
             type: "bonus",
@@ -112,12 +110,10 @@ export default class StarryForm extends DDBEnricherData {
             customFormula: `@scale.${this.starsIdentifier}.die + @abilities.wis.mod`,
             type: "healing",
           }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
           activationOverride: {
             type: "bonus",
@@ -135,12 +131,10 @@ export default class StarryForm extends DDBEnricherData {
           type: DDBEnricherData.ACTIVITY_TYPES.FORWARD,
         },
         build: {
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
+          }),
           rangeOverride: rangePatch({ units: "self" }),
           activationOverride: {
             type: "turnStart",

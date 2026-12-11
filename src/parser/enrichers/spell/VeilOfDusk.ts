@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /** One creature gains +1 AC and Advantage on Stealth checks while the caster concentrates, as Shield of Faith. */
 export default class VeilOfDusk extends DDBEnricherData {
@@ -11,12 +12,11 @@ export default class VeilOfDusk extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
           prompt: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

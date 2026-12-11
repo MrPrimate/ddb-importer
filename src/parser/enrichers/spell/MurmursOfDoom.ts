@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The dirge's aura is a 30-foot emanation; when it starts, and at the start of each of the caster's
@@ -14,7 +15,13 @@ export default class MurmursOfDoom extends DDBEnricherData {
       data: {
         sort: 1,
         damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null })] },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "One creature in the aura" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "One creature in the aura",
+          override: true,
+        }),
       },
     };
   }
@@ -25,11 +32,18 @@ export default class MurmursOfDoom extends DDBEnricherData {
         name: "Turn Start Dirge",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "At the start of each of your turns, one creature in the aura" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "One creature in the aura" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "One creature in the aura",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null })],

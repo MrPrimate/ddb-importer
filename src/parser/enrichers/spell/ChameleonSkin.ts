@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * One touched creature, plus one per slot level above 1st. The marker carries the bonus action
@@ -10,11 +11,13 @@ export default class ChameleonSkin extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level",
+          choice: false,
+          special: "One creature you touch, plus one per slot level above 1st",
           override: true,
-          affects: { count: "@item.level", type: "creature", choice: false, special: "One creature you touch, plus one per slot level above 1st" },
-          template: {},
-        },
+        }),
       },
     };
   }

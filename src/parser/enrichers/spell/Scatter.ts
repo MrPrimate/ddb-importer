@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Scatter extends DDBEnricherData {
 
@@ -22,15 +22,12 @@ export default class Scatter extends DDBEnricherData {
             type: "special",
             condition: "After resolving willing creatures and failed saves",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "5",
+            special: "Control only willing creatures and creatures that failed the save.",
             prompt: false,
-            affects: {
-              count: "5",
-              type: "creature",
-              special: "Control only willing creatures and creatures that failed the save.",
-            },
-            template: {},
-          },
+          }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {

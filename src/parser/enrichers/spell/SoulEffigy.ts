@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Soul Effigy: a Constitution save binds the target to the doll; for 8 hours a Magic action can
@@ -23,11 +23,11 @@ export default class SoulEffigy extends DDBEnricherData {
         generateTarget: true,
         noSpellslot: true,
         activationOverride: { type: "action", value: 1, condition },
-        targetOverride: {
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
           override: true,
-          affects: { count: "1", type: "creature" },
-          template: {},
-        },
+        }),
         ...extra,
       },
       overrides: {

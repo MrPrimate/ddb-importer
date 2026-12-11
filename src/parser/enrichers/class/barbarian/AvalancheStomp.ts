@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class AvalancheStomp extends DDBEnricherData {
 
@@ -12,25 +13,15 @@ export default class AvalancheStomp extends DDBEnricherData {
       activationType: "action",
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            type: "creature",
-            choice: true,
-          },
-          template: {
-            type: "radius",
-            size: "15",
-            units: "ft",
-            contiguous: false,
-          },
-        },
+          calculation: "str",
+        }),
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "15", units: "ft" },
+        }),
         damage: {
           onSave: "none",
           parts: [

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Breastplate of the Morning Light (The Griffon's Saddlebag: Book One): +1 AC (DDB's). Once per dawn
@@ -29,11 +29,11 @@ export default class BreastplateOfTheMorningLight extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { type: "creature", count: "", choice: false, special: "Every other creature in the area that is not Undead" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          special: "Every other creature in the area that is not Undead",
+          template: { type: "radius", size: "30" },
+        }),
         duration: instantDuration(),
         damage: { onSave: "none" },
         // the radius holds both groups: midi asks which creatures each activity takes

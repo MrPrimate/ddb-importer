@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import RegionBehaviorSettings from "../../../../lib/RegionBehaviorSettings";
 import { emanation, regionPlacer } from "../../data/RegionBuilders";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class CelestialRevelation extends DDBEnricherData {
 
@@ -95,26 +95,16 @@ export default class CelestialRevelation extends DDBEnricherData {
           activationType: "special",
           targetType: "enemy",
           data: {
-            save: {
+            save: activitySave({
               ability: ["cha"],
-              dc: {
-                calculation: "cha",
-                formula: "",
-              },
-            },
-            target: {
-              affects: {
-                count: "1",
-                type: "enemy",
-              },
-              template: {
-                contiguous: false,
-                type: "radius",
-                size: "10",
-                units: "ft",
-              },
+              calculation: "cha",
+            }),
+            target: targetPatch({
+              type: "enemy",
+              count: "1",
+              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
               prompt: false,
-            },
+            }),
           },
         },
       },

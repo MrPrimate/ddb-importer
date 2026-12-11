@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Nothing is rolled as the spell is cast. "Cast" places a 10-foot "radius" emanation that follows
@@ -22,11 +22,11 @@ export default class LightningRing extends DDBEnricherData {
       id: "ddbLightningRing",
       targetType: "creature",
       data: {
-        target: {
-          override: true,
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "radius", size: "10", units: "ft" },
-        },
+          override: true,
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter", "tokenTurnEnd"],
@@ -52,7 +52,7 @@ export default class LightningRing extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           noSpellslot: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           onSave: "half",
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "lightning", scalingMode: "none" }),
@@ -79,15 +79,15 @@ export default class LightningRing extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           onSave: "half",
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "lightning", scalingMode: "none" }),
           ],
-          targetOverride: {
-            affects: { type: "creature" },
+          targetOverride: targetPatch({
+            type: "creature",
             template: { type: "line", size: "60", width: "5", units: "ft" },
-          },
+          }),
         },
         overrides: {
           targetType: "creature",

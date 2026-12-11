@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { followUpDamage } from "./_FollowUpDamage";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Demon Hunter): the 2d8 Fire save, then at the start of the target's next turn
@@ -11,11 +12,12 @@ export default class SigilOfFlame extends DDBEnricherData {
     return {
       splitDamage: true,
       data: {
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature" },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           template: { contiguous: false, type: "", size: "", units: "" },
-        },
+          override: true,
+        }),
       },
     };
   }

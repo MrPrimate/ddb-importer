@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * 2024 Musician origin feat. Encouraging Song: as you finish a Short or Long Rest, up to your
@@ -23,10 +24,13 @@ export default class Musician extends DDBEnricherData {
       targetType: "ally",
       noConsumeTargets: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "ally",
+          count: "@prof",
+          choice: true,
+          special: "Allies who hear the song gain Heroic Inspiration",
           override: true,
-          affects: { count: "@prof", type: "ally", choice: true, special: "Allies who hear the song gain Heroic Inspiration" },
-        },
+        }),
       },
     };
   }

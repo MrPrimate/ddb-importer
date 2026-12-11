@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Arcane Archer (AU 2024): one imbued piece of ammunition per short rest, the three magical
@@ -32,10 +32,10 @@ export default class MagicalAmmunition extends DDBEnricherData {
       targetType: "creature",
       data: {
         duration: durationPatch({ units: "minute", value: "1" }),
-        target: {
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "radius", size: "15", units: "ft" },
-        },
+        }),
       },
     };
   }

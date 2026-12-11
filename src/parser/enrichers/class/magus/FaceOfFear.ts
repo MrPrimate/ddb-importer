@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Knights Stygian level 7. Dreadful Incantation frightens a creature within 60 feet until the start
@@ -23,10 +24,10 @@ export default class FaceOfFear extends DDBEnricherData {
       rangeType: "ft",
       noConsumeTargets: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Eyedrops of Clarity (The Griffon's Saddlebag: Book Two): 1d4 + 2 doses when found (rolled at the
@@ -27,7 +27,14 @@ export default class EyedropsOfClarity extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         range: touchRange(),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "Yourself or a willing creature" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "Yourself or a willing creature",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     };

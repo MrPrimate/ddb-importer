@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** Cloak of Billowing: the official Billow, a Bonus Action that makes the cloak billow for 1 minute. */
 export default class CloakOfBillowing extends DDBEnricherData {
@@ -9,7 +10,14 @@ export default class CloakOfBillowing extends DDBEnricherData {
       name: "Billow",
       data: {
         description: { chatFlavor: "The cloak billows dramatically." },
-        target: { override: true, affects: { type: "object", count: "1", choice: false, special: "The Cloak of Billowing" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "The Cloak of Billowing",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

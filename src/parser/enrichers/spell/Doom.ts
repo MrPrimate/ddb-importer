@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A failed Charisma save dooms the target. When it takes damage from an attack, the caster can use
@@ -23,11 +24,14 @@ export default class Doom extends DDBEnricherData {
         name: "Maximize Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
         activation: { type: "reaction", value: 1, condition: "The doomed creature takes damage from an attack: use the highest number on each damage die instead of rolling" },
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The doomed creature" },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The doomed creature",
           template: {},
-        },
+          override: true,
+        }),
         build: { noeffect: true },
         overrides: { data: { sort: 2 } },
       }),

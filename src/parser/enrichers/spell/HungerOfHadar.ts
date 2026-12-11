@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class HungerOfHadar extends DDBEnricherData {
 
@@ -18,17 +18,11 @@ export default class HungerOfHadar extends DDBEnricherData {
           visible: false,
           parameters: `{"darkness":true,"distance":20,"isTemplate":true,"lightConfig":{"dim":0,"bright":20},"flag":"darkness"}`,
         },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { type: "sphere", size: "20", units: "ft" },
           override: true,
-          template: {
-            type: "sphere",
-            size: "20",
-            units: "ft",
-          },
-          affects: {
-            type: "creature",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),
           DDBEnricherData.BehaviorHelper.applyEffect({ effects: DDBEnricherData.SRDEffects.condition("blinded") }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Leaden Manacles (Valda's Spire of Secrets: Player Pack 2): a bound creature trying to cast a spell
@@ -23,7 +23,14 @@ export default class LeadenManacles extends DDBEnricherData {
       data: {
         range: specialRange("The creature bound by the manacles"),
         duration: instantDuration(),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

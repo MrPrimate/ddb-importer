@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, savePatch } from "../../data/ActivityShapes";
 
 export default class SeekingShot extends _ArcaneShot2024Option {
 
@@ -25,7 +25,7 @@ export default class SeekingShot extends _ArcaneShot2024Option {
             }),
           ],
         },
-        save: { dc: { calculation: "int", formula: "" } },
+        save: savePatch({ calculation: "int", dc: "" }),
         range: rangePatch({ units: "spec", value: null }),
       },
     };

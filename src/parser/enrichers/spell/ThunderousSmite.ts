@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 export default class ThunderousSmite extends DDBEnricherData {
 
@@ -41,7 +41,7 @@ export default class ThunderousSmite extends DDBEnricherData {
           noSpellslot: true,
           generateSave: true,
           // the spell data carries no save (the smite rides on the attack), so the push save is spelled out
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
           generateRange: true,
         },

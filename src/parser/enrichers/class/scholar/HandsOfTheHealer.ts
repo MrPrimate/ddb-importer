@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Free League Scholar: at the end of a short rest, up to twice your proficiency bonus friendly
@@ -17,10 +18,12 @@ export default class HandsOfTheHealer extends DDBEnricherData {
       activationType: "shortRest",
       activationCondition: "End of a short rest, for creatures that spent Hit Dice",
       data: {
-        target: {
+        target: targetPatch({
+          type: "ally",
+          count: "2 * @prof",
+          choice: true,
           override: true,
-          affects: { type: "ally", count: "2 * @prof", choice: true },
-        },
+        }),
         consumption: {
           targets: [],
           scaling: { allowed: true, max: "@classes.scholar.levels" },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, optinSaveAdvantage, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, selfRange, targetPatch } from "../data/ActivityShapes";
 
 const HEALING_WORD = "At level 2. The healing adds a +5 spellcasting ability modifier, not yours (by hand)";
 
@@ -37,11 +37,13 @@ export default class GaleaOfTheSoulfirePhoenix extends DDBEnricherData {
       data: {
         uses: limitedUses({ max: "2", period: "day", type: "formula", formula: "1" }),
         range: selfRange(),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false },
-          template: { type: "radius", size: "10", count: "1", contiguous: false, units: "ft" },
-        },
+        }),
         damage: { onSave: "half" },
         duration: instantDuration(),
       } as Partial<I5eActivity>,

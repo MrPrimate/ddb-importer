@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Knights Stygian level 14. A Bonus Action opens a 30 foot Emanation for a minute, once per Long
@@ -41,10 +41,13 @@ export default class OpenTheIronGates extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "minute", value: "1" }),
-        target: {
-          template: { type: "radius", size: "30", units: "ft", contiguous: false, count: "", width: "", height: "" },
-          affects: { type: "creature", choice: true, count: "", special: "" },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: true,
+          special: "",
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
       },
     };
   }
@@ -68,7 +71,7 @@ export default class OpenTheIronGates extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
         },
         overrides: {
           activationType: "bonus",

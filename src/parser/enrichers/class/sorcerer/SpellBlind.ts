@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpellBlind extends DDBEnricherData {
 
@@ -25,17 +25,9 @@ export default class SpellBlind extends DDBEnricherData {
           }),
         ],
         range: rangePatch({ units: "self" }),
-        target: {
-          template: {
-            type: "radius",
-            size: "60",
-            units: "ft",
-            count: "",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        target: targetPatch({
+          template: { count: "", contiguous: false, type: "radius", size: "60", width: "", height: "", units: "ft" },
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };
@@ -57,25 +49,19 @@ export default class SpellBlind extends DDBEnricherData {
           generateConsumption: false,
           generateTarget: true,
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             condition: "Hostile creature starts its turn in the aura",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

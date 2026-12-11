@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /** Northlands Glima: an unarmed hit on a creature up to one size larger forces a Strength save (Strength DC) or it has the Prone condition. */
 export default class Glima extends DDBEnricherData {
@@ -15,7 +16,7 @@ export default class Glima extends DDBEnricherData {
       activationCondition: "You hit a creature within 5 feet that is no more than one size larger than you with an unarmed attack",
       targetType: "creature",
       data: {
-        save: { ability: ["str"], dc: { calculation: "str", formula: "" } },
+        save: activitySave({ ability: ["str"], calculation: "str" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB built the charge as a melee spell attack beside a save. Each creature in the stallion's
@@ -17,18 +18,17 @@ export default class StormStallion extends DDBEnricherData {
     return {
       name: "Charge",
       data: {
-        save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           ],
         },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "line", size: "60", width: "5", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          template: { type: "line", size: "60", width: "5" },
+        }),
       },
     };
   }
@@ -46,7 +46,7 @@ export default class StormStallion extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: false,
         },
       }),

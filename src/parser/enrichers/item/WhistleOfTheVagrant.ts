@@ -2,6 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemFeature, removeItemCasts, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Whistle of the Vagrant (The Crooked Moon Part One), a relic whose saving throw bonus and (from
@@ -80,7 +81,13 @@ export default class WhistleOfTheVagrant extends CrookedMoonRelic {
       "Gentle Repose": {
         activation: { type: "action", value: 1, condition: "Blow the whistle: every dead body within 30 feet of you" },
         range: { value: "", units: "self" },
-        target: { affects: { count: "", type: "object", choice: false, special: "Every dead body within 30 feet" }, template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "object",
+          count: "",
+          choice: false,
+          special: "Every dead body within 30 feet",
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
       },
       "Banishment": {
         dc: this.dc,

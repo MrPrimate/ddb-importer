@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Exandria firearms (Critical Role: Tal'Dorei's unofficial firearm rules): DDB gives each a
@@ -80,15 +80,18 @@ export default class ExandriaFirearm extends DDBEnricherData {
         activationCondition: "On a hit: everything within 5 feet of the target; a miss does not detonate",
         noTemplate: false,
         data: {
-          save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @prof + @abilities.dex.mod" } },
+          save: activitySave({ ability: ["dex"], dc: "8 + @prof + @abilities.dex.mod" }),
           damage: { onSave: "none", parts },
           duration: instantDuration(),
           range: specialRange("The target hit"),
-          target: {
+          target: targetPatch({
+            type: "creatureOrObject",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
             override: true,
-            affects: { type: "creatureOrObject", count: "", choice: false, special: "" },
-            template: { type: "radius", size: "5", units: "ft", count: "1", contiguous: false },
-          },
+          }),
         },
       }, {
         generateDamage: true,

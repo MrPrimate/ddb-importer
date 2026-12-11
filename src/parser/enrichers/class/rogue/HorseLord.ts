@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class HorseLord extends DDBEnricherData {
 
@@ -33,14 +34,12 @@ export default class HorseLord extends DDBEnricherData {
             customFormula: `@classes.${this.classIdentifier("Rogue")}.levels * 2`,
             types: ["temphp"],
           }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-              choice: false,
-              special: "Your mount",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "Your mount",
+          }),
         },
       },
     ];

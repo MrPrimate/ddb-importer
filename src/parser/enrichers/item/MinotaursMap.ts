@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Minotaur's Map (Frontiers of Eberron: Quickstone): speaking its command word in its city adds
@@ -19,7 +19,13 @@ export default class MinotaursMap extends DDBEnricherData {
       activationCondition: "While in the city the map was made for. The map crumbles to dust after the hour",
       overrideActivation: true,
       data: {
-        target: { override: true, affects: { count: "", type: "self", choice: false }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          override: true,
+        }),
       } as Partial<I5eActivity>,
     };
   }

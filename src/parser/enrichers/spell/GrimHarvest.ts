@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { feetRange } from "../data/ActivityShapes";
+import { activitySave, activityTarget, feetRange } from "../data/ActivityShapes";
 
 /**
  * The cast is the dying target's Constitution save, failing which it dies (DDB applied the
@@ -21,12 +21,12 @@ export default class GrimHarvest extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("30"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "At 0 hit points and dying",
           prompt: false,
-          affects: { count: "1", type: "creature", choice: false, special: "At 0 hit points and dying" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }
@@ -59,7 +59,7 @@ export default class GrimHarvest extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
       }),
       slotFreeActivity({

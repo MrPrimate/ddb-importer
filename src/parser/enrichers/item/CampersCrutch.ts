@@ -1,5 +1,6 @@
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Camper's Crutch (The Griffon's Saddlebag: Book Two): a magic fire poker dealing bludgeoning or
@@ -17,7 +18,13 @@ export default class CampersCrutch extends WeaponProperties {
     });
     kindle.build = {
       ...kindle.build!,
-      targetOverride: { override: true, affects: { count: "1", type: "object", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "object",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     };
     return [kindle];
   }

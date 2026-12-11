@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class NamersNeedle extends DDBEnricherData {
 
@@ -11,7 +11,7 @@ export default class NamersNeedle extends DDBEnricherData {
           generateSave: true,
           generateActivation: true,
           generateConsumption: false,
-          saveOverride: { ability: ["wis"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["wis"], dc: "15" }),
         },
         overrides: {
           targetType: "creature",

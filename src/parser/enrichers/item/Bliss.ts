@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bliss (Grim Hollow Campaign Guide), imported as a consumable: taking the pellet is a
@@ -73,7 +73,7 @@ export default class Bliss extends DDBEnricherData {
         activationType: "special",
         activationCondition: "When the effects wear off (after the rolled 1d4 hours): on a failure you gain 1 Exhaustion level (use Comedown: Exhaustion)",
         data: {
-          save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          save: activitySave({ ability: ["con"], dc: "15" }),
           duration: instantDuration(),
         },
       }),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Constitution save against each other creature within 5 feet (an emanation around
@@ -14,11 +15,13 @@ export default class SporeCloud extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
-          override: true,
-          affects: { type: "creature", choice: false, special: "Each creature within 5 feet of you, other than you" },
+        target: targetPatch({
+          type: "creature",
+          choice: false,
+          special: "Each creature within 5 feet of you, other than you",
           template: { type: "radius", size: "5", units: "ft" },
-        },
+          override: true,
+        }),
       },
     };
   }

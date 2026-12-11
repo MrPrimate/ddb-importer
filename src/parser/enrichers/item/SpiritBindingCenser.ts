@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemUses, setItemCastCharges, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, limitedUses, selfRange } from "../data/ActivityShapes";
 
 const PROTECTED_FROM: TCreatureTypes[] = ["aberration", "celestial", "elemental", "fey", "fiend", "undead"];
 
@@ -39,12 +39,13 @@ export default class SpiritBindingCenser extends DDBEnricherData {
       data: {
         uses: limitedUses({ max: "1", period: "dawn" }),
         range: selfRange(),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          choice: true,
+          special: "Creatures of your choice, including you",
+          template: { type: "radius", size: "30" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: true, special: "Creatures of your choice, including you" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: activityDuration({ units: "hour", value: "1" }),
       },
     };

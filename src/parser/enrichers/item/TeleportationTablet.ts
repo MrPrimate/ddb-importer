@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemUses } from "./_ItemActivities";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Teleportation Tablet (Critical Role: Call of the Netherdeep): studying its sigil sequence for 10
@@ -20,11 +20,10 @@ export default class TeleportationTablet extends DDBEnricherData {
       data: {
         range: feetRange("30"),
         // the 10-foot-diameter circle on the ground, placed within the range ("radius" is an emanation)
-        target: {
-          override: true,
-          affects: { count: "", type: "", choice: false, special: "" },
-          template: { count: "1", contiguous: false, type: "circle", size: "5", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "",
+          template: { count: "1", type: "circle", size: "5" },
+        }),
         // a special duration: a round would let region cleanup remove the circle before your next turn ends
         duration: specialDuration("Until the end of your next turn: remove the circle then"),
       },

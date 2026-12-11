@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Visage of Delight and Disaster (The Griffon's Saddlebag: Book One): two d10 Bardic Inspiration dice,
@@ -33,7 +33,13 @@ export default class VisageOfDelightAndDisaster extends DDBEnricherData {
         condition: `Confer one of the mask's d10 Bardic Inspiration dice with a ${mood} performance on a creature that can see or hear you. The die lasts 1 hour; the Advantage 1 minute`,
       },
       rangeOverride: feetRange("60"),
-      targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     });
   }
 

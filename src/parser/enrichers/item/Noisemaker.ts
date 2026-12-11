@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Noisemaker (Grim Hollow): thrown as a Utilize action into a space within 60 feet, its noise forces
@@ -21,12 +21,12 @@ export default class Noisemaker extends DDBEnricherData {
       activationCondition: "Utilize action. Only creatures with an Intelligence of 3 or less make the save",
       data: {
         range: feetRange("60"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          special: "Intelligence 3 or less",
+          template: { count: "1", type: "sphere", size: "60" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "Intelligence 3 or less" },
-          template: { count: "1", contiguous: false, type: "sphere", size: "60", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: activityDuration({ units: "minute", value: "1" }),
       },
     };

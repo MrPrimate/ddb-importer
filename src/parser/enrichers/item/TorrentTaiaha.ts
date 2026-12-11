@@ -7,7 +7,7 @@ import {
   offMidiHitPath,
   setItemCastDetails,
 } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Torrent Taiaha (The Griffon's Saddlebag: Book One): a +1 Quarterstaff whose water can lash out in a
@@ -36,7 +36,13 @@ export default class TorrentTaiaha extends WeaponProperties {
       generateDamage: true,
       activationOverride: { type: "action", value: 1, condition },
       rangeOverride: feetRange("10"),
-      targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     });
   }
 

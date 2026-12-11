@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Fire Bomb (Grim Hollow): thrown with the Attack action at one space within 20 feet, a DC 15
@@ -26,15 +26,15 @@ export default class FireBomb extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("20"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "The creature in the target space",
           prompt: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The creature in the target space" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
         // an instantaneous throw stamps no expiry on Burning, which lasts until put out
         duration: instantDuration(),
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: { onSave: "none", parts: this.damageParts },
       },
     };

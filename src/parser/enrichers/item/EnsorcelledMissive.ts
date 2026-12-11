@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ensorcelled Missive (Arcana Unleashed, and the "(DMAU)" play-along reprint): a Magic action seals
@@ -16,7 +16,7 @@ export default class EnsorcelledMissive extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        target: { override: true, prompt: false, affects: { type: "", count: "", choice: false, special: "" } },
+        target: targetPatch({ type: "", count: "", choice: false, special: "", prompt: false, override: true }),
         duration: instantDuration(),
       },
     };

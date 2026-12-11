@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dress of Defense (The Griffon's Saddlebag: Book Two): +1 AC while you wear no armor (a shield is
@@ -27,7 +27,14 @@ export default class DressOfDefense extends DDBEnricherData {
       targetType: "self",
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

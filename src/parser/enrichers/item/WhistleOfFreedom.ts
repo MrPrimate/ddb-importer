@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, selfRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Whistle of Freedom (Humblewood Tales): each creature within 100 feet that hears the whistle has
@@ -17,11 +17,10 @@ export default class WhistleOfFreedom extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "100", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        target: activityTarget({
+          type: "creature",
+          template: { type: "radius", size: "100" },
+        }),
         duration: specialDuration("Until the creature's next saving throw against a spell or effect currently affecting it"),
       },
     };

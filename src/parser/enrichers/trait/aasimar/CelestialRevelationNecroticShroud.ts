@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class CelestialRevelationNecroticShroud extends DDBEnricherData {
 
@@ -11,13 +12,10 @@ export default class CelestialRevelationNecroticShroud extends DDBEnricherData {
       activationType: "special",
       targetType: "enemy",
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "cha",
-            formula: "",
-          },
-        },
+          calculation: "cha",
+        }),
       },
     };
   }

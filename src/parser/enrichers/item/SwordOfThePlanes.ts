@@ -1,6 +1,6 @@
 import { itemFeature } from "./_ItemActivities";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Sword of the Planes (The Book of Many Things), the root and its swords (exact-name hints: " of the
@@ -26,7 +26,13 @@ export default class SwordOfThePlanes extends DDBEnricherData {
       duration: { value: "1", units: "minute" },
     });
     // an unoccupied space, not the wielder
-    rift.build = { ...rift.build, targetOverride: { override: true, affects: { type: "space", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"] };
+    rift.build = { ...rift.build, targetOverride: targetPatch({
+      type: "space",
+      count: "1",
+      choice: false,
+      template: {},
+      override: true,
+    }) as IDDBActivityBuild["targetOverride"] };
     return [rift];
   }
 

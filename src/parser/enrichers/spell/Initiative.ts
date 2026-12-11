@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A reaction when initiative is rolled: each willing target (one more per slot level above 1st)
@@ -10,7 +11,7 @@ export default class Initiative extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "@item.level", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "@item.level", choice: false, special: "", override: true }),
       },
     };
   }

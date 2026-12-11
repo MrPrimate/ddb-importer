@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfThorns extends DDBEnricherData {
 
@@ -21,16 +22,10 @@ export default class WallOfThorns extends DDBEnricherData {
           }, this.is2014),
         ],
         img: "icons/magic/nature/root-vine-entwined-thorns.webp",
-        target: {
+        target: targetPatch({
+          template: { type: "wall", size: "60", width: "5", height: "10", units: "ft" },
           override: true,
-          template: {
-            type: "wall",
-            size: "60",
-            width: "5",
-            height: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -81,13 +76,11 @@ export default class WallOfThorns extends DDBEnricherData {
         name: "Save to Travel Through Wall",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", condition: "Enters the wall's area or ends its turn there" },
-        target: {
-          override: true,
-          affects: {
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: true,
           generateSave: true,

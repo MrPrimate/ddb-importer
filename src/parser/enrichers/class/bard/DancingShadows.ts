@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class DancingShadows extends DDBEnricherData {
 
@@ -20,15 +20,10 @@ export default class DancingShadows extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self" }),
         duration: durationPatch({ units: "minute", value: "1" }),
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "20",
-            units: "ft",
-          },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: "20", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

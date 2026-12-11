@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /** The Coven Hag's Visage: Death Gaze, a Wisdom save with Advantage against the warlock's spell save DC or drop to 0 Hit Points. */
 export default class HagsVisageDeathGaze extends DDBEnricherData {
@@ -11,10 +12,10 @@ export default class HagsVisageDeathGaze extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

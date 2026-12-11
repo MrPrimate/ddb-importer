@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Bear Trap (Physical)". "Deploy Bear Trap" (the
@@ -26,19 +27,11 @@ export default class SetTrapBearTrap extends DDBEnricherData {
       targetType: "creature",
       activationCondition: "The trap is spent once it activates: remove the region",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { count: "1", contiguous: false, type: "square", size: "5", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "square",
-            size: "5",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter"],

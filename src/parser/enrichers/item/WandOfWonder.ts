@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, activityRoll, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, feetRange, instantDuration, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -315,7 +315,13 @@ export default class WandOfWonder extends SRDSummonItem {
       "Invisibility": {
         ...result,
         range: { value: "", units: "self" },
-        target: { affects: { count: "1", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft", stationary: false } },
+        target: targetPatch({
+          type: "self",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, stationary: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
       // the 2024 table fixes the form; the 2014 one leaves it to the spell
       "Polymorph": {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: null, units: "spec", special: "A creature you are familiar with on the same plane of existence" };
 
@@ -21,15 +22,17 @@ export default class CursedCacophony extends DDBEnricherData {
       data: {
         sort: 1,
         range: RANGE,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: {},
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 export default class ShieldMaster extends DDBEnricherData {
 
@@ -24,13 +25,10 @@ export default class ShieldMaster extends DDBEnricherData {
       targetCount: 1,
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
+          calculation: "str",
+        }),
       },
     };
   }

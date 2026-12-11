@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is the Constitution save (DDB rolled two fungi's damage with no save): a creature that
@@ -25,7 +25,7 @@ export default class FungalInfection extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        save: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         midiProperties: { chooseEffects: true },
       },
     };

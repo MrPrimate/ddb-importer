@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { feetRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hushed Ring (The Griffon's Saddlebag: Book Two): only creatures you choose can speak to you
@@ -24,7 +24,14 @@ export default class HushedRing extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("10"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: specialDuration("Until the start of its next turn"),
       } as Partial<I5eActivity>,
     };

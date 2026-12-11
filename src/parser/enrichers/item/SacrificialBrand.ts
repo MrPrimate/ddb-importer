@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration, touchRange } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Sacrificial Brand (Steinhardt's Guide to the Eldritch Hunt), the Eldritch Carving and its Drawn,
@@ -28,7 +28,14 @@ export default class SacrificialBrand extends DDBEnricherData {
       data: {
         range: touchRange(),
         duration: permanentDuration(),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "The canvas" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The canvas",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

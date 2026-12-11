@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class SuperiorDisciplineObfuscate extends DDBEnricherData {
 
@@ -16,13 +16,11 @@ export default class SuperiorDisciplineObfuscate extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "3",
       data: {
-        target: {
-          affects: {
-            type: "creature",
-            count: "3",
-            choice: true,
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "3",
+          choice: true,
+        }),
         range: rangePatch({ units: "ft", value: "30" }),
       },
     };

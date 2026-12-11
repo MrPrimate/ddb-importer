@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerûn Boon of Terror. Flee, Fools! is DDB's save action, routed here by name: its DC
@@ -15,7 +16,7 @@ export default class BoonOfTerror extends Generic {
       activationType: "reaction",
       activationCondition: "A Frightened creature you can see starts its turn within 60 feet of you",
       data: {
-        save: { ability: ["wis"], dc: { calculation: "cha", formula: "" } },
+        save: activitySave({ ability: ["wis"], calculation: "cha" }),
       },
     };
   }

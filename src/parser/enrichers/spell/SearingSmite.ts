@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 export default class SearingSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,13 +37,10 @@ export default class SearingSmite extends DDBEnricherData {
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", concentration: false }),
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           // 2014: only the hit's damage grows with the slot; 2024: all of it does
           damageParts: [
@@ -63,13 +60,10 @@ export default class SearingSmite extends DDBEnricherData {
           data: {
             // 2024 burns before the save; 2014 burns only on a failed one
             damage: { onSave: this.is2014 ? "none" : "full" },
-            save: {
+            save: activitySave({
               ability: ["con"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
           },
         },
       },

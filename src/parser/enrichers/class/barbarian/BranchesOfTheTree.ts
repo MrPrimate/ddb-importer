@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the World Tree: the parsed reaction save is the primary; "Branches
@@ -18,19 +18,14 @@ export default class BranchesOfTheTree extends DDBEnricherData {
       name: "Branches of the Tree",
       activationType: "reaction",
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            type: "creature",
-            count: "1",
-          },
-        },
+          calculation: "str",
+        }),
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+        }),
         range: rangePatch({ units: "ft", value: "30" }),
       },
     };
@@ -51,19 +46,11 @@ export default class BranchesOfTheTree extends DDBEnricherData {
             type: "special",
             condition: "While your Rage is active",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
             override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "radius",
-              size: "30",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {
@@ -93,14 +80,11 @@ export default class BranchesOfTheTree extends DDBEnricherData {
             condition: "When the creature fails the Branches of the Tree save",
           },
           rangeOverride: rangePatch({ units: "ft", value: "30", override: true }),
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              type: "creature",
-              count: "1",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activitySave, limitedUses } from "../../data/ActivityShapes";
 
 export default class PowerOfShadow extends DDBEnricherData {
 
@@ -23,13 +23,10 @@ export default class PowerOfShadow extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "",
-            formula: "5 + @scaling",
-          },
-        },
+          dc: "5 + @scaling",
+        }),
       },
     };
   }

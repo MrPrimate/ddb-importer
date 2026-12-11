@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty, itemUses } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Blast Disk (Exploring Eberron), every rarity record. Trigger is the Magic action that activates it
@@ -36,17 +36,20 @@ export default class BlastDisk extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
+        save: activitySave({ ability: ["dex"], dc: "13" }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: DDBEnricherData.allDamageTypes() })],
         },
         range: specialRange("Centred on the disk"),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "sphere", size: "20", units: "ft" },
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { type: "sphere", size: "20", units: "ft", count: "", contiguous: false },
-        },
+        }),
         duration: instantDuration(),
       },
     };

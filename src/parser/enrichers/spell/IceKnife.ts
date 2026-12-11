@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class IceKnife extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -55,16 +56,10 @@ export default class IceKnife extends DDBEnricherData {
             midiProperties: {
               confirmTargets: "always",
             },
-            target: {
-              affects: {
-                type: "creature",
-              },
-              template: {
-                type: "radius",
-                size: "5",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              type: "creature",
+              template: { type: "radius", size: "5", units: "ft" },
+            }),
           },
         },
       },

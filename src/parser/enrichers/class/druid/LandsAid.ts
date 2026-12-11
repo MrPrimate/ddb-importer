@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class LandsAid extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -43,21 +44,11 @@ export default class LandsAid extends DDBEnricherData {
             customFormula: "@scale.lands-aid.roll",
             types: ["healing"],
           }),
-          targetOverride: {
-            affects: {
-              type: "ally",
-              count: "1",
-            },
-            template: {
-              count: "",
-              contiguous: false,
-              type: "",
-              size: "",
-              width: "",
-              height: "",
-              units: "ft",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
+            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          }),
         },
       },
     ];

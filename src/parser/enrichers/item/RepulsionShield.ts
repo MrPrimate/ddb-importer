@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Repulsion Shield (Eberron: Forge of the Artificer): DDB's +1 shield with 4 charges (1d4 at dawn) and
@@ -17,10 +17,13 @@ export default class RepulsionShield extends DDBEnricherData {
       activationCondition: "A Large or smaller creature within 5 feet of you hits you with a melee attack roll; push it up to 15 feet straight away",
       data: {
         range: selfRange(),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The attacker",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The attacker" },
-        },
+        }),
         duration: instantDuration(),
       },
     };

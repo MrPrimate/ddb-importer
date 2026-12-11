@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Stonky's Ring (Candlekeep Mysteries): telekinesis at will, on objects that aren't worn or carried
@@ -20,10 +21,13 @@ export default class StonkysRing extends DDBEnricherData {
       [StonkysRing.SPELL]: {
         activation: { type: "action", value: 1, condition: "Only objects that aren't being worn or carried" },
         // overrides the spell's creature-or-object target, so no creature is offered
-        target: {
-          affects: { count: "1", type: "object", choice: false, special: "An object that isn't being worn or carried" },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "An object that isn't being worn or carried",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     });
   }

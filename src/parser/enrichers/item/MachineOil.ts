@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Machine Oil (Obojima: Tales from the Tall Grass): poured over a working machine, it powers the device
@@ -15,11 +15,14 @@ export default class MachineOil extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "The machine functions as if whelmed by a spirit or activated by the Jolt spell",
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "machine in working condition",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "machine in working condition" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };

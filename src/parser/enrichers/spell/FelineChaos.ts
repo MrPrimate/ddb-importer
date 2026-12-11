@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
@@ -24,32 +24,19 @@ export default class FelineChaos extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "none",
           parts: [],
         },
         range: rangePatch({ units: "ft", value: 120 }),
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "",
-            contiguous: false,
-            type: "radius",
-            size: "20",
-            width: "",
-            height: "",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
+        }),
       },
     };
   }
@@ -79,7 +66,7 @@ export default class FelineChaos extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "An affected creature attempts to move" },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "none",
           damageParts: [

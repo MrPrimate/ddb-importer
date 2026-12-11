@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Fife of Dragonsong: a hit deals an extra 1d6 thunder. Dragonsong spends a use of Bardic
@@ -30,7 +31,7 @@ export default class FifeOfDragonsong extends WeaponProperties {
       template: { type: "cone", size: "15" },
       range: { value: null, units: "self" },
       noeffect: false,
-      data: { target: { affects: { type: "ally" } } },
+      data: { target: targetPatch({ type: "ally" }) },
     });
     const song = itemProperty("Dragonsong", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       save: { ability: ["con"], formula: "15" },
@@ -41,7 +42,7 @@ export default class FifeOfDragonsong extends WeaponProperties {
       template: { type: "cone", size: "15" },
       range: { value: null, units: "self" },
       noeffect: true,
-      data: { target: { affects: { type: "enemy" } } },
+      data: { target: targetPatch({ type: "enemy" }) },
     });
     return [
       {

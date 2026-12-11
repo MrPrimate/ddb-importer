@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The caster and three creatures save on the cast and again at the start of each of the caster's
@@ -24,12 +25,12 @@ export default class DoomOfStackedStones extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "4",
+          special: "You and three creatures of your choice",
           prompt: true,
-          affects: { count: "4", type: "creature", choice: false, special: "You and three creatures of your choice" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }
@@ -44,11 +45,11 @@ export default class DoomOfStackedStones extends DDBEnricherData {
           value: 1,
           condition: "Start of each of your turns: a failure adds the next condition, a success removes the latest (and ends the spell for a restrained target other than you)",
         },
-        target: { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "", choice: false, special: "", template: {}, override: true }),
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         },
         overrides: {
           data: {

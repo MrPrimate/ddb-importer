@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, itemFeature, itemProperty, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Pyxis of Pandemonium (Mythic Odysseys of Theros). Touching it for a minute grants a short rest's
@@ -83,11 +83,14 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
     // vessel rather than the user holds it
     const swarm = {
       range: { value: "", units: "spec" as TDistanceUnit },
-      target: {
+      target: targetPatch({
+        type: "creature",
+        count: "",
+        choice: false,
+        special: "",
         template: { count: "", contiguous: false, type: "sphere", size: "30", width: "", height: "", units: "ft" },
-        affects: { count: "", type: "creature", choice: false, special: "" },
         prompt: true,
-      } as Omit<I5eActivityTarget, "override">,
+      }) as Omit<I5eActivityTarget, "override">,
       ignoreProperties: ["concentration"],
     };
     setItemCastDetails(data, Object.fromEntries(Object.entries(PyxisOfPandemonium.CALAMITIES).map(([spell, condition]) => [

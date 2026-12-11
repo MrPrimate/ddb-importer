@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -187,11 +187,9 @@ export default class AdventurersAtlas extends DDBEnricherData {
           activationOverride: {
             type: "longRest",
           },
-          targetOverride: {
-            affects: {
-              type: "object",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+          }),
         },
         overrides: {
           addItemConsume: true,

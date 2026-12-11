@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent a bare utility with no target type. There is no save: the caster picks one of two
@@ -14,11 +15,13 @@ export default class CurseOfThePutridHusk extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: {},
-        },
+        }),
         // the illusions are alternatives: midi asks which to apply instead of applying both
         midiProperties: { chooseEffects: true },
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Eldritch Domain: an attempt to read your thoughts fails, and the reader makes a Wisdom save against
@@ -19,10 +20,10 @@ export default class OtherworldlyCalm extends DDBEnricherData {
       activationType: "special",
       activationCondition: "A creature tries to read your thoughts",
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "none",
           parts: [

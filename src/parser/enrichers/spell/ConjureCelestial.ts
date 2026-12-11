@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * 2024: a 10-foot-radius, 40-foot-high cylinder the caster moves along with
@@ -69,20 +69,11 @@ export default class ConjureCelestial extends DDBEnricherData {
           generateConsumption: true,
           generateTarget: true,
           generateRange: true,
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { count: "1", contiguous: false, type: "cylinder", size: "10", height: "40", units: "ft" },
             override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "cylinder",
-              size: "10",
-              height: "40",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {

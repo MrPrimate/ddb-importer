@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, instantDuration, limitedUses, permanentDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, instantDuration, limitedUses, permanentDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -48,7 +48,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       requireMagic: false,
       data: {
         duration: permanentDuration(),
-        save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["con"], dc: "15" }),
         damage: { onSave: "none", parts: [] },
       },
     };
@@ -124,11 +124,12 @@ export default class IggwilvsCauldron extends SRDSummonItem {
           uses: limitedUses({ max: "1", period: "dawn" }),
           duration: activityDuration({ units: "hour", value: "1" }),
           range: selfRange(),
-          target: {
-            override: true,
-            affects: { count: "", type: "creature", choice: true, special: "Humanoids not attuned to the cauldron or immune to being charmed" },
-            template: { count: "", contiguous: false, type: "radius", size: "100", width: "", height: "", units: "ft" },
-          },
+          target: activityTarget({
+            type: "creature",
+            choice: true,
+            special: "Humanoids not attuned to the cauldron or immune to being charmed",
+            template: { type: "radius", size: "100" },
+          }),
         },
       }),
       itemActivity("Wand of Polymorph", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
@@ -150,11 +151,12 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         data: {
           duration: permanentDuration(),
           range: selfRange(),
-          target: {
-            override: true,
-            affects: { count: "", type: "creature", choice: true, special: "Creatures not attuned to the cauldron" },
-            template: { count: "", contiguous: false, type: "radius", size: "1000", width: "", height: "", units: "ft" },
-          },
+          target: activityTarget({
+            type: "creature",
+            choice: true,
+            special: "Creatures not attuned to the cauldron",
+            template: { type: "radius", size: "1000" },
+          }),
         },
       }),
     ];

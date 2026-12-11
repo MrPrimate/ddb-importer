@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction forces the triggering creature to reroll; the caster then grants Advantage on the
@@ -25,11 +26,13 @@ export default class SilveryBarbs extends DDBEnricherData {
             value: null,
             condition: "After the reroll, choose a creature you can see within range",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
             override: true,
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-            template: {},
-          },
+          }),
         },
       },
     ];

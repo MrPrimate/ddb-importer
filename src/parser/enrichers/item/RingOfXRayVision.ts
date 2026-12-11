@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 export default class RingOfXRayVision extends DDBEnricherData {
 
@@ -35,7 +35,7 @@ export default class RingOfXRayVision extends DDBEnricherData {
         activationCondition:
           "Every use after the first before a Long Rest; on failure add one Exhaustion level manually",
         targetType: "self",
-        data: { save: { ability: ["con"], dc: { calculation: "", formula: "15" } } },
+        data: { save: activitySave({ ability: ["con"], dc: "15" }) },
       }),
     ];
   }

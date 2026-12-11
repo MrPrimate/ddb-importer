@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the 4d6 force as the cast. The cast turns the caster (and one willing creature touched
@@ -18,12 +19,12 @@ export default class Slither extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "@item.level - 1",
+          special: "You, and one willing creature you touch per slot level above 2nd",
           prompt: true,
-          affects: { count: "@item.level - 1", type: "creature", choice: false, special: "You, and one willing creature you touch per slot level above 2nd" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

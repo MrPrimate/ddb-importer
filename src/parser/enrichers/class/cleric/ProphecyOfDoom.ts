@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class ProphecyOfDoom extends DDBEnricherData {
 
@@ -14,13 +14,9 @@ export default class ProphecyOfDoom extends DDBEnricherData {
       itemConsumeTargetName: "Channel Divinity",
       data: {
         range: rangePatch({ units: "ft", value: "120" }),
-        target: {
-          template: {
-            size: "15",
-            units: "ft",
-            type: "radius",
-          },
-        },
+        target: targetPatch({
+          template: { type: "radius", size: "15", units: "ft" },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched willing creature becomes part of its shadow for up to 3 hours: incorporeal and immune
@@ -11,11 +12,13 @@ export default class HideInOnesShadow extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "Willing creature",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "Willing creature" },
-          template: {},
-        },
+        }),
       },
     };
   }

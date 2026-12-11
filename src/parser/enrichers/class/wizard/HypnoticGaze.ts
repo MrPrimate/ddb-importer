@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { activitySave, limitedUses } from "../../data/ActivityShapes";
 
 export default class HypnoticGaze extends DDBEnricherData {
 
@@ -18,13 +18,10 @@ export default class HypnoticGaze extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 5,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

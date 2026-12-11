@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast is a self utility (DDB rolled the damage as the cast). The melee spell attack against a
@@ -60,7 +60,7 @@ export default class TentacleLash extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "The Lash hits a Huge or smaller creature; on a failure knock it Prone, shove it 5 feet or take one item it holds" },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 3 } },

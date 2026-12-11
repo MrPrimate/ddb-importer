@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Death's Master (Necromancer, AU 2024): explode an Undead that drops to 0 HP. The dice count
@@ -18,17 +19,17 @@ export default class ExtinguishUndead extends DDBEnricherData {
       activationType: "special",
       activationCondition: "An Undead you can see drops to 0 HP; roll d6s equal to half its unexpended Hit Dice",
       data: {
-        save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "necrotic", scalingMode: "none" }),
           ],
         },
-        target: {
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "radius", size: "10", units: "ft" },
-        },
+        }),
       },
     };
   }

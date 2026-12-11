@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent the Wisdom save with no targets or effect. Up to three creatures save or, for the
@@ -15,11 +16,13 @@ export default class SiphonTime extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "3",
+          choice: true,
+          special: "",
           override: true,
-          affects: { count: "3", type: "creature", choice: true, special: "" },
-          template: {},
-        },
+        }),
       },
     };
   }

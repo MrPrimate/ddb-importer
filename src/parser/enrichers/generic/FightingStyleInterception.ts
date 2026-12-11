@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 export default class FightingStyleInterception extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,12 +10,9 @@ export default class FightingStyleInterception extends DDBEnricherData {
     return {
       targetType: "creature",
       data: {
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {},
-        },
+        target: targetPatch({
+          type: "creature",
+        }),
         roll: activityRoll({ formula: "1d10 + @prof", name: "Reduce Damage Roll", visible: false }),
       },
     };

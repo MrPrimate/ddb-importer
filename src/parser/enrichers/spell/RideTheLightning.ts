@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activityTarget, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The caster teleports along the line before the save, so the teleport is a separate activity used
@@ -15,20 +15,11 @@ export default class RideTheLightning extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { type: "line", size: RideTheLightning.DISTANCE, width: this.is2014 ? "10" : "5" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: {
-            count: "",
-            contiguous: false,
-            type: "line",
-            size: RideTheLightning.DISTANCE,
-            width: this.is2014 ? "10" : "5",
-            height: "",
-            units: "ft",
-          },
-        },
+        }),
       },
       removeDamageParts: true,
       damageParts: [
@@ -64,14 +55,11 @@ export default class RideTheLightning extends DDBEnricherData {
             condition: "As part of casting Ride the Lightning, to the end of the line",
           },
           rangeOverride: rangePatch({ units: "ft", value: RideTheLightning.DISTANCE, special: "" }),
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "self",
+            count: "1",
             prompt: false,
-            affects: {
-              count: "1",
-              type: "self",
-            },
-            template: {},
-          },
+          }),
           durationOverride: durationPatch({ units: "inst", concentration: false }),
         },
         overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost } from "./_ItemActivities";
-import { rangePatch, selfRange } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
@@ -23,18 +23,11 @@ export default class Caltrops extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: bagCost(this),
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "square", size: "5", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "square",
-            size: "5",
-            units: "ft",
-          },
-        },
+        }),
         range: rangePatch({ units: "ft", value: "5", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
@@ -60,21 +53,18 @@ export default class Caltrops extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["dex"], dc: "15" }),
           activationOverride: {
             type: "special",
             condition: this.is2014
               ? "Enters the area (not needed when moving through at half speed)"
               : "Enters the area for the first time on a turn",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
           // the square is placed by "Spread Caltrops", so this rolls against whoever entered it
           rangeOverride: selfRange(),
           damageParts: [

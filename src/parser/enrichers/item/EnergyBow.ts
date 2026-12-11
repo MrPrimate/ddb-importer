@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck } from "./_ItemActivities";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Energy Bow: the transport and ladder utilities; the parser builds the restraint save.
@@ -21,12 +22,12 @@ export default class EnergyBow extends DDBEnricherData {
         targetType: "creature",
         noeffect: false,
         data: {
-          save: { ability: ["str"], dc: { calculation: "", formula: "15" } },
+          save: activitySave({ ability: ["str"], dc: "15" }),
         },
       }, {
         generateSave: true,
         activationOverride: { type: "special", value: null, condition: "The arrow of restraint hits a creature" },
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
+        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       }),
       itemCheck("Escape Check", {
         ability: "str",
@@ -67,9 +68,12 @@ export default class EnergyBow extends DDBEnricherData {
           generateRange: true,
           generateUtility: true,
           activationOverride: { type: "action", value: null, condition: "Teleport the target to an unoccupied space within 10 feet of the point where the arrow lands" },
-          targetOverride: {
-            affects: { count: "1", type: "creatureOrObject", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creatureOrObject",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",
@@ -88,10 +92,13 @@ export default class EnergyBow extends DDBEnricherData {
           generateRange: true,
           generateUtility: true,
           activationOverride: { type: "action", value: null, condition: "" },
-          targetOverride: {
-            template: { type: "wall", size: "3", width: "2", units: "ft", count: "" },
-            affects: { count: "", type: "object", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "", type: "wall", size: "3", width: "2", units: "ft" },
+          }),
         },
         overrides: {
           rangeType: "ft",

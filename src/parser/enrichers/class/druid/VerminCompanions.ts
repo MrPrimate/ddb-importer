@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, selfRange } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, selfRange, targetPatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -186,7 +186,7 @@ export default class VerminCompanions extends DDBEnricherData {
           value: null,
           condition: "After you summon your swarm familiar, enchant its Bites",
         },
-        targetOverride: { override: true, affects: { type: "object", count: "1" }, template: {} },
+        targetOverride: targetPatch({ type: "object", count: "1", override: true }),
         rangeOverride: rangePatch({ units: "spec", value: null, special: "Your swarm familiar" }),
         durationOverride: durationPatch({ units: "perm", value: "", special: "Until the familiar disappears" }),
       },
@@ -222,12 +222,12 @@ export default class VerminCompanions extends DDBEnricherData {
         ...(tier.assault
           ? {
             generateSave: true,
-            saveOverride: { ability: ["str"], dc: { calculation: "wis", formula: "" } },
+            saveOverride: activitySave({ ability: ["str"], calculation: "wis" }),
             onSave: "full",
           }
           : {}),
         generateTarget: true,
-        targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
+        targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
         generateRange: true,
         rangeOverride: rangePatch({ units: "spec", value: null, special: "A creature in the swarm's space" }),
         generateDuration: true,
@@ -265,11 +265,11 @@ export default class VerminCompanions extends DDBEnricherData {
         targetType: "enemy",
         data: {
           // the difficult terrain spares the swarm's allies by disposition
-          target: {
-            override: true,
-            affects: { type: "enemy" },
+          target: targetPatch({
+            type: "enemy",
             template: { contiguous: false, type: "radius", size: "5", units: "ft" },
-          },
+            override: true,
+          }),
           range: selfRange(),
           behaviors: [
             DDBEnricherData.BehaviorHelper.difficultTerrain(),

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction restores the creature to 1 Hit Point (a heal of 1 from 0) and costs the caster half
@@ -18,7 +19,13 @@ export default class NobleSacrifice extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature dropping to 0 Hit Points" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature dropping to 0 Hit Points",
+          override: true,
+        }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "1", type: "healing", scalingMode: "none", scalingNumber: null }),
       },
     };

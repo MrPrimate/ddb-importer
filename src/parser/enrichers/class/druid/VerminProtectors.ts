@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityDuration, durationPatch, limitedUses, rangePatch, selfRange } from "../../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, durationPatch, limitedUses, rangePatch, selfRange, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -38,11 +38,10 @@ export default class VerminProtectors extends DDBEnricherData {
         },
         duration: activityDuration({ units: "minute", value: "10" }),
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { type: "self", count: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "self",
+          template: { type: "radius", size: "5" },
+        }),
       },
     };
   }
@@ -59,7 +58,7 @@ export default class VerminProtectors extends DDBEnricherData {
           activationOverride: { type: "bonus", value: 1, condition: "While Vermin Protectors is active: take the Disengage and Dash actions" },
           generateConsumption: false,
           generateTarget: true,
-          targetOverride: { override: true, affects: { type: "self", count: "" }, template: {} },
+          targetOverride: targetPatch({ type: "self", count: "", override: true }),
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         },
@@ -82,12 +81,12 @@ export default class VerminProtectors extends DDBEnricherData {
           },
           generateConsumption: false,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "wis", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "wis" }),
           generateDamage: true,
           onSave: "none",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"], scalingMode: "none", scalingNumber: null })],
           generateTarget: true,
-          targetOverride: { override: true, affects: { type: "creature", count: "1" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
           generateRange: true,
           rangeOverride: rangePatch({ units: "spec", value: null, special: "The creature you hit, or your swarm familiar's target" }),
           generateDuration: true,
@@ -109,7 +108,7 @@ export default class VerminProtectors extends DDBEnricherData {
           activationOverride: { type: "special", value: null, condition: "While Vermin Protectors has no use left (no action required)" },
           generateConsumption: true,
           generateTarget: true,
-          targetOverride: { override: true, affects: { type: "self", count: "" }, template: {} },
+          targetOverride: targetPatch({ type: "self", count: "", override: true }),
           generateDuration: true,
           durationOverride: durationPatch({ units: "inst", value: "", special: "" }),
         },

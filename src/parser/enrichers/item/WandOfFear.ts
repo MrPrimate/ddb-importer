@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch, selfRange } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 export default class WandOfFear extends DDBEnricherData {
 
@@ -10,20 +10,15 @@ export default class WandOfFear extends DDBEnricherData {
       addItemConsume: true,
       noeffect: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: "15",
-          },
-        },
+          dc: "15",
+        }),
         range: rangePatch({ units: "ft", value: "60" }),
-        target: {
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+        }),
       },
     };
   }
@@ -39,23 +34,14 @@ export default class WandOfFear extends DDBEnricherData {
           generateSave: true,
           generateTarget: true,
           generateConsumption: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: {
-              calculation: "",
-              formula: "15",
-            },
-          },
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-            template: {
-              type: "cone",
-              size: "60",
-              units: "ft",
-            },
-          },
+            dc: "15",
+          }),
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { type: "cone", size: "60", units: "ft" },
+          }),
           rangeOverride: selfRange(),
         },
         overrides: {

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * "Cast" places the warded area (a 20-foot cube by default; a door or window is a
@@ -19,19 +20,11 @@ export default class Alarm extends DDBEnricherData {
       targetType: "creature",
       activationCondition: "Designated creatures do not set off the alarm",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { count: "1", contiguous: false, type: "cube", size: "20", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "cube",
-            size: "20",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.macro({
             name: "Alarm",

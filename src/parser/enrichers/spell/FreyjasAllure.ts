@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * One target per slot level has Disadvantage on attack rolls and can't willingly move away from
@@ -13,7 +14,7 @@ export default class FreyjasAllure extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "@item.level", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "creature", count: "@item.level", choice: false, special: "", override: true }),
       },
     };
   }

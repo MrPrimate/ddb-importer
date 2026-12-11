@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 /**
  * Forsaken (World of Warcraft): once per Long Rest, when dealing damage, add Proficiency Bonus d4s of
@@ -42,7 +42,7 @@ export default class TouchOfTheGrave extends DDBEnricherData {
             value: 1,
             condition: "Equal to the extra Necrotic damage dealt (enter it as the situational bonus)",
           },
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
         },
       },

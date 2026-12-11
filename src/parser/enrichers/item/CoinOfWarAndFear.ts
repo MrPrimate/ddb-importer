@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { activityRoll, durationPatch, selfRange } from "../data/ActivityShapes";
+import { activityRoll, durationPatch, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Flipping the coin is a d6: even grants the Boon of Empyreus, odd the Boon of Beleth. Each boon is
@@ -41,7 +41,7 @@ export default class CoinOfWarAndFear extends DDBEnricherData {
           generateDuration: true,
           generateConsumption: false,
           activationOverride: { type: "special", value: null, condition: "The coin shows Empyreus (even)" },
-          targetOverride: { override: true, affects: { type: "self" }, template: {} },
+          targetOverride: targetPatch({ type: "self", override: true }),
           rangeOverride: selfRange(),
           durationOverride: durationPatch({ units: "minute", value: "1", override: true }),
         },

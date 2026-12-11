@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch } from "../data/ActivityShapes";
 
 /**
  * Axe of the Galloping Headsman: +1 Rare, +2 Very Rare, +3 Legendary, each tier adding properties.
@@ -135,7 +135,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateActivation: true,
             generateConsumption: false,
             generateTarget: true,
-            saveOverride: { ability: ["cha"], dc: { calculation: "", formula: `${16 + this.bonus}` } },
+            saveOverride: activitySave({ ability: ["cha"], dc: `${16 + this.bonus}` }),
             activationOverride: {
               type: "bonus",
               value: 1,
@@ -165,7 +165,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateActivation: true,
             generateConsumption: false,
             generateTarget: true,
-            saveOverride: { ability: ["str"], dc: { calculation: "", formula: "19" } },
+            saveOverride: activitySave({ ability: ["str"], dc: "19" }),
             activationOverride: {
               type: "bonus",
               value: 1,
@@ -213,7 +213,7 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
             generateActivation: true,
             generateConsumption: false,
             generateTarget: true,
-            saveOverride: { ability: ["con"], dc: { calculation: "", formula: "10" } },
+            saveOverride: activitySave({ ability: ["con"], dc: "10" }),
             activationOverride: {
               type: "special",
               value: null,

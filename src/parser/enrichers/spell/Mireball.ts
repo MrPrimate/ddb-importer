@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Strength save (3d10 bludgeoning, half and no Prone on a success). The muddy area
@@ -23,7 +24,7 @@ export default class Mireball extends DDBEnricherData {
         activation: { type: "special", value: 1, condition: "The first time a creature moves through the mud on its turn, unless it moves at half speed" },
         build: {
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2 } },

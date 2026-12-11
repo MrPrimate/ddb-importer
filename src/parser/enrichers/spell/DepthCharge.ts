@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the submerged damage with the normal damage. The cast is 7d6 thunder (+1d6 per slot
@@ -27,15 +28,18 @@ export default class DepthCharge extends DDBEnricherData {
         name: "Submerged Targets",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "Creatures in the sphere submerged in a liquid, instead of the cast's damage" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "Each creature in the sphere submerged in a liquid" },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature in the sphere submerged in a liquid",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class RayOfEnfeeblement extends DDBEnricherData {
 
@@ -26,11 +26,9 @@ export default class RayOfEnfeeblement extends DDBEnricherData {
           generateSave: true,
           generateTarget: true,
           noSpellslot: true,
-          targetOverride: {
-            affects: {
-              type: "creature",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+          }),
         },
       },
     ];

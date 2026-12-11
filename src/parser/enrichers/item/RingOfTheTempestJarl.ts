@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
 import JarlpactRing from "./_JarlpactRing";
-import { activityDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ring of the Tempest Jarl (Northlands Worldbook): Resistance to Cold, Lightning and Thunder damage.
@@ -53,7 +53,13 @@ export default class RingOfTheTempestJarl extends JarlpactRing {
     setItemCastDetails(this.data, {
       Jump: {
         range: { value: "", units: "self" },
-        target: { affects: { count: "", type: "self", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class InspiringLeader extends DDBEnricherData {
 
@@ -46,14 +46,12 @@ export default class InspiringLeader extends DDBEnricherData {
         generateConsumption: false,
         activationOverride: activation,
         rangeOverride: rangePatch({ units: "ft", value: "30", special: "" }),
-        targetOverride: {
-          affects: {
-            count: "6",
-            type: "ally",
-            choice: true,
-            special: "Up to six allies, which can include yourself",
-          },
-        },
+        targetOverride: targetPatch({
+          type: "ally",
+          count: "6",
+          choice: true,
+          special: "Up to six allies, which can include yourself",
+        }),
         healingPart: DDBEnricherData.basicDamagePart({
           customFormula: `@details.level + @abilities.${ability}.mod`,
           type: "temphp",

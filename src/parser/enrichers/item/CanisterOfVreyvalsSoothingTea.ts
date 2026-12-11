@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Canister of Vreyval's Soothing Tea (The Griffon's Saddlebag: Book Two): 2d4 + 2 bags of tea when
@@ -31,7 +31,14 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "2", types: ["healing"] }),
         duration: activityDuration({ units: "hour", value: "1" }),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }
@@ -48,7 +55,13 @@ export default class CanisterOfVreyvalsSoothingTea extends DDBEnricherData {
         },
       }, {
         activationOverride: { type: "action", value: 1, condition: "Tea left to cool restores only half, gives half as many temporary hit points (apply the roll again as temporary hit points) and suppresses nothing" },
-        targetOverride: { override: true, affects: { count: "", type: "self", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
         rangeOverride: selfRange(),
       }),
     ];

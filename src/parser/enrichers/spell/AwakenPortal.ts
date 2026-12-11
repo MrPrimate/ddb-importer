@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made the cast a Charisma save against the caster's DC, but the save is the caster's own,
@@ -20,11 +20,13 @@ export default class AwakenPortal extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A dormant gate, portal or Teleportation Circle",
           override: true,
-          affects: { count: "1", type: "object", choice: false, special: "A dormant gate, portal or Teleportation Circle" },
-          template: {},
-        },
+        }),
       },
     };
   }

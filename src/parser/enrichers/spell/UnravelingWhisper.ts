@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * A failed Wisdom save frightens the target until the start of the caster's next turn, with
@@ -11,11 +12,13 @@ export default class UnravelingWhisper extends DDBEnricherData {
     return {
       data: {
         midiProperties: { chooseEffects: true },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level - 1",
+          choice: false,
+          special: "Creatures you can see",
           override: true,
-          affects: { count: "@item.level - 1", type: "creature", choice: false, special: "Creatures you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

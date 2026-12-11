@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCast, itemFeature, setItemCastCharges, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ulmyr's Eye (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: Guidance at will; 12
@@ -94,7 +94,13 @@ export default class UlmyrsEye extends DDBEnricherData {
       "Phantasmal Killer": {
         activation: { type: "special", value: null, condition: "Master tier curse: when you roll Initiative (or in moments of extreme distress, at the GM's discretion), the orb casts it on you" },
         range: { value: "", units: "self" },
-        target: { affects: { type: "self", count: "", choice: false, special: "" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } } as Omit<I5eActivityTarget, "override">,
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent a bare utility. The target, a creature the caster can see, loses its damage Resistances
@@ -15,11 +16,13 @@ export default class GrievousWounds extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

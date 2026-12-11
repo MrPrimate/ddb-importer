@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched vehicle (with at least 1 Hit Point) regains 4d12 plus the spellcasting modifier, 1d12
@@ -14,7 +15,13 @@ export default class RepairHull extends DDBEnricherData {
     return {
       removeDamageParts: true,
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A vehicle with at least 1 Hit Point" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A vehicle with at least 1 Hit Point",
+          override: true,
+        }),
         healing: DDBEnricherData.basicDamagePart({ number: 4, denomination: 12, bonus: "@mod", type: "healing", scalingMode: "whole", scalingNumber: 1 }),
       },
     };

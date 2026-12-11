@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class IngeniousMovement extends Generic {
 
@@ -11,10 +11,13 @@ export default class IngeniousMovement extends Generic {
       noConsumeTargets: true,
       data: {
         range: rangePatch({ units: "ft", value: "30", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "You or a willing creature you can see",
           override: true,
-          affects: { type: "creature", count: "1", choice: false, special: "You or a willing creature you can see" },
-        },
+        }),
       },
     };
   }

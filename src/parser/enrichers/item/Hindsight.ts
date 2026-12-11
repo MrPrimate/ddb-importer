@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hindsight (Obojima: Tales from the Tall Grass): poured over an object and licked off, it reveals a
@@ -14,11 +14,14 @@ export default class Hindsight extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Lick the brew off the object to learn a minor but useful fact about it",
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

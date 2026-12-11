@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { activitySave, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Thunder and Lightning: the five properties as their own saves and damage rolls, each
@@ -30,14 +30,17 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
       generateTarget: true,
       generateRange: true,
       generateDamage: true,
-      saveOverride: { ability: ["dex"], dc: { calculation: "", formula: "17" } },
+      saveOverride: activitySave({ ability: ["dex"], dc: "17" }),
       activationOverride: { type: "action", value: 1, condition: activationCondition },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 9, denomination: 6, types: ["lightning"] })],
       onSave: "half",
-      targetOverride: {
-        template: { type: "line", size: "120", width: "5", units: "ft", count: "" },
-        affects: { count: "", type: "creature", choice: false, special: "" },
-      },
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "",
+        choice: false,
+        special: "",
+        template: { count: "", type: "line", size: "120", width: "5", units: "ft" },
+      }),
     };
   }
 
@@ -49,14 +52,17 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
       generateTarget: true,
       generateRange: true,
       generateDamage: true,
-      saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
+      saveOverride: activitySave({ ability: ["con"], dc: "17" }),
       activationOverride: { type: "action", value: 1, condition: activationCondition },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["thunder"] })],
       onSave: "half",
-      targetOverride: {
-        template: { type: "radius", size: "60", width: "", units: "ft", count: "" },
-        affects: { count: "", type: "creature", choice: false, special: "Not including you" },
-      },
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "",
+        choice: false,
+        special: "Not including you",
+        template: { count: "", type: "radius", size: "60", width: "", units: "ft" },
+      }),
     };
   }
 
@@ -113,7 +119,7 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateRange: true,
           generateDamage: true,
           generateUses: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "17" }),
           activationOverride: {
             type: "bonus",
             value: 1,
@@ -122,9 +128,12 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           // the Lightning damage is not part of the save, only the Stunned rider is
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["lightning"] })],
           onSave: "full",
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "The creature you hit" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "The creature you hit",
+          }),
           usesOverride: StaffOfThunderAndLightning.dawnUse(),
         },
         overrides: {
@@ -155,11 +164,14 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateUses: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "17" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "17" }),
           activationOverride: { type: "special", value: null, condition: StaffOfThunderAndLightning.ON_HIT },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "The creature you hit" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "The creature you hit",
+          }),
           usesOverride: StaffOfThunderAndLightning.dawnUse(),
         },
         overrides: {
@@ -183,9 +195,12 @@ export default class StaffOfThunderAndLightning extends DDBEnricherData {
           generateUses: true,
           activationOverride: { type: "special", value: null, condition: StaffOfThunderAndLightning.ON_HIT },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["lightning"] })],
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "The creature you hit" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "The creature you hit",
+          }),
           usesOverride: StaffOfThunderAndLightning.dawnUse(),
         },
         overrides: {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, limitedUses, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Iron Net (Grim Hollow): thrown in place of an attack at a creature within 10 feet, a Dexterity
@@ -19,12 +19,12 @@ export default class IronNet extends DDBEnricherData {
       activationCondition: "In place of one attack of the Attack action. A Huge or larger target succeeds automatically",
       data: {
         range: feetRange("10"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "You can see",
           prompt: true,
-          affects: { count: "1", type: "creature", choice: false, special: "You can see" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: specialDuration("Until it escapes or the net is destroyed (AC 13, 15 HP)"),
       },
     };

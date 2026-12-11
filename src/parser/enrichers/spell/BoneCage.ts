@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the eruption as the cast. The cast draws the bones (a self utility), and each Small or
@@ -32,7 +33,7 @@ export default class BoneCage extends DDBEnricherData {
       noTemplate: true,
       data: {
         sort: 1,
-        save: { ability: [] },
+        save: savePatch({ ability: [] }),
         target: SELF_TARGET,
         range: SELF_RANGE,
       },
@@ -68,17 +69,17 @@ export default class BoneCage extends DDBEnricherData {
         name: "Erupt",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "action", value: 1, condition: "On a later turn; expends all your remaining temporary hit points" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "Each other creature within range" },
-          template: { count: "", contiguous: false, type: "radius", size: BoneCage.RADIUS, width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          special: "Each other creature within range",
+          template: { type: "radius", size: BoneCage.RADIUS },
+        }),
         build: {
           noeffect: true,
           generateRange: true,
           rangeOverride: SELF_RANGE,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [

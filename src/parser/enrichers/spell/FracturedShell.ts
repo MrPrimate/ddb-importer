@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The bone plates deal the willing target 1 Piercing (the cast; DDB rolled the retaliation twice
@@ -18,7 +19,7 @@ export default class FracturedShell extends DDBEnricherData {
       ],
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
       },
     };
   }

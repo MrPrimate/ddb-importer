@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Skylit Greaves: 5 charges (1d4 + 1 at dawn) spent on a battering whirlwind or on flight equal to
@@ -32,7 +33,7 @@ export default class SkylitGreaves extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          save: { ability: ["dex"], dc: { calculation: "", formula: "17" } },
+          save: activitySave({ ability: ["dex"], dc: "17" }),
           damage: {
             includeBase: false,
             onSave: "half",

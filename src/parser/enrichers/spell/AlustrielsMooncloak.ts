@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is a self-enchantment that still places the moonlight area (see _SelfEnchantSpell), whose
@@ -92,7 +92,7 @@ export default class AlustrielsMooncloak extends DDBEnricherData {
           noTemplate: true,
           targetType: "creature",
           data: {
-            target: { affects: { count: "1" } },
+            target: targetPatch({ count: "1" }),
           },
           activationType: "action",
         },

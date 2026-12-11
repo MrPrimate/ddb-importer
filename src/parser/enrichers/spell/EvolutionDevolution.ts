@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 const ATTACK_TYPES = ["mwak", "rwak", "msak", "rsak"];
 
@@ -35,7 +36,13 @@ export default class EvolutionDevolution extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A willing creature can choose to fail the save" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A willing creature can choose to fail the save",
+          override: true,
+        }),
         midiProperties: { chooseEffects: true },
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityTwilightSanctuary extends DDBEnricherData {
 
@@ -30,16 +31,9 @@ export default class ChannelDivinityTwilightSanctuary extends DDBEnricherData {
       targetType: "ally",
       rangeSelf: true,
       data: {
-        target: {
-          template: {
-            count: "",
-            type: "radius",
-            size: "30",
-            width: "",
-            height: "",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { count: "", type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnEnd"],
@@ -77,14 +71,11 @@ export default class ChannelDivinityTwilightSanctuary extends DDBEnricherData {
             type: "tempHP",
           }),
           // the region takes its dispositions from this activity; "you or any creature of your choice"
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "ally",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "ally",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           noConsumeTargets: true,

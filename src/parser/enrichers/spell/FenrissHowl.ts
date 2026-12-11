@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the Wisdom save of the creatures the caster picks within 60 feet of the point: a failure
@@ -15,11 +16,13 @@ export default class FenrissHowl extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: {
-          override: true,
-          affects: { type: "creature", choice: true, special: "Creatures you choose that can hear you" },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          special: "Creatures you choose that can hear you",
           template: { type: "sphere", size: "60", units: "ft" },
-        },
+          override: true,
+        }),
       },
     };
   }

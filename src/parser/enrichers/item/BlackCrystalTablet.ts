@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Black Crystal Tablet (Waterdeep: Dungeon of the Mad Mage): as an action, eyebite or gate (its
@@ -28,7 +28,7 @@ export default class BlackCrystalTablet extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: "20" } },
+        save: activitySave({ ability: ["wis"], dc: "20" }),
         duration: instantDuration(),
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The wave's save and damage are DDB's. If it damages a Small or larger creature, one creature in
@@ -21,7 +22,14 @@ export default class CrimsonHarvest extends DDBEnricherData {
         name: "Harvest Healing",
         type: DDBEnricherData.ACTIVITY_TYPES.HEAL,
         activation: { type: "special", value: 1, condition: "The wave damaged a Small or larger creature: half the damage roll (enter it as the situational bonus)" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see within the emanation" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see within the emanation",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateHealing: true,

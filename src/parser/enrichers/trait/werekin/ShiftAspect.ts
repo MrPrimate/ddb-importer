@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Werekin: a bonus action transformation for a minute, once per long rest, choosing an aspect each
@@ -43,17 +44,17 @@ export default class ShiftAspect extends DDBEnricherData {
           generateSave: true,
           generateRange: true,
           activationOverride: { type: "bonus", value: 1, condition: "When you choose Primal Savagery, and as a bonus action each turn while it lasts" },
-          saveOverride: { ability: ["cha"], dc: { calculation: "", formula: "8 + @abilities.cha.mod + @prof" } },
+          saveOverride: activitySave({ ability: ["cha"], dc: "8 + @abilities.cha.mod + @prof" }),
         },
         overrides: {
           rangeSelf: true,
           noConsumeTargets: true,
           data: {
-            target: {
-              override: true,
-              affects: { type: "enemy" },
+            target: targetPatch({
+              type: "enemy",
               template: { contiguous: false, type: "radius", size: "10", units: "ft" },
-            },
+              override: true,
+            }),
           },
         },
       },

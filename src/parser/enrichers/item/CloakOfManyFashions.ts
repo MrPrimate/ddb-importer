@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /** Cloak of Many Fashions: the official Use, a Bonus Action that changes the cloak's style until changed again. */
 export default class CloakOfManyFashions extends DDBEnricherData {
@@ -10,7 +10,14 @@ export default class CloakOfManyFashions extends DDBEnricherData {
       name: "Use",
       data: {
         duration: permanentDuration(),
-        target: { override: true, affects: { type: "object", count: "1", choice: false, special: "The Cloak of Many Fashions" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "The Cloak of Many Fashions",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

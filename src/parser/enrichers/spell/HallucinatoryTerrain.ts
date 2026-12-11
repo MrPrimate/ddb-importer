@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hallucinatory Terrain: the 150-foot cube illusion plus the Study check a creature makes to see through it.
@@ -9,9 +9,9 @@ export default class HallucinatoryTerrain extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
-          template: { type: "cube", size: "150", units: "ft", count: "" },
-        },
+        target: targetPatch({
+          template: { count: "", type: "cube", size: "150", units: "ft" },
+        }),
       },
     };
   }
@@ -42,9 +42,12 @@ export default class HallucinatoryTerrain extends DDBEnricherData {
             condition: "A creature takes the Study action to examine the illusion",
           },
           rangeOverride: rangePatch({ units: "any" }),
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
       },
     ];

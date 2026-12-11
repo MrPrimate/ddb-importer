@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class GatheredSwarm extends DDBEnricherData {
 
@@ -29,7 +30,7 @@ export default class GatheredSwarm extends DDBEnricherData {
         build: {
           generateDamage: false,
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
         },
         overrides: {
           activationType: "special",

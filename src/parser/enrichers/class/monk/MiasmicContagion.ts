@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 /**
  * Pestilent Haze Scurrying Spread: during a Step of the Wind you paid for, each creature of your
@@ -21,10 +22,10 @@ export default class MiasmicContagion extends DDBEnricherData {
       activationType: "special",
       activationCondition: "During your Step of the Wind, you enter a space within 5 feet of the creature (once per turn per creature)",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "wis", formula: "" },
-        },
+          calculation: "wis",
+        }),
       },
     };
   }

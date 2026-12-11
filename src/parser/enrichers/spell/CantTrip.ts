@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Until the end of the caster's next turn each target is immune to the Prone condition, and one
@@ -10,11 +11,13 @@ export default class CantTrip extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "willing",
+          count: "1 + @scaling.increase",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1 + @scaling.increase", type: "willing", choice: false, special: "" },
-          template: {},
-        },
+        }),
       },
     };
   }

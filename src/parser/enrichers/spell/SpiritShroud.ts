@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class SpiritShroud extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,14 +10,9 @@ export default class SpiritShroud extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Slowed by Spirit Shroud",

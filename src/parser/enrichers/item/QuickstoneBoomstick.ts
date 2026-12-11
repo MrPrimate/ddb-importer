@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activitySave, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Quickstone Boomstick (Frontiers of Eberron: Quickstone): when you cast a spell of 1st level or
@@ -23,7 +23,7 @@ export default class QuickstoneBoomstick extends DDBEnricherData {
       activationCondition: "You cast a spell of 1st level or higher using the rod as a focus: pick the spell's level as the scaling. You are affected too",
       overrideActivation: true,
       data: {
-        save: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         damage: {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["thunder"], scalingMode: "whole", scalingNumber: 1 })],

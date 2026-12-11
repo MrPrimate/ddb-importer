@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class SkeinWeaver extends DDBEnricherData {
 
@@ -13,20 +14,13 @@ export default class SkeinWeaver extends DDBEnricherData {
       activationCondition: "When you use your Plucking at Threads feature",
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        target: {
-          template: {
-            size: "30",
-            units: "ft",
-            type: "radius",
-          },
-        },
+          calculation: "spellcasting",
+        }),
+        target: targetPatch({
+          template: { type: "radius", size: "30", units: "ft" },
+        }),
       },
     };
   }

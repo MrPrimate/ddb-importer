@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, targetPatch } from "../data/ActivityShapes";
 
 export default class MistyStep extends DDBEnricherData {
 
@@ -14,15 +14,12 @@ export default class MistyStep extends DDBEnricherData {
       data: {
         name: "Misty Step",
         range: feetRange("30"),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: {
-            count: "1",
-            type: "self",
-          },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }

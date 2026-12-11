@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. A Magic action and a charge force a DC 13 Dexterity save from a creature
@@ -26,10 +27,10 @@ export default class NecklaceOfFangs extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: ["piercing"], scalingMode: "none" }),
       ],
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "", formula: "13" },
-        },
+          dc: "13",
+        }),
         damage: { onSave: "half" },
       },
     };

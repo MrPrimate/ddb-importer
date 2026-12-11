@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { hasItemSource, itemActivity, itemText, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magazine counts belong only to the firearm definitions with the Reload property: the DMG firearms
@@ -105,7 +105,7 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
           overrideRange: true,
           overrideTarget: true,
           data: {
-            save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+            save: activitySave({ ability: ["dex"], dc: "15" }),
             damage: {
               includeBase: false,
               onSave: "none",
@@ -117,7 +117,7 @@ export default abstract class _ReloadFirearm extends DDBEnricherData {
                 }),
               ],
             },
-            target: { affects: { type: "creature", count: "" }, template: { type: "cube", size: "10", units: "ft" } },
+            target: targetPatch({ type: "creature", count: "", template: { type: "cube", size: "10", units: "ft" } }),
           },
         }),
       );

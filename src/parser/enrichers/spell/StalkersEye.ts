@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched creature's first attack while the spell lasts has advantage, and from the caster's
@@ -11,7 +12,7 @@ export default class StalkersEye extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
         midiProperties: { chooseEffects: true },
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** The touched willing creature has Resistance to Cold, Fire and Lightning damage and Immunity to Poison damage. */
 export default class FiendFlesh extends DDBEnricherData {
@@ -6,7 +7,7 @@ export default class FiendFlesh extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
       },
     };
   }

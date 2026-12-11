@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Evoker): the target reduces the damage it takes by 4d8, then loses 1d8 Hit
@@ -18,7 +18,7 @@ export default class TimeDilation extends DDBEnricherData {
       name: "Dilate Time",
       data: {
         roll: activityRoll({ formula: "4d8", name: "Damage Reduced" }),
-        target: { override: true, affects: { count: "1", type: "creature" } },
+        target: targetPatch({ type: "creature", count: "1", override: true }),
       },
     };
   }

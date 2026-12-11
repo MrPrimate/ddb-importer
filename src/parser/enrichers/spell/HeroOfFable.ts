@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * The target has Advantage on every ability check, attack roll and saving throw: per-ability check
@@ -14,12 +15,12 @@ export default class HeroOfFable extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1 + max(@item.level - 6, 0)",
+          special: "Saves only if unwilling",
           prompt: true,
-          affects: { count: "1 + max(@item.level - 6, 0)", type: "creature", choice: false, special: "Saves only if unwilling" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

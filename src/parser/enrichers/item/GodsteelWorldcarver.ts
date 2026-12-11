@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Godsteel Worldcarver: a +2 greatsword or longsword with an extra 1d8 radiant on a hit (DDB's
@@ -41,7 +41,10 @@ export default class GodsteelWorldcarver extends WeaponProperties {
           template: { type: "radius", size: "30" },
           range: { value: null, units: "self" },
           noeffect: true,
-          data: { target: { affects: { choice: true, special: "You and each creature of your choice within 30 feet of you" } } },
+          data: { target: targetPatch({
+            choice: true,
+            special: "You and each creature of your choice within 30 feet of you",
+          }) },
         });
         return {
           ...restore,

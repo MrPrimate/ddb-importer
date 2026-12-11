@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
-import { feetRange, specialRange } from "../data/ActivityShapes";
+import { feetRange, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Feywood Ivy (The Griffon's Saddlebag: Book Two): an action and the first command word sprout vines
@@ -26,7 +26,14 @@ export default class FeywoodIvy extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("5"),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A Medium or smaller creature you can see" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A Medium or smaller creature you can see",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

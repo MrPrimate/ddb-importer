@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class VitriolicSphere extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -22,18 +23,11 @@ export default class VitriolicSphere extends DDBEnricherData {
             }),
           ],
         },
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "20", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "20",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }

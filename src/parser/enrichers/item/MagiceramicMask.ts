@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SpellComponentItem from "./_SpellComponentItem";
+import { activitySave } from "../data/ActivityShapes";
 
 /** The Magus Class: consumed when casting Arcanist's Magic Aura on an unwilling creature, which must save (Charisma) or suffer the Mask effect. */
 export default class MagiceramicMask extends SpellComponentItem {
@@ -17,10 +18,10 @@ export default class MagiceramicMask extends SpellComponentItem {
       targetType: "creature",
       targetCount: 1,
       data: {
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

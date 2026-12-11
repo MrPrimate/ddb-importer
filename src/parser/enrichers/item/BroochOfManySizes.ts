@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, setItemCastDetails } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Brooch of Many Sizes (The Griffon's Saddlebag: Book One): once per dawn (DDB's cast use), turning
@@ -61,10 +61,13 @@ export default class BroochOfManySizes extends DDBEnricherData {
       "Enlarge/Reduce": {
         activation: BroochOfManySizes.CAST_ACTIVATION,
         range: { value: "", units: "self" },
-        target: {
-          affects: { count: "", type: "self", choice: false, special: "" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as Omit<I5eActivityTarget, "override">,
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

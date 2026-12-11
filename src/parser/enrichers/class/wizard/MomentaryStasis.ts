@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class MomentaryStasis extends DDBEnricherData {
 
@@ -18,13 +19,10 @@ export default class MomentaryStasis extends DDBEnricherData {
       rangeValue: 60,
       addItemConsume: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

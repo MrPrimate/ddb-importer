@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. Used as a Spellcasting Focus, Enspelled Terror frightens one target of a level
@@ -20,10 +21,10 @@ export default class GildedPate extends DDBEnricherData {
       targetCount: 1,
       noConsumeTargets: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

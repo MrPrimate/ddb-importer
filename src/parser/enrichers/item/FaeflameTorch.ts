@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, instantDuration, limitedUses, specialRange } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, limitedUses, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Faeflame Torch (The Griffon's Saddlebag: Book Two): a bonus action lights eerie blue flames, bright
@@ -30,7 +30,14 @@ export default class FaeflameTorch extends DDBEnricherData {
       data: {
         damage: { parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] })] },
         range: specialRange("The creatures in the faerie fire's area"),
-        target: { override: true, affects: { type: "creature", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: instantDuration(),
         uses: limitedUses({ max: "" }),
       },
@@ -78,7 +85,13 @@ export default class FaeflameTorch extends DDBEnricherData {
           condition: "While holding the lit torch, speak the third command word: the flame erupts at a point within 60 feet, and each creature that fails the save also takes 3d6 fire damage (half on a success; roll Faerie Fire: Fire Damage). End it early as a bonus action; the flame then returns to the torch",
         },
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
-        target: { affects: { type: "creature", count: "", choice: false, special: "" }, template: { type: "sphere", size: "20", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "sphere", size: "20", units: "ft" },
+        }) as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],
       },
     });

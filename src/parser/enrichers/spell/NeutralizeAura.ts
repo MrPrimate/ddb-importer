@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The touched willing creature (one more per slot level above 1st) can't be perceived by Fey,
@@ -9,7 +10,13 @@ export default class NeutralizeAura extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "One more creature per slot level above 1st" }, template: {} },
+        target: targetPatch({
+          type: "willing",
+          count: "1",
+          choice: false,
+          special: "One more creature per slot level above 1st",
+          override: true,
+        }),
       },
     };
   }

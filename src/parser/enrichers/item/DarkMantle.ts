@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses, optinSkillAdvantage } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dark Mantle (The Griffon's Saddlebag: Book Two): while worn, climbing costs no extra movement (a
@@ -28,7 +28,14 @@ export default class DarkMantle extends DDBEnricherData {
       rangeSelf: true,
       data: {
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "radius", size: "15", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "radius", size: "15", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

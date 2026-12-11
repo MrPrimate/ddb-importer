@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * DDB builds an attack beside its save, but the spell has no attack roll: a failed Constitution save
@@ -14,7 +15,7 @@ export default class ShadowBite extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        save: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         damage: { onSave: "none" },
       },
     };

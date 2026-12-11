@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { instantDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Weapon of Verdict (The Griffon's Saddlebag: Book Two), every weapon record: 3 charges, regaining
@@ -31,7 +31,13 @@ export default class WeaponOfVerdict extends WeaponProperties {
       }, {
         activationOverride: { type: "action", value: 1, condition: "Touch a creature other than yourself with the weapon" },
         rangeOverride: touchRange(),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

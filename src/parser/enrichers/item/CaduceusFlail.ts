@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
-import { durationPatch, instantDuration, selfRange } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Caduceus Flail (The Griffon's Saddlebag: Book Two): a bonus action and the command word make the
@@ -50,7 +50,13 @@ export default class CaduceusFlail extends WeaponProperties {
         },
       }, {
         activationOverride: { type: "special", value: null, condition: `${channel}: friendly creatures in the flail's bright light regain hit points equal to the Radiant Pulse's roll: enter that total as the situational bonus` },
-        targetOverride: { override: true, affects: { count: "", type: "ally", choice: false }, template: { type: "radius", size: "10", units: "ft" } } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "ally",
+          count: "",
+          choice: false,
+          template: { type: "radius", size: "10", units: "ft" },
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
         rangeOverride: selfRange(),
       }),
     ];

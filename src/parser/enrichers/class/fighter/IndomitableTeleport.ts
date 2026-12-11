@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { feetRange } from "../../data/ActivityShapes";
+import { feetRange, targetPatch } from "../../data/ActivityShapes";
 
 export default class IndomitableTeleport extends DDBEnricherData {
 
@@ -14,12 +14,12 @@ export default class IndomitableTeleport extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: feetRange("60"),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: { count: "1", type: "self" },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }

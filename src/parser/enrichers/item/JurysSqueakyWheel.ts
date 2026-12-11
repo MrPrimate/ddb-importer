@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * Jury's Squeaky Wheel (Frontiers of Eberron: Quickstone): as a Bonus Action you give Temporary
@@ -19,11 +20,11 @@ export default class JurysSqueakyWheel extends DDBEnricherData {
       overrideActivation: true,
       data: {
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@details.level", types: ["temphp"] }),
-        target: {
-          override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "The Humanoid with the fewest Hit Points" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "The Humanoid with the fewest Hit Points",
+        }),
       } as Partial<I5eActivity>,
     };
   }

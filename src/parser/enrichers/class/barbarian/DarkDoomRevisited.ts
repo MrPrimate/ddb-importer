@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 interface IDoomOption {
   name: string;
@@ -29,18 +30,16 @@ export default class DarkDoomRevisited extends DDBEnricherData {
       activationCondition: "Once per Rage",
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: [option.ability],
-          dc: {
-            calculation: "",
-            formula: `8 + @abilities.${option.dcAbility}.mod + @prof`,
-          },
-        },
-        target: {
+          dc: `8 + @abilities.${option.dcAbility}.mod + @prof`,
+        }),
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: option.size, units: "ft" },
           override: true,
-          affects: { type: "creature", choice: true },
-          template: { type: "radius", size: option.size, units: "ft", contiguous: false },
-        },
+        }),
         damage: {
           onSave: "none",
           parts: [

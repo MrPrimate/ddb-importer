@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Living Net (Grim Hollow Campaign Guide): used as a normal Net, which in the 2024 rules replaces an
@@ -25,13 +25,13 @@ export default class LivingNet extends DDBEnricherData {
       activationCondition: "In place of one attack of the Attack action. A Huge or larger target succeeds automatically",
       data: {
         range: feetRange("15"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "You can see",
           prompt: true,
-          affects: { count: "1", type: "creature", choice: false, special: "You can see" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
-        save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } },
+        }),
+        save: activitySave({ ability: ["dex"], calculation: "dex" }),
         duration: specialDuration("Until it escapes or the net is destroyed (AC 15, 15 HP)"),
       } as Partial<I5eActivity>,
     };

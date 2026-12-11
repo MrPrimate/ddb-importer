@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Up to four creatures on the ground make the Dexterity save: a failure takes 3d10 Piercing and is
@@ -20,7 +21,13 @@ export default class OsseousImpalement extends DDBEnricherData {
       data: {
         sort: 1,
         damage: { onSave: "none" },
-        target: { override: true, affects: { count: "4", type: "creature", choice: true, special: "Creatures on the ground you can see" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "4",
+          choice: true,
+          special: "Creatures on the ground you can see",
+          override: true,
+        }),
       },
     };
   }

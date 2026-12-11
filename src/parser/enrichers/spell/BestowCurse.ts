@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 const ABILITIES: [string, string][] = [
   ["str", "Strength"],
@@ -68,7 +69,7 @@ export default class BestowCurse extends DDBEnricherData {
               ? "Your attack or spell deals damage to the target cursed with Curse Resilience"
               : "You deal damage to the target cursed with Curse Resilience with an attack roll or a spell",
           },
-          targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
         },
         overrides: {
           noeffect: true,

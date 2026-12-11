@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Earthboard (Tal'Dorei Campaign Setting Reborn): while standing on it, your speed becomes 60 feet and
@@ -27,12 +27,11 @@ export default class Earthboard extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          template: { type: "radius", size: "20" },
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
-        },
+        }),
         duration: instantDuration(),
         damage: { onSave: "none", parts: [] },
       },

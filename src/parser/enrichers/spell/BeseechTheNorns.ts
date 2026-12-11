@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Beseech the Norns: one activity per Norn (Uror returns a creature to life at 1 HP, Verthandi
@@ -32,14 +32,12 @@ export default class BeseechTheNorns extends DDBEnricherData {
             customFormula: "1",
             types: ["healing"],
           }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-              choice: false,
-              special: "A creature you can see that died since the start of your last turn",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "A creature you can see that died since the start of your last turn",
+          }),
         },
       },
       {

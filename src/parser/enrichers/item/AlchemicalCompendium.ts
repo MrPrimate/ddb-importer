@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class AlchemicalCompendium extends DDBEnricherData {
 
@@ -25,10 +26,11 @@ export default class AlchemicalCompendium extends DDBEnricherData {
       overrideRange: true,
       overrideTarget: true,
       data: {
-        target: {
-          affects: { type: "object", count: "1" },
+        target: targetPatch({
+          type: "object",
+          count: "1",
           template: { type: "cube", size: "1 + 2 * (@scaling - 1)", units: "ft" },
-        },
+        }),
       },
     };
   }

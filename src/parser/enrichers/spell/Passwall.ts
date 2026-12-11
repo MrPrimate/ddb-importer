@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class Passwall extends DDBEnricherData {
 
@@ -6,11 +7,11 @@ export default class Passwall extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "space",
           template: { count: "1", contiguous: false, type: "line", size: "20", width: "5", units: "ft" },
-          affects: { type: "space" },
-        },
+          override: true,
+        }),
       },
     };
   }

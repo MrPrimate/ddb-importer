@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class WindWall extends DDBEnricherData {
 
@@ -10,18 +11,10 @@ export default class WindWall extends DDBEnricherData {
     return {
       splitDamage: true,
       data: {
-        target: {
+        target: targetPatch({
+          template: { count: "5", contiguous: true, type: "wall", size: "10", width: "1", height: "15", units: "ft" },
           override: true,
-          template: {
-            count: "5",
-            contiguous: true,
-            type: "wall",
-            size: "10",
-            width: "1",
-            height: "15",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }

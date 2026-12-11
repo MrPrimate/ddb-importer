@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Everbright Lantern (Wayfinder's Guide to Eberron / Eberron: Rising from the Last War): a bullseye
@@ -30,7 +30,14 @@ export default class EverbrightLantern extends DDBEnricherData {
         enchant: { self: true },
         restrictions: { type: "equipment", allowMagical: true },
         duration: specialDuration("Until you shutter it"),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

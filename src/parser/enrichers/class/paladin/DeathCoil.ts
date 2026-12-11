@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Death Coil (World of Warcraft Death Knight and Oath of the Ebon Blade, replacing Lay On Hands): a
@@ -37,10 +37,10 @@ export default class DeathCoil extends DDBEnricherData {
         consumption: {
           scaling: this.#scaling,
         },
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "cha", formula: "" },
-        },
+          calculation: "cha",
+        }),
         damage: {
           onSave: "half",
           parts: [
@@ -72,10 +72,11 @@ export default class DeathCoil extends DDBEnricherData {
           generateConsumption: true,
           activationOverride: { type: "bonus", value: 1, condition: "" },
           rangeOverride: rangePatch({ units: "ft", value: "60" }),
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: { count: "1", type: "creature" },
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({
             number: 1,
             denomination: 8,
@@ -108,10 +109,11 @@ export default class DeathCoil extends DDBEnricherData {
           generateDamage: true,
           generateConsumption: false,
           activationOverride: { type: "special", value: 1, condition: "You deal damage with Death Coil" },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: { count: "1", type: "creature" },
-          },
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "max(@abilities.cha.mod, 1)",

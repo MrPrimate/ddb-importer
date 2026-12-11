@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { targetPatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EyesOfNight extends DDBEnricherData {
 
@@ -17,13 +17,9 @@ export default class EyesOfNight extends DDBEnricherData {
       targetChoice: true,
       rangeSelf: true,
       data: {
-        target: {
-          template: {
-            size: "10",
-            units: "ft",
-            type: "radius",
-          },
-        },
+        target: targetPatch({
+          template: { type: "radius", size: "10", units: "ft" },
+        }),
       },
     };
   }

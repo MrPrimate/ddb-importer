@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheWild extends DDBEnricherData {
 
@@ -38,10 +38,10 @@ export default class WrathOfTheWild extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           // a Wisdom save against the ranger's spell save DC
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: { calculation: "spellcasting", formula: "" },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "turnStart",
             condition: "When you transform or start your turn while transformed",
@@ -51,18 +51,11 @@ export default class WrathOfTheWild extends DDBEnricherData {
           id: "ddbUnnervingAura",
           useActivitySnippet: true,
           data: {
-            target: {
-              affects: {
-                type: "creature",
-              },
-              template: {
-                contiguous: false,
-                type: "radius",
-                size: "10",
-                units: "ft",
-              },
+            target: targetPatch({
+              type: "creature",
+              template: { contiguous: false, type: "radius", size: "10", units: "ft" },
               prompt: false,
-            },
+            }),
             range: rangePatch({ units: "self" }),
             duration: durationPatch({ units: "inst" }),
           },

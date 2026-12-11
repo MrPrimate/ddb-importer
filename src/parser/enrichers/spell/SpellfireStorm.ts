@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class SpellfireStorm extends DDBEnricherData {
 
@@ -32,9 +32,9 @@ export default class SpellfireStorm extends DDBEnricherData {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             behaviors: [],
             range: rangePatch({ units: "spec", override: true }),
-            target: {
+            target: targetPatch({
               override: true,
-            },
+            }),
           },
         },
       },

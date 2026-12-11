@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Conjurer (AU 2024): a native teleport on the Transposition Distance scale (30 ft, 60 ft at
@@ -28,12 +29,12 @@ export default class BenignTransposition extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: { override: true, value: `@scale.${this.subclassIdentifier("Conjurer")}.benign-transposition`, units: "ft", special: "" },
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: { count: "1", type: "self" },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }
@@ -59,12 +60,13 @@ export default class BenignTransposition extends DDBEnricherData {
           noTemplate: true,
           data: {
             range: { override: true, value: `@scale.${this.subclassIdentifier("Conjurer")}.benign-transposition`, units: "ft", special: "" },
-            target: {
-              override: true,
+            target: targetPatch({
+              type: "creature",
+              count: "2",
+              special: "You and a willing Medium or smaller creature, swapping places",
               prompt: false,
-              affects: { count: "2", type: "creature", special: "You and a willing Medium or smaller creature, swapping places" },
-              template: {},
-            },
+              override: true,
+            }),
           },
         },
       },

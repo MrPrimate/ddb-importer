@@ -1,6 +1,7 @@
 import Generic from "./Generic";
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDataUtils from "../../lib/DDBDataUtils";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Aberrant Dragonmark. The 2014 Eberron feat spends Hit Dice for temporary hit points; the 2024
@@ -87,14 +88,12 @@ export default class AbberantDragonmark extends Generic {
           value: null,
           condition: "When you cast the level 1 spell from this feat, expend a Hit Die",
         },
-        targetOverride: {
-          affects: {
-            count: "1",
-            type: "creature",
-            choice: false,
-            special: "",
-          },
-        },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+        }),
         damageParts: [
           DDBEnricherData.basicDamagePart({
             customFormula: surge.formula,

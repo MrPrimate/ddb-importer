@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { permanentDuration, touchRange } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Power Collar (The Griffon's Saddlebag: Book Two): an action puts it on a willing Medium or smaller
@@ -23,7 +23,14 @@ export default class PowerCollar extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: touchRange(),
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "A willing Medium or smaller creature" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A willing Medium or smaller creature",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
         duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };
@@ -42,7 +49,14 @@ export default class PowerCollar extends DDBEnricherData {
       "Enlarge/Reduce": {
         activation: { type: "bonus", value: 1, condition: "Speak the command word while you can see the bonded creature within 30 feet: it gains the Enlarge option only. Alternatively, when you drop to 0 hit points with it within 30 feet, it can use its reaction to gain the effect" },
         range: { value: "30", units: "ft" },
-        target: { affects: { type: "creature", count: "1", choice: false, special: "The creature bonded to the collar" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, prompt: false },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature bonded to the collar",
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          prompt: false,
+        }),
         ignoreProperties: ["concentration"],
       },
     });

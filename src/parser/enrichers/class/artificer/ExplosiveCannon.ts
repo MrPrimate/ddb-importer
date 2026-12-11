@@ -1,4 +1,5 @@
 import Generic from "../Generic";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class ExplosiveCannon extends Generic {
 
@@ -9,11 +10,9 @@ export default class ExplosiveCannon extends Generic {
         range: {
           value: 60,
         },
-        target: {
-          template: {
-            size: "20",
-          },
-        },
+        target: targetPatch({
+          template: { size: "20" },
+        }),
       },
     };
   }

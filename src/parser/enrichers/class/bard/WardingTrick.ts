@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -43,7 +43,7 @@ export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnriche
           generateActivation: true,
           generateSave: true,
           generateDamage: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "wis", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "wis" }),
           damageParts: [DDBEnricherData.basicDamagePart({
             customFormula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")),
             types: ["radiant"],

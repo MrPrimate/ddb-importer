@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Horn of Blasting: the 30-foot cone with Deafened on a failed save, plus the explosion damage when the horn fails.
@@ -11,7 +12,13 @@ export default class HornOfBlasting extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: "Blow Horn",
-      data: { target: { template: { type: "cone", size: "30", units: "ft", count: "" }, affects: { count: "", type: "creature", choice: false, special: "" } } },
+      data: { target: targetPatch({
+        type: "creature",
+        count: "",
+        choice: false,
+        special: "",
+        template: { count: "", type: "cone", size: "30", units: "ft" },
+      }) },
     };
   }
 
@@ -32,10 +39,13 @@ export default class HornOfBlasting extends DDBEnricherData {
           generateRange: true,
           activationOverride: { type: "special", value: null, condition: "Nonmagical objects in the cone that aren't being worn or carried" },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 8, types: ["thunder"] })],
-          targetOverride: {
-            template: { type: "cone", size: "30", units: "ft", count: "" },
-            affects: { count: "", type: "object", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "object",
+            count: "",
+            choice: false,
+            special: "",
+            template: { count: "", type: "cone", size: "30", units: "ft" },
+          }),
         },
         overrides: {
           rangeSelf: true,
@@ -54,9 +64,12 @@ export default class HornOfBlasting extends DDBEnricherData {
         generateRange: true,
         activationOverride: { type: "special", value: null, condition: "On a 20 percent chance each use, the horn explodes and deals this to the user" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["force"] })],
-        targetOverride: {
-          affects: { count: "", type: "self", choice: false, special: "" },
-        },
+        targetOverride: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+        }),
       },
       overrides: {
         rangeSelf: true,

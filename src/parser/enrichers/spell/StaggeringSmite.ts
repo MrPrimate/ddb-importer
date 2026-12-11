@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staggering Smite: the 4d6 psychic damage is unconditional on the hit; the Wisdom save only decides the Stunned condition. DDB folds the damage into the save roll.
@@ -23,9 +24,12 @@ export default class StaggeringSmite extends DDBEnricherData {
           value: null,
           condition: "When you hit a creature with a melee attack roll",
         },
-        target: {
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
+        }),
         build: {
           generateDamage: true,
           generateRange: true,

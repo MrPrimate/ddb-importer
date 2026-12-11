@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature within 5 feet of the worm" }, template: {} };
 
@@ -21,7 +22,13 @@ export default class EarthWorm extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "", type: "space", choice: false, special: "An unoccupied point on the ground" }, template: {} },
+        target: targetPatch({
+          type: "space",
+          count: "",
+          choice: false,
+          special: "An unoccupied point on the ground",
+          override: true,
+        }),
       },
     };
   }
@@ -53,7 +60,7 @@ export default class EarthWorm extends DDBEnricherData {
         target: TARGET,
         build: {
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 3, flags: { ddbimporter: { joinConcentration: true } } } },

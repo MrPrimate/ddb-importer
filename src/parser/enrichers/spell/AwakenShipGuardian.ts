@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast awakens the guardian in a Large or larger ship for 24 hours: the ship has Immunity to
@@ -20,7 +21,13 @@ export default class AwakenShipGuardian extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A Large or larger ship" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A Large or larger ship",
+          override: true,
+        }),
       },
     };
   }
@@ -38,7 +45,7 @@ export default class AwakenShipGuardian extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, type: "psychic", scalingMode: "none", scalingNumber: null })],

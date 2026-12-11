@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, activitySave, instantDuration } from "../data/ActivityShapes";
 
 const INSTANT = { duration: instantDuration() } as const;
 
@@ -45,7 +45,7 @@ export default class AmuletOfTheBlackSkull extends DDBEnricherData {
         activationCondition: "Each time you teleport with the amulet, unless you are undead; on a failure, roll on the transformation table",
         data: {
           ...INSTANT,
-          save: { ability: ["con"], dc: { calculation: "", formula: "16" } },
+          save: activitySave({ ability: ["con"], dc: "16" }),
           damage: { onSave: "none", parts: [] },
         },
       }),

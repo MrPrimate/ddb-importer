@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class ExaltedChampion extends DDBEnricherData {
 
@@ -10,14 +11,9 @@ export default class ExaltedChampion extends DDBEnricherData {
       activationType: "action",
       targetType: "ally",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: "30", units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Exalted Champion: Aura",

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tentacle Rod: three +9 tentacle attacks; a creature hit by all three makes a DC 15 Dexterity save or is Restrained with halved speed.
@@ -18,9 +19,12 @@ export default class TentacleRod extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           activationOverride: { type: "action", value: null, condition: "Up to three attacks per action" },
-          targetOverride: {
-            affects: { count: "1", type: "creature", choice: false, special: "" },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",

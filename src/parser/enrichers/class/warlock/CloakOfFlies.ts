@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class CloakOfFlies extends DDBEnricherData {
 
@@ -11,19 +11,11 @@ export default class CloakOfFlies extends DDBEnricherData {
     return {
       name: "Activate Aura",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { count: "1", contiguous: false, type: "radius", size: "5", units: "ft" },
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "5",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnStart"],
@@ -54,14 +46,11 @@ export default class CloakOfFlies extends DDBEnricherData {
             type: "special",
             condition: "Starts its turn in the aura",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

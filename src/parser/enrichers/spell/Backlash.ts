@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rollPatch } from "../data/ActivityShapes";
+import { rollPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Backlash extends DDBEnricherData {
 
@@ -19,7 +19,7 @@ export default class Backlash extends DDBEnricherData {
       targetType: "creature",
       data: {
         sort: 2,
-        target: { affects: { count: "1" } },
+        target: targetPatch({ count: "1" }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Warlord Class (KibblesTasty). A Wisdom save or Frightened for the duration, repeated at the end
@@ -11,11 +12,13 @@ export default class Frighten extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1 + @scaling.increase",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1 + @scaling.increase", type: "creature", choice: false, special: "" },
-          template: {},
-        },
+        }),
       },
     };
   }

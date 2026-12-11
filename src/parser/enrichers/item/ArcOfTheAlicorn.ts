@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Arc of the Alicorn (The Griffon's Saddlebag: Book Two): a longbow with a d10 damage die. Its 4
@@ -38,7 +38,13 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
       }, {
         activationOverride: { type: "bonus", value: 1, condition: "Fire an arrow of pure light at a creature you can see" },
         rangeOverride: feetRange("60"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
       // the charge is spent when the attack is made, hit or miss
       itemActivity(ArcOfTheAlicorn.TRAMPLE, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each willing target (one more per slot level above 2nd) gets +15 feet of speed and +1 AC, and can
@@ -14,7 +15,7 @@ export default class SugarRush extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "@item.level - 1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "@item.level - 1", choice: false, special: "", override: true }),
       },
     };
   }

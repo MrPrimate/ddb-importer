@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Insect Cloud: one charge fills a 30-foot emanation on the wielder with harmless insects for 10
@@ -19,10 +19,12 @@ export default class StaffOfSwarmingInsects extends DDBEnricherData {
           generateRange: true,
           rangeOverride: rangePatch({ units: "self" }),
           generateTarget: true,
-          targetOverride: {
-            affects: { type: "", choice: false, special: "Heavily obscured for creatures other than you" },
+          targetOverride: targetPatch({
+            type: "",
+            choice: false,
+            special: "Heavily obscured for creatures other than you",
             template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
-          },
+          }),
           generateConsumption: false,
         },
         overrides: {

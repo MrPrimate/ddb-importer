@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * A pacified creature can't attack, cast a spell that affects an enemy, or deal
@@ -22,13 +23,10 @@ export default class PacifyMonster extends DDBEnricherData {
           affects: { count: "@item.level - 3", type: "creature", choice: false, special: "Creatures within 30 feet of each other" },
           template: {},
         },
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "none",
         },
@@ -45,7 +43,7 @@ export default class PacifyMonster extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
         },
       }),

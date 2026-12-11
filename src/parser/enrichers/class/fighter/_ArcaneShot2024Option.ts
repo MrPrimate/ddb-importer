@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import ArcaneShotOption from "./ArcaneShotOption";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, savePatch } from "../../data/ActivityShapes";
 
 /**
  * Shared shape for the AU 2024 Arcane Shot options: the DDB action carries a fixed die for the
@@ -39,9 +39,10 @@ export default abstract class _ArcaneShot2024Option extends ArcaneShotOption {
             }),
           ],
         },
-        save: {
-          dc: { calculation: "int", formula: "" },
-        },
+        save: savePatch({
+          calculation: "int",
+          dc: "",
+        }),
         range: rangePatch({ units: "spec", value: null }),
       },
     };

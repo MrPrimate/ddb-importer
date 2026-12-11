@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, rangePatch } from "../data/ActivityShapes";
+import { activityRange, activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 interface ITalismanConfig {
   damageType: string;
@@ -33,13 +33,16 @@ export default abstract class _Talisman extends DDBEnricherData {
         ? {}
         : { damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic" })] }),
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "20" } },
+        save: activitySave({ ability: ["dex"], dc: "20" }),
         damage: { onSave: "full" },
         range: activityRange({ units: "ft", value: "120", special: "you can see" }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "on the ground",
           override: true,
-          affects: { type: "creature", count: "1", choice: false, special: "on the ground" },
-        },
+        }),
       },
     };
   }
@@ -57,7 +60,7 @@ export default abstract class _Talisman extends DDBEnricherData {
         generateRange: true,
         rangeOverride: rangePatch({ units: "touch" }),
         generateTarget: true,
-        targetOverride: { affects: { type: "creature", count: "1" } },
+        targetOverride: targetPatch({ type: "creature", count: "1" }),
         noeffect: true,
       },
       // burns whoever touches it, attuned or not

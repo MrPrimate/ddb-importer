@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast grants the 3d6 Temporary Hit Points (DDB scaled them by "2d6 + 2" per slot level; the spell
@@ -13,7 +14,7 @@ export default class ThornArmor extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "1", choice: false, special: "", override: true }),
         healing: DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "temphp", scalingMode: "whole", scalingNumber: 2 }),
       },
     };
@@ -25,7 +26,14 @@ export default class ThornArmor extends DDBEnricherData {
         name: "Retaliation",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", value: 1, condition: "A creature hits the target with a melee attack roll while the spell lasts" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The attacker" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The attacker",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

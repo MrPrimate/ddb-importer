@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinity extends DDBEnricherData {
 
@@ -28,19 +28,17 @@ export default class ChannelDivinity extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateConsumption: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: { calculation: "wis", formula: "" },
-          },
+            calculation: "wis",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "creature",
-              choice: true,
-              special: "Undead Creatures",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: true,
+            special: "Undead Creatures",
+          }),
         },
       },
     ];
@@ -59,23 +57,21 @@ export default class ChannelDivinity extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateConsumption: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: { calculation: "wis", formula: "" },
-          },
+            calculation: "wis",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ customFormula: "(@scale.channel-divinity-cleric.spark)d8 + @abilities.wis.mod", types: ["radiant", "necrotic"] }),
           ],
           onSave: "half",
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
       },
       {
@@ -88,19 +84,17 @@ export default class ChannelDivinity extends DDBEnricherData {
           generateTarget: true,
           generateRange: true,
           generateConsumption: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["wis"],
-            dc: { calculation: "wis", formula: "" },
-          },
+            calculation: "wis",
+          }),
           rangeOverride: rangePatch({ units: "ft", value: "30" }),
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "creature",
-              choice: true,
-              special: "Undead Creatures of your choice",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: true,
+            special: "Undead Creatures of your choice",
+          }),
         },
       },
     ];

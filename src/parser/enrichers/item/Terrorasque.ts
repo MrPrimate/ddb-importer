@@ -3,6 +3,7 @@ import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, itemUses, textDC } from "./_ItemActivities";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Terrorasque, one record per rarity and weapon (Rare: +1, 5 charges, 1d4 + 1 at dawn, DC 15, four
@@ -92,7 +93,7 @@ export default class Terrorasque extends WeaponProperties {
       template: { type: "radius", size: "60" },
       range: { value: null, units: "self" },
       // the hour's wait has no recovery period, so it is in the condition only
-      data: { target: { affects: { type: "enemy" } } },
+      data: { target: targetPatch({ type: "enemy" }) },
     }));
     if (this.hasTarStrike) {
       const dc = textDC(this.text, /DC (\d+) Strength check/i, "16");

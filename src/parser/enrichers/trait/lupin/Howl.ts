@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class Howl extends DDBEnricherData {
 
@@ -10,24 +11,17 @@ export default class Howl extends DDBEnricherData {
     return {
       targetSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: { calculation: "con", formula: "" },
-        },
-        target: {
-          affects: {
-            count: "",
-            type: "enemy",
-            choice: true,
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "15",
-            units: "ft",
-          },
+          calculation: "con",
+        }),
+        target: targetPatch({
+          type: "enemy",
+          count: "",
+          choice: true,
+          template: { contiguous: false, type: "radius", size: "15", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

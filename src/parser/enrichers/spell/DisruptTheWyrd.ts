@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Disrupt the Wyrd: the target rerolls its saving throw, adding or subtracting the caster's
@@ -15,15 +16,12 @@ export default class DisruptTheWyrd extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "creature",
+          count: "1",
           prompt: false,
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }

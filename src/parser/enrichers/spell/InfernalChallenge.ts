@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * An answered challenge gives the caster +2 AC through a slot-free self activity (Challenge
@@ -26,7 +27,7 @@ export default class InfernalChallenge extends DDBEnricherData {
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
         },
       }),
       slotFreeActivity({

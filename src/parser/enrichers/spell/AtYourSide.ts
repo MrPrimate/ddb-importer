@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The bond gives the caster and up to three other willing creatures (one more per slot level above
@@ -11,11 +12,13 @@ export default class AtYourSide extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level + 2",
+          choice: true,
+          special: "You and up to three willing creatures (one more per slot level above 2nd)",
           override: true,
-          affects: { count: "@item.level + 2", type: "creature", choice: true, special: "You and up to three willing creatures (one more per slot level above 2nd)" },
-          template: {},
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class ElementalAttunement extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -50,12 +50,10 @@ export default class ElementalAttunement extends DDBEnricherData {
           overrides: {
             id: "ddbElementStriAt",
             data: {
-              target: {
-                affects: {
-                  count: "1",
-                  type: "creature",
-                },
-              },
+              target: targetPatch({
+                type: "creature",
+                count: "1",
+              }),
               range: rangePatch({ units: "ft", value: 15 }),
               attack: {
                 ability: "dex",
@@ -79,10 +77,10 @@ export default class ElementalAttunement extends DDBEnricherData {
             generateTarget: true,
             generateActivation: true,
             generateConsumption: false,
-            saveOverride: {
+            saveOverride: activitySave({
               ability: ["str"],
-              dc: { calculation: "wis", formula: "" },
-            },
+              calculation: "wis",
+            }),
             activationOverride: {
               type: "special",
               condition: "You deal Elemental Strike damage",
@@ -91,12 +89,10 @@ export default class ElementalAttunement extends DDBEnricherData {
           overrides: {
             id: "ddbElementStriSa",
             data: {
-              target: {
-                affects: {
-                  count: "1",
-                  type: "creature",
-                },
-              },
+              target: targetPatch({
+                type: "creature",
+                count: "1",
+              }),
               range: rangePatch({ units: "ft", value: 15 }),
               duration: durationPatch({ units: "inst" }),
             },

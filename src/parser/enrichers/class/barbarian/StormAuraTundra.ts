@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _StormAura from "./_StormAura";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class StormAuraTundra extends _StormAura {
 
@@ -21,17 +22,10 @@ export default class StormAuraTundra extends _StormAura {
       activationType: "bonus",
       rangeSelf: true,
       data: {
-        target: {
-          affects: {
-            type: "ally",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "ally",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
         healing: DDBEnricherData.basicDamagePart({
           customFormula: `@scale.${this.subclassIdentifier("Path of the Storm Herald")}.storm-aura-tundra`,
           types: ["temphp"],

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 export default class BloodAmulet extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -33,7 +33,7 @@ export default class BloodAmulet extends DDBEnricherData {
           generateSave: true,
           generateActivation: true,
           generateConsumption: false,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "15" }),
         },
         overrides: {
           targetType: "creature",

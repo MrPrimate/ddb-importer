@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class RagingStormSea extends DDBEnricherData {
 
@@ -12,26 +13,16 @@ export default class RagingStormSea extends DDBEnricherData {
       targetType: "creature",
       rangeSelf: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            count: "1",
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
+          calculation: "con",
+        }),
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           prompt: false,
-        },
+        }),
       },
     };
   }

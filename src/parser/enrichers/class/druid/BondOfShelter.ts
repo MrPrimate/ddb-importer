@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class BondOfShelter extends DDBEnricherData {
 
@@ -15,20 +15,11 @@ export default class BondOfShelter extends DDBEnricherData {
       addItemConsume: true,
       data: {
         duration: durationPatch({ units: "hour", value: "1", override: true }),
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          template: { count: "1", contiguous: false, type: "cylinder", size: "30", height: "20", units: "ft" },
           override: true,
-          affects: {
-            type: "enemy",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "cylinder",
-            size: "30",
-            height: "20",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter", "tokenTurnStart"],
@@ -60,14 +51,11 @@ export default class BondOfShelter extends DDBEnricherData {
             type: "special",
             condition: "Enters the cylinder for the first time on a turn or starts its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

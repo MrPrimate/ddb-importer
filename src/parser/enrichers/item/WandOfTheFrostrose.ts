@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer } from "../data/RegionBuilders";
-import { durationPatch, specialRange } from "../data/ActivityShapes";
+import { activitySave, durationPatch, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The parser's save is a sculpture exploding, which happens when one is destroyed and costs no
@@ -27,13 +27,13 @@ export default class WandOfTheFrostrose extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["cold"] }),
       ],
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: { onSave: "half" },
-        target: {
-          override: true,
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { contiguous: false, type: "sphere", size: "20", units: "ft" },
-        },
+          override: true,
+        }),
         range: specialRange("Centered on the sculpture"),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },

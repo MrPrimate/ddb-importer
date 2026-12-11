@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, selfRange } from "../data/ActivityShapes";
 
 /**
  * Metronome Drum (One-Shot Wonders: Holiday Adventure Pack): played as an action, once a day up to
@@ -24,13 +24,15 @@ export default class MetronomeDrum extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: "14" } },
+        save: activitySave({ ability: ["wis"], dc: "14" }),
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "3", type: "creature", choice: true, special: "Up to three Humanoids in the Emanation" },
-          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        target: activityTarget({
+          type: "creature",
+          count: "3",
+          choice: true,
+          special: "Up to three Humanoids in the Emanation",
+          template: { type: "radius", size: "30" },
+        }),
         duration: activityDuration({ units: "hour", value: "1", special: "Or until you stop playing the drum" }),
       },
     };

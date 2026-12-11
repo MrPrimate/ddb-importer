@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast designates the 20-foot Sphere (DDB made the sword's save the cast). Whenever a creature in
@@ -35,7 +35,7 @@ export default class SwordOfJudgment extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, type: "force", scalingMode: "whole", scalingNumber: 1 })],

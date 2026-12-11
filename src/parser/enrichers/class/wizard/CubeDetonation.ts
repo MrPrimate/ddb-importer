@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Materializer Minor Creation: a detonated Cube makes creatures within 10 feet save (Dexterity, spell
@@ -17,15 +18,15 @@ export default class CubeDetonation extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
           override: true,
-          affects: { type: "creature" },
-          template: { type: "radius", size: "10", units: "ft", contiguous: false },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "spellcasting", formula: "" },
-        },
+          calculation: "spellcasting",
+        }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: `floor(@classes.${this.classIdentifier("Wizard")}.levels / 2)`, types: ["force"] })],

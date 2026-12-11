@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class ForgedHeartFlurryOfBlows extends DDBEnricherData {
 
@@ -14,13 +15,10 @@ export default class ForgedHeartFlurryOfBlows extends DDBEnricherData {
       activationCondition: "You hit a creature with an Unarmed Strike granted by Flurry of Blows",
       noConsumeTargets: true,
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "wis",
-            formula: "",
-          },
-        },
+          calculation: "wis",
+        }),
         damage: {
           onSave: "none",
           parts: [],

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -14,10 +15,10 @@ export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeature
       addItemConsume: true,
       addScalingFormula: "1",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "wis", formula: "" },
-        },
+          calculation: "wis",
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({

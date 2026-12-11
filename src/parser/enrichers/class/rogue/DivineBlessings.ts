@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class DivineBlessings extends DDBEnricherData {
 
@@ -10,13 +11,10 @@ export default class DivineBlessings extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "1",
           data: {
-            save: {
+            save: activitySave({
               ability: ["wis"],
-              dc: {
-                calculation: "",
-                formula: "8 + @abilities.wis.mod + @prof",
-              },
-            },
+              dc: "8 + @abilities.wis.mod + @prof",
+            }),
           },
         },
       },

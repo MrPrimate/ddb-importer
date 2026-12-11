@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The orb's hit deals the radiant damage; the burst, hit or miss, is the separate Constitution save
@@ -18,7 +19,7 @@ export default class SearingOrb extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        target: { affects: { count: "1" } },
+        target: targetPatch({ count: "1" }),
       },
     };
   }

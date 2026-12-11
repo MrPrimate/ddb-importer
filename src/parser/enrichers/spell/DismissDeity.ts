@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /** DDB sent the cast with no target: one Bloodied Mythos or Deity creature the caster can see. */
 export default class DismissDeity extends DDBEnricherData {
@@ -11,11 +12,13 @@ export default class DismissDeity extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A Bloodied Mythos or Deity creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A Bloodied Mythos or Deity creature you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

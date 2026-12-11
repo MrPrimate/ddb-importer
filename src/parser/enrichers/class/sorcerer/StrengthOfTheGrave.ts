@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class StrengthOfTheGrave extends DDBEnricherData {
 
@@ -23,13 +24,10 @@ export default class StrengthOfTheGrave extends DDBEnricherData {
           },
           "spellSlot": true,
         },
-        save: {
+        save: activitySave({
           ability: ["cha"],
-          dc: {
-            calculation: "",
-            formula: "5 + @scaling",
-          },
-        },
+          dc: "5 + @scaling",
+        }),
       },
     };
   }

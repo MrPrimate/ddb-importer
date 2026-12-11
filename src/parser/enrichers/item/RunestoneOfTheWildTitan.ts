@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import CrookedMoonRelic from "./_CrookedMoonRelic";
 import { itemActivity, itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Runestone of the Wild Titan (The Crooked Moon Part One), a relic whose Strength and Constitution
@@ -75,7 +75,13 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
               : "Throw the stone (a Simple Ranged weapon, Heavy and Thrown)",
           },
           rangeOverride: activityRange({ units: "ft", value: "@abilities.str.value * 2", special: "Long range five times your Strength score in feet" }),
-          targetOverride: { override: true, affects: { count: "1", type: "creatureOrObject", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+          targetOverride: targetPatch({
+            type: "creatureOrObject",
+            count: "1",
+            choice: false,
+            template: {},
+            override: true,
+          }) as IDDBActivityBuild["targetOverride"],
         }),
         itemProperty(RunestoneOfTheWildTitan.TOPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           save: { ability: ["str"], formula: `${this.dc}` },

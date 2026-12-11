@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent the cast with no target. The cursed creature gains a curse point at the end of each of
@@ -15,11 +16,13 @@ export default class DreadCurseOfAzathoth extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature within range",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature within range" },
-          template: {},
-        },
+        }),
       },
     };
   }

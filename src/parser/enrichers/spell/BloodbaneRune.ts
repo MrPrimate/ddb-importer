@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities, hitDieDamageActivities } from "./_HitDiceSpell";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: the rune is cast by spending one Hit Point Die (one more per slot level),
@@ -18,7 +19,14 @@ export default class BloodbaneRune extends DDBEnricherData {
       ...hitDieCastActivities({
         count: 1,
         perLevel: true,
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "A weapon of your choice" }, template: {} },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A weapon of your choice",
+          template: {},
+          override: true,
+        }),
       }),
       ...hitDieDamageActivities({
         name: "Radiant Damage",
@@ -28,7 +36,14 @@ export default class BloodbaneRune extends DDBEnricherData {
         spend: false,
         allowCritical: true,
         activation: { type: "special", value: 1, condition: "Once per turn, you damage an Undead creature with the runed weapon" },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The Undead creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The Undead creature",
+          template: {},
+          override: true,
+        }),
       }),
     ];
   }

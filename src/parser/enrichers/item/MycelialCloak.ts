@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activitySave, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Mycelial Cloak (Heliana's Guide to Monster Hunting: Part 2): two features, each once per short or
@@ -34,7 +34,7 @@ export default class MycelialCloak extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: limitedUses({ max: "1", period: "sr" }),
-        save: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["con"], dc: "15" }),
         range: feetRange("15"),
         duration: instantDuration(),
       },

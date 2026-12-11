@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfIce extends DDBEnricherData {
 
@@ -21,18 +22,10 @@ export default class WallOfIce extends DDBEnricherData {
           }),
         ],
         img: "icons/magic/water/barrier-ice-wall-snow.webp",
-        target: {
+        target: targetPatch({
+          template: { count: "10", contiguous: true, type: "wall", size: "10", width: "1", height: "10", units: "ft" },
           override: true,
-          template: {
-            count: "10",
-            contiguous: true,
-            type: "wall",
-            size: "10",
-            width: "1",
-            height: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -68,17 +61,15 @@ export default class WallOfIce extends DDBEnricherData {
         name: "Frigid Air Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", condition: "Moving through/starting in Frigid Air" },
-        target: {
-          override: true,
-          affects: {
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: true,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
           img: "icons/magic/water/snowflake-ice-blue-white.webp",
           partialDamageParts: [1],
         },

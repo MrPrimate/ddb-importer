@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class RighteousArmament extends DDBEnricherData {
 
@@ -11,13 +12,10 @@ export default class RighteousArmament extends DDBEnricherData {
           itemConsumeTargetName: "Divine Blessings",
           itemConsumeValue: "1",
           data: {
-            save: {
+            save: activitySave({
               ability: ["str"],
-              dc: {
-                calculation: "",
-                formula: "8 + @abilities.wis.mod + @prof",
-              },
-            },
+              dc: "8 + @abilities.wis.mod + @prof",
+            }),
             damage: {
               onSave: "none",
               parts: [
@@ -43,30 +41,19 @@ export default class RighteousArmament extends DDBEnricherData {
           itemConsumeTargetName: "Divine Blessings",
           itemConsumeValue: "2",
           data: {
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "",
-                formula: "8 + @abilities.wis.mod + @prof",
-              },
-            },
+              dc: "8 + @abilities.wis.mod + @prof",
+            }),
             damage: {
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.classIdentifier("Rogue")}.sneak-attack`, types: ["radiant"] }),
               ],
             },
-            target: {
-              template: {
-                count: "",
-                contiguous: false,
-                type: "line",
-                size: "45",
-                width: "5",
-                height: "",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              template: { count: "", contiguous: false, type: "line", size: "45", width: "5", height: "", units: "ft" },
+            }),
           },
         },
       },

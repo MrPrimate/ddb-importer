@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activityRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Illusion in a Bottle (Obojima: Tales from the Tall Grass): poured out, an illusion of your choice
@@ -16,11 +16,14 @@ export default class IllusionInABottle extends DDBEnricherData {
       overrideTarget: true,
       data: {
         range: activityRange({ units: "spec", value: "", special: "Where the potion is poured" }),
-        target: {
+        target: targetPatch({
+          type: "",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "cube", size: "20", units: "ft" },
           override: true,
-          affects: { type: "", count: "", choice: false, special: "" },
-          template: { contiguous: false, type: "cube", size: "20", units: "ft", count: "" },
-        },
+        }),
         duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };

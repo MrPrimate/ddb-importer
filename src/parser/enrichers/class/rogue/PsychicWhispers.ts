@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, targetPatch } from "../../data/ActivityShapes";
 
 export default class PsychicWhispers extends DDBEnricherData {
 
@@ -13,14 +13,12 @@ export default class PsychicWhispers extends DDBEnricherData {
       addItemConsume: true,
       addSingleFreeUse: true,
       data: {
-        target: {
-          affects: {
-            count: "@prof",
-            type: "ally",
-            choice: true,
-            special: "",
-          },
-        },
+        target: targetPatch({
+          type: "ally",
+          count: "@prof",
+          choice: true,
+          special: "",
+        }),
         roll: activityRoll({ formula: `@scale.${this.subclassIdentifier("Soulknife")}.die.die`, name: "Hours active roll", visible: false }),
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class PsychicCrush extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -14,13 +15,10 @@ export default class PsychicCrush extends DDBEnricherData<DDBClassFeatureEnriche
       addItemConsume: true,
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "wis",
-            formula: "",
-          },
-        },
+          calculation: "wis",
+        }),
         damage: {
           onSave: "half",
           parts: [

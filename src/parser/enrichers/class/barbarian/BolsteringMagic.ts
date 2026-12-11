@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { durationPatch, rollPatch } from "../../data/ActivityShapes";
+import { durationPatch, rollPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class BolsteringMagic extends Generic {
 
@@ -29,12 +29,10 @@ export default class BolsteringMagic extends Generic {
             activationOverride: {
               type: "special",
             },
-            targetOverride: {
-              affects: {
-                count: "1",
-                type: "ally",
-              },
-            },
+            targetOverride: targetPatch({
+              type: "ally",
+              count: "1",
+            }),
           },
           overrides: {
             data: {

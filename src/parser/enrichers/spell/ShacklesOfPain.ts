@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the target's Charisma save (DDB had Constitution): a failure links it to the willing
@@ -14,8 +15,14 @@ export default class ShacklesOfPain extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        save: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The target, linked to a willing creature within range (the source)" }, template: {} },
+        save: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The target, linked to a willing creature within range (the source)",
+          override: true,
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The 2024 Rings of Elemental Command ("Ring of Elemental Command (Air)" and its siblings). The
@@ -25,11 +25,13 @@ export default class RingOfElementalCommand extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: rangePatch({ units: "ft", value: "60", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          special: "Elemental you can see",
           override: true,
-          affects: { count: "1", type: "creature", special: "Elemental you can see" },
-        },
-        save: { ability: ["wis"], dc: { calculation: "", formula: "18" } },
+        }),
+        save: activitySave({ ability: ["wis"], dc: "18" }),
       },
     };
   }

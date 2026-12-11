@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class CreateUndead extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -45,16 +46,14 @@ export default class CreateUndead extends DDBEnricherData {
         },
       },
       data: {
-        target: {
-          affects: {
-            choice: false,
-            count: "@item.level - 3",
-            type: "object",
-            special: "",
-          },
-          override: true,
+        target: targetPatch({
+          type: "object",
+          count: "@item.level - 3",
+          choice: false,
+          special: "",
           prompt: true,
-        },
+          override: true,
+        }),
       },
     };
   }

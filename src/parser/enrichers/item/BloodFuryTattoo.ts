@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, rangePatch } from "../data/ActivityShapes";
+import { instantDuration, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Blood Fury Tattoo (Tasha's Cauldron of Everything): 10 charges regained at dawn. On a weapon hit a
@@ -45,7 +45,7 @@ export default class BloodFuryTattoo extends DDBEnricherData {
             condition: "When a creature you can see damages you: make a melee attack against it with Advantage",
           },
           rangeOverride: rangePatch({ units: "self" }),
-          targetOverride: { affects: { type: "self", count: "", choice: false }, template: { type: "" } },
+          targetOverride: targetPatch({ type: "self", count: "", choice: false, template: { type: "" } }),
         },
         overrides: {
           addItemConsume: true,

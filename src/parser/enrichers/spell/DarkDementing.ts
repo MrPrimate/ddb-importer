@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * A failed Charisma save frightens the target of the caster for the 10 minutes. It repeats the save
@@ -23,7 +24,7 @@ export default class DarkDementing extends DDBEnricherData {
           noeffect: true,
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
         },
       }),
     ];

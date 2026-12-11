@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WandOfTeeth extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class WandOfTeeth extends DDBEnricherData {
       activationType: "action",
       addItemConsume: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: {
           onSave: "half",
           parts: [
@@ -25,10 +25,10 @@ export default class WandOfTeeth extends DDBEnricherData {
           scaling: { allowed: true, max: "min(3, @item.uses.max - @item.uses.spent)" },
         },
         range: rangePatch({ units: "self" }),
-        target: {
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { type: "cone", size: "30", units: "ft" },
-        },
+        }),
       },
     };
   }

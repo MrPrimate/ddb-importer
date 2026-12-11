@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, feetRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Oiki's Pinwheel (Obojima: Tales from the Tall Grass): as an action it is spun and set on the ground;
@@ -24,11 +24,14 @@ export default class OikisPinwheel extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         range: feetRange("5"),
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          count: "",
+          choice: false,
+          special: "hostile creature that can see the pinwheel",
+          template: { count: "1", contiguous: false, type: "sphere", size: "120", units: "ft" },
           override: true,
-          affects: { type: "enemy", count: "", choice: false, special: "hostile creature that can see the pinwheel" },
-          template: { contiguous: false, type: "sphere", size: "120", units: "ft", count: "1" },
-        },
+        }),
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };

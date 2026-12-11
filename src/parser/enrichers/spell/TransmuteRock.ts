@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Two options from one cast. DDB's parsed save is the mud-to-rock entombing save ("Mud to Rock").
@@ -57,21 +58,15 @@ export default class TransmuteRock extends DDBEnricherData {
             type: "special",
             condition: "On the ground when the mud appears, moves into it for the first time on a turn, or ends its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
-          saveOverride: {
+          }),
+          saveOverride: activitySave({
             ability: ["str"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
         },
         overrides: {
           id: "ddbTraRocZoneSa1",

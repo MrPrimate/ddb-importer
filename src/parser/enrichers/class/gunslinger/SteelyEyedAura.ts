@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class SteelyEyedAura extends DDBEnricherData {
 
@@ -12,14 +13,9 @@ export default class SteelyEyedAura extends DDBEnricherData {
       targetType: "ally",
       activationType: "special",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.subclassIdentifier("White Hat")}.steely-eyed-aura`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("White Hat")}.steely-eyed-aura`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: this.data.name,

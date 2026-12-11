@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { fulcrumInfuseAttack } from "./_FulcrumLens";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Emerald Fulcrum Lens (Abomination Vaults): necrotic Resistance (DDB's). Grim Resistance is DDB's
@@ -26,11 +26,9 @@ export default class EmeraldFulcrumLens extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "", type: "self", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        target: activityTarget({
+          type: "self",
+        }),
         duration: instantDuration(),
       },
     };

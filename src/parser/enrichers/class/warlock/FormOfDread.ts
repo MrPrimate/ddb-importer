@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { limitedUses, rangePatch, savePatch } from "../../data/ActivityShapes";
 
 export default class FormOfDread extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -42,12 +42,10 @@ export default class FormOfDread extends DDBEnricherData {
           noTemplate: true,
           addActivityConsume: true,
           data: {
-            save: {
+            save: savePatch({
               ability: ["wis"],
-              dc: {
-                calculation: "spellcasting",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             range: rangePatch({ units: "spec", value: null }),
             uses: limitedUses({
               max: "1",

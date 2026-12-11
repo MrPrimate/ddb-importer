@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Up to twelve creatures who finish the hour-long feast gain, for 24 hours, +10 feet of speed and
@@ -11,11 +12,13 @@ export default class TamhGonsFieryFestivalFeast extends DDBEnricherData {
     return {
       name: "Feast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "12",
+          choice: true,
+          special: "Up to twelve creatures who partake of the meal",
           override: true,
-          affects: { count: "12", type: "creature", choice: true, special: "Up to twelve creatures who partake of the meal" },
-          template: {},
-        },
+        }),
       },
     };
   }

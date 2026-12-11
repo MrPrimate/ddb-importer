@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 const DICE = ["1d4", "1d6", "1d8", "1d10", "1d12"];
 
@@ -28,12 +29,12 @@ export default class CurseOfAgony extends DDBEnricherData {
       name: `End of Turn Save (${die})`,
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
       activation: { type: "special", value: null, condition: "At the end of each of the cursed target's turns, at the current die" },
-      target: { override: true, affects: { count: "1", type: "creature" } },
+      target: targetPatch({ type: "creature", count: "1", override: true }),
       build: {
         generateDamage: true,
         generateSave: true,
         onSave: "full",
-        saveOverride: { ability: ["con"], dc: { calculation: "spellcasting", formula: "" } },
+        saveOverride: activitySave({ ability: ["con"], calculation: "spellcasting" }),
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: die, types: ["psychic"], scalingMode: "none" })],
       },
     })));

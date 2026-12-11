@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * Dispelling Stone (Explorer's Guide to Wildemount): thrown up to 30 feet, it explodes in a
@@ -16,12 +17,11 @@ export default class DispellingStone extends DDBEnricherData {
       activationCondition: "Any active spell of 5th level or lower in the sphere ends",
       addItemConsume: true,
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "",
+          template: { count: "1", type: "sphere", size: "10" },
           prompt: true,
-          affects: { count: "", type: "", choice: false, special: "" },
-          template: { count: "1", contiguous: false, type: "sphere", size: "10", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

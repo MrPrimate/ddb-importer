@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dolorous Tolling is the primary save: a 30 ft emanation, Wisdom save or 3d10 psychic plus a
@@ -72,13 +72,10 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
         damage: {
           onSave: "none",
         },
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: `${16 + this.bonus}`,
-          },
-        },
+          dc: `${16 + this.bonus}`,
+        }),
         uses: limitedUses({
           max: "1",
           period: "dusk",
@@ -140,13 +137,10 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
             value: 1,
             condition: "Bloodied creatures only; a creature that fails by 5 or more drops to 0 Hit Points",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: {
-              calculation: "",
-              formula: "19",
-            },
-          },
+            dc: "19",
+          }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 5, denomination: 10, type: "necrotic" }),
           ],

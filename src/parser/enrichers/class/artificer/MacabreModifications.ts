@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const GAUNT_SAVE = "Macabre Modification: Gaunt Save";
 
@@ -101,13 +101,10 @@ export default class MacabreModifications extends DDBEnricherData {
           noTemplate: true,
           noConsumeTargets: true,
           data: {
-            save: {
+            save: activitySave({
               ability: ["wis"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             range: rangePatch({ units: "spec" }),
             duration: durationPatch({ units: "inst", value: "", override: true }),
           },

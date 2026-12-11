@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of Spores: the parsed reaction save (Con, scale-driven necrotic) stays
@@ -38,19 +38,11 @@ export default class HaloOfSpores extends DDBEnricherData {
             type: "special",
             condition: "Places the 10-foot halo of spores around you",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
             override: true,
-            affects: {
-              type: "creature",
-            },
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "radius",
-              size: "10",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {

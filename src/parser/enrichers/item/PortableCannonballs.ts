@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Portable Cannonballs (Valda's Spire of Secrets: Player Pack): twenty iron balls. Poured out as a
@@ -27,14 +27,21 @@ export default class PortableCannonballs extends DDBEnricherData {
       overrideActivation: true,
       noConsumeTargets: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "13" } },
+        save: activitySave({ ability: ["dex"], dc: "13" }),
         damage: {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["bludgeoning"] })],
         },
         range: specialRange("The path of the rolling cannonballs"),
         duration: instantDuration(),
-        target: { override: true, affects: { type: "creature", count: "", choice: false, special: "Each creature in the cannonballs' path" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature in the cannonballs' path",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

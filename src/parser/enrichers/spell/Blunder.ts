@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction's Wisdom save lets the caster pick Fumble (a dropped object, text) or Prat Fall
@@ -13,7 +14,7 @@ export default class Blunder extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The attacker" }, template: {} },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "The attacker", override: true }),
       },
     };
   }

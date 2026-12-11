@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast wards a portal for 10 minutes (DDB made the guardian's save the cast). A creature trying
@@ -19,7 +19,13 @@ export default class ProtectThreshold extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "object", choice: false, special: "A doorway, window or other portal" }, template: {} },
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A doorway, window or other portal",
+          override: true,
+        }),
       },
     };
   }
@@ -37,7 +43,7 @@ export default class ProtectThreshold extends DDBEnricherData {
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "half",
           damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic", scalingMode: "whole", scalingNumber: 1 })],

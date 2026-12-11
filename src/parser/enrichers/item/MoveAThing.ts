@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, specialDuration } from "../data/ActivityShapes";
+import { activityRoll, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Move A Thing (Obojima: Tales from the Tall Grass): poured over an object of 500 pounds or less, it
@@ -15,11 +15,14 @@ export default class MoveAThing extends DDBEnricherData {
       noTemplate: true,
       activationCondition: "Roll Weight Lost at the start of every hour until the object weighs 10 pounds",
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "object weighing 500 pounds or less",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "object weighing 500 pounds or less" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         roll: activityRoll({ formula: "1d100", name: "Weight Lost" }),
         duration: specialDuration("Until it weighs 10 pounds, then 1 week"),
       } as Partial<I5eActivity>,

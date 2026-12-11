@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent the claw's two damage types as two parts, so it rolled both. They are one part whose type
@@ -11,11 +12,13 @@ export default class CatsSpring extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creatureOrObject",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1", type: "creatureOrObject", choice: false, special: "" },
-          template: {},
-        },
+        }),
         damage: {
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["slashing", "force"], scalingMode: "whole", scalingNumber: 1 }),

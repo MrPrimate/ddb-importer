@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The cast is DDB's ranged spell attack. On a hit, each other creature within 5 feet of the target
@@ -14,11 +15,13 @@ export default class ConjureCannonball extends DDBEnricherData {
       name: "Attack",
       data: {
         sort: 1,
-        target: {
+        target: targetPatch({
+          type: "creatureOrObject",
+          count: "1",
+          choice: false,
+          special: "A target you can see",
           override: true,
-          affects: { count: "1", type: "creatureOrObject", choice: false, special: "A target you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }
@@ -33,15 +36,18 @@ export default class ConjureCannonball extends DDBEnricherData {
         name: "Explosion Save",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "special", value: 1, condition: "The cannonball hits: half the target's damage (enter it as the situational bonus)" },
-        target: {
-          override: true,
-          affects: { count: "", type: "creature", choice: false, special: "Each creature other than the target within 5 feet of it" },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature other than the target within 5 feet of it",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateSave: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateDamage: true,
           onSave: "none",
           damageParts: [

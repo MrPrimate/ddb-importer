@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Half Cover for the paladin and allies inside the Aura of Protection until the start of the
@@ -18,14 +19,9 @@ export default class SmiteOfProtection extends DDBEnricherData {
       activationCondition: "When you cast Divine Smite",
       targetType: "ally",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Smite of Protection",

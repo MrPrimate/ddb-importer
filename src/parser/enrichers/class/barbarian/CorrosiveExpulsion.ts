@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the Experiment compound: one attack becomes a 15-foot cone or a 30-foot line of acid, a
@@ -29,10 +29,10 @@ export default class CorrosiveExpulsion extends DDBEnricherData {
             ? { type: "line", size: "30", width: "5", units: "ft", contiguous: false }
             : { type: "cone", size: "15", units: "ft", contiguous: false },
         },
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: { calculation: "", formula: "8 + @abilities.con.mod + @prof" },
-        },
+          dc: "8 + @abilities.con.mod + @prof",
+        }),
         damage: {
           onSave: "half",
           parts: [

@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activityRoll, limitedUses, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -124,11 +124,11 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
           activationType: "action",
           data: {
             save: { ability: ["dex"], dc: _BladeBreakerManeuver.SAVE_DC },
-            target: {
-              override: true,
-              affects: { type: "creature" },
+            target: targetPatch({
+              type: "creature",
               template: { type: "line", size: "30", width: "5", units: "ft" },
-            },
+              override: true,
+            }),
             range: rangePatch({ units: "self", override: true }),
           },
         },

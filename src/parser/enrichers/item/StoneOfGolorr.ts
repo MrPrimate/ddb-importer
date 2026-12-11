@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastCharges } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activitySave, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Stone of Golorr (Waterdeep: Dragon Heist): an artifact with 3 charges (1d3 back at dawn); while
@@ -30,7 +30,7 @@ export default class StoneOfGolorr extends DDBEnricherData {
       // the save comes as the attunement ends, so it stays visible on an unattuned stone
       requireMagic: false,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
+        save: activitySave({ ability: ["wis"], dc: "16" }),
         duration: instantDuration(),
       },
     };

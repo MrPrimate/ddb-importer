@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ravenflight Axe (Northlands Worldbook). Murder of Ravens: an extra 1d6 Slashing when one of your
@@ -36,7 +36,13 @@ export default class RavenflightAxe extends DDBEnricherData {
         includeBaseDamage: true,
         activationOverride: { type: "action", value: 1, condition: "Release the axe: it becomes a 60-foot Cone of ravens. Roll the attack against each creature of your choice in the Cone, then it returns to your hand" },
         rangeOverride: selfRange(),
-        targetOverride: { override: true, affects: { count: "", type: "creature", choice: true }, template: { count: "", contiguous: false, type: "cone", size: "60", width: "", height: "", units: "ft" } } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "",
+          choice: true,
+          template: { count: "", contiguous: false, type: "cone", size: "60", width: "", height: "", units: "ft" },
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default abstract class _StormAura extends DDBEnricherData {
 
@@ -20,18 +21,11 @@ export default abstract class _StormAura extends DDBEnricherData {
             type: "special",
             condition: "While raging",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "ally",
+            template: { contiguous: false, type: "radius", size: "10", units: "ft" },
             override: true,
-            affects: {
-              type: "ally",
-            },
-            template: {
-              contiguous: false,
-              type: "radius",
-              size: "10",
-              units: "ft",
-            },
-          },
+          }),
         },
         overrides: {
           data: {

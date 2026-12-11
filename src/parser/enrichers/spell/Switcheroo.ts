@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The range grows by 30 feet per slot level above 3rd. The target's size limit (Large, then Huge
@@ -11,11 +11,13 @@ export default class Switcheroo extends DDBEnricherData {
     return {
       data: {
         range: rangePatch({ units: "ft", value: "90 + 30 * (@item.level - 3)", override: true }),
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A Large or smaller creature (Huge at 6th level, Gargantuan at 9th)",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A Large or smaller creature (Huge at 6th level, Gargantuan at 9th)" },
-          template: {},
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Wisdom save is Charmed, Friendly and singing until the spell ends. As a
@@ -14,7 +15,13 @@ export default class InfectiousSkal extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature that can hear you" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature that can hear you",
+          override: true,
+        }),
       },
     };
   }
@@ -25,10 +32,17 @@ export default class InfectiousSkal extends DDBEnricherData {
         name: "Spread the Song",
         type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
         activation: { type: "bonus", value: 1, condition: "A new creature within 30 feet of you or another singer (two from a 3rd-level slot)" },
-        target: { override: true, affects: { count: "1 + min(1, @scaling.increase)", type: "creature", choice: false, special: "" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1 + min(1, @scaling.increase)",
+          choice: false,
+          special: "",
+          template: {},
+          override: true,
+        }),
         build: {
           generateSave: true,
-          saveOverride: { ability: ["wis"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["wis"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 2, flags: { ddbimporter: { joinConcentration: true } } } },

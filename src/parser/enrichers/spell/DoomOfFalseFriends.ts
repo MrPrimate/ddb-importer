@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * Two targets, four with a 9th-level slot. A failed save compels a target to attack the other, a
@@ -13,12 +14,12 @@ export default class DoomOfFalseFriends extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "2 + (2 * floor(@item.level / 9))",
+          special: "Can hear and see you",
           prompt: true,
-          affects: { count: "2 + (2 * floor(@item.level / 9))", type: "creature", choice: false, special: "Can hear and see you" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

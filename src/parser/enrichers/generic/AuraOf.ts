@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 const PROTECTION_AURA = { bestFormula: "max(1, @abilities.cha.mod)", overrideName: "Aura of Protection" };
 
@@ -29,14 +30,9 @@ export default class AuraOf extends DDBEnricherData {
       targetType: "ally",
       activationType: "special",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: this.auraSize,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: this.auraSize, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: this.data.name,

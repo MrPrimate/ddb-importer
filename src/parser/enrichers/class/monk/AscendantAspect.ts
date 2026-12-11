@@ -1,5 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { targetPatch } from "../../data/ActivityShapes";
 
 
 export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -44,11 +45,9 @@ export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnri
             },
           ],
           data: {
-            target: {
-              template: {
-                size: "60",
-              },
-            },
+            target: targetPatch({
+              template: { size: "60" },
+            }),
             damage: {
               onSave: "half",
               parts: [
@@ -66,14 +65,9 @@ export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnri
         overrides: {
           name: "Breath (Line)",
           data: {
-            target: {
-              template: {
-                contiguous: false,
-                type: "line",
-                size: "90",
-                units: "ft",
-              },
-            },
+            target: targetPatch({
+              template: { contiguous: false, type: "line", size: "90", units: "ft" },
+            }),
           },
         },
       },

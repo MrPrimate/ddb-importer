@@ -1,25 +1,17 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Earthquake extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       data: {
-        target: {
-          affects: {
-            choice: false,
-            count: "1",
-            type: "space",
-            special: "",
-          },
-          template: {
-            units: "ft",
-            contiguous: false,
-            type: "circle",
-            size: "100",
-            count: "",
-          },
-        },
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "circle", size: "100", units: "ft" },
+        }),
       },
     };
   }
@@ -33,20 +25,13 @@ export default class Earthquake extends DDBEnricherData {
       name: "Cast",
       data: {
         img: "icons/magic/sonic/explosion-shock-sound-wave.webp",
-        target: {
-          template: {
-            count: "1",
-            type: "circle",
-            size: "100",
-            units: "ft",
-          },
-          affects: {
-            count: "1",
-            type: "space",
-          },
-          override: true,
+        target: targetPatch({
+          type: "space",
+          count: "1",
+          template: { count: "1", type: "circle", size: "100", units: "ft" },
           prompt: true,
-        },
+          override: true,
+        }),
         damage: {
           parts: [],
         },
@@ -88,22 +73,14 @@ export default class Earthquake extends DDBEnricherData {
               chatFlavor:
                 "Place [[1d6]] Fissure ([[10 * 1d10]] Feet deep) fissure templates, creatures who fail save fall in.",
             },
-            target: {
-              template: {
-                count: "6",
-                contiguous: false,
-                type: "line",
-                size: "200",
-                units: "ft",
-              },
-              affects: {
-                count: "6",
-                type: "space",
-                choice: false,
-              },
-              override: true,
+            target: targetPatch({
+              type: "space",
+              count: "6",
+              choice: false,
+              template: { count: "6", contiguous: false, type: "line", size: "200", units: "ft" },
               prompt: true,
-            },
+              override: true,
+            }),
           },
         },
       },
@@ -116,13 +93,10 @@ export default class Earthquake extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             img: "icons/environment/settlement/building-rubble.webp",
-            save: {
+            save: activitySave({
               ability: ["dex"],
-              dc: {
-                calculation: "spellcasting",
-                formula: "",
-              },
-            },
+              calculation: "spellcasting",
+            }),
             damage: {
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -144,13 +118,10 @@ export default class Earthquake extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             img: "icons/environment/traps/net.webp",
-            save: {
+            save: activitySave({
               ability: ["ath"],
-              dc: {
-                calculation: "",
-                formula: "20",
-              },
-            },
+              dc: "20",
+            }),
           },
         },
       },

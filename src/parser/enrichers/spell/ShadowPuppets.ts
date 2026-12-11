@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * The cast animates the target's shadow (a marker effect for the concentration). Its attack is a
@@ -67,7 +68,7 @@ export default class ShadowPuppets extends DDBEnricherData {
         build: {
           generateSave: true,
           generateDamage: false,
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["int"], calculation: "spellcasting" }),
         },
         overrides: { data: { sort: 4, flags: { ddbimporter: { joinConcentration: true } } } },
       }),

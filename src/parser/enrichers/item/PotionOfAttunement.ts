@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Potion of Attunement (Obojima: Tales from the Tall Grass): as an action you pour a drop onto a
@@ -17,11 +17,14 @@ export default class PotionOfAttunement extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "A magic item that requires attunement",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
           override: true,
-          affects: { type: "object", count: "1", choice: false, special: "A magic item that requires attunement" },
-          template: { contiguous: false, type: "", size: "", units: "ft", count: "" },
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

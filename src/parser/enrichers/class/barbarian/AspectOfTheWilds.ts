@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class AspectOfTheWilds extends DDBEnricherData {
 
@@ -33,11 +34,9 @@ export default class AspectOfTheWilds extends DDBEnricherData {
           activationOverride: {
             type: "longRest",
           },
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
         },
       },
       {
@@ -51,11 +50,9 @@ export default class AspectOfTheWilds extends DDBEnricherData {
           activationOverride: {
             type: "longRest",
           },
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
         },
       },
     ];

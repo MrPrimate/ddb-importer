@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Blood Strike: a 60-foot, 1-foot-wide line of blood replaces the attack. Creatures in it save
@@ -27,12 +28,12 @@ export default class BloodStrikeBloodshardStrike extends DDBEnricherData {
       activationCondition: "Instead of an attack roll (add the weapon's damage)",
       rangeSelf: true,
       data: {
-        target: {
-          override: true,
-          affects: { type: "creature" },
+        target: targetPatch({
+          type: "creature",
           template: { contiguous: false, type: "line", size: "60", width: "1", units: "ft" },
-        },
-        save: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+          override: true,
+        }),
+        save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         damage: {
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `(1 + 2 * floor(@classes.${this.classIdentifier("Fighter")}.levels / 18))d6`, types: ["piercing"] })],

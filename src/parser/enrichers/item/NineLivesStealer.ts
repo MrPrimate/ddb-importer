@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { activitySave, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Life Stealing spends one of the sword's charges (1d8 + 1, never regained, so the most it can
@@ -19,7 +20,7 @@ export default class NineLivesStealer extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        target: { override: true, affects: { type: "creature", count: "1", choice: false, special: "" } },
+        target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),
       },
     };
   }
@@ -39,7 +40,7 @@ export default class NineLivesStealer extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateSave: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "15" } },
+          saveOverride: activitySave({ ability: ["con"], dc: "15" }),
           generateTarget: true,
         },
         overrides: this.#lifeStealing(),

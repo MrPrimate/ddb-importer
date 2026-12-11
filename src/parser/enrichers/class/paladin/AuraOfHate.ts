@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 const AURA = { bestFormula: "max(1, @abilities.cha.mod)", overrideName: "Aura of Hate" };
 
@@ -14,14 +15,9 @@ export default class AuraOfHate extends DDBEnricherData {
       targetType: "creature",
       activationType: "special",
       data: {
-        target: {
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.subclassIdentifier("Oathbreaker")}.aura-of-hate`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Oathbreaker")}.aura-of-hate`, units: "ft" },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Aura of Hate (Fiends and Undead)",

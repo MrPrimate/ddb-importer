@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave } from "../../data/ActivityShapes";
 
 export default class FerociousCharger extends DDBEnricherData {
 
@@ -10,13 +11,10 @@ export default class FerociousCharger extends DDBEnricherData {
     return {
       name: "vs Prone",
       data: {
-        save: {
+        save: activitySave({
           ability: ["str"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
+          calculation: "str",
+        }),
       },
     };
   }

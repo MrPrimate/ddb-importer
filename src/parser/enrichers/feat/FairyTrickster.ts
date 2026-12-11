@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { activitySave } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "dex", label: /dexterity/i, name: "Dexterity" },
@@ -32,7 +33,7 @@ export default class FairyTrickster extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        save: { ability: ["wis"], dc: { calculation: ability.key, formula: "" } },
+        save: activitySave({ ability: ["wis"], calculation: ability.key }),
       },
     };
   }
@@ -43,7 +44,7 @@ export default class FairyTrickster extends DDBEnricherData {
       duplicate: true,
       overrides: {
         name: `Flustering Strike (${ability.name})`,
-        data: { save: { ability: ["wis"], dc: { calculation: ability.key, formula: "" } } },
+        data: { save: activitySave({ ability: ["wis"], calculation: ability.key }) },
       },
     }));
   }

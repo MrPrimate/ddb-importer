@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Lightning Runner (Frontiers of Eberron: Quickstone): a creature touching the pump expends a spell
@@ -16,7 +16,13 @@ export default class LightningRunner extends DDBEnricherData {
       targetType: "self",
       noTemplate: true,
       data: {
-        target: { override: true, affects: { count: "", type: "", choice: false }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
+        target: targetPatch({
+          type: "",
+          count: "",
+          choice: false,
+          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+          override: true,
+        }),
         duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,
     };

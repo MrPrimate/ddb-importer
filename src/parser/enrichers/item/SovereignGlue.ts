@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { quantityUses, determineQuantity } from "./_ItemQuantity";
+import { targetPatch } from "../data/ActivityShapes";
 
 export default class SovereignGlue extends DDBEnricherData {
 
@@ -19,10 +20,11 @@ export default class SovereignGlue extends DDBEnricherData {
       overrideRange: true,
       overrideTarget: true,
       data: {
-        target: {
-          affects: { type: "object", count: "" },
+        target: targetPatch({
+          type: "object",
+          count: "",
           template: { type: "square", size: "sqrt(@scaling)", units: "ft" },
-        },
+        }),
       },
     };
   }

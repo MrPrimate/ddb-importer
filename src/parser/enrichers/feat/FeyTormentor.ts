@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i, name: "Intelligence" },
@@ -21,7 +21,7 @@ export default class FeyTormentor extends DDBEnricherData {
   }
 
   #save(ability: typeof ABILITIES[number]): IDDBActivityData["data"] {
-    return { save: { ability: ["wis"], dc: { calculation: ability.key, formula: "" } } };
+    return { save: activitySave({ ability: ["wis"], calculation: ability.key }) };
   }
 
   override get type(): IDDBActivityType | null {

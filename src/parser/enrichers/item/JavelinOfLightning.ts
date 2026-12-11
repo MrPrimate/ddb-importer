@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { activitySave, instantDuration, limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -65,7 +65,13 @@ export default class JavelinOfLightning extends DDBEnricherData {
       },
       // an attack with no range of its own takes the weapon's thrown ranges
       generateRange: false,
-      targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "1",
+        choice: false,
+        template: {},
+        override: true,
+      }) as IDDBActivityBuild["targetOverride"],
     });
   }
 
@@ -85,13 +91,10 @@ export default class JavelinOfLightning extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         generateUses: true,
-        saveOverride: {
+        saveOverride: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "",
-            formula: "13",
-          },
-        },
+          dc: "13",
+        }),
         damageParts: [
           DDBEnricherData.basicDamagePart({
             number: 4,
@@ -110,20 +113,12 @@ export default class JavelinOfLightning extends DDBEnricherData {
         data: {
           img: "icons/magic/lightning/bolt-forked-large-blue-yellow.webp",
           range: rangePatch({ units: "self", value: "", override: true }),
-          target: {
+          target: targetPatch({
+            type: "creature",
+            count: "",
+            template: { contiguous: false, type: "line", size: "120", width: "5", units: "ft" },
             override: true,
-            affects: {
-              count: "",
-              type: "creature",
-            },
-            template: {
-              contiguous: false,
-              type: "line",
-              size: "120",
-              units: "ft",
-              width: "5",
-            },
-          },
+          }),
         },
       },
     };

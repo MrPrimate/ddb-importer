@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 interface IMutation {
   ability: string;
@@ -123,11 +124,13 @@ export default class ControlledMutation extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: {},
-        },
+        }),
         midiProperties: { chooseEffects: true },
       },
     };

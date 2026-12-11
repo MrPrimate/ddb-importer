@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -80,10 +80,12 @@ export default class BrambleheartQuiver extends DDBEnricherData {
       }, {
         activationOverride: { type: "special", value: null, condition: "Part of the Thorn Command: centred on a point within 5 feet of the target" },
         rangeOverride: rangePatch({ units: "ft", value: "5" }),
-        targetOverride: {
-          affects: { type: "", count: "", choice: false },
-          template: { type: "radius", size: "20", units: "ft", count: "1", contiguous: false, width: "", height: "" },
-        },
+        targetOverride: targetPatch({
+          type: "",
+          count: "",
+          choice: false,
+          template: { count: "1", contiguous: false, type: "radius", size: "20", width: "", height: "", units: "ft" },
+        }),
       }), "round", "1"),
       HoardItem.withDuration(itemActivity(BrambleheartQuiver.FIELD_DAMAGE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
@@ -93,7 +95,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
         generateDamage: true,
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })],
         activationOverride: { type: "special", value: null, condition: "Moves 5 feet in the thorn field (2d4 per 5 feet moved)" },
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
+        targetOverride: targetPatch({ type: "creature", count: "1", choice: false, template: { type: "" } }),
       })),
     ];
   }

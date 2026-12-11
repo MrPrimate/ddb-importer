@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * Each creature that drinks from the goblet gains the day's protection: darkvision extended by 30
@@ -15,12 +16,11 @@ export default class EmeraldGoblet extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          special: "Each creature that drinks from the goblet",
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "Each creature that drinks from the goblet" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dragonmaw Shield (Heliana's Guide to Monster Hunting: Part 2): Gnash, a reaction when a creature
@@ -24,7 +24,7 @@ export default class DragonmawShield extends DDBEnricherData {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        save: { ability: ["dex"], dc: { calculation: "", formula: "15" } },
+        save: activitySave({ ability: ["dex"], dc: "15" }),
         damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["fire"] })] },
         range: specialRange("The creature that missed you"),
         duration: instantDuration(),

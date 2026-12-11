@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /** One effect of a curse: the initial effect of either save result, or a stage. */
 interface ICurseEffect {
@@ -70,7 +71,7 @@ export default abstract class GrimHollowCurse extends DDBEnricherData {
       data: {
         sort: 1,
         target: TARGET,
-        save: { ability: [this.saveAbility], dc: { calculation: "spellcasting", formula: "" } },
+        save: activitySave({ ability: [this.saveAbility], calculation: "spellcasting" }),
         damage: { onSave: "none", parts: [this.failDamage] },
       },
     };

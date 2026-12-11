@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _StormAura from "./_StormAura";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class StormAuraDesert extends _StormAura {
 
@@ -30,17 +31,10 @@ export default class StormAuraDesert extends _StormAura {
             }),
           ],
         },
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "radius", size: "10", units: "ft" },
+        }),
       },
     };
   }

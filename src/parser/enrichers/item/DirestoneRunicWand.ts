@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails } from "./_ItemActivities";
-import { specialDuration } from "../data/ActivityShapes";
+import { activitySave, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Direstone Runic Wand (The Griffon's Saddlebag: Book Two): 7 charges, regaining 1d6 + 1 at dawn.
@@ -29,9 +29,16 @@ export default class DirestoneRunicWand extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        save: { ability: ["con"], dc: { calculation: "", formula: "20" } },
+        save: activitySave({ ability: ["con"], dc: "20" }),
         duration: specialDuration("Until freed by greater restoration or similar magic"),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

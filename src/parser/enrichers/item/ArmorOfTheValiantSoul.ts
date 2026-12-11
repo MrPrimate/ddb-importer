@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, finishOwnUseCasts } from "./_ItemActivities";
-import { selfRange, specialDuration } from "../data/ActivityShapes";
+import { activityTarget, selfRange, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Armor of the Valiant Soul, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -28,11 +28,14 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
       period: "lr" as const,
       ...(this.stage >= 1
         ? {
-          target: {
-            prompt: true,
-            affects: { count: this.stage === 1 ? "3" : "5", type: "creature", choice: false, special: "" },
+          target: targetPatch({
+            type: "creature",
+            count: this.stage === 1 ? "3" : "5",
+            choice: false,
+            special: "",
             template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          } as Omit<I5eActivityTarget, "override">,
+            prompt: true,
+          }) as Omit<I5eActivityTarget, "override">,
         }
         : {}),
     }];
@@ -56,11 +59,10 @@ export default class ArmorOfTheValiantSoul extends DDBEnricherData {
       targetType: "ally",
       data: {
         range: selfRange(),
-        target: {
-          override: true,
-          affects: { count: "", type: "ally", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "radius", size: "15", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "ally",
+          template: { type: "radius", size: "15" },
+        }),
         duration: specialDuration("While within 15 feet of you and you are conscious"),
       },
     };

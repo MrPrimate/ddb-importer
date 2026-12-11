@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class WallOfLight extends DDBEnricherData {
 
@@ -19,16 +19,10 @@ export default class WallOfLight extends DDBEnricherData {
             activityName: "Turn End Damage",
           }),
         ],
-        target: {
+        target: targetPatch({
+          template: { type: "wall", size: "60", width: "5", height: "10", units: "ft" },
           override: true,
-          template: {
-            type: "wall",
-            size: "60",
-            width: "5",
-            height: "10",
-            units: "ft",
-          },
-        },
+        }),
       },
     };
   }
@@ -39,13 +33,11 @@ export default class WallOfLight extends DDBEnricherData {
         name: "Turn End Damage",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", condition: "Ends turn in Light" },
-        target: {
-          override: true,
-          affects: {
-            type: "creature",
-          },
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateDamage: true,
           partialDamageParts: [0],
@@ -56,14 +48,11 @@ export default class WallOfLight extends DDBEnricherData {
         name: "Beam of Radiance Attack",
         type: DDBEnricherData.ACTIVITY_TYPES.ATTACK,
         activation: { type: "action", value: 1, condition: "Hit or miss, the wall's length drops by 10 feet; at 0 feet the spell ends" },
-        target: {
-          override: true,
-          affects: {
-            type: "creature",
-          },
-
+        target: targetPatch({
+          type: "creature",
           template: {},
-        },
+          override: true,
+        }),
         build: {
           generateAttack: true,
           generateDamage: true,

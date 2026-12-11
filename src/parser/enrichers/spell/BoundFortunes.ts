@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The bond marks the willing target. Either of the pair can use a Reaction (Reroll) to let the
@@ -14,7 +15,13 @@ export default class BoundFortunes extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "willing", choice: false, special: "Another willing creature" }, template: {} },
+        target: targetPatch({
+          type: "willing",
+          count: "1",
+          choice: false,
+          special: "Another willing creature",
+          override: true,
+        }),
       },
     };
   }
@@ -32,7 +39,14 @@ export default class BoundFortunes extends DDBEnricherData {
         name: "Fate's Price",
         type: DDBEnricherData.ACTIVITY_TYPES.DAMAGE,
         activation: { type: "special", value: 1, condition: "After each Reroll: both bound creatures; restore the Hit Point maximums when the spell ends" },
-        target: { override: true, affects: { count: "2", type: "creature", choice: false, special: "You and the bound creature" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "2",
+          choice: false,
+          special: "You and the bound creature",
+          template: {},
+          override: true,
+        }),
         build: {
           noeffect: true,
           generateDamage: true,

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * The curse lands without a save; the Charisma save comes each time the target makes an ability
@@ -18,12 +19,11 @@ export default class DoomOfPoorFortune extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
           prompt: false,
-          affects: { count: "1", type: "creature", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
       },
     };
   }
@@ -58,7 +58,7 @@ export default class DoomOfPoorFortune extends DDBEnricherData {
           generateSave: true,
           generateDamage: false,
           noeffect: true,
-          saveOverride: { ability: ["cha"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
         },
       }),
       DoomOfPoorFortune.selfDamage(

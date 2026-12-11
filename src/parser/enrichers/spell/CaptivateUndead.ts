@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * An Undead that fails the Charisma save is Charmed (even if immune) and Friendly for the duration;
@@ -11,11 +12,13 @@ export default class CaptivateUndead extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "@item.level",
+          choice: false,
+          special: "Undead you can see",
           override: true,
-          affects: { count: "@item.level", type: "creature", choice: false, special: "Undead you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

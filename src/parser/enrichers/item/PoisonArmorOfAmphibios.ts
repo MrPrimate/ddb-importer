@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { optinSaveAdvantage } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityTarget, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Poison Armor of Amphibios (The Griffon's Saddlebag: Book Two): one record per armor (leather,
@@ -27,12 +27,11 @@ export default class PoisonArmorOfAmphibios extends DDBEnricherData {
       data: {
         damage: { onSave: "half" },
         range: specialRange("The attacker within 5 feet"),
-        target: {
-          override: true,
-          affects: { type: "creature", count: "1", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+        target: activityTarget({
+          type: "creature",
+          count: "1",
           prompt: true,
-        },
+        }),
         duration: instantDuration(),
       },
     };

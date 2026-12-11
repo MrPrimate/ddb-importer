@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Three spectral duplicates each make a melee spell attack against a creature within 30 feet, 4d8
@@ -15,7 +16,13 @@ export default class SpectralFury extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: DDBEnricherData.allDamageTypes(), scalingMode: "whole", scalingNumber: 2 }),
       ],
       data: {
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "Make one attack for each of the three duplicates" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "Make one attack for each of the three duplicates",
+          override: true,
+        }),
       },
     };
   }

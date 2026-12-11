@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Planescape Baleful Scion. Grasp of Avarice is DDB's damage action, routed here by name: the
@@ -57,10 +57,10 @@ export default class BalefulScion extends Generic {
             value: 1,
             condition: "Equal to the necrotic damage dealt (enter it as the situational bonus)",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "self",
             override: true,
-            affects: { type: "self" },
-          },
+          }),
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
         },
         overrides: {

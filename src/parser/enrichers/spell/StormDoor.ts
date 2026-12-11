@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolls the indoor 1d12 and the outdoor 2d12 together. The cast is the indoor door's save
@@ -30,7 +30,7 @@ export default class StormDoor extends DDBEnricherData {
         noeffect: true,
         generateSave: true,
         generateDamage: true,
-        saveOverride: { ability: ["dex"], dc: { calculation: "spellcasting", formula: "" } },
+        saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
         onSave: "half",
         damageParts: [StormDoor.lightning(dice)],
       },

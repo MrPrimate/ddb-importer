@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Plate of the Dawnmartyr, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -70,11 +70,13 @@ export default class PlateOfTheDawnmartyr extends DDBEnricherData {
         },
       }, {
         activationOverride: { type: "special", value: null, condition: `${condition}: each enemy within 10 feet takes the damage (fire or radiant, your choice); only with a Healing Flame use` },
-        targetOverride: {
-          override: true,
-          affects: { count: "", type: "enemy", choice: false },
+        targetOverride: targetPatch({
+          type: "enemy",
+          count: "",
+          choice: false,
           template: { type: "radius", size: "10", units: "ft" },
-        } as IDDBActivityBuild["targetOverride"],
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

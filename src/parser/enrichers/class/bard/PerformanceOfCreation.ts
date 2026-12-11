@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Performance of Creation (College of Creation, 2014): one free use per long rest from the DDB
@@ -36,14 +36,12 @@ export default class PerformanceOfCreation extends DDBEnricherData {
             condition: "",
           },
           durationOverride: durationPatch({ units: "hour", value: "@prof" }),
-          targetOverride: {
-            affects: {
-              count: "1",
-              type: "space",
-              choice: false,
-              special: "",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "space",
+            count: "1",
+            choice: false,
+            special: "",
+          }),
         },
         overrides: {
           rangeType: "ft",

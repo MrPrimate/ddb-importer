@@ -8,7 +8,7 @@ import {
   setItemCastUses,
   shippedItemSpellNames,
 } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Kiss of the Changebringer, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -63,11 +63,14 @@ export default class KissOfTheChangebringer extends DDBEnricherData {
       [KissOfTheChangebringer.SPELL]: {
         activation: { type: "action", value: 1, condition: "On yourself only" },
         range: { value: "", units: "self" },
-        target: {
-          prompt: false,
-          affects: { count: "", type: "self", choice: false, special: "" },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as Omit<I5eActivityTarget, "override">,
+          prompt: false,
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
     // the awakened amulet's one use is blink's; the exalted amulet keeps its use for the extra d20

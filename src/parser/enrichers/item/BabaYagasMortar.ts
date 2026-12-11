@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTarget, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Baba Yaga's Mortar (Tasha's Cauldron of Everything), the mortar's own record: Traverse the Night,
@@ -18,11 +18,10 @@ export default class BabaYagasMortar extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        target: {
-          override: true,
-          affects: { type: "self", count: "", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "" },
-        },
+        target: activityTarget({
+          type: "self",
+          template: { units: "" },
+        }),
         duration: instantDuration(),
       },
     };

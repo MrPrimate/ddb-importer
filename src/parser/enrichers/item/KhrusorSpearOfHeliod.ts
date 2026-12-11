@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemProperty, itemUses, setItemCastCharges, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Khrusor, Spear of Heliod (Mythic Odysseys of Theros): +3 and an extra 2d8 radiant on a hit
@@ -82,11 +82,14 @@ export default class KhrusorSpearOfHeliod extends DDBEnricherData {
     setItemCastCharges(data, KhrusorSpearOfHeliod.CASTS.map((cast) => ({ ...cast, dc: 18 })));
     setItemCastDetails(data, {
       Daylight: {
-        target: {
+        target: targetPatch({
+          type: "object",
+          count: "1",
+          choice: false,
+          special: "The tip of the spear only",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          affects: { count: "1", type: "object", choice: false, special: "The tip of the spear only" },
           prompt: false,
-        } as Omit<I5eActivityTarget, "override">,
+        }) as Omit<I5eActivityTarget, "override">,
       },
     });
   }

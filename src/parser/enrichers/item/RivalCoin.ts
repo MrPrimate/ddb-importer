@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * Toss Coin spends the once-per-dawn use and rolls 1d2 to call the side; the player then uses the
@@ -47,7 +48,7 @@ export default class RivalCoin extends DDBEnricherData {
         targetType: "creature",
         targetCount: "1",
         data: {
-          save: { ability: ["wis"], dc: { calculation: "", formula: "13" } },
+          save: activitySave({ ability: ["wis"], dc: "13" }),
           damage: {
             includeBase: false,
             onSave: "half",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Corecut Dagger (Tal'Dorei Campaign Setting Reborn): a +1 dagger (DDB's). When you hit, you can
@@ -23,7 +23,13 @@ export default class CorecutDagger extends DDBEnricherData {
       }, {
         activationOverride: { type: "special", value: null, condition: "You hit with an attack using the dagger: spend 1 Hit Die for the extra necrotic damage" },
         rangeOverride: specialRange("The creature you hit"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

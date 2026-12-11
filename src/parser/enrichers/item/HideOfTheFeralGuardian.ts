@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { limitedUses } from "../data/ActivityShapes";
+import { limitedUses, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hide of the Feral Guardian, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant,
@@ -34,11 +34,14 @@ export default class HideOfTheFeralGuardian extends DDBEnricherData {
       [HideOfTheFeralGuardian.SPELL]: {
         activation: { type: "action", value: 1, condition: `On yourself only, transforming into ${this.forms} while retaining your Intelligence, Wisdom, and Charisma scores` },
         range: { value: "", units: "self" },
-        target: {
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
           template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          affects: { count: "", type: "self", choice: false, special: "" },
           prompt: false,
-        },
+        }),
       },
     });
     setItemCastUses(data, { limited: [HideOfTheFeralGuardian.SPELL], period: "dawn" });

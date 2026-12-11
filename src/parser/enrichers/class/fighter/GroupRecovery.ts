@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class GroupRecovery extends DDBEnricherData {
 
@@ -20,17 +21,10 @@ export default class GroupRecovery extends DDBEnricherData {
           bonus: `@classes.${this.classIdentifier("Fighter")}.levels`,
           types: ["healing"],
         }),
-        target: {
-          affects: {
-            type: "ally",
-          },
-          template: {
-            contiguous: false,
-            type: "radius",
-            size: `@scale.${this.subclassIdentifier("Banneret")}.group-recovery`,
-            units: "ft",
-          },
-        },
+        target: targetPatch({
+          type: "ally",
+          template: { contiguous: false, type: "radius", size: `@scale.${this.subclassIdentifier("Banneret")}.group-recovery`, units: "ft" },
+        }),
       },
     };
   }

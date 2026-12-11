@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { savePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * One attack roll per target, each ray that hits dealing 1d10 cold. The attack rolls a single
@@ -39,11 +40,10 @@ export default class Darkbolt extends DDBEnricherData {
           generateSave: true,
           generateTarget: true,
           noSpellslot: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "spellcasting" } },
-          targetOverride: {
-            affects: { type: "creature" },
-            template: {},
-          },
+          saveOverride: savePatch({ ability: ["con"], calculation: "spellcasting" }),
+          targetOverride: targetPatch({
+            type: "creature",
+          }),
           activationOverride: { type: "special", condition: "A target hit by one or more rays" },
         },
       },

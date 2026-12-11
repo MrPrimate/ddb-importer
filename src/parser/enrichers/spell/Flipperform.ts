@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each willing target (one more per slot level above 1st) gains a swimming speed equal to its
@@ -9,7 +10,7 @@ export default class Flipperform extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "@item.level", type: "willing", choice: false, special: "" }, template: {} },
+        target: targetPatch({ type: "willing", count: "@item.level", choice: false, special: "", override: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, targetPatch } from "../data/ActivityShapes";
 
 const RESISTANCES = ["Necrotic", "Psychic", "Radiant"];
 
@@ -26,12 +26,12 @@ export default class PortalJumper extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: feetRange("15"),
-        target: {
-          override: true,
+        target: targetPatch({
+          type: "self",
+          count: "1",
           prompt: false,
-          affects: { count: "1", type: "self" },
-          template: {},
-        },
+          override: true,
+        }),
       },
     };
   }

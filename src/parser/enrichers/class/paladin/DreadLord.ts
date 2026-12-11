@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class DreadLord extends DDBEnricherData {
 
@@ -9,19 +9,11 @@ export default class DreadLord extends DDBEnricherData {
       targetType: "creature",
       data: {
         duration: durationPatch({ units: "minute", value: "1", override: true }),
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
           override: true,
-          affects: {
-            type: "enemy",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnStart"],
@@ -52,14 +44,11 @@ export default class DreadLord extends DDBEnricherData {
             type: "special",
             condition: "Enemy frightened of the paladin starts its turn in the aura (skip unfrightened enemies)",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "enemy",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

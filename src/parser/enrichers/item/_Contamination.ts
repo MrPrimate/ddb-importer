@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Hit Point maximum loss some Dungeons of Drakkenheim items inflict, equal to the necrotic
@@ -23,7 +23,13 @@ export function hitPointMaximumLoss(condition: string, build: IDDBActivityBuild 
  */
 export function dosedCreatureBuild(): IDDBActivityBuild {
   return {
-    targetOverride: { override: true, affects: { type: "creature", count: "1", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+    targetOverride: targetPatch({
+      type: "creature",
+      count: "1",
+      choice: false,
+      template: {},
+      override: true,
+    }) as IDDBActivityBuild["targetOverride"],
     rangeOverride: specialRange("The creature that took the dose") as IDDBActivityBuild["rangeOverride"],
   };
 }

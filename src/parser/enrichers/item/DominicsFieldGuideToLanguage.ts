@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { limitedUses, specialDuration } from "../data/ActivityShapes";
+import { limitedUses, specialDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dominic's Field Guide to Language (The Griffon's Saddlebag: Book Two): an action, the command
@@ -29,7 +29,14 @@ export default class DominicsFieldGuideToLanguage extends DDBEnricherData {
       data: {
         uses: limitedUses({ max: "1", period: "day" }),
         duration: specialDuration("Until a language is chosen again"),
-        target: { override: true, affects: { type: "self", count: "", choice: false, special: "" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } },
+        target: targetPatch({
+          type: "self",
+          count: "",
+          choice: false,
+          special: "",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+          override: true,
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { activitySave, durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The nine AU Tramontane armours share one enricher; the +1 AC modifier is DDB's. Activating the
@@ -32,11 +32,12 @@ export default class TramontaneArmor extends DDBEnricherData {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "", formula: "15" } },
-          targetOverride: {
-            affects: { type: "creature", choice: true },
+          saveOverride: activitySave({ ability: ["str"], dc: "15" }),
+          targetOverride: targetPatch({
+            type: "creature",
+            choice: true,
             template: { type: "radius", size: "20", units: "ft" },
-          },
+          }),
         },
         overrides: {
           targetType: "creature",

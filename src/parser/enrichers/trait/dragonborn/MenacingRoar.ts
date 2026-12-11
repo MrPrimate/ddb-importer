@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class MenacingRoar extends DDBEnricherData {
 
@@ -12,29 +12,16 @@ export default class MenacingRoar extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "con",
-            formula: "",
-          },
-        },
+          calculation: "con",
+        }),
         range: rangePatch({ units: "self" }),
-        target: {
-          affects: {
-            type: "creature",
-            choice: true,
-          },
-          template: {
-            type: "radius",
-            size: "10",
-            units: "ft",
-            count: "",
-            contiguous: false,
-            width: "",
-            height: "",
-          },
-        },
+        target: targetPatch({
+          type: "creature",
+          choice: true,
+          template: { count: "", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+        }),
       },
     };
   }

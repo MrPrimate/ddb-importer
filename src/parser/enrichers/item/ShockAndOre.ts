@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Shock and Ore (Frontiers of Eberron: Quickstone), a pair of war picks attuned as one: while
@@ -45,10 +45,13 @@ export default class ShockAndOre extends DDBEnricherData {
       "Earth Tremor": {
         activation: { type: "reaction", value: 1, condition: "You hit a target with a melee attack using Ore: the tremor is centred on the target" },
         range: { value: "", units: "spec", special: "Centred on the creature hit" },
-        target: {
-          affects: { count: "", type: "creature", choice: false, special: "Each creature other than you within 10 feet of the creature hit" },
-          template: { count: "1", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft", stationary: false },
-        },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "Each creature other than you within 10 feet of the creature hit",
+          template: { count: "1", contiguous: false, stationary: false, type: "radius", size: "10", width: "", height: "", units: "ft" },
+        }),
       },
     });
   }

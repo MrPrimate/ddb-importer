@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The hexed target lets attack rolls and Unarmed Strikes against it score a Critical Hit on a 19 or
@@ -9,11 +10,13 @@ export default class EvilEye extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A creature you can see",
           override: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: {},
-        },
+        }),
       },
     };
   }

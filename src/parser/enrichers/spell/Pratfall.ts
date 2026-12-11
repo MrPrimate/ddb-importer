@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * DDB sends a utility. Each mishap is a Dexterity or Constitution save, so the cast is one save
@@ -23,13 +24,13 @@ export default class Pratfall extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        save: { ability: ["dex", "con"], dc: { calculation: "spellcasting", formula: "" } },
-        target: {
-          override: true,
+        save: activitySave({ ability: ["dex", "con"], calculation: "spellcasting" }),
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "Not already affected by a pratfall",
           prompt: false,
-          affects: { count: "1", type: "creature", choice: false, special: "Not already affected by a pratfall" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        }),
         midiProperties: { chooseEffects: true },
       },
     };

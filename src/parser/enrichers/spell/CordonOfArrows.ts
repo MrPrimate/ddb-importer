@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { area } from "./_SpellRegions";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The ammunition is planted in the ground and the area is everything within 30 feet of it. The
@@ -50,13 +50,10 @@ export default class CordonOfArrows extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           generateDamage: true,
           // a higher slot plants more ammunition, not more damage
           damageParts: [
@@ -68,14 +65,11 @@ export default class CordonOfArrows extends DDBEnricherData {
             type: "special",
             condition: "Enters within 30 feet of the ammunition or ends its turn there (consumes one piece)",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

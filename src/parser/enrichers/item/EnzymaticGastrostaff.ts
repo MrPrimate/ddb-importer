@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { durationPatch, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Enzymatic Gastrostaff (The Griffon's Saddlebag: Book Two): acid resistance while held and an extra
@@ -53,7 +53,13 @@ export default class EnzymaticGastrostaff extends WeaponProperties {
         },
         range: { value: "", units: "touch" },
         duration: durationPatch({ units: "minute", value: "1", special: "", concentration: false }),
-        target: { affects: { type: "creature", count: "1", choice: false, special: "A Medium or smaller willing creature" }, template: { type: "", size: "", units: "ft", count: "", contiguous: false } } as Omit<I5eActivityTarget, "override">,
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "A Medium or smaller willing creature",
+          template: { count: "", contiguous: false, type: "", size: "", units: "ft" },
+        }) as Omit<I5eActivityTarget, "override">,
         ignoreProperties: ["concentration"],
       },
     });

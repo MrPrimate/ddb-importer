@@ -3,6 +3,7 @@ import { CompendiumHelper, DDBCompendiumFolders, DDBEffectImporter, DDBItemImpor
 import DDBEnricherData from "../data/DDBEnricherData";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Dungeon Master's Guide artifact property tables (minor and major, beneficial and
@@ -912,7 +913,7 @@ export default class ArtifactProperties {
       img: PROPERTY_ENCHANTMENT_IMG,
       description: { value: ArtifactProperties.descriptionHtml(property) },
       activation: { type: "special", value: null, condition: "The DM gives an Artifact this property" },
-      target: { affects: { type: "object", count: "1" } },
+      target: targetPatch({ type: "object", count: "1" }),
       effects: [{
         _id: enchantment._id,
         level: { min: null, max: null },

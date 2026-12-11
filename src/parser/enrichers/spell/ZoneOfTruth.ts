@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class ZoneOfTruth extends DDBEnricherData {
 
@@ -36,25 +36,19 @@ export default class ZoneOfTruth extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           generateSave: true,
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["cha"],
-            dc: {
-              formula: "",
-              calculation: "spellcasting",
-            },
-          },
+            calculation: "spellcasting",
+          }),
           activationOverride: {
             type: "special",
             condition: "Enters the area or starts its turn there",
           },
-          targetOverride: {
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: {
-              count: "1",
-              type: "creature",
-            },
-            template: {},
-          },
+          }),
         },
         overrides: {
           data: {

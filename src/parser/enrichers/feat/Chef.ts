@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class Chef extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -69,12 +69,10 @@ export default class Chef extends DDBEnricherData {
           addItemConsume: true,
           useActivitySnippet: { section: "Bolstering Treats" },
           data: {
-            target: {
-              affects: {
-                count: "1",
-                type: "creature",
-              },
-            },
+            target: targetPatch({
+              type: "creature",
+              count: "1",
+            }),
             range: rangePatch({ units: "touch" }),
           },
         },

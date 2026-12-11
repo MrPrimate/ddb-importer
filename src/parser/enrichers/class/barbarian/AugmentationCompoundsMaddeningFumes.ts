@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class AugmentationCompoundsMaddeningFumes extends DDBEnricherData {
 
@@ -6,26 +7,15 @@ export default class AugmentationCompoundsMaddeningFumes extends DDBEnricherData
     return {
       targetType: "creature",
       data: {
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          template: { count: "1", contiguous: false, type: "radius", size: "30", units: "ft" },
           override: true,
-          affects: {
-            type: "enemy",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "",
-            formula: "8 + @abilities.con.mod + @prof",
-          },
-        },
+          dc: "8 + @abilities.con.mod + @prof",
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),
           DDBEnricherData.BehaviorHelper.activity({

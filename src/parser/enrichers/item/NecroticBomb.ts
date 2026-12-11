@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrotic Bomb (Abomination Vaults), the Basic, Moderate, Greater and Major records: thrown in place
@@ -42,14 +42,14 @@ export default class NecroticBomb extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("20"),
-        target: {
-          override: true,
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+          special: "A creature you can see",
           prompt: true,
-          affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        }),
         duration: instantDuration(),
-        save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @abilities.dex.mod + @prof" } },
+        save: activitySave({ ability: ["dex"], dc: "8 + @abilities.dex.mod + @prof" }),
         damage: {
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: tier.fail, denomination: 6, types: ["necrotic"] })],

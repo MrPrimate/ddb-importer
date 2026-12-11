@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, optinSkillAdvantage } from "./_ItemActivities";
-import { feetRange, instantDuration, limitedUses, permanentDuration } from "../data/ActivityShapes";
+import { activityTarget, feetRange, instantDuration, limitedUses, permanentDuration, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Bloodmire Soulflame Lantern (The Griffon's Saddlebag: Book Two): once attuned it sheds bright
@@ -26,11 +26,9 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       rangeSelf: true,
       data: {
         duration: permanentDuration(),
-        target: {
-          override: true,
-          affects: { count: "", type: "self", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+        target: activityTarget({
+          type: "self",
+        }),
       },
     };
   }
@@ -67,7 +65,13 @@ export default class BloodmireSoulflameLantern extends DDBEnricherData {
       }, {
         activationOverride: { type: "special", value: null, condition: "When a creature within the lantern's light (including you) reduces a living target to 0 hit points" },
         rangeOverride: feetRange("60"),
-        targetOverride: { override: true, affects: { count: "1", type: "creature", choice: false }, template: {} } as IDDBActivityBuild["targetOverride"],
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: {},
+          override: true,
+        }) as IDDBActivityBuild["targetOverride"],
       }),
     ];
   }

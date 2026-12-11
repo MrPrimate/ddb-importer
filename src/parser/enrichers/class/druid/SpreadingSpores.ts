@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpreadingSpores extends DDBEnricherData {
 
@@ -18,18 +18,11 @@ export default class SpreadingSpores extends DDBEnricherData {
             activityName: "Save vs Spore Damage",
           }),
         ],
-        target: {
-          affects: {
-            type: "creature",
-          },
-          template: {
-            contiguous: false,
-            type: "cube",
-            size: "10",
-            units: "ft",
-          },
+        target: targetPatch({
+          type: "creature",
+          template: { contiguous: false, type: "cube", size: "10", units: "ft" },
           prompt: false,
-        },
+        }),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

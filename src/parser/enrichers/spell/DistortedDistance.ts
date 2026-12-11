@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The cast places the Sphere and spends the slot. Each creature in it can then be given one of the
@@ -30,7 +30,7 @@ export default class DistortedDistance extends DDBEnricherData {
         target: null,
         build: {
           generateSave: true,
-          saveOverride: { ability: ["int"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["int"], calculation: "spellcasting" }),
           generateDamage: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "psychic", scalingMode: "none" })],
           onSave: "none",

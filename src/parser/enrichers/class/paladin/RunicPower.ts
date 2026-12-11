@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { runesFor, type TRune } from "./_Runes";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Runic Power (Oath of the Ebon Blade, World of Warcraft Death Knight): right after casting Rune
@@ -52,7 +53,7 @@ export default class RunicPower extends DDBEnricherData {
             condition: "Immediately after you cast Rune Strike: regain Hit Points equal to the Necrotic damage it dealt (enter it as the situational bonus)",
           },
           generateHealing: true,
-          targetOverride: { override: true, affects: { type: "self" } },
+          targetOverride: targetPatch({ type: "self", override: true }),
           // dnd5e cannot hand Rune Strike's damage total to another activity, and a fresh roll
           // would ignore upcasting, critical hits and resistance, so the amount is entered
           healingPart: DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["healing"] }),
@@ -65,11 +66,11 @@ export default class RunicPower extends DDBEnricherData {
         build: {
           ...base,
           generateDamage: true,
-          targetOverride: {
-            override: true,
-            affects: { type: "enemy" },
+          targetOverride: targetPatch({
+            type: "enemy",
             template: { contiguous: false, type: "radius", size: "10", units: "ft" },
-          },
+            override: true,
+          }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })],
         },
         overrides,
@@ -79,7 +80,7 @@ export default class RunicPower extends DDBEnricherData {
       init: { name: "Runic Power: Unholy", type: DDBEnricherData.ACTIVITY_TYPES.UTILITY },
       build: {
         ...base,
-        targetOverride: { override: true, affects: { count: "1", type: "creature" } },
+        targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
       },
       overrides,
     };

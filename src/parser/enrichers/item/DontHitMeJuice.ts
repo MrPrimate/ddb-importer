@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, activitySave, feetRange } from "../data/ActivityShapes";
 
 /**
  * Don't Hit Me Juice (Obojima: Tales from the Tall Grass): thrown at a creature you can see within 30
@@ -24,7 +24,7 @@ export default class DontHitMeJuice extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("30"),
-        save: { ability: ["wis"], dc: { calculation: "", formula: "16" } },
+        save: activitySave({ ability: ["wis"], dc: "16" }),
         duration: activityDuration({ units: "minute", value: "1" }),
       } as Partial<I5eActivity>,
     };

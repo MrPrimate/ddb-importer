@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch } from "../../data/ActivityShapes";
 
 export default class RageOfTheWilds extends DDBEnricherData {
 
@@ -32,11 +33,9 @@ export default class RageOfTheWilds extends DDBEnricherData {
           activationOverride: {
             type: "special",
           },
-          targetOverride: {
-            affects: {
-              type: "self",
-            },
-          },
+          targetOverride: targetPatch({
+            type: "self",
+          }),
         },
       };
     });

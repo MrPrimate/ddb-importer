@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities, hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 const ATTACKER: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "The attacker" }, template: {} };
 
@@ -37,7 +38,7 @@ export default class ViscousSheath extends DDBEnricherData {
         target: ATTACKER,
         build: {
           generateSave: true,
-          saveOverride: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } },
+          saveOverride: activitySave({ ability: ["str"], calculation: "spellcasting" }),
           generateDamage: false,
         },
         overrides: { data: { sort: 20 } },

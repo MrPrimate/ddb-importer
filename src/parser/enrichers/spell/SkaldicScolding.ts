@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Cast is DDB's Charisma save (4d10 Psychic, half on a success): a failure is Incapacitated until
@@ -13,7 +14,13 @@ export default class SkaldicScolding extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        target: { override: true, affects: { count: "1", type: "creature", choice: false, special: "The creature that damaged you" }, template: {} },
+        target: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          special: "The creature that damaged you",
+          override: true,
+        }),
       },
     };
   }

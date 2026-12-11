@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
+import { activitySave } from "../data/ActivityShapes";
 
 /**
  * A slot-free follow-up activity for a spell whose DDB damage list holds both the initial damage and
@@ -32,7 +33,7 @@ export function followUpDamage({ name, parts, condition, save = null, onSave = "
       generateSave: save !== null,
       partialDamageParts: parts,
       ...(save
-        ? { onSave, saveOverride: { ability: [save], dc: { calculation: "spellcasting", formula: "" } } }
+        ? { onSave, saveOverride: activitySave({ ability: [save], calculation: "spellcasting" }) }
         : {}),
     },
     overrides: {

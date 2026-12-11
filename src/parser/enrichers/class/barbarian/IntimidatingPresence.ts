@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, targetPatch } from "../../data/ActivityShapes";
 
 export default class IntimidatingPresence extends DDBEnricherData {
 
@@ -11,28 +12,15 @@ export default class IntimidatingPresence extends DDBEnricherData {
       name: "Save",
       targetType: "creature",
       data: {
-        save: {
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "str",
-            formula: "",
-          },
-        },
-        target: {
-          affects: {
-            type: "enemy",
-            choice: true,
-          },
-          template: {
-            count: "",
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            width: "",
-            height: "",
-            units: "ft",
-          },
-        },
+          calculation: "str",
+        }),
+        target: targetPatch({
+          type: "enemy",
+          choice: true,
+          template: { count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        }),
       },
     };
   }

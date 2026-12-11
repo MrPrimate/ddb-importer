@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, selfRange } from "../data/ActivityShapes";
+import { instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -40,11 +40,13 @@ export default class ShardOfXeluan extends DDBEnricherData {
       // the curse outlives attunement
       requireMagic: false,
       data: {
-        target: {
-          override: true,
-          affects: { type: "creature", count: "", choice: false },
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
           template: { contiguous: false, type: "radius", size: "10", units: "ft" },
-        },
+          override: true,
+        }),
         range: selfRange(),
         duration: INSTANT,
       },

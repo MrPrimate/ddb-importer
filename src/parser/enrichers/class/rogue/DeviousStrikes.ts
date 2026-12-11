@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { activitySave, durationPatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class DeviousStrikes extends DDBEnricherData {
 
@@ -14,10 +14,10 @@ export default class DeviousStrikes extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Dealing Sneak Attack damage",
       data: {
-        save: {
+        save: activitySave({
           ability: ["con"],
-          dc: { calculation: "dex", formula: "" },
-        },
+          calculation: "dex",
+        }),
         duration: durationPatch({ units: "inst" }),
       },
     };
@@ -40,18 +40,16 @@ export default class DeviousStrikes extends DDBEnricherData {
             type: "special",
             condition: "Dealing Sneak Attack damage",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["con"],
-            dc: { calculation: "dex", formula: "" },
-          },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-          },
+            calculation: "dex",
+          }),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+          }),
         },
       },
       {
@@ -71,18 +69,16 @@ export default class DeviousStrikes extends DDBEnricherData {
             type: "special",
             condition: "Dealing Sneak Attack damage",
           },
-          saveOverride: {
+          saveOverride: activitySave({
             ability: ["dex"],
-            dc: { calculation: "dex", formula: "" },
-          },
-          targetOverride: {
-            affects: {
-              count: "",
-              type: "creature",
-              choice: false,
-              special: "",
-            },
-          },
+            calculation: "dex",
+          }),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "",
+            choice: false,
+            special: "",
+          }),
         },
       },
     ];

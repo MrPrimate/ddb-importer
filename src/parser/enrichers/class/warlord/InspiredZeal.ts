@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Noble's Presence level 11. Creatures of the warlord's choice within 30 feet deal an extra 1d4
@@ -56,9 +57,9 @@ export default class InspiredZeal extends _Warlord {
           rangeSelf: true,
           noConsumeTargets: true,
           data: {
-            target: {
+            target: targetPatch({
               template: { contiguous: false, type: "radius", size: "30", units: "ft" },
-            },
+            }),
             behaviors: [
               _Warlord.BehaviorHelper.applyEffect({
                 effects: InspiredZeal.AURA,

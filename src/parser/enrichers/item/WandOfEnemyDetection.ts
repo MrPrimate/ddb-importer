@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Enemy Detection: the 60-foot radius the detection covers.
@@ -12,7 +13,7 @@ export default class WandOfEnemyDetection extends DDBEnricherData {
     return {
       name: "Detect Hostile Creature",
       addItemConsume: true,
-      data: { target: { template: { type: "radius", size: "60", units: "ft", count: "" } } },
+      data: { target: targetPatch({ template: { count: "", type: "radius", size: "60", units: "ft" } }) },
     };
   }
 
