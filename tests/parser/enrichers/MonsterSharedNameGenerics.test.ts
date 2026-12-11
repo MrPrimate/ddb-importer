@@ -181,6 +181,13 @@ import Headless from "../../../src/parser/enrichers/monster/HeadlessIronGolem/He
 import IntensifyAura from "../../../src/parser/enrichers/monster/AurilThirdForm/IntensifyAura";
 import BlizzardVeil from "../../../src/parser/enrichers/monster/AurilThirdForm/BlizzardVeil";
 import ChimericWeaselCreation from "../../../src/parser/enrichers/monster/ChimericWeasel/ChimericCreation";
+import MagicResistantConstruction from "../../../src/parser/enrichers/monster/MightyServantOfLeuko/MagicResistantConstruction";
+import WindHowl from "../../../src/parser/enrichers/monster/CloudGiantGhost/WindHowl";
+import Sapphire from "../../../src/parser/enrichers/monster/SapphireSentinel/Sapphire";
+import ShadowStrikes from "../../../src/parser/enrichers/monster/NintraSiotta/ShadowStrikes";
+import FireStorm from "../../../src/parser/enrichers/monster/LichenLich/FireStorm";
+import GoodParent from "../../../src/parser/enrichers/monster/Skitterwidget/GoodParent";
+import SupremeMockery from "../../../src/parser/enrichers/monster/ArrantQuill/SupremeMockery";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -3159,5 +3166,93 @@ describe("AurilThirdForm BlizzardVeil", () => {
       data: { target: { template: { type: "radius", size: "20", units: "ft" } }, duration: { units: "spec", concentration: true } },
     });
     expect(feature(BlizzardVeil, "Blizzard Veil", "Snow fills a 20-foot-radius sphere centered on a point she can see.").activity).toBeNull();
+  });
+});
+
+describe("MightyServantOfLeuko MagicResistantConstruction", () => {
+  const build = (text: string) => makeEnricherData(MagicResistantConstruction, { name: "Magic Resistant Construction", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("adds Disadvantage to spell attacks against it beside the save advantage", () => {
+    const effects = build("The test titan resists magic, and spell attacks against it have disadvantage.").effects;
+    expect(effects.flatMap(keys)).toEqual(expect.arrayContaining([
+      "flags.automated-conditions-5e.save.advantage",
+      "flags.automated-conditions-5e.grants.attack.disadvantage",
+      "flags.midi-qol.magicResistance.all",
+      "flags.midi-qol.grants.disadvantage.attack.msak",
+      "flags.midi-qol.grants.disadvantage.attack.rsak",
+    ]));
+    const ac5e = effects.find((effect) => effect.ac5eChanges?.length);
+    expect(ac5e?.ac5eChanges?.find((change) => change.key.endsWith("grants.attack.disadvantage"))?.value).toBe("actionType.msak || actionType.rsak");
+  });
+
+  it("keeps plain Magic Resistance without the spell attack clause", () => {
+    expect(build("The test titan resists magic.").effects.flatMap(keys))
+      .not.toContain("flags.automated-conditions-5e.grants.attack.disadvantage");
+  });
+});
+
+describe("CloudGiantGhost WindHowl", () => {
+  it("saves up to the chosen creatures in range instead of a radius", () => {
+    expect(feature(WindHowl, "Wind Howl", "A gale engulfs up to two creatures of the test spirit's choice that it can see within 40 feet of it. Each target must make a DC 12 Constitution saving throw, taking 5 (2d4) cold damage on a failed save.").activity)
+      .toEqual({ targetType: "creature", targetCount: "2", noTemplate: true, rangeValue: 40, rangeType: "ft", overrideRange: true });
+    expect(feature(WindHowl, "Wind Howl", "Each creature within 40 feet of the spirit must make a DC 12 Constitution saving throw.").activity).toBeNull();
+  });
+});
+
+describe("SapphireSentinel Sapphire", () => {
+  it("gives the gem its charges, regained at dawn, and spends one per use", () => {
+    const e = feature(Sapphire, "Sapphire", "The gem has 4 charges. As an action, the test statue can expend 1 charge to cast light from the gem. It regains 1d4 expended charges daily at dawn.");
+    expect(e.activity).toEqual({ addItemConsume: true });
+    expect(e.override).toEqual({ uses: { spent: 0, max: "4", recovery: [{ period: "dawn", type: "formula", formula: "1d4" }] } });
+    expect(feature(Sapphire, "Sapphire", "The gem glows faintly.").override).toBeNull();
+  });
+});
+
+describe("NintraSiotta ShadowStrikes", () => {
+  const TEXT = "If unseen, the test witch's reflection can attack a creature within 15 feet of her: the reflection makes two bite attacks, each attack identical to the test witch's bite attack except that it deals cold damage instead of piercing damage.";
+  const parser = (actions: string) => ({ ddbMonster: { source: { actionsDescription: actions } } });
+
+  it("adds the shadow's attack, copied from the monster's own with the new damage type", () => {
+    const e = feature(ShadowStrikes, "Shadow Strikes", TEXT, parser("<p><strong>Bite.</strong> <em>Melee Weapon Attack:</em> +6 to hit, reach 5 ft., one target. <em>Hit:</em> 7 (1d6 + 4) piercing damage.</p>"));
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Shadow Bite", id: "ddbShadowStrikeC", type: "attack" });
+    expect(extra.build?.attackOverride).toMatchObject({ bonus: "6", flat: true, type: { value: "melee", classification: "weapon" } });
+    expect(extra.build?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 6, bonus: "4", types: ["cold"] });
+    expect(extra.build?.rangeOverride).toMatchObject({ value: 15, units: "ft" });
+    expect(extra.build?.activationOverride?.condition).toContain("two bite attacks");
+  });
+
+  it("adds nothing when the copied attack is missing", () => {
+    expect(feature(ShadowStrikes, "Shadow Strikes", TEXT, parser("<p><strong>Claw.</strong> <em>Melee Weapon Attack:</em> +6 to hit, reach 5 ft., one target. <em>Hit:</em> 7 (1d6 + 4) slashing damage.</p>")).additionalActivities).toEqual([]);
+  });
+});
+
+describe("LichenLich FireStorm", () => {
+  it("places the text's number of contiguous cubes", () => {
+    expect(feature(FireStorm, "Fire Storm", "The test lich fills up to six 5-foot cubes with flame, each adjacent to the face of another cube.").activity)
+      .toEqual({
+        overrideTemplate: true,
+        data: { target: { template: { count: "6", contiguous: true, type: "cube", size: "5", units: "ft" }, affects: { type: "creature" } } },
+      });
+    expect(feature(FireStorm, "Fire Storm", "The test lich fills a 5-foot cube with flame.").activity).toBeNull();
+  });
+});
+
+describe("Skitterwidget GoodParent", () => {
+  it("aims the reaction at the one creature it protects", () => {
+    expect(feature(GoodParent, "Good Parent", "The test hen imposes disadvantage on one attack roll made against a chick it can see within 10 feet of it.").activity)
+      .toEqual({ targetType: "creature", targetCount: "1", noTemplate: true, rangeValue: 10, rangeType: "ft", overrideRange: true });
+    expect(feature(GoodParent, "Good Parent", "The test hen clucks loudly.").activity).toBeNull();
+  });
+});
+
+describe("ArrantQuill SupremeMockery", () => {
+  const build = (text: string) => makeEnricherData(SupremeMockery, { name: "Supreme Mockery", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("gives the Vicious Mockery Disadvantage under the action's own name", () => {
+    const e = build("A heckled foe takes 5 (2d4) psychic damage and has disadvantage on the next attack roll it tries.");
+    expect(e.effects).toMatchObject([{ name: "Supreme Mockery", options: { expiry: "targetEnd" } }]);
+    expect(e.activity).toEqual({ targetType: "creature", targetCount: "1" });
+    expect(build("A heckled foe takes 5 (2d4) psychic damage.").effects).toEqual([]);
   });
 });
