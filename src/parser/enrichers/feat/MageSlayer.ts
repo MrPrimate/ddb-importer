@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Mage Slayer. 2024 Guarded Mind turns a failed Intelligence, Wisdom or Charisma save into a
@@ -32,11 +33,11 @@ export default class MageSlayer extends DDBEnricherData {
     if (this.is2014) return { data: { name: "Mage Slayer" } };
     return {
       retainResourceConsumption: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "sr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "sr",
+      }),
       data: {
         name: "Mage Slayer",
       },

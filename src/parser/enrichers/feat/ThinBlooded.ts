@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Thin-blood Blood Point pool: Kindred Vitae grants Proficiency Bonus minus
@@ -15,11 +16,9 @@ export default class ThinBlooded extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "@prof - 1",
-            recovery: [],
-          },
+          }),
         },
       },
     };

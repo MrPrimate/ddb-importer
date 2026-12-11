@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, usesPatch } from "../data/ActivityShapes";
 
 export default class Poisoner extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -191,10 +191,10 @@ export default class Poisoner extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: usesPatch({
         spent: null,
         max: "20",
-      },
+      }),
       retainUseSpent: true,
     };
   }

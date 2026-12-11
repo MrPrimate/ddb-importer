@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dragonmark. Gust of Wind becomes castable once per long rest from the mark
@@ -47,11 +48,11 @@ export default class MarkOfStorm extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

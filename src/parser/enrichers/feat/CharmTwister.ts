@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Charm Twister: Twisted Hex has no use limit (only one charm exists at a time), but DDB sends its action with one use
@@ -12,7 +13,7 @@ export default class CharmTwister extends Generic {
       .filter((action) => action.name.startsWith("Twisted Hex"))
       .map((action) => action.name);
     return {
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
       noConsumeTargetActivities: hexes,
     };
   }

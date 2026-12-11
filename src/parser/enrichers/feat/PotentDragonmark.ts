@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dragonmark Spellcasting: one extra slot of half the character's level (rounded up, at most 5th),
@@ -95,11 +96,11 @@ export default class PotentDragonmark extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "sr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "sr",
+      }),
     };
   }
 

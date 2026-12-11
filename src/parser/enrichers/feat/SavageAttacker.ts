@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Savage Attacker: once per turn, roll a weapon's damage dice twice and use either total.
@@ -56,11 +57,10 @@ export default class SavageAttacker extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: limitedUses({
         max: "1",
-        spent: 0,
-        recovery: [{ period: "turn", type: "recoverAll", formula: undefined }],
-      },
+        period: "turn",
+      }),
     };
   }
 

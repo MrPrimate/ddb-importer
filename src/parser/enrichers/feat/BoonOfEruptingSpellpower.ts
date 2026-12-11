@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU epic boon. Spell Overload surges a damaging slot spell: 1s and 2s on its damage dice count as
@@ -46,15 +46,11 @@ export default class BoonOfEruptingSpellpower extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "initiative", type: "recoverAll" },
-          { period: "sr", type: "recoverAll" },
-          { period: "lr", type: "recoverAll" },
-        ],
-      },
+        spent: null,
+        recovery: [{ period: "initiative" }, { period: "sr" }, { period: "lr" }],
+      }),
     };
   }
 

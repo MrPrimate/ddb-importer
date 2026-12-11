@@ -1,6 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class RitualCaster extends DDBEnricherData {
 
@@ -80,11 +81,11 @@ export default class RitualCaster extends DDBEnricherData {
     return this.is2014
       ? null
       : {
-        uses: {
-          spent: null,
+        uses: limitedUses({
           max: "1",
-          recovery: [{ period: "lr", type: "recoverAll" }],
-        },
+          spent: null,
+          period: "lr",
+        }),
         retainUseSpent: true,
       };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, rangePatch } from "../data/ActivityShapes";
+import { activityRoll, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Improve Fate: once used, it returns when you roll Initiative or finish a Short or Long Rest (a
@@ -27,14 +27,11 @@ export default class BoonOfFate extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "sr", type: "recoverAll", formula: undefined },
-          { period: "initiative", type: "recoverAll", formula: undefined },
-        ],
-      },
+        spent: null,
+        recovery: [{ period: "sr" }, { period: "initiative" }],
+      }),
       retainUseSpent: true,
     };
   }

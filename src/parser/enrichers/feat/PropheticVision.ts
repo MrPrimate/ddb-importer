@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Northlands Blessing of Angrboda and Bergelmir, the "Prophetic Vision" DDB action: cast a
@@ -21,7 +22,7 @@ export default class PropheticVision extends DDBEnricherData {
       rangeSelf: true,
       noConsumeTargets: true,
       addActivityConsume: true,
-      data: { uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] } },
+      data: { uses: limitedUses({ max: "1", period: "lr" }) },
     };
   }
 

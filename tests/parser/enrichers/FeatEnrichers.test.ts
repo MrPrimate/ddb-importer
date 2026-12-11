@@ -667,12 +667,12 @@ describe("PHB 2014 feat pass", () => {
     expect(legacy.override.uses).toBeUndefined();
     const modern: any = makeEnricherData(FeatEnrichers.MageSlayer, { is2014: false });
     expect(modern.activity).toMatchObject({ name: "Guarded Mind", activationType: "special" });
-    expect(modern.override.uses.recovery).toEqual([{ period: "sr", type: "recoverAll" }]);
+    expect(modern.override.uses.recovery).toEqual([{ period: "sr", type: "recoverAll", formula: "" }]);
   });
 
   it("Ritual Caster 2024: Quick Ritual recovers on a Long Rest", () => {
     const enricher = makeEnricherData(FeatEnrichers.RitualCaster, { is2014: false });
-    expect(enricher.override?.uses?.recovery).toEqual([{ period: "lr", type: "recoverAll" }]);
+    expect(enricher.override?.uses?.recovery).toEqual([{ period: "lr", type: "recoverAll", formula: "" }]);
   });
 });
 

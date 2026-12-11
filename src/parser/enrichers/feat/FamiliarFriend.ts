@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _FamiliarFeat from "./_FamiliarFeat";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * AU origin feat, three ability variants collapse here. Faithful Companion's free Find Familiar
@@ -41,7 +42,7 @@ export default class FamiliarFriend extends _FamiliarFeat {
           activationCondition: "Ability check with a proficient skill while your familiar is within 5 feet",
           noConsumeTargets: true,
           addActivityConsume: true,
-          data: { uses: { spent: 0, max: "@prof", recovery: [{ period: "lr", type: "recoverAll" }] } },
+          data: { uses: limitedUses({ max: "@prof", period: "lr" }) },
         },
       },
       _FamiliarFeat.imbueEnchantActivity("Fortified Familiar"),
@@ -72,11 +73,11 @@ export default class FamiliarFriend extends _FamiliarFeat {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

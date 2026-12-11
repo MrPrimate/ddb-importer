@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { chosenAbility } from "./_ChosenAbility";
+import { limitedUses } from "../data/ActivityShapes";
 
 const ABILITIES = [
   { key: "int", label: /intelligence/i },
@@ -43,11 +44,11 @@ export default class SpellSubterfuge extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: SpellSubterfuge.usesMax(chosenAbility(this, ABILITIES)?.key),
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        spent: null,
+        period: "lr",
+      }),
     };
   }
 

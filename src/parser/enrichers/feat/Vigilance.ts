@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Northlands Blessing of Heimdall, the "Vigilance" DDB action: reroll Initiative once per Long
@@ -13,7 +14,7 @@ export default class Vigilance extends DDBEnricherData {
       activationCondition: "You roll Initiative: reroll it and use the new result",
       noConsumeTargets: true,
       addActivityConsume: true,
-      data: { uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] } },
+      data: { uses: limitedUses({ max: "1", period: "lr" }) },
     };
   }
 

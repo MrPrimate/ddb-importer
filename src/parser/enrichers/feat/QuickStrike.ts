@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow Flurry, the "Quick Strike" DDB action: once on each of your turns, forgo Advantage on
@@ -27,7 +28,7 @@ export default class QuickStrike extends DDBEnricherData {
   override get override(): IDDBOverrideData | null {
     if (!this.isFlurry) return null;
     return {
-      uses: { spent: null, max: "1", recovery: [{ period: "turn", type: "recoverAll" }] },
+      uses: limitedUses({ max: "1", spent: null, period: "turn" }),
     };
   }
 

@@ -1,4 +1,5 @@
 import Generic from "./Generic";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerûn Zhentarim Tactics. Retaliate and Versatile Merc are DDB's actions, routed here
@@ -36,7 +37,7 @@ export default class ZhentarimTactics extends Generic {
   override get override(): IDDBOverrideData | null {
     if (this.isAction) return null;
     return {
-      uses: { spent: 0, max: "", recovery: [] },
+      uses: limitedUses({ max: "" }),
     };
   }
 

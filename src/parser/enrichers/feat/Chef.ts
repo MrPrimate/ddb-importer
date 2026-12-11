@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 export default class Chef extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -88,13 +88,11 @@ export default class Chef extends DDBEnricherData {
       retainUseSpent: true,
       data: {
         system: {
-          uses: {
-            spent: null,
+          uses: limitedUses({
             max: "@prof",
-            recovery: [
-              { period: "lr", type: "recoverAll", formula: undefined },
-            ],
-          },
+            spent: null,
+            period: "lr",
+          }),
         },
       },
     };

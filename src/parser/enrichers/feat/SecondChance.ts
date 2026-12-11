@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Xanathar's Guide Second Chance: a reaction forcing a creature that hit you to reroll its attack.
@@ -19,14 +20,11 @@ export default class SecondChance extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "1",
-        recovery: [
-          { period: "initiative", type: "recoverAll" },
-          { period: "sr", type: "recoverAll" },
-        ],
-      },
+        spent: null,
+        recovery: [{ period: "initiative" }, { period: "sr" }],
+      }),
       retainUseSpent: true,
     };
   }

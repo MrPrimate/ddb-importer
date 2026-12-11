@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Northlands Combat Flyting. Taunt is a Bonus Action Charisma save (DC 8 + Charisma + Proficiency
@@ -38,7 +38,7 @@ export default class CombatFlyting extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: { spent: null, max: "", recovery: [] },
+      uses: limitedUses({ max: "", spent: null }),
     };
   }
 

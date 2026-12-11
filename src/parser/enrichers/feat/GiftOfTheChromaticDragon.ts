@@ -1,6 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Fizban's Gift of the Chromatic Dragon. DDB's two actions carry the activities and are routed
@@ -53,7 +53,7 @@ export default class GiftOfTheChromaticDragon extends DDBEnricherData {
         noConsumeTargets: true,
         addActivityConsume: true,
         data: {
-          uses: { spent: 0, max: "@prof", recovery: [{ period: "lr", type: "recoverAll" }] },
+          uses: limitedUses({ max: "@prof", period: "lr" }),
         },
       };
     }

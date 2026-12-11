@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * Buffering Strike and Honed Instincts each come back when you roll Initiative or finish a Short or Long Rest.
@@ -21,14 +22,10 @@ export default class TacticalCombatant extends DDBEnricherData {
         noConsumeTargets: true,
         addActivityConsume: true,
         data: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "1",
-            recovery: [
-              { period: "initiative", type: "recoverAll" },
-              { period: "sr", type: "recoverAll" },
-            ],
-          },
+            recovery: [{ period: "initiative" }, { period: "sr" }],
+          }),
         },
       },
     };
