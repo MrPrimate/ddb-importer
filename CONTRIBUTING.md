@@ -335,7 +335,8 @@ For duration, range and target that includes `override: true`, which marks the b
 Blocks inside `data` are merged over what the parser already built.
 To change only some fields, use the `*Patch` builder, which writes only the fields you pass.
 For example, use `rangePatch({ value: "60" })` to keep a parsed `special`.
-Use `usesPatch` to change uses while keeping the `spent` count the parser read.
+Inside `data`, use `usesPatch` to change uses while keeping the `spent` count the parser read.
+`override.uses` and `build.usesOverride` replace the whole block, so a patch there drops the parsed count and recovery.
 
 Two activity settings have their own hint fields instead of a `data` entry:
 
