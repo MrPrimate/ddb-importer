@@ -2,14 +2,17 @@ import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
 /**
- * A utility that picks its targets by count and range ("targets up to eight creatures within 100
+ * An activity that picks its targets by count and range ("targets up to eight creatures within 100
  * feet of it", "picks up to three allied goblinoids within 60 feet"): the parser reads neither, so
  * the activity is given them. Allies when the text says so. What the targets gain is by hand.
  */
 export default class UpToTargets extends _MonsterFeatureSupport {
 
   get selection(): { count: string; type: string; range: string } | null {
-    const match = (/\b(?:targets|picks|chooses) up to (\w+) ([\w ]+?) within (\d+) feet\b/i).exec(this.text);
+    // "influences the mind of up to two creatures it can see within 60 feet" names its targets by count
+    // without "targets", so a bare "up to N creatures ... within X feet" in the same sentence is the fallback.
+    const match = (/\b(?:targets|picks|chooses) up to (\w+) ([\w ]+?) within (\d+) feet\b/i).exec(this.text)
+      ?? (/\bup to (\w+) (creatures)\b[^.]*?\bwithin (\d+) feet\b/i).exec(this.text);
     if (!match) return null;
     const word = match[1].toLowerCase();
     const count = (/^\d+$/).test(word) ? word : `${NUMBER_MATRIX.find((entry) => entry.natural === word)?.num ?? ""}`;

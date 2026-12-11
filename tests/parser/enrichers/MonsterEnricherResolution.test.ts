@@ -42,6 +42,14 @@ describe("monster enricher resolution", () => {
     ["Blink Step", "Teleport"],
     ["Flaming Blade", "Illumination"],
     ["Soul Light", "Illumination"],
+    ["Avoidant Translation", "Parry"],
+    ["Excited to Be Here", "Ambusher"],
+    ["Lightning Flourish", "Up To Targets"],
+    ["Overriding Theorem", "Up To Targets"],
+    ["Miasmal Flow", "Ends Inside Damage"],
+    ["Shadow Slip", "Ends Inside Damage"],
+    ["Surge of Artistry", "Ends Inside Damage"],
+    ["Spiny Hide", "Barbed Hide"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

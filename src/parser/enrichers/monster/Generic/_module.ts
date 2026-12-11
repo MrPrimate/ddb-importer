@@ -47,6 +47,7 @@ export { default as DwarvenResilience } from "./DwarvenResilience";
 export { default as Echolocation } from "./Echolocation";
 export { default as EldritchRestoration } from "./EldritchRestoration";
 export { default as Elusive } from "./Elusive";
+export { default as EndsInsideDamage } from "./EndsInsideDamage";
 export { default as EnergyDrain } from "./EnergyDrain";
 export { default as Etherealness } from "./Etherealness";
 export { default as Evasion } from "./Evasion";

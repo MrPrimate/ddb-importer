@@ -928,6 +928,15 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Flaming Blade": "Illumination",
     "Soul Light": "Illumination",
     "Telekinetic Deflection": "Parry",
+    // Strixhaven: A Curriculum of Chaos
+    "Avoidant Translation": "Parry",
+    "Excited to Be Here": "Ambusher",
+    "Lightning Flourish": "Up To Targets",
+    "Miasmal Flow": "Ends Inside Damage",
+    "Overriding Theorem": "Up To Targets",
+    "Shadow Slip": "Ends Inside Damage",
+    "Spiny Hide": "Barbed Hide",
+    "Surge of Artistry": "Ends Inside Damage",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1113,6 +1122,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Weight of Wings": MonsterEnrichers.Generic.WeightOfWings,
     "Ally Buff Aura": MonsterEnrichers.Generic.AllyBuffAura,
     "Teleport": MonsterEnrichers.Generic.Teleport,
+    "Ends Inside Damage": MonsterEnrichers.Generic.EndsInsideDamage,
     "Self Resistance": MonsterEnrichers.Generic.SelfResistance,
     "Grant Resistance": MonsterEnrichers.Generic.GrantResistance,
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
