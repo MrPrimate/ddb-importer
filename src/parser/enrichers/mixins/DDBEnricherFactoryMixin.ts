@@ -510,6 +510,36 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
     if (!current.includes(value)) foundry.utils.setProperty(this.data, flag, [...current, value]);
   }
 
+  /**
+   * Makes an activity own its target before an enricher writes into it. dnd5e's `_setOverride` lays
+   * a spell's target over a spell activity's, and the cast spell's over a cast activity's, unless the
+   * activity's `target.override` is set, so an enricher's target would otherwise be silently dropped
+   * (Wind Sprint's "self" showed the spell's "1 creature"). On a spell activity each section
+   * (`template`, `affects`) starts from the spell's, which is what dnd5e showed until now, so a patch
+   * of a count or a size keeps the rest. A section the enricher gives a different type starts empty
+   * instead, as the spell's count, special or size describe the spell's type, not the enricher's. A
+   * cast activity cannot see its spell at build time and keeps its own block.
+   * @returns true when the activity took ownership in this call
+   */
+  _ownInheritedTarget(activity: IActivityData, named: Partial<Record<"template" | "affects", string>>): boolean {
+    if (activity.target?.override) return false;
+    const isSpell = foundry.utils.getProperty(this.data, "type") === "spell";
+    if (!isSpell && activity.type !== "cast") return false;
+    activity.target ??= {} as I5eActivityTarget;
+    const spellTarget = isSpell
+      ? foundry.utils.getProperty(this.data, "system.target") as I5eActivityTarget | undefined
+      : undefined;
+    for (const section of ["template", "affects"] as const) {
+      const spellSection = spellTarget?.[section];
+      if (!spellSection) continue;
+      const type = named[section];
+      if (type !== undefined && type !== (spellSection.type ?? "")) continue;
+      foundry.utils.setProperty(activity.target, section, foundry.utils.deepClone(spellSection));
+    }
+    activity.target.override = true;
+    return true;
+  }
+
   async _applyActivityDataOverride(activity: IActivityData, overrideData: IDDBActivityData): Promise<I5eActivity> {
     if (overrideData.name) activity.name = overrideData.name;
     if (overrideData.id) activity._id = overrideData.id;
@@ -594,6 +624,15 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       foundry.utils.setProperty(activity, "consumption.spellSlot", false);
     }
 
+    // a hint on an activity the enricher already owns the target of (overrideTarget, or a data
+    // target stating its override) leaves that target as the enricher built it
+    const dataTarget = utils.isFunction(overrideData.data) ? undefined : overrideData.data?.target;
+    const ownsTarget = overrideData.overrideTarget || overrideData.overrideTemplate
+      || (dataTarget !== undefined && "override" in dataTarget);
+    const inheritedTarget = (overrideData.targetSelf || overrideData.targetType) && !ownsTarget
+      ? this._ownInheritedTarget(activity, { affects: overrideData.targetType ?? "self" })
+      : false;
+
     if (overrideData.targetSelf) {
       foundry.utils.setProperty(activity, "target.affects.type", "self");
     }
@@ -608,6 +647,7 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
           foundry.utils.setProperty(activity, "target.affects.choice", overrideData.targetChoice);
         }
       } else {
+        const ownedTemplate = inheritedTarget ? activity.target?.template : undefined;
         foundry.utils.setProperty(activity, "target", {
           template: {
             count: "",
@@ -625,6 +665,8 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
             special: "",
           },
           prompt: true,
+          ...(inheritedTarget ? { override: true } : {}),
+          ...(ownedTemplate ? { template: ownedTemplate } : {}),
         });
       }
       if ([undefined, null, ""].includes(foundry.utils.getProperty(activity, "range.units") as string)) {
@@ -769,6 +811,10 @@ abstract class DDBEnricherFactoryMixin<THint = string> {
       const data = utils.isFunction(overrideData.data)
         ? overrideData.data()
         : overrideData.data;
+      // a target block that states its own `override` already says whether it is the spell's
+      if (data.target && !("override" in data.target)) {
+        this._ownInheritedTarget(activity, { template: data.target.template?.type, affects: data.target.affects?.type });
+      }
       activity = foundry.utils.mergeObject(activity, data);
       if (Array.isArray(activity.behaviors)) {
         // Import emission needs both the import preference and the runtime master switch.

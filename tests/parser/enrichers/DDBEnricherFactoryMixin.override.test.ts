@@ -893,6 +893,79 @@ describe("DDBEnricherFactoryMixin._applyActivityDataOverride", () => {
     });
   });
 
+  describe("targets on spell and cast activities", () => {
+    const spellTarget = () => ({
+      template: { count: "", contiguous: false, type: "sphere", size: "20", width: "", height: "", units: "ft" },
+      affects: { count: "1", type: "creature", choice: false, special: "" },
+    });
+    const spellEnricher = () => makeEnricher({
+      document: makeDocument({ type: "spell", system: { description: { value: "", chat: "" }, target: spellTarget() } }),
+    });
+
+    it("targetType of another type owns the target with the hint's affects and the spell's template", async () => {
+      const activity = makeActivity();
+      await spellEnricher()._applyActivityDataOverride(activity, { targetType: "self" });
+      expect(activity.target.override).toBe(true);
+      expect(activity.target.affects).toEqual({ count: "", type: "self", choice: false, special: "" });
+      expect(activity.target.template).toEqual(spellTarget().template);
+    });
+
+    it("targetType of the spell's own type keeps the spell's count", async () => {
+      const activity = makeActivity();
+      await spellEnricher()._applyActivityDataOverride(activity, { targetType: "creature" });
+      expect(activity.target.affects).toEqual(spellTarget().affects);
+      expect(activity.target.override).toBe(true);
+    });
+
+    it("targetType on an activity without affects keeps the ownership and the spell's template", async () => {
+      const activity: any = { _id: "activityAbc12345", type: "utility", range: { value: null, units: "", special: "" } };
+      await spellEnricher()._applyActivityDataOverride(activity, { targetType: "ally" });
+      expect(activity.target.override).toBe(true);
+      expect(activity.target.affects.type).toBe("ally");
+      expect(activity.target.template).toEqual(spellTarget().template);
+    });
+
+    it("a data target without override patches over the spell's sections", async () => {
+      const activity = makeActivity();
+      await spellEnricher()._applyActivityDataOverride(activity, {
+        data: { target: { affects: { count: "2" }, template: { type: "wall", size: "60" } } },
+      });
+      expect(activity.target.override).toBe(true);
+      expect(activity.target.affects).toEqual({ count: "2", type: "creature", choice: false, special: "" });
+      // a template of another type does not carry the spell's sphere fields
+      expect(activity.target.template).toEqual({
+        count: "", contiguous: false, type: "wall", size: "60", width: "", height: "", units: "ft",
+      });
+    });
+
+    it("a data target stating its override, or overrideTarget, is left as the enricher built it", async () => {
+      const stated = makeActivity();
+      await spellEnricher()._applyActivityDataOverride(stated, {
+        targetType: "self",
+        data: { target: { affects: { type: "self" }, override: true } },
+      });
+      expect(stated.target.template.type).toBe("");
+
+      const flagged = makeActivity();
+      await spellEnricher()._applyActivityDataOverride(flagged, { targetType: "creature", overrideTarget: true });
+      expect(flagged.target.template.type).toBe("");
+      expect(flagged.target.affects.count).toBe("");
+    });
+
+    it("targetType on a cast activity owns the target over the cast spell's", async () => {
+      const activity = makeActivity({ type: "cast" });
+      await makeEnricher()._applyActivityDataOverride(activity, { targetType: "self" });
+      expect(activity.target.override).toBe(true);
+      expect(activity.target.affects.type).toBe("self");
+    });
+
+    it("targetType on other documents sets no override", async () => {
+      const activity = makeActivity();
+      await makeEnricher()._applyActivityDataOverride(activity, { targetType: "self" });
+      expect(activity.target.override).toBeUndefined();
+    });
+  });
+
   describe("activation overrides", () => {
     it("activationType rebuilds activation, preserving existing value and condition", async () => {
       const e = makeEnricher();
