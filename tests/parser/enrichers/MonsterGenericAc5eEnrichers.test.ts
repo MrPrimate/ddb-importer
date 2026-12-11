@@ -270,6 +270,13 @@ describe("Monster generic AC5e trait enrichers", () => {
     expect(effect.changes.map((c: any) => [c.key, c.value])).toEqual([["system.attributes.init.roll.mode", "1"]]);
   });
 
+  it("Ambusher with Initiative wording adds Surprised immunity when it can't be surprised", () => {
+    for (const text of ["The sentry can't be surprised, and it has advantage on initiative rolls.", "The sentry can't be surprise;surprised, and it has advantage on initiative rolls."]) {
+      const [effect] = effectsFor(Ambusher, "Alert", text);
+      expect(effect.changes.map((c: any) => [c.key, c.value])).toEqual([["system.attributes.init.roll.mode", "1"], ["system.traits.ci.value", "surprised"]]);
+    }
+  });
+
   it.each([
     [FeyAncestry, "Fey Ancestry", "riderStatuses.charmed"],
     [Brave, "Brave", "riderStatuses.frightened"],

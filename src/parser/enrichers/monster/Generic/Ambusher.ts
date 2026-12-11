@@ -10,7 +10,8 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * Assassinate's automatic Advantage against creatures yet to act comes with "Any hit ... against a
  * surprised creature is a critical hit", an opt-in limited to targets yet to act; its "During its
  * first turn" also needs the roll to be on the creature's own turn. The variant granting Advantage
- * on Initiative gets the native initiative mode instead.
+ * on Initiative gets the native initiative mode instead, with Surprised immunity when the trait also
+ * says the creature can't be surprised.
  */
 export default class Ambusher extends DDBEnricherData {
 
@@ -25,7 +26,10 @@ export default class Ambusher extends DDBEnricherData {
         {
           options: { transfer: true },
           name: this.name,
-          changes: [DDBEnricherData.ChangeHelper.advantageInitiativeChange()],
+          changes: [
+            DDBEnricherData.ChangeHelper.advantageInitiativeChange(),
+            ...((/\b(?:can't|cannot) be surprised?\b/i).test(text) ? [DDBEnricherData.ChangeHelper.conditionImmunityChange("surprised")] : []),
+          ],
         },
       ];
     }

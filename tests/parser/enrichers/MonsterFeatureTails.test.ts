@@ -87,6 +87,18 @@ import FinalBlade from "../../../src/parser/enrichers/monster/HierophantMedusa/F
 import Daggersword from "../../../src/parser/enrichers/monster/XenkYendar/Daggersword";
 import DaggerswordFlourish from "../../../src/parser/enrichers/monster/XenkYendar/DaggerswordFlourish";
 import ShadowDash from "../../../src/parser/enrichers/monster/HarrowHawk/ShadowDash";
+import ChosenDamageType from "../../../src/parser/enrichers/monster/Generic/ChosenDamageType";
+import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
+import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
+import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
+import HeatedMaul from "../../../src/parser/enrichers/monster/Firegaunt/HeatedMaul";
+import ThunderingStoneClub from "../../../src/parser/enrichers/monster/StoneGiantOfEvilEarth/ThunderingStoneClub";
+import SearingScepter from "../../../src/parser/enrichers/monster/FireGiantOfEvilFire/SearingScepter";
+import FurnaceArmor from "../../../src/parser/enrichers/monster/FireGiantForgecaller/FurnaceArmor";
+import PhantasmalDuplicates from "../../../src/parser/enrichers/monster/CloakerMutate/PhantasmalDuplicates";
+import Mindbreaker from "../../../src/parser/enrichers/monster/RefractionOfIlvaash/Mindbreaker";
+import PsionicCrown from "../../../src/parser/enrichers/monster/PsionicAshenwight/PsionicCrown";
+import RollingHills from "../../../src/parser/enrichers/monster/CradleOfTheHillScion/RollingHills";
 import SpelljammingHelmInterface from "../../../src/parser/enrichers/monster/ClockworkHorror/SpelljammingHelmInterface";
 import InvisibilityCloak from "../../../src/parser/enrichers/monster/StarLancer/InvisibilityCloak";
 import RadiantBeam from "../../../src/parser/enrichers/monster/AstralElfAristocrat/RadiantBeam";
@@ -1440,5 +1452,104 @@ describe("Golden Vault, Thieves' Gallery and Book of Many Things monster enriche
       { name: "Status: Prone", activityMatch: "Longsword" },
       { name: "Daggersword Flourish: Attack Disadvantage", activityMatch: "Shortsword and Dagger", options: { expiry: "sourceStart" } },
     ]);
+  });
+});
+
+describe("Glory of the Giants and Shattered Obelisk monster enrichers", () => {
+  it("offers the listed damage types for a damage type the monster picks", () => {
+    const e = feature(ChosenDamageType, "Storm Call", "Every creature in a 20-foot sphere around the test giant makes a DC 15 Dexterity saving throw, suffering 20 (4d8 + 2) damage of a type of the giant's choosing: cold, fire, or thunder, or half on a success.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 4, denomination: 8, bonus: "2", types: ["cold", "fire", "thunder"] }] });
+  });
+
+  it("reads types listed with the community that grants each", () => {
+    const e = feature(ChosenDamageType, "Kin Strikes", "Its melee hits add 3 (1d6) damage of a type determined by its clan: cold (frost clan), or lightning (storm clan).");
+    expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 6, types: ["cold", "lightning"] });
+  });
+
+  it("leaves damage with a printed type to the parser", () => {
+    expect(feature(ChosenDamageType, "Storm Call", "Each creature takes 20 (4d8 + 2) cold damage.").activity).toBeNull();
+  });
+
+  it("splits the chest cavity damage off the chosen-type breath", () => {
+    const e = feature(ElementalBreath, "Elemental Breath (Recharge 5-6)", "In a 60-foot cone, creatures save (DC 18 Dexterity) against 27 (6d8) damage of a type of the colossus's choosing: acid or fire. Also, creatures inside the colossus's chest cavity take 13 (3d8) force damage.");
+    expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 6, types: ["acid", "fire"] });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Chest Cavity Damage", id: "ddbChestCavity01", type: "damage" }, build: { damageParts: [{ number: 3, denomination: 8, types: ["force"] }], activationOverride: { type: "special" } } }]);
+  });
+
+  it("gives the upheaval its own damage and the falling ice a later save", () => {
+    const e = feature(GlacialUpheaval, "Glacial Upheaval (Recharge 5-6)", "Ice bursts up in a 20-foot-radius, 50-foot-high cylinder; creatures there make a DC 18 Dexterity saving throw. On a failed save, a creature takes 9 (2d8) bludgeoning damage plus 6 (1d12) cold damage and is thrown up. At the start of the test giant's next turn, ice drops nearby. Each creature in a 20-foot-radius, 50-foot-high cylinder there must succeed on a DC 18 Dexterity saving throw or take 4 (1d8) bludgeoning damage plus 4 (1d8) cold damage.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 2, denomination: 8, types: ["bludgeoning"] }, { number: 1, denomination: 12, types: ["cold"] }] });
+    const [fall] = e.additionalActivities;
+    expect(fall.init).toMatchObject({ name: "Falling Ice", id: "ddbGlacialFall01", type: "save" });
+    expect(fall.build).toMatchObject({ saveOverride: { ability: ["dex"], dc: { formula: "18" } }, onSave: "none", targetOverride: { template: { type: "cylinder", size: "20", height: "50" } }, activationOverride: { type: "special" } });
+    expect(fall.build?.damageParts).toHaveLength(2);
+  });
+
+  it("deals the burst's damage save or not and stuns on the failed save", () => {
+    const e = feature(ThunderousVortex, "Thunderous Vortex (Recharge 5-6)", "Creatures in a 40-foot-radius sphere must succeed on a DC 18 Strength saving throw or be dragged to its center. Then a burst of thunder erupts in a 20-foot-radius sphere centered on the same point. Each creature in that area takes 13 (2d12) thunder damage and must succeed on a DC 18 Constitution saving throw or have the stunned condition until the end of its next turn.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true });
+    const [burst] = e.additionalActivities;
+    expect(burst.init).toMatchObject({ name: "Thunder Burst", id: "ddbVortexBurst01", type: "save" });
+    expect(burst.overrides).toMatchObject({ noeffect: false });
+    expect(burst.build).toMatchObject({ onSave: "full", saveOverride: { ability: ["con"] }, targetOverride: { template: { type: "sphere", size: "20" } } });
+    expect(e.effects).toMatchObject([{ statuses: ["Stunned"], activityMatch: "Thunder Burst", options: { expiry: "targetEnd" } }]);
+  });
+
+  it("keeps the eruption's damage off the maul's hit and names its trigger", async () => {
+    const e = feature(HeatedMaul, "Heated Maul", "Hit: 12 (2d8 + 3) bludgeoning damage. Flames may burst from the maul, and the target must succeed on a DC 14 Dexterity saving throw or take 7 (2d6) fire damage.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true });
+    e.document = { system: { activities: { save: { type: "save", activation: { type: "action", condition: "" } } } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.save.activation.condition).toContain("Once per turn");
+  });
+
+  it("moves the club's thunder burst to an area damage roll around the target", () => {
+    const e = feature(ThunderingStoneClub, "Thundering Stone Club", "Hit: 12 (2d8 + 3) bludgeoning damage. The club can release a burst of thunderous energy that deals 7 (2d6) thunder damage to each creature, other than the giant, within 20 feet of the target.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, noTemplate: true });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Thunder Burst", id: "ddbStoneClubBst1", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 6, types: ["thunder"] }], targetOverride: { template: { type: "radius", size: "20" } } } }]);
+  });
+
+  it("brands the target with dim light and no invisibility", () => {
+    const e = feature(SearingScepter, "Searing Scepter", "Hit: 10 (2d6 + 3) fire damage, and the target is magically branded. A branded creature can't become invisible and sheds dim light in a 10-foot radius for 12 hours.");
+    expect(e.activity).toMatchObject({ noTemplate: true });
+    expect(e.effects).toMatchObject([{ name: "Searing Scepter: Branded", activityTypesMatch: ["attack"], changes: [{ key: "system.traits.ci.value", value: "invisible" }], tokenChanges: [{ key: "token.light.dim", type: "upgrade", value: "10" }], options: { durationSeconds: 43200 } }]);
+  });
+
+  it("gives the giant half cover while the armor smokes", () => {
+    const e = feature(FurnaceArmor, "Furnace Armor (Requires Fire Rune)", "Smoke pours out around the test giant for 1 minute, and while it does the giant has half cover.");
+    expect(e.activity).toMatchObject({ targetSelf: true, noTemplate: true });
+    expect(e.effects).toMatchObject([{ statuses: ["coverHalf"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("gives attackers Disadvantage until the end of the mutate's next turn", () => {
+    const e = feature(PhantasmalDuplicates, "Phantasmal Duplicates", "Copies of the test mutate flicker around it until the end of its next turn, and attack rolls against the test mutate are made with disadvantage meanwhile.");
+    expect(e.effects).toMatchObject([{ options: { expiry: "targetEnd" }, ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.disadvantage" }], midiChanges: [{ key: "flags.midi-qol.grants.disadvantage.attack.all" }] }]);
+  });
+
+  it("gives one creature Disadvantage on checks, saves and attacks until the end of its next turn", () => {
+    const e = feature(Mindbreaker, "Mindbreaker", "The test mind targets a creature within 90 feet, and the target suffers disadvantage on all ability checks, attack rolls, and saving throws until the end of the target's next turn.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", rangeValue: 90 });
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["utility"], options: { expiry: "targetEnd" } }]);
+    expect(e.effects[0].changes).toHaveLength(13);
+  });
+
+  it("charms with half speed and no reactions, the damage on the target's turns", () => {
+    const e = feature(PsionicCrown, "Psionic Crown (Recharge 5-6)", "One creature within 30 feet must succeed on a DC 12 Wisdom saving throw or have the charmed condition for 1 minute. A creature charmed this way can't take reactions, its speed is halved, and it takes 4 (1d8) psychic damage at the start of each of its turns.");
+    expect(e.effects).toMatchObject([{ name: "Psionic Crown: Charmed", statuses: ["Charmed"], activityTypesMatch: ["save"], changes: [{ key: expect.stringContaining("movement") }], options: { durationSeconds: 60 } }]);
+    expect(e.effects[0].midiChanges).toHaveLength(1);
+    expect(e.effects[0].ac5eChanges).toHaveLength(1);
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Ongoing Damage", type: "damage" }, build: { activationOverride: { type: "turnStart" } } }]);
+  });
+
+  it("places the wave as a cube at range", () => {
+    const e = feature(RollingHills, "Rolling Hills (Recharge 6)", "Earth rises from a point on the ground within 90 feet of the test cradle, a wave up to 20 feet long, up to 20 feet tall, and up to 20 feet wide.");
+    expect(e.activity).toMatchObject({ overrideTarget: true, rangeValue: 90, data: { target: { template: { type: "cube", size: "20" } } } });
+    expect(e.effects).toEqual([]);
+  });
+
+  it("buries a creature failing the wave's save", () => {
+    const e = feature(RollingHills, "Rolling Hills (Recharge 6)", "Earth rises from a point on the ground within 90 feet of the test cradle, a wave up to 20 feet long, up to 20 feet tall, and up to 20 feet wide. A failed save leaves a creature prone and buried. A buried creature has the restrained condition, has total cover, and can't breathe.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Rolling Hills: Buried", statuses: ["Prone", "Restrained", "coverTotal", "suffocation"], activityTypesMatch: ["save"] }]);
   });
 });

@@ -966,6 +966,15 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     // The Book of Many Things
     "Flash Step": "Teleport",
     "Sinister Devotion": "Dark Devotion",
+    // Bigby Presents: Glory of the Giants
+    "Alert": "Ambusher",
+    "Blizzard Escape": "Teleport",
+    "Giant's Strikes": "Chosen Damage Type",
+    "Lightning Barrage": "Up To Targets",
+    "Psychic Wave": "Up To Targets",
+    "Tempest Call": "Chosen Damage Type",
+    // Phandelver and Below: The Shattered Obelisk
+    "Watchful Eyes": "Ambusher",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1163,6 +1172,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Grant Resistance": MonsterEnrichers.Generic.GrantResistance,
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
     "Vulnerability Aura": MonsterEnrichers.Generic.VulnerabilityAura,
+    "Chosen Damage Type": MonsterEnrichers.Generic.ChosenDamageType,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};

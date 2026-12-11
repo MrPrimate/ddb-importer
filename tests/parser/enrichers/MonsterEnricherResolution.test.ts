@@ -20,6 +20,19 @@ describe("monster enricher resolution", () => {
     return enricher.monsterHintName;
   }
 
+  it("registers a class for every generic feature-name route", () => {
+    const enricher = new DDBMonsterFeatureEnricher({
+      activityGenerator: null as unknown as TActivityGenerator,
+    });
+    const hints = new Set([
+      ...Object.values(enricher.GENERIC_FEATURE_NAME),
+      ...Object.values(enricher.GENERIC_FEATURE_NAME_STARTS_WITH),
+      ...Object.values(enricher.GENERIC_FEATURE_NAME_INCLUDES),
+    ]);
+    // Multiattack routes to Generic on purpose, with no class, to keep it unenriched
+    expect([...hints].filter((hint) => hint !== "Multiattack" && !enricher.GENERIC_ENRICHERS[hint])).toEqual([]);
+  });
+
   it("prefers a monster's own enricher over a generic feature name", () => {
     expect(MonsterEnrichers.Zikzokrishka?.LairActions).toBeDefined();
     expect(monsterHint("Zikzokrishka", "Lair Actions")).toBe("Zikzokrishka");
@@ -72,6 +85,13 @@ describe("monster enricher resolution", () => {
     ["Dragon Fanatic", "Dark Devotion"],
     ["Flash Step", "Teleport"],
     ["Sinister Devotion", "Dark Devotion"],
+    ["Alert", "Ambusher"],
+    ["Blizzard Escape", "Teleport"],
+    ["Giant's Strikes (Recharge 5-6)", "Chosen Damage Type"],
+    ["Lightning Barrage (Recharge 5-6)", "Up To Targets"],
+    ["Psychic Wave (Recharge 6)", "Up To Targets"],
+    ["Tempest Call (Requires Storm Rune)", "Chosen Damage Type"],
+    ["Watchful Eyes", "Ambusher"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
