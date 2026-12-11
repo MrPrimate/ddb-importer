@@ -2789,7 +2789,7 @@ describe("Moghadam InformationOverload", () => {
 describe("Generic UpToTargets", () => {
   it("reads the count and range of the chosen creatures", () => {
     expect(feature(UpToTargets, "Test Blessing", "The test sprite targets up to five creatures within 40 feet of it that it can see.").activity)
-      .toEqual({ targetType: "creature", targetCount: "5", rangeValue: 40, rangeType: "ft", overrideRange: true });
+      .toEqual({ targetType: "creature", targetCount: "5", noTemplate: true, rangeValue: 40, rangeType: "ft", overrideRange: true });
   });
 
   it("targets allies when the text names them", () => {

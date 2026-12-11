@@ -4,7 +4,8 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 /**
  * An activity that picks its targets by count and range ("targets up to eight creatures within 100
  * feet of it", "picks up to three allied goblinoids within 60 feet"): the parser reads neither, so
- * the activity is given them. Allies when the text says so. What the targets gain is by hand.
+ * the activity is given them, and an area the parser read from the range is dropped, since the
+ * targets are chosen. Allies when the text says so. What the targets gain is by hand.
  */
 export default class UpToTargets extends _MonsterFeatureSupport {
 
@@ -27,6 +28,7 @@ export default class UpToTargets extends _MonsterFeatureSupport {
     return {
       targetType: selection.type,
       targetCount: selection.count,
+      noTemplate: true,
       rangeValue: Number(selection.range),
       rangeType: "ft",
       overrideRange: true,
