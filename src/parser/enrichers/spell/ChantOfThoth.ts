@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
+import { limitedUses } from "../data/ActivityShapes";
 
 /**
  * The chant lasts 8 hours on the caster (a marker). Its benefit, used the first time an
@@ -30,7 +31,7 @@ export default class ChantOfThoth extends DDBEnricherData {
         build: {
           noeffect: true,
           generateUses: true,
-          usesOverride: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] },
+          usesOverride: limitedUses({ max: "1", period: "sr" }),
         },
         overrides: { addActivityConsume: true, data: { sort: 2 } },
       }),

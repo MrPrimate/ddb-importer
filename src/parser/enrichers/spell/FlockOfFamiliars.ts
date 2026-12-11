@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { usesPatch } from "../data/ActivityShapes";
 
 export default class FlockOfFamiliars extends DDBEnricherData {
 
@@ -25,7 +26,7 @@ export default class FlockOfFamiliars extends DDBEnricherData {
             activity: {
               id: "flockOfFamiliar1",
             },
-            uses: { spent: null, max: "" },
+            uses: usesPatch({ spent: null, max: "" }),
             midiProperties: {
               confirmTargets: "default",
             },

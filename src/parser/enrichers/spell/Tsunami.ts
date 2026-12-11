@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Tsunami: the wave loses 1d10 of damage each round, tracked as six uses that the cast fills and each start-of-turn save spends.
@@ -64,11 +64,9 @@ export default class Tsunami extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
+      uses: limitedUses({
         max: "6",
-        spent: 0,
-        recovery: [],
-      },
+      }),
     };
   }
 

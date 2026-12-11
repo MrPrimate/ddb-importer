@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { usesPatch } from "../data/ActivityShapes";
 
 export default class Goodberry extends DDBEnricherData {
 
@@ -50,10 +51,10 @@ export default class Goodberry extends DDBEnricherData {
 <p><strong>Implementation Details</strong></p>
 <p>The Uses of this spell represent the remaining berries; casting it with the <strong>Create Berries</strong> activity conjures ten. The <strong>Eat Berry</strong> activity consumes one berry and restores 1 hit point.</p>
 </section>`,
-      uses: {
-        max: "10",
+      uses: usesPatch({
         spent: null,
-      },
+        max: "10",
+      }),
     };
   }
 

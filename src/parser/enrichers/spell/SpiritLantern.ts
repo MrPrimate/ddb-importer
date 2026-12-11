@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The lantern holds up to spellcasting-modifier soul fragments. It starts empty: the cast sets
@@ -142,11 +142,12 @@ export default class SpiritLantern extends DDBEnricherData {
   override get override(): IDDBOverrideData {
     return {
       retainUseSpent: true,
-      uses: {
-        spent: null,
+      uses: limitedUses({
         max: "max(1, @attributes.spell.mod)",
-        recovery: [{ period: "lr", type: "loseAll" }],
-      },
+        spent: null,
+        period: "lr",
+        type: "loseAll",
+      }),
     };
   }
 

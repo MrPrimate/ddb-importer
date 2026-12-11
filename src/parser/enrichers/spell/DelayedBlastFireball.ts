@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, usesPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -132,7 +132,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
     <p>The <strong>Increase Turn Counter</strong> activity will increase that value by 1.</p>
     <p>The <strong>Explosion</strong> activity calculates the total damage based on the  uses.</p>
 </section>`,
-      uses: { spent: null, max: "10" },
+      uses: usesPatch({ spent: null, max: "10" }),
     };
   }
 

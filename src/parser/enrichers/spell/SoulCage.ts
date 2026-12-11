@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { limitedUses } from "../data/ActivityShapes";
 
 export default class SoulCage extends DDBEnricherData {
 
@@ -86,11 +87,10 @@ export default class SoulCage extends DDBEnricherData {
 
   override get override(): IDDBOverrideData {
     return {
-      uses: {
-        spent: 6,
+      uses: limitedUses({
         max: "6",
-        recovery: [],
-      },
+        spent: 6,
+      }),
     };
   }
 

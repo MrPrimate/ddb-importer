@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, slotLevels } from "./_SelfEnchantSpell";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, usesPatch } from "../data/ActivityShapes";
 
 /**
  * The spheres are the spell's uses, set by a self-enchantment while it lasts. There is one profile
@@ -157,10 +157,10 @@ export default class ElminstersEffulgentSpheres extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
+          uses: usesPatch({
             spent: 0,
             max: "@item.level",
-          },
+          }),
         },
       },
     };
