@@ -1090,6 +1090,12 @@ describe("seconds-canonical effect durations (dnd5e #7434)", () => {
     const [effect] = build(SpellEnrichers.WindSprint).effects;
     expect(effect.options).toEqual({ expiry: "turnEnd", durationSeconds: null });
   });
+
+  it("Wind Sprint keeps the spell's range and targets the caster over the spell's one creature", () => {
+    const { activity } = build(SpellEnrichers.WindSprint);
+    expect(activity.rangeSelf).toBeUndefined();
+    expect(activity.data.target).toMatchObject({ override: true, affects: { type: "self" } });
+  });
 });
 
 describe("WindWalk", () => {

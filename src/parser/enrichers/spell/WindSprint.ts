@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfTarget } from "../data/ActivityShapes";
 import { slotFreeActivity } from "./_SlotFreeActivity";
 
 /**
@@ -13,9 +14,10 @@ export default class WindSprint extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
+    // the spell's 60 ft is how far the wind carries you, so the range stays; the rider rides the
+    // caster, so the target is the caster's own rather than the spell's "one creature"
     return {
-      targetType: "self",
-      rangeSelf: true,
+      data: { target: selfTarget() },
     };
   }
 
