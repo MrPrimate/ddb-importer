@@ -28,7 +28,7 @@ describe("generic monster teleport", () => {
     expect(e.activity).toEqual({
       data: {
         range: { override: true, value: "120", units: "ft", special: "" },
-        target: { override: true, prompt: false, affects: { count: "1", type: "self" }, template: {} },
+        target: { override: true, prompt: false, affects: { count: "1", type: "self" }, template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" } },
       },
     });
     expect(e.activity).not.toHaveProperty("activationType");
@@ -97,7 +97,7 @@ describe("generic monster teleport", () => {
       build: {
         generateConsumption: false,
         rangeOverride: { override: true, value: "60", units: "ft", special: "" },
-        targetOverride: { affects: { type: "self" } },
+        targetOverride: { affects: { type: "self" }, template: { type: "", size: "" } },
         activationOverride: { type: "special" },
       },
     });

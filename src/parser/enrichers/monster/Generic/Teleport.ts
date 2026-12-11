@@ -1,5 +1,6 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import BasicActions from "./BasicActions";
+import { emptyTargetTemplate } from "../../data/ActivityShapes";
 
 interface IMonsterTeleport {
   distance: string;
@@ -25,6 +26,9 @@ interface IMonsterTeleport {
  * A standard action the feature also offers (Hidden Step "teleports ... and takes the Hide
  * action") is added after the teleport, through BasicActions: one written into the teleport's own
  * sentence is a free follow-up of the same use.
+ *
+ * The parser reads "within 30 feet of itself" as an area, so the teleport clears the template in
+ * full: the hint merges into the parser's target, and an empty object would keep its type.
  *
  * No ATL, AC5e or midi effects: a teleport has no ongoing state to automate.
  */
@@ -101,7 +105,7 @@ export default class Teleport extends _MonsterFeatureSupport {
           override: true,
           prompt: false,
           affects: { count: "1", type: "self" },
-          template: {},
+          template: emptyTargetTemplate(),
         },
       },
     };
@@ -113,7 +117,7 @@ export default class Teleport extends _MonsterFeatureSupport {
     if (teleport?.rider) {
       activities.push(this.extra("Teleport", "ddbTeleport00001", "teleport", {
         rangeOverride: { override: true, value: teleport.distance, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} },
+        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: emptyTargetTemplate() },
       }));
     }
     activities.push(...BasicActions.offerActivities(this, BasicActions.offersFor(this), { partOf: this.key }));
