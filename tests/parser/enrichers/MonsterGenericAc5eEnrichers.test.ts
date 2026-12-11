@@ -277,6 +277,17 @@ describe("Monster generic AC5e trait enrichers", () => {
     }
   });
 
+  it("Ambusher suppresses attack Disadvantage when the trait says it can't have it", () => {
+    const [effect] = effectsFor(Ambusher, "Instinctive Reflexes", "The adept has advantage on initiative rolls, and it can't have disadvantage on attack rolls.");
+    expect(effect.changes.map((c: any) => [c.key, c.type, c.value])).toEqual([["system.attributes.init.roll.mode", "add", "1"], ["system.rolls.attack.mode", "upgrade", "0"]]);
+  });
+
+  it("Ambusher gives only Surprised immunity to a trait that can't be surprised", () => {
+    const [effect] = effectsFor(Ambusher, "Eternal Vigil", "The sentry can't be surprised. It also knows when a creature passes its gate.");
+    expect(effect.changes.map((c: any) => [c.key, c.value])).toEqual([["system.traits.ci.value", "surprised"]]);
+    expect(effectsFor(Ambusher, "Ambusher", "The lurker can't be surprised, and it has advantage on attack rolls against any creature that hasn't taken a turn.")[0].ac5eOnly).toBe(true);
+  });
+
   it.each([
     [FeyAncestry, "Fey Ancestry", "riderStatuses.charmed"],
     [Brave, "Brave", "riderStatuses.frightened"],

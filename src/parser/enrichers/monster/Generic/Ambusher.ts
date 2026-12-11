@@ -11,7 +11,9 @@ import DDBEnricherData from "../../data/DDBEnricherData";
  * surprised creature is a critical hit", an opt-in limited to targets yet to act; its "During its
  * first turn" also needs the roll to be on the creature's own turn. The variant granting Advantage
  * on Initiative gets the native initiative mode instead, with Surprised immunity when the trait also
- * says the creature can't be surprised.
+ * says the creature can't be surprised, and with attack roll Disadvantage suppressed when it says
+ * the creature can't have Disadvantage on attack rolls; a trait that only says it can't be
+ * surprised gets the immunity alone.
  */
 export default class Ambusher extends DDBEnricherData {
 
@@ -21,14 +23,20 @@ export default class Ambusher extends DDBEnricherData {
 
   override get effects(): IDDBEffectHint[] {
     const text = this.text;
-    if ((/advantage on initiative/i).test(text)) {
+    const initiative = (/advantage on initiative/i).test(text);
+    const unsurprised = (/\b(?:can't|cannot) be surprised?\b/i).test(text);
+    if (initiative || (unsurprised && !(/advantage on attack rolls/i).test(text))) {
       return [
         {
           options: { transfer: true },
           name: this.name,
           changes: [
-            DDBEnricherData.ChangeHelper.advantageInitiativeChange(),
-            ...((/\b(?:can't|cannot) be surprised?\b/i).test(text) ? [DDBEnricherData.ChangeHelper.conditionImmunityChange("surprised")] : []),
+            ...(initiative ? [DDBEnricherData.ChangeHelper.advantageInitiativeChange()] : []),
+            ...(unsurprised ? [DDBEnricherData.ChangeHelper.conditionImmunityChange("surprised")] : []),
+            // dnd5e's upgrade to 0 suppresses every source of Disadvantage and keeps Advantage
+            ...((/\b(?:can't|cannot) have disadvantage on attack rolls\b/i).test(text)
+              ? [DDBEnricherData.ChangeHelper.upgradeChange("0", 20, "system.rolls.attack.mode")]
+              : []),
           ],
         },
       ];
