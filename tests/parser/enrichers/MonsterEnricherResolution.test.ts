@@ -64,6 +64,9 @@ describe("monster enricher resolution", () => {
     ["Spectral Dagger", "Spectral Dagger"],
     ["Whispers of Compulsion", "Up To Targets"],
     ["Cultists of Orcus", "Cult Benefits"],
+    ["Lightning Strikes", "Up To Targets"],
+    ["Surreal Step", "Teleport"],
+    ["Whirlpool Step", "Teleport"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

@@ -953,6 +953,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Protective Shield": "Protection",
     "Spectral Dagger": "Spectral Dagger",
     "Whispers of Compulsion": "Up To Targets",
+    // Journeys through the Radiant Citadel
+    "Lightning Strikes": "Up To Targets",
+    "Surreal Step": "Teleport",
+    "Whirlpool Step": "Teleport",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

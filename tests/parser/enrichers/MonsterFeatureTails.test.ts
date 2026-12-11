@@ -73,6 +73,14 @@ import VirulentSorrow from "../../../src/parser/enrichers/monster/SwarmOfSorrowf
 import BrassCrossbow from "../../../src/parser/enrichers/monster/Orthon/BrassCrossbow";
 import SculptedExplosion from "../../../src/parser/enrichers/monster/EvokerWizard/SculptedExplosion";
 import RetractFilament from "../../../src/parser/enrichers/monster/CaveFisher/RetractFilament";
+import CloakOfTheMountain from "../../../src/parser/enrichers/monster/Wynling/CloakOfTheMountain";
+import OtherworldlyMelody from "../../../src/parser/enrichers/monster/Whistler/OtherworldlyMelody";
+import PlagueWinds from "../../../src/parser/enrichers/monster/Tlacatecolo/PlagueWinds";
+import Wrap from "../../../src/parser/enrichers/monster/Gadabout/Wrap";
+import SnareShip from "../../../src/parser/enrichers/monster/AsteroidSpider/SnareShip";
+import SpelljammingHelmInterface from "../../../src/parser/enrichers/monster/ClockworkHorror/SpelljammingHelmInterface";
+import InvisibilityCloak from "../../../src/parser/enrichers/monster/StarLancer/InvisibilityCloak";
+import RadiantBeam from "../../../src/parser/enrichers/monster/AstralElfAristocrat/RadiantBeam";
 import BloodLeechBloodDrain from "../../../src/parser/enrichers/monster/BloodLeech/BloodDrain";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -1184,5 +1192,53 @@ describe("Call of the Netherdeep and Monsters of the Multiverse monster enricher
   it("aims the filament's save at the one grappled creature", () => {
     const e = feature(RetractFilament, "Retract Filament", "One creature grappled by the test fisher's filament makes a DC 11 Strength saving throw or is pulled within 5 feet of it.");
     expect(e.activity).toMatchObject({ noTemplate: true, targetType: "creature", targetCount: "1", rangeType: "spec", rangeValue: null, rangeSpecial: "The creature grappled by the filament" });
+  });
+});
+
+describe("Radiant Citadel and Spelljammer monster enrichers", () => {
+  it("makes the cloak invisibility for its minute, ended by an attack roll", () => {
+    const e = feature(CloakOfTheMountain, "Cloak of the Mountain (Recharge 4-6)", "The test sprite turns invisible, gear and all, for 1 minute or until it makes an attack roll.");
+    expect(e.activity).toMatchObject({ targetSelf: true });
+    expect(e.effects).toMatchObject([{ statuses: ["Invisible"], options: { durationSeconds: 60 }, daeSpecialDurations: ["1Attack"] }]);
+  });
+
+  it("gives the melody its target count at telepathy range", () => {
+    const e = feature(OtherworldlyMelody, "Otherworldly Melody (Recharge 5-6)", "A tune reaches up to three creatures it can see within range of its telepathy, and each makes a DC 12 Wisdom saving throw.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "3", rangeType: "spec", rangeSpecial: "Within range of its telepathy" });
+  });
+
+  it("poisons and blocks healing without the later exhaustion", () => {
+    const e = feature(PlagueWinds, "Plague Winds (Fiend Form Only; Recharge 5-6)", "A sickly gust fills a 30-foot line. Each creature there must succeed on a DC 11 Constitution saving throw or take 13 (2d12) cold damage and become poisoned. Poisoned so, it can't regain hit points and risks exhaustion each hour.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Plague Winds: Poisoned", statuses: ["Poisoned"], activityTypesMatch: ["save"], options: { description: expect.stringContaining("only while the creature is in direct sunlight") }, changes: [{ key: "system.traits.di.value", value: "healing" }] }]);
+  });
+
+  it("aims the wrap at one creature, not an area", () => {
+    const e = feature(Wrap, "Wrap", "The test shrub wraps a willing creature within 5 feet of it, which is grappled.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, noTemplate: true, targetType: "creature", targetCount: "1" });
+  });
+
+  it("aims the web at one ship", () => {
+    const e = feature(SnareShip, "Snare Ship (1/Day)", "The test spider webs a ship it can see within 90 feet of it.");
+    expect(e.activity).toMatchObject({ noTemplate: true, targetType: "object", targetCount: "1" });
+  });
+
+  it("links to one helm", () => {
+    const e = feature(SpelljammingHelmInterface, "Spelljamming Helm Interface", "The test horror attunes to a spelljamming helm it touches.");
+    expect(e.activity).toMatchObject({ activationType: "action", noTemplate: true, targetType: "object", targetCount: "1" });
+  });
+
+  it("holds a concentration invisibility that ends on an attack or spell", () => {
+    const e = makeEnricherData(InvisibilityCloak, {
+      name: "Invisibility Cloak (3/Day)",
+      ddbParser: { strippedHtml: "The test lancer turns invisible until it attacks or casts a spell, or its concentration ends." },
+    });
+    expect(e.activity).toMatchObject({ targetType: "self", rangeSelf: true, data: { duration: { units: "spec", concentration: true } } });
+    expect(e.effects).toEqual([{ name: "Invisibility", statuses: ["Invisible"], daeStackable: "noneName", daeSpecialDurations: ["1Attack", "1Spell"] }]);
+  });
+
+  it("reads a width-first line", () => {
+    const e = feature(RadiantBeam, "Radiant Beam (3/Day)", "Light leaves the test elf's hand in a 10-foot-wide, 40-foot-long line. Each creature there makes a DC 12 Constitution saving throw.");
+    expect(e.activity).toMatchObject({ rangeSelf: true, overrideTemplate: true, data: { target: { template: { type: "line", size: "40", width: "10" }, affects: { type: "creature", count: "" } } } });
   });
 });
