@@ -64,7 +64,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(DwarvenBoozehoundsBackpack.DOUSE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "A creature hit by the ale blast",
         range: { value: "30", units: "ft" },
         data: { duration: specialDuration("Until the start of your next turn") },

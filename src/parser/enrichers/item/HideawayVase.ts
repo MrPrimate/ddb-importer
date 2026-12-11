@@ -33,7 +33,7 @@ export default class HideawayVase extends DDBEnricherData {
       itemProperty(HideawayVase.LID, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Remove the lid: succeed on the save or be shunted onto the harmless demiplane inside the vase (a Large or larger creature succeeds; a willing Medium or smaller creature can choose to fail). A creature already inside reappears in the nearest unoccupied space and you succeed automatically. The lid then reseals. Can't be removed again for 24 hours after a creature leaves",
-        save: { ability: ["cha"], formula: "13" },
+        save: { ability: ["cha"], dc: "13" },
         selfTarget: true,
         data: { duration: activityDuration({ units: "hour", value: "8" }) } as Partial<I5eActivity>,
       }),

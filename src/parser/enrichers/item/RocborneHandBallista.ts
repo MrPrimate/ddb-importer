@@ -26,7 +26,7 @@ export default class RocborneHandBallista extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(RocborneHandBallista.PIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You hit a Huge or smaller creature with a ranged attack roll using the crossbow. Apply the effect only on a failure",
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         range: { value: null, units: "spec", special: "The creature hit" },
         charges: "1",
         data: { duration: activityDuration({ units: "round", value: "1" }) },

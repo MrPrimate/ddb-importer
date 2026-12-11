@@ -33,7 +33,7 @@ export default class ThoughtTalkerOrbs extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Thought Capture", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         condition: "While the orbs are active, a creature enters the Emitter Orb's sphere for the first time on a turn or starts its turn there: on a failure the Receiver Orb's holder is aware of its surface thoughts for 1 minute, even if it leaves; on a success it is immune for 24 hours",
         range: { value: null, units: "spec", special: "The Emitter Orb's 5-foot sphere" },
         data: { duration: instantDuration() },

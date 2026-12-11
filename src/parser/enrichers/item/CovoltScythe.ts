@@ -27,7 +27,7 @@ export default class CovoltScythe extends WeaponProperties {
     const reach = weaponRange(this);
     return [
       itemProperty("Arc Lightning", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["lightning"] })],
         onSave: "none",
         condition: "Once on each of your turns when you hit a creature with this weapon: a different creature within 10 feet of the target",

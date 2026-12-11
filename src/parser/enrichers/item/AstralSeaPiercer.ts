@@ -26,7 +26,7 @@ export default class AstralSeaPiercer extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Rift Shunt", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "17" },
+        save: { ability: ["cha"], dc: "17" },
         condition: "A portal opens to a rift attached to a creature: it is shunted to the other rift on a failure. Large and larger creatures succeed",
         range: { value: "300", units: "ft" },
         noeffect: true,

@@ -68,7 +68,7 @@ export default class HookOfTheTallMan extends CrookedMoonRelic {
           data: instant,
         }),
         itemProperty(HookOfTheTallMan.STRIDE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["wis"], formula: "19" },
+          save: { ability: ["wis"], dc: "19" },
           condition: "Immediately after you use Fey Haunt's Stride: a creature within 20 feet",
           range: { value: "20", units: "ft" },
           data: instant,

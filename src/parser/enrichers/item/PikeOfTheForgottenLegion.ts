@@ -38,7 +38,7 @@ export default class PikeOfTheForgottenLegion extends WeaponProperties {
       offMidiHitPath(itemProperty(PikeOfTheForgottenLegion.PHALANX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Point the pike forward: five spectral warriors march in a Line in a direction you choose. Undead succeed automatically. Apply Haunted only to creatures that fail",
-        save: { ability: ["int"], formula: "17" },
+        save: { ability: ["int"], dc: "17" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "necrotic" }),
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "psychic" }),

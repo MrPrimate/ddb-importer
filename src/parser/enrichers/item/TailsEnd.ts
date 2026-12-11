@@ -37,7 +37,7 @@ export default class TailsEnd extends WeaponProperties {
     const dice = rarityValue(this.recordName, { rare: 6, "very rare": 10 });
     const result: IDDBAdditionalActivity[] = [
       itemProperty(TailsEnd.THIRST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: rarityValue(this.recordName, { rare: "15", "very rare": "16" }) },
+        save: { ability: ["con"], dc: rarityValue(this.recordName, { rare: "15", "very rare": "16" }) },
         damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, types: ["necrotic"] })],
         onSave: "half",
         condition: "You roll a 20 on an attack roll with this weapon. No effect on a creature without skin or immune to necrotic damage",

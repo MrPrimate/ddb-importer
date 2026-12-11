@@ -26,7 +26,7 @@ export default class RodOfReverberation extends DDBEnricherData {
         roll: { formula: "1d6", name: "AC Bonus" },
       }),
       itemProperty(RodOfReverberation.REVERBERATION, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["lightning"] }),
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["thunder"] }),

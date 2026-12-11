@@ -64,7 +64,7 @@ export default class CrownOfStorms extends DDBEnricherData {
     firstWave.init = { ...firstWave.init!, name: CrownOfStorms.FIRST_WAVE, id: utils.namedIDStub(CrownOfStorms.FIRST_WAVE, { prefix: "cast" }) };
     return [
       itemProperty("Lightning Bolt", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "17" },
+        save: { ability: ["dex"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["lightning"] })],
         onSave: "half",
         activationType: "action",
@@ -75,7 +75,7 @@ export default class CrownOfStorms extends DDBEnricherData {
         data: CrownOfStorms.INSTANT,
       }),
       itemProperty("Retaliating Bolt", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "17" },
+        save: { ability: ["dex"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["lightning"] })],
         onSave: "half",
         activationType: "reaction",

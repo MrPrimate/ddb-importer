@@ -40,7 +40,7 @@ export default class EggOfRebirth extends DDBEnricherData {
     return [
       itemProperty(EggOfRebirth.REBIRTH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: `${condition}, and each hostile creature within 60 feet of you makes the save`,
-        save: { ability: ["con"], formula: "17", calculation: "" },
+        save: { ability: ["con"], dc: "17", calculation: "" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 12, denomination: 6, types: ["radiant"] })],
         onSave: "half",
         template: { type: "radius", size: "60", units: "ft" },

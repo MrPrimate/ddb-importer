@@ -20,7 +20,7 @@ export default class Moonblade extends WeaponProperties {
     if (!this.flash) return [];
     return [
       itemProperty(Moonblade.FLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: textDC(this.flash, /DC (\d+)/, "15") },
+        save: { ability: ["con"], dc: textDC(this.flash, /DC (\d+)/, "15") },
         activationType: "bonus",
         condition: "Only if the Moonblade has this rune. Each other creature within 30 feet not behind total cover",
         template: { type: "radius", size: "30" },

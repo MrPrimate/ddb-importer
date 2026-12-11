@@ -17,7 +17,7 @@ export default class Wavecutter extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Wavecutter.WAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["bludgeoning"] })],
         onSave: "half",
         condition: "When you take the Attack action with the axe, forgo one of your attacks and speak its command word: the wave then extinguishes unprotected flames within 30 feet of the cone",

@@ -558,7 +558,7 @@ export function usedUpItemUses(
 }
 
 interface IItemPropertyOptions {
-  save?: { ability: string[]; formula?: string; calculation?: string };
+  save?: TActivitySaveShape;
   damageParts?: I5eDamagePart[];
   onSave?: "half" | "none" | "full";
   activationType?: TActivationCost;
@@ -620,7 +620,7 @@ export function itemProperty(
       includeBaseDamage: false,
       damageParts: options.damageParts ?? [],
       saveOverride: options.save
-        ? activitySave({ ability: options.save.ability, dc: options.save.formula ?? "", calculation: options.save.calculation ?? "" })
+        ? activitySave(options.save)
         : undefined,
       activationOverride: activityActivation({
         type: options.activationType ?? "special",
@@ -730,7 +730,7 @@ export function retributiveStrike(text: string): IDDBAdditionalActivity {
     ? `${bands[0]}x charges within 10 ft, ${bands[1]}x at 11-20 ft, ${bands[2] ?? bands[1]}x at 21-30 ft`
     : `${nearest}x charges`;
   return itemProperty("Retributive Strike", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-    save: { ability: ["dex"], formula: textDC(strike, /DC (\d+) Dexterity/i, "17") },
+    save: { ability: ["dex"], dc: textDC(strike, /DC (\d+) Dexterity/i, "17") },
     damageParts: [DDBEnricherData.basicDamagePart({ customFormula: `${nearest} * @item.uses.value`, types: ["force"] })],
     onSave: "half",
     activationType: "action",
@@ -1428,7 +1428,7 @@ export function escalatingCurseSave(
 ): IDDBAdditionalActivity {
   const counter = itemCounter ? "@item.uses.spent" : "@activity.uses.spent";
   const save = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-    save: { ability: [ability], formula: `${base} + ${counter} * ${step}` },
+    save: { ability: [ability], dc: `${base} + ${counter} * ${step}` },
     condition,
     selfTarget,
     activationType,

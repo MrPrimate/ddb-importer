@@ -24,7 +24,7 @@ export default class NightstalkersKanabo extends WeaponProperties {
       }),
       offMidiHitPath(itemProperty(NightstalkersKanabo.SLUMBER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the weapon. Creatures that don't sleep, such as elves, or are immune to Exhaustion succeed automatically",
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),

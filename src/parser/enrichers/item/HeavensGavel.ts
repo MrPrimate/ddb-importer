@@ -13,7 +13,7 @@ export default class HeavensGavel extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Launch", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "17" },
+        save: { ability: ["str"], dc: "17" },
         condition: "When you hit a creature no more than one size larger than you: launched 10 feet per charge (half on a success)",
         charges: "1",
         scalingMax: "3",

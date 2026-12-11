@@ -32,7 +32,7 @@ export default class DeleriumForgedWeapon extends WeaponProperties {
         activationOverride: actionActivation("Use your spellcasting ability modifier for the attack and damage rolls"),
       }),
       itemProperty("Contaminating Critical", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })],
         onSave: "none",
         condition: "When you roll a 20 on an attack roll with this weapon against a humanoid; a failed save also gives one level of contamination",

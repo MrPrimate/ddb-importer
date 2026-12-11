@@ -23,7 +23,7 @@ export default class WhirlpoolDart extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Whirlpool", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, types: ["bludgeoning"] })],
         onSave: "half",
         activationType: "action",

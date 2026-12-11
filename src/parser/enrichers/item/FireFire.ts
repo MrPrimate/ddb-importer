@@ -23,7 +23,7 @@ export default class FireFire extends WeaponProperties {
       offMidiHitPath(itemProperty("Wave of Fire", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "The ember spews flames; flammable objects in the area that aren't worn or carried start burning. If you spend the last charge, roll 1d20: on a 1 the ember dies and the crossbow becomes nonmagical",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "fire" })],
         onSave: "half",
         charges: "1",

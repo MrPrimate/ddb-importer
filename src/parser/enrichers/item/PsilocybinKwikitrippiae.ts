@@ -41,7 +41,7 @@ export default class PsilocybinKwikitrippiae extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Shake It Off", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "The end of each minute while confused by the mushroom: on a success, the effect ends",
         selfTarget: true,
         noeffect: true,

@@ -41,7 +41,7 @@ export default class NoradrenoMucorales extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(NoradrenoMucorales.LETHARGY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "The start of each of your turns while the mushroom's haste lasts",
         selfTarget: true,
         data: { duration: specialDuration("Until the start of your next turn") },

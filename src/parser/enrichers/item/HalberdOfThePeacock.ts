@@ -18,7 +18,7 @@ export default class HalberdOfThePeacock extends WeaponProperties {
     if (this.stopDefaultActivity) return [];
     return [offMidiHitPath(itemProperty(HalberdOfThePeacock.ADMIRE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: "Cursed by the halberd: you reduce a creature to 0 Hit Points with it",
-      save: { ability: ["wis"], formula: "12" },
+      save: { ability: ["wis"], dc: "12" },
       selfTarget: true,
       data: { duration: instantDuration() },
     }))];

@@ -24,7 +24,7 @@ export default class Concertina extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Concertina.FREEZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "20" },
+        save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "While playing the concertina: an area of mist or water up to 30 feet in diameter freezes solid; each creature touching the floor",
         template: { type: "cylinder", size: "15", height: "0.5" },

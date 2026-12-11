@@ -54,7 +54,7 @@ export default class DjinnAndTonic extends DDBEnricherData {
     if (!this.isRare) return [];
     return [
       itemProperty(DjinnAndTonic.REMATERIALIZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         condition: "When the gaseous form ends: each Large or smaller creature within 30 feet of you",
         template: { type: "radius", size: "30" },
         range: { value: null, units: "self" },

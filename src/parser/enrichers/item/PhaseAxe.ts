@@ -17,7 +17,7 @@ export default class PhaseAxe extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty("Phase Burst", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "The first time on your turn you hit a target with a ranged attack roll using the axe: another creature within 10 feet of that target",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })],
         range: { value: null, units: "spec", special: "A creature within 10 feet of the target hit" },
         data: { duration: instantDuration() },

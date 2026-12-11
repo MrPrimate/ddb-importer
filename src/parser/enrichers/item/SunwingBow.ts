@@ -43,7 +43,7 @@ export default class SunwingBow extends WeaponProperties {
     const dc = textDC(text, /DC (\d+) Dexterity saving throw/i, "15");
     const dice = Number((/taking (\d+)d8 radiant/i).exec(text)?.[1] ?? 3);
     const beam = itemProperty("Solar Beam", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["dex"], formula: dc },
+      save: { ability: ["dex"], dc: dc },
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 8, types: ["radiant"] })],
       onSave: "half",
       activationType: "action",

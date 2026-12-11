@@ -25,7 +25,7 @@ export default class PackOfRevisibilityBombs extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(PackOfRevisibilityBombs.THROW, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "20" },
+        save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "Throw a bomb at a point you can see: it explodes in a dispelling vapor. Objects in the area that aren't worn or carried become visible and can't become invisible for 1 minute",
         range: { value: "60", units: "ft" },

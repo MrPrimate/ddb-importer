@@ -42,7 +42,7 @@ export default class Tongueworm extends DDBEnricherData {
         } as Partial<I5eActivity>,
       }),
       itemProperty(Tongueworm.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         condition: "Worm Strike hits: the target is Poisoned on a failure",
         range: { value: "5", units: "ft" },
         data: { duration: activityDuration({ units: "round", value: "1", special: "Until the start of your next turn" }) },

@@ -28,7 +28,7 @@ export default class HideOfTheBrimstoneBehemoth extends CrookedMoonRelic {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const save = { ability: ["dex"], formula: `${this.dc}` };
+    const save = { ability: ["dex"], dc: `${this.dc}` };
     const activities: IDDBAdditionalActivity[] = [
       itemProperty("Deep-Dweller", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save,

@@ -34,7 +34,7 @@ export default class AntleredHeadbandOfChernobog extends DDBEnricherData {
         condition: "The antlers have the Push mastery property, which you can use with them even without Weapon Mastery; with Weapon Mastery, Push moves the creature 15 feet",
       }),
       itemProperty(AntleredHeadbandOfChernobog.FEAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         condition: "You moved at least 15 feet in a straight line before dealing damage to the creature with the antlers",
         range: { value: null, units: "spec", special: "The creature you damaged" },
         requireMagic: true,

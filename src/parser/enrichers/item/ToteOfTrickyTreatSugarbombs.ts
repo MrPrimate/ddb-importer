@@ -44,7 +44,7 @@ export default class ToteOfTrickyTreatSugarbombs extends DDBEnricherData {
     return [
       itemProperty(ToteOfTrickyTreatSugarbombs.SPOILED, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 1 on the candy table: on a failed save, spend your action on your next turn retching and reeling. Apply Retching only on a failure",
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         selfTarget: true,
         data: { duration: instantDuration() },
       }),

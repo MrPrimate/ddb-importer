@@ -36,7 +36,7 @@ export default class VoidwalkerArmor extends DDBEnricherData {
       itemProperty("Soul Drawn Away", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "longRest",
         condition: "Cursed, when you finish a long rest: on a failure your soul is trapped in an object on another plane (the DM's choice)",
-        save: { ability: ["cha"], formula: "11" },
+        save: { ability: ["cha"], dc: "11" },
         selfTarget: true,
         noeffect: true,
         data: { duration: instantDuration() },

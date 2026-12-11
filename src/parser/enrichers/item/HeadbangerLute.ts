@@ -35,7 +35,7 @@ export default class HeadbangerLute extends WeaponProperties {
     ];
     if (this.panic) {
       activities.push(itemProperty("Panic! at the Tavern", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: textDC(this.panic, /DC (\d+)/, "16") },
+        save: { ability: ["wis"], dc: textDC(this.panic, /DC (\d+)/, "16") },
         damageParts: [DDBEnricherData.basicDamagePart({ ...HeadbangerLute.dice(this.panic, "psychic", [6, 6]), types: ["psychic"] })],
         onSave: "half",
         activationType: "action",
@@ -47,7 +47,7 @@ export default class HeadbangerLute extends WeaponProperties {
     }
     if (this.mithrallica) {
       activities.push(itemProperty("Mithrallica", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: textDC(this.mithrallica, /DC (\d+)/, "16") },
+        save: { ability: ["str"], dc: textDC(this.mithrallica, /DC (\d+)/, "16") },
         damageParts: [DDBEnricherData.basicDamagePart({ ...HeadbangerLute.dice(this.mithrallica, "thunder", [6, 6]), types: ["thunder"] })],
         onSave: "half",
         activationType: "action",

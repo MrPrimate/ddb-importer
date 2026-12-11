@@ -13,7 +13,7 @@ export default class BowOfTheEldritchArcher extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Piercing Projectile", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })],
         onSave: "none",
         condition: "Once on each of your turns when you make an attack with the bow: a creature 10 feet directly behind the original target",

@@ -22,7 +22,7 @@ export default class Voltedge extends WeaponProperties {
       offMidiHitPath(itemProperty("Lightning Beam", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "While holding the sword: unleash a concentrated beam of lightning from the blade",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["lightning"] })],
         onSave: "half",
         template: { type: "line", size: "60", width: "5" },

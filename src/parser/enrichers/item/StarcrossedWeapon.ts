@@ -15,7 +15,7 @@ export default class StarcrossedWeapon extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(StarcrossedWeapon.FLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "When you hit with a ranged attack: the target and every creature within 10 feet of it",
         template: { type: "sphere", size: "10" },
         // the generic "bow or crossbow" record parses as ammunition and has no range of its own

@@ -27,7 +27,7 @@ export default class SkyblinderStaff extends DDBEnricherData {
       itemProperty(SkyblinderStaff.FLARE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "reaction",
         condition: "A flying creature you can see within 30 feet makes an attack roll against you; that attack has Disadvantage",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         range: { value: "30", units: "ft" },
         data: { duration: instantDuration() },
       }),

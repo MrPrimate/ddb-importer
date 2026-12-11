@@ -44,7 +44,7 @@ export default class HornOfTheWildHunt extends SRDSummonItem {
       itemProperty(HornOfTheWildHunt.STAMPEDE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Speak the command word and blow the horn: a spectral stampede of elk tramples a line 60 feet long and 15 feet wide extending from you",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, types: ["force"] })],
         onSave: "half",
         charges: "1",

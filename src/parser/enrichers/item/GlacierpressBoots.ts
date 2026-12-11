@@ -31,7 +31,7 @@ export default class GlacierpressBoots extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Push Through", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         condition: "While the boots are active, the first time you enter a creature's space during a straight-line move: on a failure it is pushed ahead of you for the rest of your move",
         noeffect: true,
         data: { duration: instantDuration() } as Partial<I5eActivity>,

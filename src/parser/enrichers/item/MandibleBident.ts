@@ -18,7 +18,7 @@ export default class MandibleBident extends WeaponProperties {
     const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(MandibleBident.GRIP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str", "dex"], formula: "13" },
+        save: { ability: ["str", "dex"], dc: "13" },
         condition: "Once on each of your turns, you hit a Medium or smaller creature with a melee attack with the bident (the creature picks the ability)",
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: specialDuration("Until it escapes or you release it, let go of the weapon or are incapacitated") },

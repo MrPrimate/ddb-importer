@@ -55,7 +55,7 @@ export default class Spellsword extends WeaponProperties {
       this.activatedAttack("Activated: 3rd-4th Level Slot", "a 3rd or 4th level spell slot", 8, 1),
       this.activatedAttack("Activated: 5th+ Level Slot", "a 5th level spell slot or higher", 10, 2),
       itemProperty("Deactivation Wave", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })],
         onSave: "half",
         activationType: "action",

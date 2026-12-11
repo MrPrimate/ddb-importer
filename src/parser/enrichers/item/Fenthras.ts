@@ -32,7 +32,7 @@ export default class Fenthras extends WeaponProperties {
     ];
     if (this.stage >= 1) {
       activities.push(itemProperty(Fenthras.BRAMBLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: this.dc },
+        save: { ability: ["str"], dc: this.dc },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["piercing"] })],
         // the extra damage lands whether or not the target escapes the brambles
         onSave: "full",

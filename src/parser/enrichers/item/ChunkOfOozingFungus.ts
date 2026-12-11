@@ -38,7 +38,7 @@ export default class ChunkOfOozingFungus extends DDBEnricherData {
     return [
       itemProperty(ChunkOfOozingFungus.SPORES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
-        save: { ability: ["con"], formula: "14" },
+        save: { ability: ["con"], dc: "14" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["poison"] })],
         onSave: "half",
         condition: "Throw the fungus up to 30 feet; it is destroyed. Each creature other than you in the area",
@@ -54,7 +54,7 @@ export default class ChunkOfOozingFungus extends DDBEnricherData {
       }),
       itemProperty("Regrow", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "bonus",
-        save: { ability: ["con"], formula: "10" },
+        save: { ability: ["con"], dc: "10" },
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "5", types: ["maximum"] })],
         condition: "Grow another Chunk of Oozing Fungus by coughing spores into your hand. Fungal Curse's penalty then increases by 1",
         selfTarget: true,

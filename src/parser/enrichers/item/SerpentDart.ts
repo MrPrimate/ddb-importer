@@ -24,7 +24,7 @@ export default class SerpentDart extends WeaponProperties {
       })),
       offMidiHitPath(itemProperty(SerpentDart.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "An attack with the coated dart hits a creature. Apply Poisoned only on a failure",
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "poison" })],
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) },

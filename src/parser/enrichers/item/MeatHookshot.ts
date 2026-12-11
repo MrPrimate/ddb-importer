@@ -146,7 +146,7 @@ export default class MeatHookshot extends TrickWeapon {
       this.hookshot,
       // itemProperty stubs the same id as HOOKSHOT_PULL_ID from the name
       itemProperty(MeatHookshot.HOOKSHOT_PULL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         condition: "Hookshot hits a creature your size or smaller: it is pulled in a straight line to the nearest unoccupied space to you. A larger creature pulls you to it instead",
         range: { value: "30", units: "ft" },
         noeffect: true,

@@ -36,7 +36,7 @@ export default class SoulSearingScythe extends WeaponProperties {
         },
       }),
       itemProperty(SoulSearingScythe.SEAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 4, types: ["necrotic"] })],
         onSave: "half",
         condition: "When you score a critical hit with the scythe against a creature that is not a construct or undead",

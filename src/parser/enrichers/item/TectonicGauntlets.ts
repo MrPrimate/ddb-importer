@@ -50,7 +50,7 @@ export default class TectonicGauntlets extends DDBEnricherData {
         condition: "You hit a target with an Unarmed Strike: spend up to 3 charges for an extra 1d8 Bludgeoning damage each. The damage applies either way; on a failed save the target is pushed 5 feet away from you",
         charges: "1",
         scalingMax: "3",
-        save: { ability: ["str"], formula: "18" },
+        save: { ability: ["str"], dc: "18" },
         onSave: "full",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"], scalingMode: "whole", scalingNumber: 1 })],
         noeffect: true,

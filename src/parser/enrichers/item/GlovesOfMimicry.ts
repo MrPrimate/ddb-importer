@@ -44,7 +44,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         effects: true,
       }),
       itemProperty(GlovesOfMimicry.PINCH, helper.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["int"], formula: "16" },
+        save: { ability: ["int"], dc: "16" },
         damageParts: [
           helper.basicDamagePart({ number: 3, denomination: 4, types: ["psychic"] }),
           helper.basicDamagePart({ number: 3, denomination: 4, types: ["force"] }),
@@ -57,7 +57,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         data: { duration: instantDuration() },
       }),
       itemProperty(GlovesOfMimicry.TAUNT, helper.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "16" },
+        save: { ability: ["wis"], dc: "16" },
         damageParts: [
           helper.basicDamagePart({ number: 2, denomination: 4, types: ["psychic"] }),
           helper.basicDamagePart({ number: 2, denomination: 4, types: ["force"] }),

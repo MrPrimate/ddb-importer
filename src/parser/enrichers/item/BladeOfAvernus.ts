@@ -24,7 +24,7 @@ export default class BladeOfAvernus extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(BladeOfAvernus.COMMAND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "22" },
+        save: { ability: ["cha"], dc: "22" },
         activationType: "action",
         condition: "Point the sword at one devil you can see; a charmed devil follows your orders, and an order it perceives as suicidal ends the effect and this power against that devil",
         range: { value: "60", units: "ft" },

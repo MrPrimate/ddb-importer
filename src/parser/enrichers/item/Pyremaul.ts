@@ -66,7 +66,7 @@ export default class Pyremaul extends WeaponProperties {
       activities.push(cast);
     }
     activities.push(itemProperty(Pyremaul.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["str"], formula: this.dc },
+      save: { ability: ["str"], dc: this.dc },
       condition: "When you score a critical hit with this weapon",
       range: weaponRange(this),
       noeffect: false,

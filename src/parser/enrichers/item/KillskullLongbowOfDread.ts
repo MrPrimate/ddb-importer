@@ -24,7 +24,7 @@ export default class KillskullLongbowOfDread extends WeaponProperties {
       }),
       offMidiHitPath(itemProperty(KillskullLongbowOfDread.DREAD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "A creature hit by Dread Shot. It repeats the save at the end of each of its turns, ending the effect on a success",
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       })),

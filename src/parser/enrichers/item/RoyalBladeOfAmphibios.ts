@@ -41,7 +41,7 @@ export default class RoyalBladeOfAmphibios extends WeaponProperties {
         generateRange: false,
       }),
       itemProperty("Tongue Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "16" },
+        save: { ability: ["str"], dc: "16" },
         activationType: "special",
         condition: "A Tongue Lash hits: on a failure the target is pulled up to 10 feet straight toward you",
         range: { value: null, units: "spec", special: "The creature hit" },

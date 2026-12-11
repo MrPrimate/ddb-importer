@@ -36,7 +36,7 @@ export default class TheBloodyEnd extends WeaponProperties {
     return [
       ...exaltedCast,
       itemProperty(TheBloodyEnd.DREAD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: exalted ? "17" : "15" },
+        save: { ability: ["wis"], dc: exalted ? "17" : "15" },
         condition: "You reduce a creature to 0 hit points with an attack using The Bloody End: each creature of your choice within 15 feet",
         template: { type: "radius", size: "15" },
         range: { value: null, units: "self" },

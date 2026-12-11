@@ -52,7 +52,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Store Reflection", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "16" },
+        save: { ability: ["wis"], dc: "16" },
         activationType: "action",
         condition: "Hold out the mirror: on a failed save the creature's reflection is stored in the mirror (up to 3 at a time). It knows its reflection was stored",
         range: { value: "30", units: "ft" },
@@ -61,7 +61,7 @@ export default class CamillasQuicksilverMirror extends DDBEnricherData {
         requireMagic: true,
       }),
       itemProperty(CamillasQuicksilverMirror.GAZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "16" },
+        save: { ability: ["wis"], dc: "16" },
         condition: "You look at your reflection while holding the mirror and aren't attuned to it. Repeat the save at the start of each of your turns or when you take damage (with Advantage if you can't see the mirror); on a success you are immune for 24 hours",
         selfTarget: true,
         // the gaze is the unattuned holder's, so it must not hide until attunement

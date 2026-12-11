@@ -64,7 +64,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         activationOverride: actionActivation("A ranged attack with the bow whose arrow becomes a spectral pegasus. Against a prone target, it has Advantage instead of Disadvantage"),
       }),
       itemProperty(ArcOfTheAlicorn.TRAMPLE_PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "16" },
+        save: { ability: ["str"], dc: "16" },
         condition: "When a Trampling Arrow hits: the target saves or is knocked Prone",
         range: weaponRange(this),
       }),

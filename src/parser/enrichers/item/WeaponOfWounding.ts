@@ -33,7 +33,7 @@ export default class WeaponOfWounding extends WeaponProperties {
     if (this.isSavePrinting) {
       return [
         itemProperty(WeaponOfWounding.WOUNDING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["con"], formula: this.dc },
+          save: { ability: ["con"], dc: this.dc },
           condition: "When you hit a creature with this weapon",
           range: weaponRange(this),
         }),
@@ -50,7 +50,7 @@ export default class WeaponOfWounding extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("End Wounds", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: this.dc },
+        save: { ability: ["con"], dc: this.dc },
         condition: "The wounded creature, after taking its wound damage; a success ends all its wounds",
         noeffect: true,
       }),

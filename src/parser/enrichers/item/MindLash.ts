@@ -31,7 +31,7 @@ export default class MindLash extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(MindLash.STRIP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         condition: "A creature that takes psychic damage from the mind lash",
         range: weaponRange(this),
         noeffect: false,

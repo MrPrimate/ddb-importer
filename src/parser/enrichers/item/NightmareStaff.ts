@@ -14,7 +14,7 @@ export default class NightmareStaff extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(NightmareStaff.PHANTASM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["int"], formula: "13" },
+        save: { ability: ["int"], dc: "13" },
         activationType: "reaction",
         condition: "A creature you can see within 60 feet damages you while you hold the staff",
         range: { value: "60", units: "ft" },

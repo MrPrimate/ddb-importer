@@ -61,7 +61,7 @@ export default class DreamExecutioner extends TrickWeapon {
   override get propertyActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Soul Explosion", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "14" },
+        save: { ability: ["dex"], dc: "14" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["radiant"] }),
           DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["necrotic"] }),

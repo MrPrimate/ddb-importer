@@ -42,7 +42,7 @@ export default class HeavensEdge extends DDBEnricherData {
       }),
       itemProperty(HeavensEdge.BANISH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "When you roll a 20 on an attack roll with the dagger against a fiend",
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         range: weaponRange(this),
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),

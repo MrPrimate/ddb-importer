@@ -4,7 +4,6 @@ import {
   ACTOR_PROF_ATTACK_BONUS,
   itemActivity,
   noExtraAttackDamage,
-  offMidiHitPath,
   setItemCastDetails,
 } from "./_ItemActivities";
 import { actionActivation, feetRange, targetPatch } from "../data/ActivityShapes";

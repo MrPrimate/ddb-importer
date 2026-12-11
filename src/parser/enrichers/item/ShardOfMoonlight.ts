@@ -100,7 +100,7 @@ export default class ShardOfMoonlight extends TrickWeapon {
         noeffect: true,
       }),
       itemProperty("Transient Moonlight", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "18" },
+        save: { ability: ["con"], dc: "18" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 12, types: ["radiant"] })],
         onSave: "half",
         charges: "2",
@@ -110,7 +110,7 @@ export default class ShardOfMoonlight extends TrickWeapon {
         noeffect: true,
       }),
       itemProperty("Lunar Explosion", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "18" },
+        save: { ability: ["dex"], dc: "18" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 12, types: ["radiant"] })],
         onSave: "half",
         charges: "3",

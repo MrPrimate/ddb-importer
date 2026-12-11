@@ -35,7 +35,7 @@ export default class ShriekingGreaves extends DDBEnricherData {
     return [
       itemProperty("Scream", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "Cursed: whenever you start your turn frightened, you and each creature within 10 feet of you",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "thunder" })],
         onSave: "half",
         template: { type: "radius", size: "10", units: "ft", count: "", contiguous: false, width: "", height: "" },

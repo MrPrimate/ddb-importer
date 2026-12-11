@@ -44,7 +44,7 @@ export default class ScytheOfTheHarvestTerror extends CrookedMoonRelic {
       activities.push(
         itemProperty("Harvest of the Hidden Word", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           activationType: "bonus",
-          save: { ability: ["cha"], formula: `${this.dc}` },
+          save: { ability: ["cha"], dc: `${this.dc}` },
           condition: "A Frightened creature you can see: on a failure you learn one fact it deliberately keeps secret, and it is immune to this for 24 hours",
           range: { value: null, units: "spec", special: "A Frightened creature you can see" },
           noeffect: true,
@@ -52,7 +52,7 @@ export default class ScytheOfTheHarvestTerror extends CrookedMoonRelic {
         }),
         itemProperty(ScytheOfTheHarvestTerror.SEED, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
           activationType: "bonus",
-          save: { ability: ["wis"], formula: `${this.dc}` },
+          save: { ability: ["wis"], dc: `${this.dc}` },
           condition: "Immediately after you hit a creature with the scythe: one creature within 30 feet of it",
           range: { value: null, units: "spec", special: "Within 30 feet of the creature hit" },
           data: instant,

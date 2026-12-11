@@ -53,7 +53,7 @@ export default class Dissuader extends DDBEnricherData {
         save: { ability: ["wis"], dc: "15" },
       }),
       itemProperty("Repel", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         activationType: "reaction",
         condition: "When a creature enters a space within 5 feet of you: each creature of your choice that fails is pushed up to 30 feet straight away from you",
         template: { type: "radius", size: "30" },

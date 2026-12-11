@@ -58,7 +58,7 @@ export default class DonjonsSunderingSphere extends DDBEnricherData {
     return [
       itemProperty(DonjonsSunderingSphere.SMITE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "When you hit a creature with the weapon: on a failure it is banished until the end of its next turn",
-        save: { ability: ["cha"], formula: "16" },
+        save: { ability: ["cha"], dc: "16" },
         charges: "1",
         data: {
           duration: specialDuration("Until the end of the target's next turn"),

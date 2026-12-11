@@ -24,7 +24,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(MementoOfTheShapeless.GRAPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You hit a creature with the weapon and attempt to grapple it (no action required). Until the grapple ends you can't attack or grapple another creature with the weapon; releasing the weapon ends it",
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: specialDuration("Until the grapple ends") },
       })),
@@ -46,7 +46,7 @@ export default class MementoOfTheShapeless extends WeaponProperties {
       }),
       offMidiHitPath(itemProperty(MementoOfTheShapeless.PSEUPERPOD_GRAPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You attempt to grapple the target of Pseuperpod: on a failure it is pulled up to 15 feet closer and released, or, failing by 5 or more, up to 30 feet closer and stays Grappled",
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         range: { value: "30", units: "ft" },
         noeffect: true,
         data: { duration: instantDuration() },

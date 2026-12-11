@@ -30,7 +30,7 @@ export default class PollinatorCarapace extends DDBEnricherData {
         effects: true,
       }),
       itemProperty("Enchanting Pollen", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         activationType: "special",
         condition: "Beekeeper's Commitment (attuned to three items with it), while the wings last: an insect or plant creature targets you with an attack or a harmful spell. On a failure it must choose a new target or lose the attack or spell",
         range: { value: null, units: "spec", special: "The insect or plant creature targeting you" },

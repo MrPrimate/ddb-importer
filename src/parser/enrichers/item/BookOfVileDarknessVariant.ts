@@ -45,7 +45,7 @@ export default class BookOfVileDarknessVariant extends DDBEnricherData {
     const psychic = (number: number, denomination: number) => DDBEnricherData.basicDamagePart({ number, denomination, type: "psychic" });
     return [
       itemProperty("Evil Presence Save", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "20" },
+        save: { ability: ["cha"], dc: "20" },
         selfTarget: true,
         condition: "When you attune: on a failure the book's spirit enters your body and you become an NPC under the DM's control until it is banished",
         noeffect: true,

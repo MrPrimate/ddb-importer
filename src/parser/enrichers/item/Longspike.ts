@@ -28,7 +28,7 @@ export default class Longspike extends WeaponProperties {
       roll: { formula: "1d6", name: "Strain" },
     });
     const grasp = itemProperty(Longspike.GRASP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["str"], formula: dc },
+      save: { ability: ["str"], dc: dc },
       activationType: "bonus",
       condition: "Speak the command word while holding the weapon: the next creature you hit with it within 1 minute makes the save. It repeats the save as an action, ending the effect on a success",
       range: { value: null, units: "spec", special: "The next creature you hit" },

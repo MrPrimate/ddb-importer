@@ -65,7 +65,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
         roll: { formula: this.veryRare ? "1d6" : "1d4", name: "Mushroom" },
       }),
       this.thrown("Boomshroom", {
-        save: { ability: ["dex"], formula: this.dc },
+        save: { ability: ["dex"], dc: this.dc },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })],
         onSave: "half",
         condition: "Throw the mushroom at a point you can see: it explodes in flames, igniting unattended flammable objects",
@@ -80,7 +80,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
         data: minute,
       }),
       this.thrown(RingOfFungalSymbiosis.DOOM, {
-        save: { ability: ["con"], formula: this.dc },
+        save: { ability: ["con"], dc: this.dc },
         condition: "Throw the mushroom at a point you can see: it bursts into purple spores",
         data: minute,
       }),
@@ -94,7 +94,7 @@ export default class RingOfFungalSymbiosis extends DDBEnricherData {
     if (this.veryRare) {
       result.push(
         this.thrown(RingOfFungalSymbiosis.RHEUM, {
-          save: { ability: ["con"], formula: this.dc },
+          save: { ability: ["con"], dc: this.dc },
           condition: "Throw the mushroom at a point you can see: it bursts into sticky, arthritis-inducing spores",
           data: minute,
         }),

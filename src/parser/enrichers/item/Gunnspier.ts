@@ -32,7 +32,7 @@ export default class Gunnspier extends WeaponProperties {
       }));
     } else {
       activities.push(itemProperty("Backfire", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })],
         condition: "Both Point Blank Shot dice roll an 8: each creature within 10 feet, including you",
         template: { type: "radius", size: "10" },

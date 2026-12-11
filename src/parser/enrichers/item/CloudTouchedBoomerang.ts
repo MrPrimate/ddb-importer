@@ -17,7 +17,7 @@ export default class CloudTouchedBoomerang extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(CloudTouchedBoomerang.VORTEX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "12" },
+        save: { ability: ["str"], dc: "12" },
         condition: "You hit a creature with the boomerang after activating its vortex for the attack",
         range: { value: "", units: "spec", special: "The creature hit" },
       }),

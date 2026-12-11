@@ -14,7 +14,7 @@ export default class DeathKnell extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
     const knell = itemProperty("Knell", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["wis"], formula: "15" },
+      save: { ability: ["wis"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "psychic" })],
       onSave: "half",
       condition: "Once per turn, when you reduce a Small or larger creature to 0 Hit Points with the halberd: each enemy within 15 feet of it that is missing any Hit Points",

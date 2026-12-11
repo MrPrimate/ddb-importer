@@ -43,7 +43,7 @@ export default class MightyServantOfLeuko extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Self-Destruct", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "25" },
+        save: { ability: ["dex"], dc: "25" },
         activationType: "special",
         condition: "At the end of the third round of both attuned crew entering the code: objects and structures take triple damage, and creatures inside the servant are slain",
         template: { type: "sphere", size: "100" },

@@ -29,7 +29,7 @@ export default class Ionbreaker extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Chained Conduits: Lines", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "18" },
+        save: { ability: ["dex"], dc: "18" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["lightning"] })],
         onSave: "half",
         condition: "Part of the same bonus action: other creatures in a 5 foot line between conduits within 30 feet of each other",

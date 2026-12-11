@@ -44,7 +44,7 @@ export default class HookOfFishersDelight extends DDBEnricherData {
         roll: { formula: "1d6", name: "Bite" },
       }),
       itemProperty("Throw Yellow Fish", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         activationType: "action",
         condition: "The yellow fish (11-14), once removed from the hook: thrown at a creature you can see, it then disappears",
         range: { value: "120", units: "ft" },

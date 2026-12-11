@@ -43,7 +43,7 @@ export default abstract class GrimHollowWeaponProperties {
   static entangleActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(GrimHollowWeaponProperties.ENTANGLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "10 + @prof" },
+        save: { ability: ["dex"], dc: "10 + @prof" },
         activationType: "bonus",
         condition: GrimHollowWeaponProperties.ENTANGLE_CONDITION,
         range: { value: null, units: "spec", special: "The creature hit" },

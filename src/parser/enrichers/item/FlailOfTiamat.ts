@@ -26,7 +26,7 @@ export default class FlailOfTiamat extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Multicolored Breath", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "18" },
+        save: { ability: ["dex"], dc: "18" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 14, denomination: 6, types: FlailOfTiamat.TYPES })],
         onSave: "half",
         activationType: "action",

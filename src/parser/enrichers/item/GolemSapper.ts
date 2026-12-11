@@ -50,7 +50,7 @@ export default class GolemSapper extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(GolemSapper.REPEAT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "max(10, 16 - (2 * @item.uses.spent))" },
+        save: { ability: ["con"], dc: "max(10, 16 - (2 * @item.uses.spent))" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["necrotic"] })],
         condition: "At the start of your turn, the stunned construct repeats the save, its DC 2 lower (minimum 10). On a success the device falls off and can't be used again for 1 hour. Once all 4 uses are spent, skip the use in the dialog",
         range: { value: null, units: "spec", special: "The construct wearing the sapper" },

@@ -29,7 +29,7 @@ export default class AmberBirdcage extends DDBEnricherData {
       }),
       itemProperty("Capture Fiend", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         condition: "One Bloodied Fiend you can see: on a failure it becomes an inert amber songbird trapped in the cage. Amber Curse's penalty increases by 1",
         range: { value: "60", units: "ft" },
         noeffect: true,

@@ -13,7 +13,7 @@ export default class Mindrazor extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Mindrazor.WOUND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["int"], formula: "17" },
+        save: { ability: ["int"], dc: "17" },
         condition: "When you hit a creature with an attack roll using the rapier",
         charges: "1",
       }),

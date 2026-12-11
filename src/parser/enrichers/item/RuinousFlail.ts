@@ -26,7 +26,7 @@ export default class RuinousFlail extends DDBEnricherData {
     return [
       itemProperty("Ruinous Strike", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "When you hit a creature with the flail",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         charges: "1",
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),

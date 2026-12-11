@@ -37,7 +37,7 @@ export default class HcorukTheColossalsPortableHandheldWeaponOfWalloping extends
       }),
       offMidiHitPath(itemProperty(HcorukTheColossalsPortableHandheldWeaponOfWalloping.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the flail against a Huge or smaller creature",
-        save: { ability: ["str"], formula: "16" },
+        save: { ability: ["str"], dc: "16" },
         range: { value: null, units: "spec", special: "The creature hit" },
       })),
     ];

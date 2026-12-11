@@ -28,7 +28,7 @@ export default class GodsteelWorldcarver extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(GodsteelWorldcarver.BANISH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "17" },
+        save: { ability: ["cha"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, types: ["radiant"] })],
         onSave: "half",
         condition: "When you roll a 20 on an attack roll made with this weapon",

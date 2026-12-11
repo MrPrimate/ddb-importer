@@ -36,7 +36,7 @@ export default class LamianFacestealer extends DDBEnricherData {
     return [
       ...(shippedItemSpellNames(this).includes(LamianFacestealer.SPELL) ? [] : [itemCast(LamianFacestealer.SPELL, { charges: 1 })]),
       itemProperty(LamianFacestealer.STOLEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         condition: "When you take on a creature's appearance with the dagger: on a failed save it has Disadvantage on Wisdom saves and all ability checks while it can see you sharing its appearance",
         range: { value: null, units: "spec", special: "The creature whose appearance you take" },
         data: { duration: activityDuration({ units: "hour", value: "1", special: "While you share its appearance" }) },

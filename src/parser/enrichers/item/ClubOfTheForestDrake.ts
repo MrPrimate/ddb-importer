@@ -27,7 +27,7 @@ export default class ClubOfTheForestDrake extends WeaponProperties {
     });
     return [
       itemProperty(ClubOfTheForestDrake.WAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["slashing"] })],
         onSave: "none",
         activationType: "action",

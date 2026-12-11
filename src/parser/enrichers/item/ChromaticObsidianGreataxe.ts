@@ -18,7 +18,7 @@ export default class ChromaticObsidianGreataxe extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(ChromaticObsidianGreataxe.BURST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: ["cold", "fire", "lightning", "radiant"].map((type) => DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: [type] })),
         onSave: "half",
         condition: "When you roll a 20 on an attack roll with this weapon. Roll each die separately: apply the effect of each type that rolled a 6",

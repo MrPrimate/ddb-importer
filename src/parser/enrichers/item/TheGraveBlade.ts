@@ -46,7 +46,7 @@ export default class TheGraveBlade extends WeaponProperties {
     }
     if (this.level >= 13) {
       activities.push(HoardItem.withDuration(itemProperty(TheGraveBlade.FRIGHTEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         condition: "The sword deals damage to a living creature",
       })));
     }

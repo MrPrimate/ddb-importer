@@ -65,7 +65,7 @@ export default class PollinatorPants extends DDBEnricherData {
         generateRange: false,
       }),
       itemProperty(PollinatorPants.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         // the poison is part of the attack's damage, whatever the save
         damageParts: [DDBEnricherData.basicDamagePart({ bonus: "10", types: ["poison"] })],
         onSave: "full",

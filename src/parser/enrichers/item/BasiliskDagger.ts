@@ -15,7 +15,7 @@ export default class BasiliskDagger extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
     const strike = itemProperty(BasiliskDagger.STRIKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       condition: "You roll a 20 on the d20 for an attack roll with the dagger against a Large or smaller creature",
       range: { value: null, units: "spec", special: "The creature you hit" },
       noeffect: false,

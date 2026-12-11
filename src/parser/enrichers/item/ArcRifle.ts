@@ -18,7 +18,7 @@ export default class ArcRifle extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Lightning Torrent", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: this.is2014 ? "@prof + @abilities.dex.mod" : "15" },
+        save: { ability: ["dex"], dc: this.is2014 ? "@prof + @abilities.dex.mod" : "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: this.is2014 ? 6 : 4, denomination: 6, types: ["lightning"] })],
         onSave: "half",
         activationType: "action",

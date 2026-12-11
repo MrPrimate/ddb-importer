@@ -18,7 +18,7 @@ export default class MonsterTamersSword extends WeaponProperties {
     const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty("Capture", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         activationType: "reaction",
         condition: "You reduce a Large or smaller beast or monstrosity of challenge rating 3 or lower to 0 hit points with the sword: on a failed save it disappears into the sword with 1 hit point; on a success it falls to 0 hit points. Shapechangers succeed automatically. One captured creature at a time",
         range: { value: null, units: "spec", special: "The creature reduced to 0 hit points" },

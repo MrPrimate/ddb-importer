@@ -25,7 +25,7 @@ export default class DreamSaber extends WeaponProperties {
         effects: true,
       }),
       itemProperty(DreamSaber.DREAMS, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         condition: "When you put a creature to sleep with the saber: on a failure you learn its surface thoughts and decide what it dreams while asleep",
         range: { value: null, units: "spec", special: "The creature put to sleep" },
         noeffect: true,

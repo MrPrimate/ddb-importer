@@ -32,7 +32,7 @@ export default class SwordOfZariel extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(SwordOfZariel.SEARING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         condition: "An evil creature that takes the sword's radiant damage",
         range: weaponRange(this),
         data: { duration: instantDuration() },

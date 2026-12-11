@@ -25,7 +25,7 @@ export default class HellfirePitchfork extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty(HellfirePitchfork.PILLAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["fire"] })],
         condition: "When you recall the trident immediately after making a ranged attack roll with it: creatures in its space",
         template: { type: "cube", size: "5" },

@@ -46,7 +46,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
         effects: true,
       }),
       itemProperty(`${RunestoneOfTheWildTitan.WEIGHT}: Push Free`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: `${this.dc}` },
+        save: { ability: ["str"], dc: `${this.dc}` },
         condition: "The Restrained creature takes an action to push the stone free, ending the condition on a success",
         range: { value: "5", units: "ft" },
         noeffect: true,
@@ -82,7 +82,7 @@ export default class RunestoneOfTheWildTitan extends CrookedMoonRelic {
           }),
         }),
         itemProperty(RunestoneOfTheWildTitan.TOPPLE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["str"], formula: `${this.dc}` },
+          save: { ability: ["str"], dc: `${this.dc}` },
           condition: "A creature hit by the thrown stone",
           range: { value: null, units: "spec", special: "The creature hit" },
           data: instant,

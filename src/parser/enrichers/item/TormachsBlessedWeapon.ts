@@ -32,7 +32,7 @@ export default class TormachsBlessedWeapon extends WeaponProperties {
     if (!this.isWeapon) return [];
     return [
       itemProperty(TormachsBlessedWeapon.BLESSING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         condition: "You hit with the weapon: the target falls Prone on a failed save. Only a failure spends the blessing until the next dawn; if the target succeeds, refund the use from the chat card",
         range: { value: null, units: "spec", special: "The creature hit" },
         charges: "1",

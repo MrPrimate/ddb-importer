@@ -26,7 +26,7 @@ export default class LycanWeapon extends WeaponProperties {
     if (this.data.type !== "weapon") return [];
     return [
       itemProperty("Force Humanoid Form", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "10" },
+        save: { ability: ["cha"], dc: "10" },
         condition: "You hit a lycanthrope: on a failed save it is forced back into its humanoid form",
         range: weaponRange(this),
         noeffect: true,

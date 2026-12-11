@@ -44,7 +44,7 @@ export default class NightmareFlask extends DDBEnricherData {
     });
     return [
       itemProperty(NightmareFlask.THROW, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         activationType: "action",
         condition: "Throw the flask at a point you can see: it shatters and is destroyed (delete it after the torment ends). A creature with less than half its hit points left makes the save with Disadvantage",
         range: { value: "30", units: "ft" },
@@ -60,7 +60,7 @@ export default class NightmareFlask extends DDBEnricherData {
         data: { duration: instantDuration() },
       }),
       itemProperty("Dream Ward", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "17" },
+        save: { ability: ["wis"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "(@item.uses.value)d10", types: ["psychic"] })],
         onSave: "none",
         condition: "The dream spell targets you: its caster saves. On a failure it takes 1d10 psychic per nightmare held, the flask cracks and is destroyed, and the spell fails; on a success the spell takes effect and the flask is unharmed",

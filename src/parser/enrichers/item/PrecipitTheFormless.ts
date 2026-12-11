@@ -103,7 +103,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
         spells: [["Blur", 2], ["Control Water", 4], ["Create or Destroy Water", 1], ["Mirror Image", 2], ["Water Breathing", 3]],
         activities: [
           itemProperty("Tide Turner", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-            save: { ability: ["str"], formula: `${PrecipitTheFormless.DC}` },
+            save: { ability: ["str"], dc: `${PrecipitTheFormless.DC}` },
             damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["bludgeoning"] })],
             onSave: "half",
             activationType: "action",
@@ -132,7 +132,7 @@ export default class PrecipitTheFormless extends DDBEnricherData {
         spellAttack: 10,
         activities: [
           itemProperty("Deep Freeze", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-            save: { ability: ["con"], formula: `${PrecipitTheFormless.DC}` },
+            save: { ability: ["con"], dc: `${PrecipitTheFormless.DC}` },
             damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["cold"] })],
             onSave: "half",
             activationType: "action",

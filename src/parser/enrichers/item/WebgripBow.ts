@@ -64,7 +64,7 @@ export default class WebgripBow extends SRDSummonItem {
         condition: "When you make a ranged attack with the bow, before it hits or misses: lace the ammunition with sticky silk. On a hit, use Web Shot",
       }),
       itemProperty(WebgripBow.WEB, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         condition: "A laced arrow (Lace Arrow) hits: a Medium or smaller target and each Medium or smaller creature within 5 feet of it make the save; a Large target saves alone; Huge or larger creatures are unaffected",
         template: { type: "radius", size: "5", count: "1" },
         range: this.isWeapon ? weaponRange(this) : { value: null, units: "spec", special: "The bow's range" },

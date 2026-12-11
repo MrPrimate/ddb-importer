@@ -72,7 +72,7 @@ export default class ShardSolitaire extends DDBEnricherData {
     const shipped = shippedItemSpellNames(this);
     return [
       itemProperty("Unstable Rift", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "force" })],
         onSave: "none",
         selfTarget: true,

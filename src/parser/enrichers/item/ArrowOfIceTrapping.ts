@@ -32,7 +32,7 @@ export default class ArrowOfIceTrapping extends DDBEnricherData {
     const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(ArrowOfIceTrapping.TRAP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         condition: "A creature takes damage from the arrow: Restrained on a failed save, repeating the save at the end of each of its turns",
         range: { value: null, units: "spec", special: "The creature hit" },
         data: instant,

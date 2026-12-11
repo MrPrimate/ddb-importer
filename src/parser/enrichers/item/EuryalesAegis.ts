@@ -37,7 +37,7 @@ export default class EuryalesAegis extends DDBEnricherData {
     return [
       itemProperty("Petrification Save", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "At the start of the restrained creature's next turn: on a failure petrified for 24 hours, on a success the restraint ends",
-        save: { ability: ["con"], formula: "20" },
+        save: { ability: ["con"], dc: "20" },
         range: { value: "30", units: "ft" },
         data: { duration: activityDuration({ units: "hour", value: "24" }) },
       }),

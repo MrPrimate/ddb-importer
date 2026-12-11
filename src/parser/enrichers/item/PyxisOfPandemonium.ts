@@ -50,7 +50,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         effects: true,
       }),
       itemProperty(PyxisOfPandemonium.WHISPERS, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "17" },
+        save: { ability: ["wis"], dc: "17" },
         condition: "A creature that gained a short rest from the vessel; on a success it is immune to the whispers for 24 hours",
         range: { value: "", units: "touch" },
         data: { duration: activityDuration({ units: "hour", value: "1" }) },
@@ -60,7 +60,7 @@ export default class PyxisOfPandemonium extends DDBEnricherData {
         roll: { formula: "1d8", name: "Calamity" },
       }),
       itemProperty(PyxisOfPandemonium.BERSERK, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "17" },
+        save: { ability: ["wis"], dc: "17" },
         condition: "1 Androphagia: each creature within 60 feet of the vessel; a berserk creature repeats the save at the end of each of its turns",
         template: { type: "radius", size: "60" },
         range: { value: null, units: "self" },

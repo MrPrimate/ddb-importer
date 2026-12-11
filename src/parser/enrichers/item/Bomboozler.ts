@@ -74,7 +74,7 @@ export default class Bomboozler extends DDBEnricherData {
         effects: true,
       }),
       itemProperty("Biomantic Effect: End", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: this.dc },
+        save: { ability: ["con"], dc: this.dc },
         condition: "A creature under a 1-minute biomantic effect, at the end of each of its turns: a success ends the effect on it",
         noeffect: true,
       }),

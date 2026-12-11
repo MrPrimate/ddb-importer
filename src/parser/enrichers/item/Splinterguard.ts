@@ -52,7 +52,7 @@ export default class Splinterguard extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Splinterguard.ATTUNED, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 8, types: ["piercing"] })],
         onSave: "half",
         condition: `${Splinterguard.CONDITION}. You choose which creatures in the area it affects`,

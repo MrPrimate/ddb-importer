@@ -58,7 +58,7 @@ export default abstract class GrimHollowDrug extends DDBEnricherData {
     if (!this.cravingEffect) return [];
     return [
       itemProperty(GrimHollowDrug.CRAVING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "10" },
+        save: { ability: ["cha"], dc: "10" },
         condition: "While addicted, you consume another dose (it negates the addiction until you finish a Long Rest): make this save before using Consume",
         selfTarget: true,
         data: { duration: instantDuration() },

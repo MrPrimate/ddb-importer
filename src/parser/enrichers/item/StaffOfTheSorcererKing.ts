@@ -43,7 +43,7 @@ export default class StaffOfTheSorcererKing extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Midnight Curse", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         condition: "While cursed, each day at midnight: on a failure your Hit Point maximum is reduced by 10 unless you are Undead (apply Withered, or lower its reduction by 10 more if you have it). Only a Wish restores it; at 0 you die and rise as a Wight",
         selfTarget: true,
         data: { duration: instantDuration() },

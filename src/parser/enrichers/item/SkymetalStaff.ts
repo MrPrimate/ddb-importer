@@ -17,7 +17,7 @@ export default class SkymetalStaff extends WeaponProperties {
     if (this.data.type !== "weapon") return [];
     return [
       itemProperty(SkymetalStaff.DISRUPT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["int"], formula: "13" },
+        save: { ability: ["int"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["psychic"] })],
         onSave: "none",
         condition: "Once on your turn, when you hit a creature with a melee attack using this weapon",

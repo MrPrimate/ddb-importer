@@ -90,7 +90,7 @@ export default class Ruidium extends DDBEnricherData {
     const { dc, trigger } = this.corruption;
     return [
       itemProperty("Ruidium Corruption", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: dc },
+        save: { ability: ["cha"], dc: dc },
         condition: `${trigger}: on a failure gain an exhaustion level (set it by hand where the effect does not raise it), and become corrupted if you are not already`,
         selfTarget: true,
         data: { duration: instantDuration() },

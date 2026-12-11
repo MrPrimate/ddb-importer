@@ -46,7 +46,7 @@ export default class VeilOfTheWeepingWidow extends CrookedMoonRelic {
     }
     if (this.legendary) {
       activities.push(itemProperty(VeilOfTheWeepingWidow.COUNTENANCE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "19" },
+        save: { ability: ["wis"], dc: "19" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, types: ["psychic"] })],
         condition: "You are the target of a Divination spell: its caster",
         range: { value: null, units: "spec", special: "The Divination spell's caster" },

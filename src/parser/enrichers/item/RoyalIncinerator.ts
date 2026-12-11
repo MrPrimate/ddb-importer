@@ -20,7 +20,7 @@ export default class RoyalIncinerator extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Pillar of Flame", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "17" },
+        save: { ability: ["dex"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["fire"] })],
         onSave: "half",
         condition: "You expend the last charge and roll a 1 on a d20: the staff is destroyed",

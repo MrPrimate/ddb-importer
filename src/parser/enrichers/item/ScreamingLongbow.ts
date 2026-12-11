@@ -24,7 +24,7 @@ export default class ScreamingLongbow extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(ScreamingLongbow.HOWL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the longbow: the target and each creature within 5 feet of it. Apply Deafened only on a failure",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         template: { type: "radius", size: "5" },
         range: { value: null, units: "spec", special: "Centered on the target" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) },

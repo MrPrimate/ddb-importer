@@ -52,7 +52,7 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
         generateRange: false,
       }),
       itemProperty(OrnersVenomousCrossbow.BOLT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         condition: "A Venomous Shot hits",
         range: weaponRange(this),
         noeffect: false,
@@ -60,7 +60,7 @@ export default class OrnersVenomousCrossbow extends WeaponProperties {
       }),
       lastChargeCheck("After spending the crossbow's last charge: on a 1 the vessels shatter (Vessels Burst) and the crossbow ceases to be magical and loses its properties"),
       itemProperty(OrnersVenomousCrossbow.BURST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["poison"] })],
         onSave: "full",
         condition: "The last charge check rolls a 1: poison sprays from the shattered vessels",

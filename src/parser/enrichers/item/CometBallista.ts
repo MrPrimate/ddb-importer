@@ -28,7 +28,7 @@ export default class CometBallista extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Comet Trail", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold"] })],
         onSave: "none",
         condition: "The first time you hit a target on each of your turns with a ranged attack using this weapon: each creature within 10 feet of the target",
@@ -37,7 +37,7 @@ export default class CometBallista extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Hailing Comets", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["cold"] })],
         onSave: "half",
         activationType: "action",

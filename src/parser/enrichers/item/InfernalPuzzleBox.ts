@@ -26,7 +26,7 @@ export default class InfernalPuzzleBox extends DDBEnricherData {
         condition: "Spend 1 hour holding the box while trying to open it; a success learns the trick to opening it",
       }),
       itemProperty("Puzzle Backlash", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "18" },
+        save: { ability: ["wis"], dc: "18" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 12, denomination: 6, types: ["psychic"] })],
         onSave: "half",
         selfTarget: true,

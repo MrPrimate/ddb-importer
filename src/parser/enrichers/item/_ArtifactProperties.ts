@@ -3,7 +3,7 @@ import { CompendiumHelper, DDBCompendiumFolders, DDBEffectImporter, DDBItemImpor
 import DDBEnricherData from "../data/DDBEnricherData";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityActivation, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Dungeon Master's Guide artifact property tables (minor and major, beneficial and
@@ -851,20 +851,20 @@ export default class ArtifactProperties {
     });
     switch (spec.type) {
       case "utility":
-        data.target = { affects: { type: "self", count: "" } };
+        data.target = targetPatch({ type: "self", count: "" });
         if (spec.roll) data.roll = { name: spec.name, formula: spec.roll, prompt: false, visible: true };
         break;
       case "heal":
-        data.target = { affects: { type: "self", count: "" } };
+        data.target = targetPatch({ type: "self", count: "" });
         data.healing = part(["healing"]);
         break;
       case "damage":
-        data.target = { affects: { type: "self", count: "" } };
+        data.target = targetPatch({ type: "self", count: "" });
         data.damage = { critical: { allow: false }, parts: [part([spec.damageType ?? ""])] };
         break;
       case "save":
-        data.target = { affects: { type: "self", count: "" } };
-        data.save = { ability: [spec.save?.ability ?? "con"], dc: { calculation: "", formula: `${spec.save?.dc ?? 10}` } };
+        data.target = targetPatch({ type: "self", count: "" });
+        data.save = activitySave({ ability: spec.save?.ability ?? "con", dc: spec.save?.dc ?? 10 });
         data.damage = { onSave: "none", parts: [] };
         break;
       // no default

@@ -15,7 +15,7 @@ export default class ClubOfDancing extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(ClubOfDancing.DANCE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })],
         // the thunder is dealt on the hit; only the dancing depends on the save
         onSave: "full",

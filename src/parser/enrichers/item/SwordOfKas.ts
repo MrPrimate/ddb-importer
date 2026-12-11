@@ -23,7 +23,7 @@ export default class SwordOfKas extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Bloodthirst", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         condition: "The sword is not bathed in blood within 1 minute of being drawn. Success: you take 3d6 psychic; failure: you are dominated until its demand is met",
         selfTarget: true,
         noeffect: true,

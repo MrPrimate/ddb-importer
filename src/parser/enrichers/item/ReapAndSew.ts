@@ -32,13 +32,13 @@ export default class ReapAndSew extends WeaponProperties {
       })),
       offMidiHitPath(itemProperty(ReapAndSew.STRAIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "The tethered creature tries to move more than 10 feet away from the tether's point before the end of its next turn. Apply the effect only on a failure",
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         range: { value: null, units: "spec", special: "The tethered creature" },
         data: { duration: activityDuration({ units: "round", value: "1" }) },
       })),
       offMidiHitPath(itemProperty("Curse: Urge to Craft", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "While cursed, you attempt to begin a Short or Long Rest. On a failure you must sew, knit, crochet or cross-stitch feverishly for at least 1 hour before you can rest",
-        save: { ability: ["wis"], formula: "12" },
+        save: { ability: ["wis"], dc: "12" },
         selfTarget: true,
         noeffect: true,
         data: { duration: instantDuration() },

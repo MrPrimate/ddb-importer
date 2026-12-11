@@ -18,7 +18,7 @@ export default class MurkBlowgun extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(MurkBlowgun.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         condition: "You roll a 20 on a ranged attack roll with the blowgun",
         range: weaponRange(this),
         data: { duration: specialDuration("Until the end of its next turn") },

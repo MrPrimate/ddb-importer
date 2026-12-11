@@ -49,7 +49,7 @@ export default class BlunderbussOfTheGrinningSinner extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const activities: IDDBAdditionalActivity[] = [
       itemProperty("Jinxshot", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: this.dc },
+        save: { ability: ["dex"], dc: this.dc },
         damageParts: [this.bonus >= 2
           ? DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })
           : DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["necrotic"] })],
@@ -62,7 +62,7 @@ export default class BlunderbussOfTheGrinningSinner extends DDBEnricherData {
     ];
     if (this.bonus >= 2) {
       activities.push(itemProperty(BlunderbussOfTheGrinningSinner.JINX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: this.dc },
+        save: { ability: ["cha"], dc: this.dc },
         condition: "Once during your turn when you damage a creature with the blunderbuss; ends if used on another creature",
         range: { value: "60", units: "ft" },
       }));

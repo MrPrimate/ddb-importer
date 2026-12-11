@@ -20,7 +20,7 @@ export default class WandOfPuppetry extends DDBEnricherData {
 
   static CASTS = [{ spell: "Dominate Person", charges: 5, dc: 16 }];
 
-  static STRENGTH_SAVE = { ability: ["str"], formula: "16" };
+  static STRENGTH_SAVE = { ability: ["str"], dc: "16" };
 
   override get activity(): IDDBActivityData {
     return {

@@ -14,7 +14,7 @@ export default class PrototypeThunderberd extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Bolt Shot", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["piercing"] }),
           DDBEnricherData.basicDamagePart({ customFormula: "(@scaling)d6", types: ["lightning"] }),
@@ -28,7 +28,7 @@ export default class PrototypeThunderberd extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Overcharged Explosion", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["piercing"] })],
         onSave: "half",
         condition: "You expend the last charge and roll a 1 on a d20: the halberd is destroyed",

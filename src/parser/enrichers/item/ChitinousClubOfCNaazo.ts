@@ -11,7 +11,7 @@ export default class ChitinousClubOfCNaazo extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Venomous Spray", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "14" },
+        save: { ability: ["dex"], dc: "14" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["poison"] })],
         onSave: "half",
         activationType: "action",

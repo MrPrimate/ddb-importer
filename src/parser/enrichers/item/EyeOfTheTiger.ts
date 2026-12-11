@@ -37,7 +37,7 @@ export default class EyeOfTheTiger extends DDBEnricherData {
     const level = rarityValue(this.recordName, { uncommon: "2nd", "very rare": "5th" });
     const scaledD6 = DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"], scalingMode: "whole", scalingNumber: 1 });
     const backlash = itemProperty("Backlash", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["wis"], formula: dc },
+      save: { ability: ["wis"], dc: dc },
       damageParts: [scaledD6],
       onSave: "half",
       condition: "Arcane Interference rolled a 1: the spell's caster saves. Scale to the spell's level plus one (1 for a cantrip)",

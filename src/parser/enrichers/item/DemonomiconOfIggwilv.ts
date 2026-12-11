@@ -88,7 +88,7 @@ export default class DemonomiconOfIggwilv extends DDBEnricherData {
         parameters: { title: "Fiendish Scourging", sources: [{ type: "spell" }] },
       }),
       itemProperty("Possession", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "20" },
+        save: { ability: ["cha"], dc: "20" },
         activationType: "longRest",
         condition: "When you finish a Long Rest on the book's plane, a fiend trapped in it may try to possess you; on a success it can't try again for 7 days",
         selfTarget: true,

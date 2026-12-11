@@ -51,7 +51,7 @@ export default class KinestheticProjection extends WeaponProperties {
         },
       }),
       itemProperty("Visceral Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "17" },
+        save: { ability: ["str"], dc: "17" },
         condition: "During Visceral Reach, when an action melee weapon attack with the sword hits a creature within 30 feet: it is pulled up to 25 feet directly toward you on a failure",
         range: { value: "30", units: "ft" },
         noeffect: true,

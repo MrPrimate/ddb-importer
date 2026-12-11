@@ -68,7 +68,7 @@ export default class PortableCannonballs extends DDBEnricherData {
       itemProperty(PortableCannonballs.SLIP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "special",
         condition: "A creature moving across the poured ball bearings; a failure knocks it Prone",
-        save: { ability: ["dex"], formula: "10" },
+        save: { ability: ["dex"], dc: "10" },
         range: { value: null, units: "self" },
         data: { duration: instantDuration() },
       }),

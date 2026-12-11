@@ -20,7 +20,7 @@ export default class KobboldFlaymefrower extends DDBEnricherData {
   // damage, so the dice do not scale and the template size reads @scaling.increase
   static breath(shape: string, template: I5eActivityTarget["template"]): IDDBAdditionalActivity {
     return itemProperty(`Dragon's Breath (${shape})`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["dex"], formula: "13" },
+      save: { ability: ["dex"], dc: "13" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"], scalingMode: "none" })],
       onSave: "half",
       activationType: "action",
@@ -47,7 +47,7 @@ export default class KobboldFlaymefrower extends DDBEnricherData {
       KobboldFlaymefrower.breath("Cone", { type: "cone", size: "10 + 5 * @scaling.increase" } as I5eActivityTarget["template"]),
       KobboldFlaymefrower.breath("Line", { type: "line", size: "20 + 20 * @scaling.increase", width: "5" } as I5eActivityTarget["template"]),
       itemProperty("Backfire", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })],
         condition: "Dragon's Breath's fire damage dice total 19 or more: each creature within 10 feet of you, including you",
         template: { type: "radius", size: "10" } as I5eActivityTarget["template"],

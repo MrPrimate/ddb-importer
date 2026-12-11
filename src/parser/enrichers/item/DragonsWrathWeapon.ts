@@ -51,7 +51,7 @@ export default class DragonsWrathWeapon extends WeaponProperties {
     if (this.tier >= 2) {
       const ascendant = this.tier >= 3;
       activities.push(itemProperty("Cone of Destructive Energy", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: ascendant ? "18" : "16" },
+        save: { ability: ["dex"], dc: ascendant ? "18" : "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: ascendant ? 12 : 8, denomination: 6, types: DragonsWrathWeapon.TYPES })],
         onSave: "half",
         activationType: "action",

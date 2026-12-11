@@ -17,7 +17,7 @@ export default class StalagaSpear extends WeaponProperties {
         activationType: "action",
         charges: "1",
         condition: "Within 5 feet of unworked stone or earth, plunge the spear into it: a stone spike erupts from a stone or earthen surface you can see within 60 feet. A creature that fails is pushed up to 5 feet away from the spike",
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["piercing"] })],
         template: { type: "line", size: "10", width: "5" },

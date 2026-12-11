@@ -34,7 +34,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
         }),
       }),
       itemProperty("Springing Gears", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "14" },
+        save: { ability: ["dex"], dc: "14" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "piercing" })],
         onSave: "none",
         condition: "You roll a 1 on an attack roll with this weapon",

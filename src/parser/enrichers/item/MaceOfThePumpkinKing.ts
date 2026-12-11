@@ -29,7 +29,7 @@ export default class MaceOfThePumpkinKing extends WeaponProperties {
         },
       }),
       itemProperty(MaceOfThePumpkinKing.FRIGHT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         condition: "You roll a 20 on an attack roll with the mace while its flame is lit",
         range: { value: null, units: "spec", special: "The target of the attack" },
         data: { duration: specialDuration("Until the start of your next turn") },

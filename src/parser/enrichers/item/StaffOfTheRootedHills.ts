@@ -28,7 +28,7 @@ export default class StaffOfTheRootedHills extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(StaffOfTheRootedHills.VINES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "12" },
+        save: { ability: ["str"], dc: "12" },
         condition: "The first time you hit a creature with the staff on your turn",
         data: { duration: instantDuration() },
       }),

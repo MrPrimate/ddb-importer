@@ -42,7 +42,7 @@ export default class SwordOfTheCrimsonAbbot extends WeaponProperties {
     if (this.bonus < 3) return [];
     return [
       itemProperty("Embrace of the Duchess", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "19" },
+        save: { ability: ["cha"], dc: "19" },
         activationType: "action",
         condition: "Touch the sword to a Humanoid dead for 1 minute or less; on a failure it becomes a Vampire Spawn that dies again at dawn",
         range: { value: null, units: "touch" },

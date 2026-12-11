@@ -81,7 +81,7 @@ export default class YellowHarbingersPath extends DDBEnricherData {
         condition: "A hostile creature ends its turn within 5 feet of you: move up to half your speed without provoking opportunity attacks",
       }),
       itemProperty(YellowHarbingersPath.SKY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, type: "force" })],
         onSave: "half",
         activationType: "action",

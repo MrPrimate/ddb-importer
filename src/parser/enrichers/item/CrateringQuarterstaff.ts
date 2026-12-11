@@ -15,7 +15,7 @@ export default class CrateringQuarterstaff extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
     return [itemProperty("Cratering Slam", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["dex"], formula: "16" },
+      save: { ability: ["dex"], dc: "16" },
       damageParts: [
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "bludgeoning" }),
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "fire" }),

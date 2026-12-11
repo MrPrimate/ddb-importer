@@ -20,7 +20,7 @@ export default class RodOfStorms extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Redirect Lightning", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["lightning"] })],
         activationType: "reaction",
         condition: "While holding the rod, a creature you can see within 30 feet of you takes lightning damage: halve that damage (by hand) and choose another target you can see within 30 feet. Enter the damage the first creature took as a situational bonus",

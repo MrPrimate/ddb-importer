@@ -28,7 +28,7 @@ export default class StaffOfWithering extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(StaffOfWithering.DAMAGE_AND_SAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "necrotic" })],
         onSave: "full",
         condition: "When you hit with a melee attack using the staff",

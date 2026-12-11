@@ -46,7 +46,7 @@ export default class CrownOfTheBarrowKing extends CrookedMoonRelic {
     if (this.legendary) {
       activities.push(itemProperty(CrownOfTheBarrowKing.COMPEL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
-        save: { ability: ["wis"], formula: "19" },
+        save: { ability: ["wis"], dc: "19" },
         condition: "Choose an Undead within 30 feet",
         range: { value: "30", units: "ft" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,

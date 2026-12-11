@@ -30,7 +30,7 @@ export default class MaskOfLethicaNightborne extends CrookedMoonRelic {
     if (this.veryRare) {
       activities.push(
         itemProperty("Balm of Midnight", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["wis"], formula: "15" },
+          save: { ability: ["wis"], dc: "15" },
           condition: "At the start of your turn, a Frightened creature of your choice within 60 feet; on a success its Frightened condition ends",
           range: { value: "60", units: "ft" },
           noeffect: true,

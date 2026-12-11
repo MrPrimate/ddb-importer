@@ -33,7 +33,7 @@ export default class Haemstrike extends WeaponProperties {
     const ferrous = "A creature made of ferrous metal or wearing ferrous armor has Disadvantage on the save";
     const result: IDDBAdditionalActivity[] = [
       itemProperty("Attraction", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: this.dc },
+        save: { ability: ["str"], dc: this.dc },
         activationType: "bonus",
         condition: `Point the weapon at a target within 30 feet: an object under ${weight} pounds, or a creature that fails, is pulled up to 15 feet towards you. ${ferrous}; ${size} or larger creatures succeed automatically`,
         range: { value: "30", units: "ft" },
@@ -43,7 +43,7 @@ export default class Haemstrike extends WeaponProperties {
     ];
     if (rarityAtLeast(this.recordName, "rare", "uncommon")) {
       result.push(itemProperty("Magnetic Shockwave", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: this.dc },
+        save: { ability: ["dex"], dc: this.dc },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold"] }),
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["piercing"] }),
@@ -58,7 +58,7 @@ export default class Haemstrike extends WeaponProperties {
     }
     if (rarityAtLeast(this.recordName, "very rare", "uncommon")) {
       result.push(itemProperty(Haemstrike.ROAR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: this.dc },
+        save: { ability: ["wis"], dc: this.dc },
         activationType: "bonus",
         condition: "While holding the weapon: each creature other than you within 15 feet of you",
         template: { type: "radius", size: "15" },

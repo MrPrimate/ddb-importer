@@ -65,7 +65,7 @@ export default class SunfeatherShroud extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!rarityAtLeast(this.recordName, "rare", "uncommon")) return this.sunstepRoll;
     const flash = itemProperty(SunfeatherShroud.FLASH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       activationType: "action",
       condition: "The featherfronds erupt in dazzling light: each creature within 15 feet of you. Usable again after the shroud spends at least 1 hour absorbing bright, direct daylight",
       template: { type: "radius", size: "15" },

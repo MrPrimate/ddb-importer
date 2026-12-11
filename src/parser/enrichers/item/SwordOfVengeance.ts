@@ -14,7 +14,7 @@ export default class SwordOfVengeance extends DDBEnricherData {
     if (this.data?.type !== "weapon") return [];
     return [
       itemProperty("Call to Vengeance", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         selfTarget: true,
         condition: "When you take damage from another creature in combat while the weapon is on your person",
         noeffect: true,

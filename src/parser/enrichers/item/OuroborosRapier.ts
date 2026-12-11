@@ -24,7 +24,7 @@ export default class OuroborosRapier extends WeaponProperties {
       })),
       offMidiHitPath(itemProperty(OuroborosRapier.BITE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the rapier against a creature",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" })],
         onSave: "half",
         range: { value: null, units: "spec", special: "The creature hit" },

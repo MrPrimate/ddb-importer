@@ -21,7 +21,7 @@ export default class Moonsteel extends WeaponProperties {
         noeffect: false,
       }),
       itemProperty("Return to True Form", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "13" },
+        save: { ability: ["cha"], dc: "13" },
         condition: "At the start of its turn, a creature frightened by the weapon: on a failure it immediately returns to its true form",
         range: weaponRange(this),
         noeffect: true,

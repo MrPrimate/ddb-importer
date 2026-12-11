@@ -16,7 +16,7 @@ export default class SpiderbiteDaggers extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(SpiderbiteDaggers.BITE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You hit the same creature with both daggers on your turn. Apply Poisoned only on a failure",
-        save: { ability: ["con"], formula: "13" },
+        save: { ability: ["con"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["poison"] })],
         onSave: "none",
         range: { value: null, units: "spec", special: "The creature hit" },

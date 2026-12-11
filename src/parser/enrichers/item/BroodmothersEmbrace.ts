@@ -70,7 +70,7 @@ export default class BroodmothersEmbrace extends DDBEnricherData {
     const cap = this.tier({ rare: "30", "very rare": "60", legendary: "90" });
     return [
       itemProperty(BroodmothersEmbrace.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: this.tier({ rare: "15", "very rare": "16", legendary: "17" }) },
+        save: { ability: ["str"], dc: this.tier({ rare: "15", "very rare": "16", legendary: "17" }) },
         condition: `Tentacle Lash hits a ${size} or smaller creature`,
         range: { value: this.tier({ rare: "10", "very rare": "15", legendary: "20" }), units: "ft" },
       }),

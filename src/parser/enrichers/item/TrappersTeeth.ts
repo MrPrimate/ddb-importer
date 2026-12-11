@@ -17,7 +17,7 @@ export default class TrappersTeeth extends WeaponProperties {
         charges: "1",
       }),
       itemProperty("Break Free", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         condition: "The clamped creature at the end of each of its turns; a success ends the effect",
         noeffect: true,
       }),

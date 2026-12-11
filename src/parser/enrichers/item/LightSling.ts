@@ -39,7 +39,7 @@ export default class LightSling extends DDBEnricherData {
         activationOverride: actionActivation("Speak the command word and hurl a ball of light at a point or target you can see (no ammunition: leave the ammunition choice empty): on a hit it deals no damage and sticks. An unwilling creature, or an object one wears or carries, first makes the Unwilling Target save, and the light applies only on a failure. Another ball, or a creature within reach using its action to snuff it out, ends it"),
       }),
       itemProperty(LightSling.UNWILLING, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "10" },
+        save: { ability: ["dex"], dc: "10" },
         condition: "The ball of light hits an unwilling creature, or an object one wears or carries: on a success the ball winks out",
         range: { value: "30", units: "ft" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) },

@@ -36,7 +36,7 @@ export default class ShadowTag extends DDBEnricherData {
         range: { value: "1000", units: "ft" },
       }),
       itemProperty("Shadow Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         activationType: "action",
         condition: `${destroy}: on a failed save (it can choose to fail), the tagged creature teleports to an unoccupied space on solid ground you can see within 15 feet of you`,
         range: { value: "1000", units: "ft" },

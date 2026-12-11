@@ -12,7 +12,7 @@ export default class SlayingLongbow extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Slaying Shot", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "A 20 on a ranged attack roll against a creature with fewer than 100 hit points; it dies on a failure. Good-aligned creatures and those with legendary actions succeed automatically",
         range: { value: "150", units: "ft" },
         noeffect: true,

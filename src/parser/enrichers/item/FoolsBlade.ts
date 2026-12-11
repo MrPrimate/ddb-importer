@@ -42,7 +42,7 @@ export default class FoolsBlade extends DDBEnricherData {
       itemProperty("Misdirect", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "reaction",
         condition: "When a creature within 60 feet targets you with an attack roll: on a failure the attack targets another creature of your choice within the attacker's reach",
-        save: { ability: ["int"], formula: "15" },
+        save: { ability: ["int"], dc: "15" },
         range: { value: "60", units: "ft" },
         uses: { max: "1", period: "dawn" },
         noeffect: true,

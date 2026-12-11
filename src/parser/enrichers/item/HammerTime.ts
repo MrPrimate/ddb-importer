@@ -31,7 +31,7 @@ export default class HammerTime extends WeaponProperties {
         effects: true,
       }),
       itemProperty(HammerTime.SHUNT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: this.tier({ uncommon: "15", "very rare": "16" }) },
+        save: { ability: ["cha"], dc: this.tier({ uncommon: "15", "very rare": "16" }) },
         condition: "The next creature you hit within a minute of Chronal Blink. On a failure it vanishes, reappearing in its space (or the nearest unoccupied space) at the end of your next turn",
         range: weaponRange(this),
         data: { duration: activityDuration({ units: "round", value: "1" }) },

@@ -15,7 +15,7 @@ export default class AxeBeakTomahawk extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
     const ground = itemProperty(AxeBeakTomahawk.GROUND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["str"], formula: "13" },
+      save: { ability: ["str"], dc: "13" },
       condition: "The first time on each of your turns you hit a creature that has a Fly Speed with the axe",
       range: { value: null, units: "spec", special: "The creature you hit" },
       noeffect: false,

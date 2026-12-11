@@ -16,7 +16,7 @@ export default class Wyvernwing extends WeaponProperties {
     return offMidiHitPath(itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       activationType: "action",
       condition: `Flick the sword open and swing it down: ${condition}. A creature that fails is also pushed up to 10 feet away from you`,
-      save: { ability: ["dex"], formula: "15" },
+      save: { ability: ["dex"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["bludgeoning"] })],
       onSave: "half",
       template,

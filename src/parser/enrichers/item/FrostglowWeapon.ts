@@ -29,7 +29,7 @@ export default class FrostglowWeapon extends DDBEnricherData {
     if (this.isRoot) return [];
     return [
       itemProperty(FrostglowWeapon.LIGHT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         activationType: "bonus",
         condition: "Speak the command word: each creature within 30 feet is paralyzed on a failure, or has its speed reduced to 0 on a success, until the start of your next turn",
         template: { type: "radius", size: "30" },

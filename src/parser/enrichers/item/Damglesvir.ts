@@ -52,7 +52,7 @@ export default class Damglesvir extends DDBEnricherData {
         },
       }),
       itemProperty("Slay", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "20" },
+        save: { ability: ["con"], dc: "20" },
         condition: "Master tier: when you hit a creature that has 100 Hit Points or fewer, attempt to slay it: on a failed save it dies, on a success it takes normal damage",
         range: { value: null, units: "spec", special: "The creature hit" },
         uses: { max: "1", period: "lr" },

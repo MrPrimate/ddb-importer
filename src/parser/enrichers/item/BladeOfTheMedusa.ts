@@ -32,7 +32,7 @@ export default class BladeOfTheMedusa extends DDBEnricherData {
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
-    const save = { ability: ["con"], formula: "15" };
+    const save = { ability: ["con"], dc: "15" };
     return [
       itemProperty(BladeOfTheMedusa.GAZE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on an attack roll against a creature; it is immune if immune to the weapon's damage type, not made of flesh, or has legendary actions",

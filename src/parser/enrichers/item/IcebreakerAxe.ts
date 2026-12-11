@@ -37,7 +37,7 @@ export default class IcebreakerAxe extends WeaponProperties {
       itemProperty(IcebreakerAxe.LINE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Strike the axe against an icy surface. Objects made of ice in the Line take 3d8 Thunder damage (Ice Breaker)",
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         template: { type: "line", size: "60", width: "5" },
         range: { value: null, units: "self" },
         charges: "1",

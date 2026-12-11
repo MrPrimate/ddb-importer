@@ -66,7 +66,7 @@ export default class StaffOfRuling extends SRDSummonItem {
       // the orb moves before it detonates, so the blast is its own free activity aimed where it bursts
       orb,
       itemProperty(StaffOfRuling.DETONATE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "lightning" })],
         onSave: "half",
         condition: "The orb detonates: add 2d6 for each of your turns it lasted without detonating, to 10d6; end your concentration on the orb",
@@ -76,7 +76,7 @@ export default class StaffOfRuling extends SRDSummonItem {
       }),
       ...summons,
       itemProperty(StaffOfRuling.THUNDER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         activationType: "action",
         condition: "Each creature of your choice in the sphere centered on you",
         template: { type: "radius", size: "30" },

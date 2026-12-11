@@ -41,7 +41,7 @@ export default class SkymetalShield extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(SkymetalShield.BLAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"], scalingMode: "whole", scalingNumber: 1 })],
         onSave: "none",
         activationType: "action",

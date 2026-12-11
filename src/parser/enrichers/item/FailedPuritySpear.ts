@@ -15,7 +15,7 @@ export default class FailedPuritySpear extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(FailedPuritySpear.CORRUPT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "When you hit a creature with the spear; a failure adds a point of corruption",
         charges: "1",
       }),
@@ -27,7 +27,7 @@ export default class FailedPuritySpear extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Remove Corruption", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "A corrupted creature at the end of each of its turns; a success removes one point",
         noeffect: true,
       }),

@@ -44,7 +44,7 @@ export default class WarhammerOfEruptions extends WeaponProperties {
         },
       },
       itemProperty("Eruption", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] }),
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["lightning"] }),

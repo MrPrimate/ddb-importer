@@ -36,7 +36,7 @@ export default class StormThrowerHarpoon extends WeaponProperties {
       offMidiHitPath(itemProperty("Call Lightning", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         charges: "1",
         condition: "Immediately after you hit a creature with the trident, if it is unobstructed from the sky: a bolt strikes it and each creature within 5 feet of it. A creature submerged in water or wearing metal armor has Disadvantage on the save, and you have Immunity to this damage",
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 10, types: ["lightning"] })],
         template: { type: "radius", size: "5" },
@@ -46,7 +46,7 @@ export default class StormThrowerHarpoon extends WeaponProperties {
       impale,
       offMidiHitPath(itemProperty("Impale: Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "An Impale attack hits: on a failure the target is pulled up to 20 feet toward you",
-        save: { ability: ["str"], formula: "17" },
+        save: { ability: ["str"], dc: "17" },
         range: weaponRange(this),
         noeffect: true,
       })),

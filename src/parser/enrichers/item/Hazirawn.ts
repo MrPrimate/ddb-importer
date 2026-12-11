@@ -25,7 +25,7 @@ export default class Hazirawn extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("End Wounding", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: "The wounded creature at the end of each of its turns; a success ends the effect",
         noeffect: true,
       }),

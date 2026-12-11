@@ -25,7 +25,7 @@ export default class ShadowGrimoire extends FabledItem {
     const tier = this.level >= 13 ? 2 : this.level >= 9 ? 1 : 0;
     const activities: IDDBAdditionalActivity[] = [
       itemProperty("Glyph of Warding", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: `${13 + tier}` },
+        save: { ability: ["dex"], dc: `${13 + tier}` },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5 + tier, denomination: 8, types: ["cold"] })],
         onSave: "half",
         condition: "The grimoire triggers its glyph when it feels threatened",

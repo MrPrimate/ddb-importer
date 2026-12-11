@@ -59,7 +59,7 @@ export default class IdolOfTheBeastOfBlight extends CrookedMoonRelic {
     if (this.veryRare) {
       activities.push(
         itemProperty(IdolOfTheBeastOfBlight.SPORES, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["wis"], formula: `${this.dc}` },
+          save: { ability: ["wis"], dc: `${this.dc}` },
           damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
           condition: "When you cast a spell using a spell slot or from the idol: one creature you can see within 10 feet",
           range: { value: "10", units: "ft" },

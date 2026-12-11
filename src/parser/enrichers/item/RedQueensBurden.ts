@@ -44,7 +44,7 @@ export default class RedQueensBurden extends WeaponProperties {
     const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty(RedQueensBurden.COWER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "17" },
+        save: { ability: ["wis"], dc: "17" },
         activationType: "special",
         condition: "When you hit a target with the glaive: \"Cower.\" Hostile creatures within 15 feet; the target of the attack has Disadvantage on the save",
         range: { value: null, units: "self" },
@@ -95,7 +95,7 @@ export default class RedQueensBurden extends WeaponProperties {
         generateRange: false,
       }),
       itemProperty(RedQueensBurden.PILLAR_HOLD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         activationType: "special",
         condition: "While an unyielding pillar, when you hit a creature with the glaive",
         range: { value: null, units: "spec", special: "The creature hit" },

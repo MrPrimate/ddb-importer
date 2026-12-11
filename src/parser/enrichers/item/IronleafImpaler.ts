@@ -27,7 +27,7 @@ export default class IronleafImpaler extends WeaponProperties {
     return [
       itemProperty(IronleafImpaler.SHRAPNEL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You make a ranged attack with the weapon and choose to spend a charge: hit or miss, it explodes at the target. A target the attack hit fails the save automatically; the seed then regrows the weapon in your hand",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["piercing"] })],
         onSave: "half",
         template: { type: "sphere", size: "10", count: "", contiguous: false },

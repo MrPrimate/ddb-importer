@@ -16,12 +16,12 @@ export default class WarhammerOfGiantFelling extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(WarhammerOfGiantFelling.LARGER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["thunder"] })],
         condition: "When you hit a creature larger than you",
       }),
       itemProperty(WarhammerOfGiantFelling.SMALLER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["thunder"] })],
         condition: "When you hit a creature your size or smaller",
       }),

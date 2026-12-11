@@ -18,7 +18,7 @@ export default class CouatlHeraldsFang extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (this.stopDefaultActivity) return [];
     return [itemProperty(CouatlHeraldsFang.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "poison" })],
       onSave: "full",
       condition: "You roll a 20 on the d20 for an attack roll with the blade: the extra damage lands either way",

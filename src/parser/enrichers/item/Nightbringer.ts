@@ -28,7 +28,7 @@ export default class Nightbringer extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Nightbringer.SHROUD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "20" },
+        save: { ability: ["con"], dc: "20" },
         condition: "When you hit a creature with the mace, if you have an evil alignment",
         range: weaponRange(this),
         charges: "1",

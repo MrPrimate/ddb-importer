@@ -63,7 +63,7 @@ export default class Flooze extends WeaponProperties {
       const dc = textDC(this.text, /DC (\d+) Strength saving throw/i, "16");
       activities.push(
         itemProperty("Sticky Fingers", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["str"], formula: dc },
+          save: { ability: ["str"], dc: dc },
           condition: "Instead of dealing damage when you hit a Medium or smaller creature holding an item: it lets go and the item sticks in the flail",
           range: weaponRange(this),
           noeffect: true,

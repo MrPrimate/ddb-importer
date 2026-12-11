@@ -9,7 +9,7 @@ import { feetRange, instantDuration, targetPatch } from "../data/ActivityShapes"
  */
 export default class BoogsBall extends DDBEnricherData {
 
-  static SAVE = { ability: ["dex"], formula: "15" };
+  static SAVE = { ability: ["dex"], dc: "15" };
 
   override get activity(): IDDBActivityData {
     return {

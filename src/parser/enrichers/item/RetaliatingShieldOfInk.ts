@@ -47,7 +47,7 @@ export default class RetaliatingShieldOfInk extends DDBEnricherData {
       itemProperty(RetaliatingShieldOfInk.COMMON, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "reaction",
         condition: `${RetaliatingShieldOfInk.CONDITION}. The shield is filled with common ink. ${RetaliatingShieldOfInk.NOTES}`,
-        save: { ability: ["dex"], formula: "10" },
+        save: { ability: ["dex"], dc: "10" },
         range: { value: "5", units: "ft" },
         charges: "1",
         data: { duration: activityDuration({ units: "round", value: "1" }) },

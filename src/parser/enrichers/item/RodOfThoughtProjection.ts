@@ -30,7 +30,7 @@ export default class RodOfThoughtProjection extends DDBEnricherData {
         duration: concentration,
       }),
       itemProperty("Unwilling Connection", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         activationType: "action",
         condition: "The humanoid is unwilling: on a failure the connection is established anyway, so use Mental Connection as part of this action to start concentrating on it. The creature knows of the effect, and repeats the save at the end of each of its turns, ending the connection on a success",
         range: { value: "120", units: "ft" },

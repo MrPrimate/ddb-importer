@@ -70,7 +70,7 @@ export default class PneumaBlade extends DDBEnricherData {
         },
       },
       itemProperty(this.misfireName, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: veryRare ? { ability: ["dex"], formula: "16" } : { ability: ["con"], formula: "15" },
+        save: veryRare ? { ability: ["dex"], dc: "16" } : { ability: ["con"], dc: "15" },
         damageParts: [veryRare
           ? DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })
           : DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["poison"] })],

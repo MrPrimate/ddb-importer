@@ -40,7 +40,7 @@ export default class RingOfRedFury extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Ruidium Corruption", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "20" },
+        save: { ability: ["cha"], dc: "20" },
         condition: "When you use Ruidium Rage: on a failure gain an exhaustion level (set it by hand where the effect does not raise it), and become corrupted if you are not already",
         selfTarget: true,
         data: { duration: instantDuration() },

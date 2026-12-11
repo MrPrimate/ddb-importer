@@ -45,7 +45,7 @@ export default class BreastplateOfTheMorningLight extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(BreastplateOfTheMorningLight.UNDEAD, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "radiant" })],
         onSave: "half",
         activationType: "special",

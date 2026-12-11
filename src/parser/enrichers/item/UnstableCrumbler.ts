@@ -72,7 +72,7 @@ export default class UnstableCrumbler extends TrickWeapon {
         noeffect: true,
       }),
       itemProperty("Detonation", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["fire"] })],
         onSave: "half",
         condition: "Maul: an attack roll of 18 or higher on the d20; Fireball centred on the target. If you succeed on the save you take no damage",

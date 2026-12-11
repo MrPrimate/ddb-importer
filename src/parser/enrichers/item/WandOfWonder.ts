@@ -178,7 +178,7 @@ export default class WandOfWonder extends SRDSummonItem {
       data: { duration: WandOfWonder.instant() },
     });
     const burst = itemProperty(WandOfWonder.BURST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       condition: is2014
         ? "Shimmering light extends from you: you and each creature in the area that can see must save or be blinded"
         : "Nothing happens at the point; shimmering light extends from you, and each creature in the area must save or have the Blinded condition",
@@ -187,7 +187,7 @@ export default class WandOfWonder extends SRDSummonItem {
       data: { duration: activityDuration({ units: "minute", value: "1" }) },
     });
     const petrify = itemProperty(WandOfWonder.PETRIFY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       condition: is2014
         ? "The creature you targeted, or you if you didn't target one. Failing by 5 or more petrifies it instantly; any other failure restrains it as it begins to turn to stone, repeating the save at the end of its next turn (petrified on a failure, ends on a success)"
         : "The creature closest to the point. On a failure it is restrained as it begins to turn to stone and repeats the save at the end of its next turn: petrified on a failure, the effect ends on a success",

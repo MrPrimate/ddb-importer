@@ -37,7 +37,7 @@ export default class HecatesLantern extends DDBEnricherData {
     return [
       mire,
       itemProperty("Force Shift", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "13" },
+        save: { ability: ["cha"], dc: "13" },
         activationType: "action",
         condition: "A shapeshifter you can see shifts its form; an unwilling one makes the save to negate it",
         range: { value: "120", units: "ft" },

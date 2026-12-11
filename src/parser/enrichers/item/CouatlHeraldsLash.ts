@@ -31,7 +31,7 @@ export default class CouatlHeraldsLash extends WeaponProperties {
     foundry.utils.setProperty(escape, "overrides.data.range", { value: null, units: "spec", special: "The bound creature", override: true });
     foundry.utils.setProperty(escape, "overrides.midiOtherActivityCompatible", false);
     const bind = itemProperty(CouatlHeraldsLash.BIND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["dex"], formula: "15" },
+      save: { ability: ["dex"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "bludgeoning" })],
       onSave: "none",
       condition: "Once on each of your turns, in place of one attack of the Attack action: a Medium or smaller creature within the whip's reach. Apply Grappled, or Restrained instead (removing Grappled) if the whip already grapples it. Until it ends, you can't use the whip against another target",

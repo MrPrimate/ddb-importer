@@ -114,7 +114,7 @@ export default class ScrollOfTheJester extends DDBEnricherData {
 
   get enthrall(): IDDBAdditionalActivity {
     return itemProperty(ScrollOfTheJester.ENTHRALL, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["wis"], formula: `${ScrollOfTheJester.DC}` },
+      save: { ability: ["wis"], dc: `${ScrollOfTheJester.DC}` },
       activationType: "special",
       condition: "When the jesters appear: each creature of your choice within 60 feet of you, or be charmed as if by enthrall (no concentration required)",
       template: { type: "radius", size: "60" },

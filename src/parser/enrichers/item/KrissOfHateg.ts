@@ -17,7 +17,7 @@ export default class KrissOfHateg extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(KrissOfHateg.SHRINK, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "8 + @prof" },
+        save: { ability: ["con"], dc: "8 + @prof" },
         condition: "A creature hit by an attack with this weapon, unless it is already reduced",
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>,

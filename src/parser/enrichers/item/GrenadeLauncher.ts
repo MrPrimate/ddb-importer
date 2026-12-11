@@ -45,7 +45,7 @@ export default class GrenadeLauncher extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       this.shot(GrenadeLauncher.FRAGMENTATION, DDBEnricherData.ACTIVITY_TYPES.SAVE, "Fragmentation", {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, types: ["piercing"] })],
         onSave: "half",
         data: { duration: instantDuration() },

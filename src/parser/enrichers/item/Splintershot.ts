@@ -16,7 +16,7 @@ export default class Splintershot extends WeaponProperties {
     return offMidiHitPath(itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       activationType: "action",
       condition: `${CONDITION}. ${who}`,
-      save: { ability: ["dex"], formula: "15" },
+      save: { ability: ["dex"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: dice, denomination: 6, types: ["piercing"] })],
       onSave: "none",
       template: { type: "cone", size: "15" },

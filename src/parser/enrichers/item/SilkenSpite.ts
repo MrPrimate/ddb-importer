@@ -44,7 +44,7 @@ export default class SilkenSpite extends WeaponProperties {
         duration: { value: "1", units: "minute" },
       }),
       itemProperty(SilkenSpite.VENOM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: `${this.dc}` },
+        save: { ability: ["con"], dc: `${this.dc}` },
         condition: "An attack with the coated rapier hits a creature. On a failure by 5 or more it is also unconscious while poisoned this way, waking if it takes damage or is shaken awake",
         data: { duration: activityDuration({ units: "hour", value: "1" }) },
       }),

@@ -30,7 +30,7 @@ export default class PickledPixieHeart extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Poisonous Departure", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "14" },
+        save: { ability: ["con"], dc: "14" },
         condition: "Creatures of your choice within 5 feet of the space you teleported from",
         template: { type: "radius", size: "5" },
         range: { value: null, units: "self" },

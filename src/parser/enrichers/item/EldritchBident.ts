@@ -60,7 +60,7 @@ export default class EldritchBident extends WeaponProperties {
         data: { attack: { ability: "cha", type: { value: "ranged", classification: "spell" } } },
       }, DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, bonus: "@abilities.cha.mod", types: ["force"] })),
       itemProperty(EldritchBident.SHUNT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "10" },
+        save: { ability: ["cha"], dc: "10" },
         condition: "A warlock rolls a 20 on an eldritch beam attack against a creature",
         range: { value: "60", units: "ft" },
       }),

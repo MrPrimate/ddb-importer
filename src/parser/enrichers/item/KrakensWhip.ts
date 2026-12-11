@@ -30,7 +30,7 @@ export default class KrakensWhip extends WeaponProperties {
       offMidiHitPath(itemProperty(KrakensWhip.GRASP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "A Large or smaller creature you can see within 10 feet. While it is grappled you can't attack with the whip, you can end the grapple at any time, and moving more than 10 feet away drags it with you (each foot costs 1 extra foot unless it is Tiny or two sizes smaller)",
-        save: { ability: ["str", "dex"], formula: "13" },
+        save: { ability: ["str", "dex"], dc: "13" },
         damageParts: CRUSH(),
         range: { value: "10", units: "ft" },
         data: { duration: specialDuration("Until the grapple ends") },

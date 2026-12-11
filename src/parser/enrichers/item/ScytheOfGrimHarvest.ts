@@ -17,7 +17,7 @@ export default class ScytheOfGrimHarvest extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Sweeping Shear", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, bonus: "@details.level", types: ["slashing"], scalingMode: "none" }),
         ],

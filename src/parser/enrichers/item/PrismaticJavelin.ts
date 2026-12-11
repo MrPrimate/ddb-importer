@@ -12,7 +12,7 @@ export default class PrismaticJavelin extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Prismatic Burst", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire", "acid", "lightning", "poison", "cold"] })],
         activationType: "action",
         condition: "Throw the javelin at a point and use a command word. Roll 1d6 per target: 1 fire, 2 acid, 3 lightning, 4 poison, 5 cold, 6 two beams (reroll 6s)",

@@ -23,7 +23,7 @@ export default class ThunderousGreatclub extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(ThunderousGreatclub.CLAP, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         activationType: "action",
         condition: "Strike the club against a hard surface; the clap is audible out to 300 feet, and nonmagical objects in the cone that aren't worn or carried take 3d8 thunder damage",
         template: { type: "cone", size: "30" },
@@ -31,7 +31,7 @@ export default class ThunderousGreatclub extends DDBEnricherData {
         noeffect: false,
       }),
       itemProperty(ThunderousGreatclub.EARTHQUAKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "20" },
+        save: { ability: ["dex"], dc: "20" },
         activationType: "action",
         condition: "Strike the club against the ground; creatures on the ground in the area. Structures in contact with the ground take 50 bludgeoning damage. Once per dawn",
         template: { type: "radius", size: "50" },
@@ -40,14 +40,14 @@ export default class ThunderousGreatclub extends DDBEnricherData {
         noeffect: false,
       }),
       itemProperty("Earthquake: Concentration Save", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "20" },
+        save: { ability: ["con"], dc: "20" },
         condition: "A creature on the ground in the Earthquake area that is concentrating: on a failure its concentration is broken",
         range: { value: "50", units: "ft" },
         targetCount: "",
         noeffect: true,
       }),
       itemProperty("Earthquake: Fissure", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "20" },
+        save: { ability: ["dex"], dc: "20" },
         condition: "A 30-foot-deep, 10-foot-wide fissure you open anywhere in the Earthquake area: a creature on its spot falls in on a failure, or moves with its edge on a success",
         range: { value: "50", units: "ft" },
         targetCount: "",

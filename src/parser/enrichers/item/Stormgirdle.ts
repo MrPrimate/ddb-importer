@@ -43,7 +43,7 @@ export default class Stormgirdle extends WeaponProperties {
         durationOverride: durationPatch({ units: "minute", value: "1", override: true }),
       })),
       itemProperty(Stormgirdle.STRIKE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3 + this.stage, denomination: 6, types: ["lightning"] })],
         onSave: "half",
         activationType: "bonus",

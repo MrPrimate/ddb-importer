@@ -34,7 +34,7 @@ export default class IncendiaryCoal extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Burning Sphere", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         onSave: "half",
         condition: "A creature ends its turn within or adjacent to the fire: 1d6 per 5 feet of the fire's current size (scale it up one step per 5 feet beyond the first)",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "fire", scalingMode: "whole", scalingNumber: 1 })],

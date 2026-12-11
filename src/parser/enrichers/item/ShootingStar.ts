@@ -12,7 +12,7 @@ export default class ShootingStar extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Falling Stars", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["radiant"] }),
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] }),
@@ -26,7 +26,7 @@ export default class ShootingStar extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Starlit Critical", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["radiant"] }),
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] }),

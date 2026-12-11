@@ -18,7 +18,7 @@ export default class BowOfMindThievery extends WeaponProperties {
     if (this.stopDefaultActivity) return [];
     const activities = [
       itemProperty(BowOfMindThievery.THIEVERY, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         charges: "1",
         condition: "You hit a Humanoid with an arrow fired from the bow: on a failure it is subjected to dominate person as if you cast it, for up to 1 minute, without Concentration",
         range: { value: null, units: "spec", special: "The Humanoid you hit" },

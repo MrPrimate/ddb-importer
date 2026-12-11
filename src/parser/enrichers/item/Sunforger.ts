@@ -11,7 +11,7 @@ export default class Sunforger extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Solar Explosion", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: ["fire"] })],
         onSave: "half",
         activationType: "action",

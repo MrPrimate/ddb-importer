@@ -20,7 +20,7 @@ export default class PhoenixBreastplate extends DDBEnricherData {
     const instant = { duration: instantDuration() } as Partial<I5eActivity>;
     return [
       itemProperty("Phoenix Burst", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, types: ["fire"] })],
         onSave: "half",
         activationType: "special",

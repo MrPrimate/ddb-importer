@@ -47,7 +47,7 @@ export default class Breastplank extends DDBEnricherData {
     }
     if (rarityAtLeast(this.recordName, "very rare", "uncommon")) {
       result.push(itemProperty("Tongue Lash", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "16" },
+        save: { ability: ["str"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning"] })],
         activationType: "bonus",
         condition: "A creature you can see within 15 feet: on a failure it is pulled up to 15 feet towards you, and if it ends within 5 feet you can try to grapple it as part of the Bonus Action. Huge or larger creatures succeed automatically",

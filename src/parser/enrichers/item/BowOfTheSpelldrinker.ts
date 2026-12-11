@@ -18,7 +18,7 @@ export default class BowOfTheSpelldrinker extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(BowOfTheSpelldrinker.COUNTER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["int", "wis", "cha"], formula: "16" },
+        save: { ability: ["int", "wis", "cha"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "30", types: ["force"] })],
         onSave: "half",
         activationType: "reaction",

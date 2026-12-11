@@ -81,11 +81,11 @@ export default class OrphansCradle extends TrickWeapon {
         },
       },
       itemProperty("Vile Miasma", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         condition: "Untransformed: when you hit a Beast or an Undead (even one immune to Poisoned); it repeats the save at the end of each of its turns, and is immune for 24 hours once it succeeds or the effect ends",
       }),
       itemProperty("Fanned Flames", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] }),
           DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["poison"] }),
@@ -98,7 +98,7 @@ export default class OrphansCradle extends TrickWeapon {
         noeffect: true,
       }),
       itemProperty("Withering Flames", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         condition: "Transformed: when you hit a Beast or an Undead. On a failure it has Vulnerability to your choice of Acid, Cold, Fire, Lightning, Poison or Radiant until the start of its next turn; immune for 24 hours after",
         noeffect: true,
       }),

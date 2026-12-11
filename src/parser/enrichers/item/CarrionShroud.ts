@@ -56,7 +56,7 @@ export default class CarrionShroud extends DDBEnricherData {
         data: { duration: instantDuration(), damage: { critical: { allow: true } } } as Partial<I5eActivity>,
       }),
       itemProperty(CarrionShroud.FEAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "13" },
+        save: { ability: ["wis"], dc: "13" },
         condition: "While cursed, when you reduce a creature within 5 feet of you to 0 hit points (a construct, ooze, plant or undead is an automatic success). Repeat the save at the start of each of your following turns, ending the urge on a success",
         selfTarget: true,
         data: { duration: specialDuration("Until a repeated save succeeds") },

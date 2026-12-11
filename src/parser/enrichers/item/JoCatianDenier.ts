@@ -94,7 +94,7 @@ export default class JoCatianDenier extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return this.saves.map((save) => itemProperty(JoCatianDenier.activityName(save.label), DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: `You hit a creature with the sword and spend a charge to call for a ${save.label} save: on a failure ${save.condition}`,
-      save: { ability: [save.ability], formula: "13" },
+      save: { ability: [save.ability], dc: "13" },
       range: { value: null, units: "spec", special: "The creature hit" },
       charges: "1",
       noeffect: !save.effect,

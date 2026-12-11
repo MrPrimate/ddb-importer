@@ -34,7 +34,7 @@ export default class ToothOfTheJinxedLeviathan extends CrookedMoonRelic {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const minute = { duration: activityDuration({ units: "minute", value: "1" }) } as Partial<I5eActivity>;
-    const save = { ability: ["cha"], formula: `${this.dc}` };
+    const save = { ability: ["cha"], dc: `${this.dc}` };
     const activities: IDDBAdditionalActivity[] = [
       itemProperty(ToothOfTheJinxedLeviathan.JINX, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "bonus",

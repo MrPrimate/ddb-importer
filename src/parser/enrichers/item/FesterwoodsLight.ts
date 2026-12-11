@@ -23,7 +23,7 @@ export default class FesterwoodsLight extends WeaponProperties {
       itemProperty(FesterwoodsLight.WAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Raise the blade and speak the command word: all other creatures within 30 feet are dusted with spores. Each ally can immediately take a Reaction to make one attack with a weapon or an Unarmed Strike, or move up to half its Speed without provoking Opportunity Attacks; enemies make the save",
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         template: { type: "radius", size: "30", count: "1", contiguous: false } as I5eActivityTarget["template"],
         range: { value: null, units: "self" },
         uses: { max: "1", period: "dusk" },

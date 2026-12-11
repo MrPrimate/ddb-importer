@@ -26,7 +26,7 @@ export default class InfernalChain extends WeaponProperties {
         noeffect: true,
       }),
       itemProperty("Curse", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "16" },
+        save: { ability: ["wis"], dc: "16" },
         condition: "At the start of each of your turns while cursed and aware of a celestial within 30 feet of you: on a failure you must use your action to attack the nearest celestial",
         selfTarget: true,
         noeffect: true,

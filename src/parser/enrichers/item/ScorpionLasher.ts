@@ -26,7 +26,7 @@ export default class ScorpionLasher extends DDBEnricherData {
         noeffect: true,
       }),
       itemProperty("Venom: Pull", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         condition: "When the venom's extra damage hits a Medium or smaller creature: pulled 5 feet closer to you on a failure",
         range: weaponRange(this),
         noeffect: true,

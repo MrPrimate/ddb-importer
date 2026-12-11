@@ -28,7 +28,7 @@ export default class Heretic extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(Heretic.DEVOTION, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         condition: "Once per turn, you hit a creature with the sword; Celestials have Disadvantage on the save",
         range: { value: "5", units: "ft" },
         charges: "1",

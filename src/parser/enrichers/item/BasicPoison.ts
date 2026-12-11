@@ -72,7 +72,7 @@ export default class BasicPoison extends DDBEnricherData {
     const instant = { duration: instantDuration() };
     const rider = this.is2014
       ? itemProperty(BasicPoison.SAVE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "10" },
+        save: { ability: ["con"], dc: "10" },
         damageParts: [poison],
         onSave: "none",
         condition: "When the coated weapon or ammunition hits a creature",

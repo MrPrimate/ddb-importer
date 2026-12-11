@@ -35,7 +35,7 @@ export default class ScorchingCleaver extends DDBEnricherData {
 
   slash(name: string, overheat: boolean): IDDBAdditionalActivity {
     const activity = itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["dex"], formula: "10 + @prof + @scaling" },
+      save: { ability: ["dex"], dc: "10 + @prof + @scaling" },
       damageParts: [
         DDBEnricherData.basicDamagePart({ customFormula: "(2 + @scaling)d6", types: ["fire"] }),
         ...(overheat ? [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] })] : []),

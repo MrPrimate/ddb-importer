@@ -56,7 +56,7 @@ export default class InstrumentOfRosesAndThorns extends DDBEnricherData {
       }),
       itemProperty("Unattuned Play", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "A creature that isn't attuned to the instrument attempts to play it",
-        save: { ability: ["con"], formula: "16" },
+        save: { ability: ["con"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["necrotic"] })],
         selfTarget: true,
         noeffect: true,

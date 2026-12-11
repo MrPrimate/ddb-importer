@@ -25,7 +25,7 @@ export default class MagebanePoison extends DDBEnricherData {
 
   static dose(name: string, parts: I5eDamagePart[], condition: string): IDDBAdditionalActivity {
     return itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "19" },
+      save: { ability: ["con"], dc: "19" },
       damageParts: parts,
       onSave: "half",
       activationType: "action",

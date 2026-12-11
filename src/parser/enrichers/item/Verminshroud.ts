@@ -68,7 +68,7 @@ export default class Verminshroud extends DDBEnricherData {
             }),
           }),
           itemProperty(Verminshroud.VENOM, helper.ACTIVITY_TYPES.SAVE, {
-            save: { ability: ["con"], formula: "17" },
+            save: { ability: ["con"], dc: "17" },
             condition: "When you bite a creature and deal damage to it; it repeats the save at the end of each of its turns",
             data: { duration: activityDuration({ units: "minute", value: "1" }) },
           }),

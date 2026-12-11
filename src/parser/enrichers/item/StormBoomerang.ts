@@ -28,7 +28,7 @@ export default class StormBoomerang extends DDBEnricherData {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const strike = itemProperty(StormBoomerang.THUNDER, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "10" },
+      save: { ability: ["con"], dc: "10" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 4, types: ["thunder"] })],
       // the thunder lands whether or not the target resists the stun
       onSave: "full",

@@ -16,7 +16,7 @@ export default class ClubOfUnconsciousness extends DDBEnricherData {
     return [
       itemProperty(ClubOfUnconsciousness.KNOCKOUT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You score a Critical Hit with the weapon",
-        save: { ability: ["con"], formula: "15", calculation: "" },
+        save: { ability: ["con"], dc: "15", calculation: "" },
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: activityDuration({ units: "minute", value: "1" }) },
       }),

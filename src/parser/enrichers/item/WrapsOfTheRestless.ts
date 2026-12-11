@@ -55,7 +55,7 @@ export default class WrapsOfTheRestless extends DDBEnricherData {
         }),
       }),
       itemProperty(WrapsOfTheRestless.BLAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "necrotic", scalingMode: "whole", scalingNumber: 2 }),

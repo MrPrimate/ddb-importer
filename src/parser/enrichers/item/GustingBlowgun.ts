@@ -11,13 +11,13 @@ export default class GustingBlowgun extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Gust", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         condition: "When you hit a Medium or smaller creature with a ranged attack: pushed 5 feet away on a failure",
         range: { value: "100", units: "ft" },
         noeffect: true,
       }),
       itemProperty("Line of Wind", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         activationType: "action",
         condition: "Medium or smaller creatures in the line are pushed 10 feet away on a failure",
         template: { type: "line", size: "30", width: "5" },

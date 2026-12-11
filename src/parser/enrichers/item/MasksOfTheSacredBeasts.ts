@@ -94,7 +94,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
     }
     if (masks.includes("Mule")) {
       activities.push(itemProperty(MasksOfTheSacredBeasts.PRONE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str", "dex"], formula: "16" },
+        save: { ability: ["str", "dex"], dc: "16" },
         activationType: "bonus",
         condition: "You hit a Large or smaller creature with a melee weapon attack (the creature picks the ability)",
         range: { value: null, units: "spec", special: "The creature hit" },
@@ -103,7 +103,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
     }
     if (masks.includes("Jackal")) {
       activities.push(itemProperty(MasksOfTheSacredBeasts.BEAM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "17" },
+        save: { ability: ["con"], dc: "17" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 7, denomination: 8, bonus: "30", types: ["necrotic"] })],
         onSave: "half",
         activationType: "action",

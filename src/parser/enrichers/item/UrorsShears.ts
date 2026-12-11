@@ -47,7 +47,7 @@ export default class UrorsShears extends DDBEnricherData {
     return [
       itemProperty(UrorsShears.CUT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "A creature the shears damage: on a failure its thread of fate is cut and it vanishes forever; on a success roll The Thread Holds. The shears then vanish (delete the item)",
-        save: { ability: ["con"], formula: "18" },
+        save: { ability: ["con"], dc: "18" },
         charges: "1",
         range: { value: null, units: "spec", special: "The creature the shears hit" },
         noeffect: true,

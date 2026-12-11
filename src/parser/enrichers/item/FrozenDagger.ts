@@ -21,7 +21,7 @@ export default class FrozenDagger extends WeaponProperties {
     return [
       offMidiHitPath(itemProperty(FrozenDagger.FROZEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "You roll a 20 on the d20 for an attack roll with the dagger. On a success, use Chilled unless the target is immune to Paralyzed",
-        save: { ability: ["con"], formula: "12" },
+        save: { ability: ["con"], dc: "12" },
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: instantDuration() },
       })),

@@ -44,7 +44,7 @@ export default class SundersludgeNet extends DDBEnricherData {
       itemProperty(SundersludgeNet.THROW, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Throw the net as the Net weapon at a Large or smaller creature. On a failure, apply Restrained, and use Corroding Grip while a creature is attuned to the net",
-        save: { ability: ["dex"], calculation: "dex", formula: "" },
+        save: { ability: ["dex"], calculation: "dex", dc: "" },
         range: { value: "15", units: "ft" },
         data: { duration: instantDuration() },
       }),

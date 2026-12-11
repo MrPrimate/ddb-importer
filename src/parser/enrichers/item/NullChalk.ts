@@ -39,7 +39,7 @@ export default class NullChalk extends DDBEnricherData {
     return [
       itemProperty(NullChalk.CROSS, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "The first time on a turn a Celestial, Elemental, Fey, Fiend or Undead tries to cross the line. On a failure it is also pushed up to 10 feet away from the line; apply Repelled only on a failure",
-        save: { ability: ["cha"], formula: "16" },
+        save: { ability: ["cha"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "force" })],
         onSave: "half",
         range: { value: null, units: "spec", special: "A creature crossing the line" },

@@ -41,7 +41,7 @@ export default class CouatlHeraldsReach extends WeaponProperties {
     return [
       shot,
       itemProperty(CouatlHeraldsReach.PIN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         condition: "Pinning Shot hits: on a failure the chosen limb is pinned to the target's body or an adjacent surface",
         range: { value: null, units: "spec", special: "The creature you hit" },
         midiOtherActivityCompatible: false,

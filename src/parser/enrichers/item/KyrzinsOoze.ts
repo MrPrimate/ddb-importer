@@ -18,7 +18,7 @@ export default class KyrzinsOoze extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Acid Breath", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, types: ["acid"] })],
         onSave: "half",
         activationType: "action",

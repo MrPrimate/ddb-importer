@@ -18,7 +18,7 @@ export default class FellingGreataxe extends WeaponProperties {
       itemProperty(FellingGreataxe.TREE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Speak the command word and swing the axe: a spectral tree falls in the line, then vanishes",
-        save: { ability: ["dex"], formula: "13" },
+        save: { ability: ["dex"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["bludgeoning"] })],
         onSave: "half",
         template: { type: "line", size: "60", width: "5", count: "", contiguous: false },

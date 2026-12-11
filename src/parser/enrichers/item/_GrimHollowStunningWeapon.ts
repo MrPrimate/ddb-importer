@@ -27,7 +27,7 @@ export default abstract class GrimHollowStunningWeapon extends DDBEnricherData {
     if (this.data.type !== "weapon") return [];
     return [
       itemProperty(this.stunName, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         condition: this.stunCondition,
         range: { value: null, units: "spec", special: "The creature hit" },
         data: { duration: specialDuration("Until the end of the target's next turn") },

@@ -26,7 +26,7 @@ export default class WindAndWhirl extends WeaponProperties {
     const scaled = { addConsumptionScalingMax: "2" };
     const activities = [
       itemProperty(WindAndWhirl.WHIRLWIND, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "bludgeoning" })],
         onSave: "half",
         activationType: "action",
@@ -43,7 +43,7 @@ export default class WindAndWhirl extends WeaponProperties {
         data: { duration: instantDuration() },
       }),
       itemProperty(WindAndWhirl.INTO_CREATURE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         damageParts: impact,
         condition: "A creature flung by the whirlwind is thrown at another creature, which takes the same damage as the flung one (1d6 for every 10 feet thrown: set the scaling to the tens of feet) and is knocked Prone on a failure",
         range: { value: null, units: "spec", special: "The creature struck" },

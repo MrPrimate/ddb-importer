@@ -14,7 +14,7 @@ export default class ClubOfTheRook extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(ClubOfTheRook.CHARGE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "13" },
+        save: { ability: ["str"], dc: "13" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 4, types: ["bludgeoning"] })],
         onSave: "half",
         activationType: "action",

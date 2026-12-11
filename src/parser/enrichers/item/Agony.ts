@@ -90,7 +90,7 @@ export default class Agony extends DDBEnricherData {
         : []),
       ...(this.stage >= 2
         ? [itemProperty(Agony.FRIGHTEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-          save: { ability: ["wis"], formula: "17" },
+          save: { ability: ["wis"], dc: "17" },
           condition: "You score a critical hit with Agony; on a success the target is immune to this for 24 hours",
           range: { value: "5", units: "ft" },
           data: { duration: inst },

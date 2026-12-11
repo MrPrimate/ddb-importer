@@ -29,7 +29,7 @@ export default class BridleOfCapturing extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(BridleOfCapturing.CAPTURE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["cha"], formula: "17" },
+        save: { ability: ["cha"], dc: "17" },
         activationType: "action",
         condition: "Hold one end and speak the command word; a beast you can see. On a success it is immune to the bridle until the next dawn",
         range: { value: "20", units: "ft" },

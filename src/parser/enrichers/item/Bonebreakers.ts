@@ -14,7 +14,7 @@ export default class Bonebreakers extends DDBEnricherData {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const maim = itemProperty(Bonebreakers.MAIM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: "You hit a creature with the weapon: on a failure it is maimed in one way of your choice",
-      save: { ability: ["con"], formula: "19", calculation: "" },
+      save: { ability: ["con"], dc: "19", calculation: "" },
       range: { value: null, units: "spec", special: "The creature hit" },
       charges: "1",
       data: { duration: specialDuration("Until it is targeted by a Greater Restoration spell or similar magic") },

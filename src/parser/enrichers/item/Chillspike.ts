@@ -31,7 +31,7 @@ export default class Chillspike extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Everglacier's Fury", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["dex"], formula: "16" },
+        save: { ability: ["dex"], dc: "16" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["cold"] })],
         activationType: "action",
         condition: "Plunge the pike into the ground: up to three different targets on the ground",

@@ -19,7 +19,7 @@ export default class ReapersScream extends WeaponProperties {
     });
     return [
       itemProperty(ReapersScream.SCREAM, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         activationType: "bonus",
         condition: "Each creature of your choice within 60 feet",
         template: { type: "radius", size: "60" },

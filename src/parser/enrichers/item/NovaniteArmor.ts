@@ -32,7 +32,7 @@ export default class NovaniteArmor extends DDBEnricherData {
     return [
       leap,
       itemProperty("Planar Wake", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })],
         onSave: "half",
         condition: "When you vanish and again when you reappear, each other creature within 10 feet (not you): on a failure a creature is pulled up to 10 feet toward the space you left, or pushed 10 feet away from the space you reappear in; on a success it isn't moved",

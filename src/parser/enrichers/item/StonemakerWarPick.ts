@@ -25,7 +25,7 @@ export default class StonemakerWarPick extends DDBEnricherData {
     return [
       itemProperty("Petrification", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         condition: "When you score a critical hit against a creature with fewer than 100 hit points: spend one of the pick's 1d6 + 1 petrification charges (count them by hand; none return)",
-        save: { ability: ["con"], formula: "15" },
+        save: { ability: ["con"], dc: "15" },
         data: { duration: activityDuration({ units: "hour", value: "8" }) },
       }),
     ];

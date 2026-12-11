@@ -34,7 +34,7 @@ export default class WillOfTheTalon extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(WillOfTheTalon.FRIGHT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: this.dc },
+        save: { ability: ["wis"], dc: this.dc },
         activationType: "bonus",
         condition: "Each creature of your choice within 30 feet that is aware of you",
         template: { type: "radius", size: "30" },
@@ -42,7 +42,7 @@ export default class WillOfTheTalon extends WeaponProperties {
         uses: { max: "1", period: "dawn" },
       }),
       ...WillOfTheTalon.BREATHS.map((breath) => itemProperty(`Breath Weapon: ${breath.type.charAt(0).toUpperCase()}${breath.type.slice(1)}`, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: [breath.ability], formula: this.dc },
+        save: { ability: [breath.ability], dc: this.dc },
         damageParts: [DDBEnricherData.basicDamagePart({ number: this.stage + 3, denomination: 6, types: [breath.type] })],
         onSave: "half",
         activationType: "action",

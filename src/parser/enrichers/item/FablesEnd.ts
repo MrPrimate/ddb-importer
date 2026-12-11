@@ -17,7 +17,7 @@ export default class FablesEnd extends WeaponProperties {
     if (this.stopDefaultActivity) return [];
     return [offMidiHitPath(itemProperty(FablesEnd.BANISH, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       condition: "You roll a 20 (19 or 20 against a Fey) on the d20 for an attack roll with the mace against a Large or smaller creature. A Fey makes the save with Disadvantage",
-      save: { ability: ["cha"], formula: "15" },
+      save: { ability: ["cha"], dc: "15" },
       range: { value: null, units: "spec", special: "The creature hit" },
     }))];
   }

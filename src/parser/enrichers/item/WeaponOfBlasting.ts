@@ -12,7 +12,7 @@ export default class WeaponOfBlasting extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Blasting", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str"], formula: "15" },
+        save: { ability: ["str"], dc: "15" },
         condition: "You hit a creature with this weapon while laughing maniacally. On a failed save, it is moved 15 feet away from you in a straight line",
         range: weaponRange(this),
         noeffect: true,

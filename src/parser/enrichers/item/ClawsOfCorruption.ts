@@ -19,7 +19,7 @@ export default class ClawsOfCorruption extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(ClawsOfCorruption.CURSE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: textDC(this.text, /DC (\d+) Wisdom/i, "13") },
+        save: { ability: ["wis"], dc: textDC(this.text, /DC (\d+) Wisdom/i, "13") },
         condition: "When you hit a creature with the claws (no action required)",
         charges: "1",
       }),

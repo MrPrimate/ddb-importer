@@ -16,7 +16,7 @@ export default class LashOfShadows extends WeaponProperties {
 
   poison(name: string, options: Partial<Parameters<typeof itemProperty>[2]> = {}): IDDBAdditionalActivity {
     return itemProperty(name, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: this.dc },
+      save: { ability: ["con"], dc: this.dc },
       condition: "A creature hit by the whip",
       range: { value: "10", units: "ft" },
       ...options,

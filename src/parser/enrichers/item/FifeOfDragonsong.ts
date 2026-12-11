@@ -34,7 +34,7 @@ export default class FifeOfDragonsong extends WeaponProperties {
       data: { target: targetPatch({ type: "ally" }) },
     });
     const song = itemProperty("Dragonsong", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["con"], formula: "15" },
+      save: { ability: ["con"], dc: "15" },
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["thunder"] })],
       onSave: "half",
       activationType: "action",

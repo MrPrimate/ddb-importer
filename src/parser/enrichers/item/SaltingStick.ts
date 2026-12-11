@@ -21,7 +21,7 @@ export default class SaltingStick extends DDBEnricherData {
       itemProperty("Wounding Salt", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Magic action",
-        save: { ability: ["dex"], formula: "15" },
+        save: { ability: ["dex"], dc: "15" },
         onSave: "half",
         damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: ["acid"] })],
         template: { type: "cone", size: "15" },

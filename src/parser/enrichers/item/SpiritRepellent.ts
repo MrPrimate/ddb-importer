@@ -39,7 +39,7 @@ export default class SpiritRepellent extends DDBEnricherData {
       itemProperty(SpiritRepellent.POUR, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         activationType: "action",
         condition: "Pour it on a 1-foot square: each spirit of challenge rating 5 or lower within 30 feet of the square; one that moves within range later saves then",
-        save: { ability: ["cha"], formula: "15" },
+        save: { ability: ["cha"], dc: "15" },
         template: { type: "sphere", size: "30", units: "ft" },
         range: { value: null, units: "touch" },
         charges: "1",

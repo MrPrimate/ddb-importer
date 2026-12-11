@@ -41,7 +41,7 @@ export default class ShroudOfEnding extends DDBEnricherData {
     const hasten = itemProperty(ShroudOfEnding.HASTEN, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
       activationType: "action",
       condition: "While wearing the cloak: a living creature you can see ages 6d10 years on a failure (and is cursed), or one year on a success. It dies if this takes it beyond its natural lifespan. Usable again once a week has passed (restore the use by hand)",
-      save: { ability: ["con"], formula: "17", calculation: "" },
+      save: { ability: ["con"], dc: "17", calculation: "" },
       range: { value: "120", units: "ft" },
       uses: { max: "1", period: "" },
       data: {

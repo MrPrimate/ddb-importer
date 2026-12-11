@@ -1,5 +1,7 @@
 import DDBEnricherData from "./DDBEnricherData";
-import { activityActivation, specialActivation, targetPatch } from "./ActivityShapes";
+import {
+  activityActivation, activitySave, instantDuration, selfRange, specialActivation, targetPatch,
+} from "./ActivityShapes";
 
 /**
  * Builders for any document that places a Region, whatever kind of enricher it belongs to: a
@@ -31,7 +33,7 @@ interface IRegionTemplate {
 
 interface IRegionRoll {
   /** `dc` is a flat DC unless `calculation` names an ability or "spellcasting". */
-  save?: { ability: string[]; dc?: string; calculation?: string };
+  save?: TActivitySaveShape;
   damageParts?: I5eDamagePart[];
   onSave?: "none" | "half" | "full";
 }
@@ -76,7 +78,7 @@ function rollType({ save, damageParts }: IRegionRoll): IDDBActivityType {
 
 function rollSave({ save }: IRegionRoll): I5eActivitySave | null {
   if (!save) return null;
-  return { ability: save.ability, dc: { calculation: save.calculation ?? "", formula: save.dc ?? "" } };
+  return activitySave(save);
 }
 
 function rollBuild(roll: IRegionRoll): IDDBActivityBuild {
@@ -230,14 +232,14 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
       // an instantaneous trigger keeps dnd5e from stamping the item's own duration onto the
       // effects it applies, which carry their own expiry or none at all
       generateDuration: true,
-      durationOverride: { override: true, value: "", units: "inst" },
+      durationOverride: instantDuration(),
       activationOverride: specialActivation(trigger.condition),
       targetOverride: targetPatch({
         type: trigger.affects ?? "creature",
         count: "1",
         override: true,
       }),
-      rangeOverride: { override: true, value: null, units: "self", special: "" },
+      rangeOverride: selfRange(),
     },
     overrides: {
       noConsumeTargets: true,

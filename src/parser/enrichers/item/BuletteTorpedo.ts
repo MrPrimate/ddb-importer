@@ -16,7 +16,7 @@ export default class BuletteTorpedo extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(BuletteTorpedo.ERUPTION, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["str", "dex"], formula: "16" },
+        save: { ability: ["str", "dex"], dc: "16" },
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning"] }),
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["slashing"] }),

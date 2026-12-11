@@ -87,7 +87,7 @@ export default class Terrorasque extends WeaponProperties {
       ));
     }
     activities.push(itemProperty(Terrorasque.TERRORISE, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-      save: { ability: ["wis"], formula: textDC(this.text, /DC (\d+) Wisdom saving throw/i, "15") },
+      save: { ability: ["wis"], dc: textDC(this.text, /DC (\d+) Wisdom saving throw/i, "15") },
       activationType: "bonus",
       condition: "Or as part of the bonus action that starts a Rage: each hostile creature within 60 feet that can hear you. Not again for 1 hour",
       template: { type: "radius", size: "60" },

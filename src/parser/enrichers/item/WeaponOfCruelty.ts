@@ -15,7 +15,7 @@ export default class WeaponOfCruelty extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty(WeaponOfCruelty.INSULT, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["wis"], formula: "15" },
+        save: { ability: ["wis"], dc: "15" },
         condition: "You hit a creature with this weapon and it screams a horrible insult at the target",
         range: weaponRange(this),
       }),

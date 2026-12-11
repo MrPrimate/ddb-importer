@@ -11,7 +11,7 @@ export default class Ratbite extends WeaponProperties {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [
       itemProperty("Sewer Plague", DDBEnricherData.ACTIVITY_TYPES.SAVE, {
-        save: { ability: ["con"], formula: "11" },
+        save: { ability: ["con"], dc: "11" },
         condition: "A creature that takes damage from these weapons; it contracts Sewer Plague on a failure",
         noeffect: true,
       }),
