@@ -172,6 +172,15 @@ import NumbingClaws from "../../../src/parser/enrichers/monster/Hythonia/Numbing
 import RadiantRebirth from "../../../src/parser/enrichers/monster/ArchonOfFallingStars/RadiantRebirth";
 import EnthrallingPerformance from "../../../src/parser/enrichers/monster/SatyrReveler/EnthrallingPerformance";
 import DecrepitState from "../../../src/parser/enrichers/monster/BrokenKingAntigonos/DecrepitState";
+import BanishingRebuke from "../../../src/parser/enrichers/monster/Avarice/BanishingRebuke";
+import IceStasis from "../../../src/parser/enrichers/monster/AurilSecondForm/IceStasis";
+import BlindingLight from "../../../src/parser/enrichers/monster/ColdlightWalker/BlindingLight";
+import MalevolentPresence from "../../../src/parser/enrichers/monster/ChardalynDragon/MalevolentPresence";
+import MenacingBlows from "../../../src/parser/enrichers/monster/GunvaldHalraggson/MenacingBlows";
+import Headless from "../../../src/parser/enrichers/monster/HeadlessIronGolem/Headless";
+import IntensifyAura from "../../../src/parser/enrichers/monster/AurilThirdForm/IntensifyAura";
+import BlizzardVeil from "../../../src/parser/enrichers/monster/AurilThirdForm/BlizzardVeil";
+import ChimericWeaselCreation from "../../../src/parser/enrichers/monster/ChimericWeasel/ChimericCreation";
 import MidiEffects from "../../../src/parser/enrichers/effects/MidiEffects";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs } from "../../_fixtures/ddb/stubs";
@@ -3023,5 +3032,132 @@ describe("BrokenKingAntigonos DecrepitState", () => {
     expect(feature(DecrepitState, "Decrepit State", "The test king has disadvantage on his attack rolls.").effects)
       .toEqual([{ name: "Decrepit State", changes: [ChangeHelper.disadvantageAttackChange()], options: { transfer: true } }]);
     expect(feature(DecrepitState, "Decrepit State", "The test king is old.").effects).toEqual([]);
+  });
+});
+
+describe("Avarice BanishingRebuke", () => {
+  const text = "When the test witch is hurt by a creature she can see within 30 feet of her, she can banish that creature to a cold pocket of space for 1 minute. Inside, it is incapacitated, and the chill deals 3 (1d6) cold damage at the start of each of its turns. It tries a DC 12 Charisma saving throw at the end of each of its turns and comes back when it succeeds.";
+
+  it("banishes with no save, with the cold and the escape save as turn rolls", () => {
+    const e = feature(BanishingRebuke, "Banishing Rebuke", text);
+    expect(e.type).toBe("utility");
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true, targetType: "creature", targetCount: "1", noTemplate: true });
+    const [cold, escape] = e.additionalActivities;
+    expect(cold.init).toMatchObject({ name: "Prison Cold", id: "ddbBanishRebukeC", type: "damage" });
+    expect(cold.build).toMatchObject({ damageParts: [{ number: 1, denomination: 6, types: ["cold"] }], activationOverride: { type: "turnStart" } });
+    expect(escape.init).toMatchObject({ name: "Escape", id: "ddbBanishRebukeE", type: "save" });
+    expect(escape.build).toMatchObject({ saveOverride: { ability: ["cha"], dc: { formula: "12" } }, generateDamage: false, activationOverride: { type: "turnEnd" } });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Banished", statuses: ["Incapacitated"], activityTypesMatch: ["utility"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("changes nothing without the escape save", () => {
+    const e = feature(BanishingRebuke, "Banishing Rebuke", "She can banish that creature for 1 minute. It takes 3 (1d6) cold damage at the start of each of its turns.");
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("AurilSecondForm IceStasis", () => {
+  const text = "A shard of frost forms beside the test goddess, and she targets a creature she can see within 30 feet of the shard. The target must succeed on a DC 15 Charisma saving throw or become trapped in the crystal. Anything trapped in the crystal is stunned, and it suffers 7 (2d6) cold damage at the start of each of its turns. It can repeat the saving throw at the end of each of its turns and breaks out when it succeeds.";
+
+  it("traps on the first save and rolls the cold and the repeat on their own", () => {
+    const e = feature(IceStasis, "Ice Stasis", text);
+    expect(e.activity).toEqual({
+      primaryOnly: true, removeDamageParts: true, targetType: "creature", targetCount: "1", noTemplate: true,
+      rangeValue: 30, rangeType: "ft", overrideRange: true,
+    });
+    const [cold, repeat] = e.additionalActivities;
+    expect(cold.init).toMatchObject({ name: "Stasis Cold", id: "ddbIceStasisCold", type: "damage" });
+    expect(cold.build).toMatchObject({ damageParts: [{ number: 2, denomination: 6, types: ["cold"] }], activationOverride: { type: "turnStart" } });
+    expect(repeat.init).toMatchObject({ name: "Repeat Save", id: "ddbIceStasisSave", type: "save" });
+    expect(repeat.build).toMatchObject({ saveOverride: { ability: ["cha"], dc: { formula: "15" } }, activationOverride: { type: "turnEnd" } });
+    expect(e.effects).toMatchObject([{ name: "Ice Stasis: Trapped", statuses: ["Stunned"], activityTypesMatch: ["save"], activityIdsExclude: ["ddbIceStasisSave"] }]);
+  });
+
+  it("changes nothing without the trap", () => {
+    const e = feature(IceStasis, "Ice Stasis", "The target must succeed on a DC 15 Charisma saving throw or take 7 (2d6) cold damage.");
+    expect(e.activity).toBeNull();
+    expect(e.additionalActivities).toEqual([]);
+    expect(e.effects).toEqual([]);
+  });
+});
+
+describe("ColdlightWalker BlindingLight", () => {
+  const build = (text: string) => makeEnricherData(BlindingLight, { name: "Blinding Light", actions: null, ddbParser: { strippedHtml: text } });
+
+  it("lights the walker and aims the save at one creature within the bright light", () => {
+    const e = build("The test lamp sheds bright light in a 15-foot radius and dim light for an additional 15 feet. As a bonus action, the lamp can target one creature in its bright light and force a DC 11 Constitution saving throw or blind it.");
+    expect(e.activity).toEqual({ targetType: "creature", targetCount: "1", noTemplate: true, rangeValue: 15, rangeType: "ft", overrideRange: true });
+    expect(Object.fromEntries((e.effects[0]?.changes ?? []).map((change) => [change.key, change.value])))
+      .toMatchObject({ "token.light.bright": "15", "token.light.dim": "30" });
+  });
+
+  it("keeps the light's own self activity without the single target", () => {
+    expect(build("The test lamp sheds bright light in a 15-foot radius and dim light for an additional 15 feet.").activity)
+      .toEqual({ targetType: "self", noTemplate: true });
+  });
+});
+
+describe("ChimericWeasel ChimericCreation", () => {
+  it("lights eyes that emit their light", () => {
+    const e = makeEnricherData(ChimericWeaselCreation, { name: "Chimeric Creation", actions: null, ddbParser: { strippedHtml: "The test stoat's eyes emit bright light out in a 10-foot radius and dim light for an additional 10 feet." } });
+    expect(Object.fromEntries((e.effects[0]?.changes ?? []).map((change) => [change.key, change.value])))
+      .toMatchObject({ "token.light.bright": "10", "token.light.dim": "20" });
+  });
+});
+
+describe("ChardalynDragon MalevolentPresence", () => {
+  it("saves every creature in an emanation around the dragon", () => {
+    expect(feature(MalevolentPresence, "Malevolent Presence", "Each creature within 20 feet of the dragon must succeed on a DC 13 Wisdom saving throw or be charmed by it for 1 minute.").activity)
+      .toEqual({
+        targetType: "creature",
+        rangeSelf: true,
+        overrideTemplate: true,
+        data: { target: { template: { type: "radius", size: "20", units: "ft" }, affects: { type: "creature" } } },
+      });
+    expect(feature(MalevolentPresence, "Malevolent Presence", "One creature must succeed on a DC 13 Wisdom saving throw.").activity).toBeNull();
+  });
+});
+
+describe("GunvaldHalraggson MenacingBlows", () => {
+  it("keeps the save to the fright, the weapons rolling the extra damage", () => {
+    const e = feature(MenacingBlows, "Menacing Blows", "The test chief deals an extra 4 (1d8) damage when he hits a target with a weapon attack. A creature target must succeed on a DC 12 Wisdom saving throw or be frightened until the start of his next turn.");
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true });
+    expect(e.additionalActivities ?? []).toEqual([]);
+    expect(feature(MenacingBlows, "Menacing Blows", "A creature target must succeed on a DC 12 Wisdom saving throw or be frightened.").activity).toBeNull();
+  });
+});
+
+describe("HeadlessIronGolem Headless", () => {
+  it("blinds and deafens the golem passively", () => {
+    expect(feature(Headless, "Headless", "The test golem is blinded and deafened.").effects)
+      .toMatchObject([{ name: "Headless", statuses: ["Blinded", "Deafened"], changes: [ChangeHelper.disadvantageAttackChange()], options: { transfer: true } }]);
+    expect(feature(Headless, "Headless", "The test golem has no head.").effects).toEqual([]);
+  });
+});
+
+describe("AurilThirdForm IntensifyAura", () => {
+  it("strengthens the aura from a self utility that deals nothing itself", () => {
+    const e = feature(IntensifyAura, "Intensify Aura", "The test goddess's Chill Aura deals an extra 4 cold damage until the end of her next turn.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true, targetType: "self", rangeSelf: true, noTemplate: true });
+    const plain = feature(IntensifyAura, "Intensify Aura", "Each creature nearby takes 4 cold damage.");
+    expect(plain.type).toBeNull();
+    expect(plain.activity).toBeNull();
+  });
+});
+
+describe("AurilThirdForm BlizzardVeil", () => {
+  it("places an emanation that follows her, held by concentration", () => {
+    const e = feature(BlizzardVeil, "Blizzard Veil", "Snow whirls in a 20-foot-radius sphere centered on herself, and the sphere moves with the test goddess. It ends when her concentration is broken.");
+    expect(e.activity).toMatchObject({
+      rangeSelf: true,
+      overrideTemplate: true,
+      data: { target: { template: { type: "radius", size: "20", units: "ft" } }, duration: { units: "spec", concentration: true } },
+    });
+    expect(feature(BlizzardVeil, "Blizzard Veil", "Snow fills a 20-foot-radius sphere centered on a point she can see.").activity).toBeNull();
   });
 });

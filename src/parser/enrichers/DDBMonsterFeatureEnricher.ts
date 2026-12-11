@@ -547,6 +547,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Herd the Underworld": "Summon Creatures",
     "Storm of Crows": "Placed Zone",
     "Petrified Earth": "Placed Zone",
+    "Create Ice Mephit": "Summon Creatures",
+    "Divine Being": "Vigilant",
     "Tactical Discipline": "Check Save Advantage",
     "Aversion to Fire": "Fear of Fire",
     "Eldritch Restoration": "Eldritch Restoration",
