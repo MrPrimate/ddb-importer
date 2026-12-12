@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch } from "../data/ActivityShapes";
+import { damagePatch, savePatch } from "../data/ActivityShapes";
 
 /**
  * Contact Other Plane: the DC 15 Intelligence save against the entity, with 6d6 psychic damage and,
@@ -17,11 +17,8 @@ export default class ContactOtherPlane extends DDBEnricherData {
       name: "Contact Entity",
       targetType: "self",
       data: {
-        save: {
-          ability: ["int"],
-          // dnd5e reads the formula only when the calculation is empty
-          dc: { calculation: "", formula: "15" },
-        },
+        // dnd5e reads the formula only when the calculation is empty
+        save: savePatch({ ability: "int", calculation: "", dc: "15" }),
         damage: damagePatch({
           onSave: "none",
           parts: [

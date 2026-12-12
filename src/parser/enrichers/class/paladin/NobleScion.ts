@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class NobleScion extends DDBEnricherData {
 
@@ -34,11 +34,7 @@ export default class NobleScion extends DDBEnricherData {
         overrides: {
           targetType: "ally",
           data: {
-            range: {
-              value: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`,
-              long: null,
-              units: "ft",
-            },
+            range: rangePatch({ value: `@scale.${this.classIdentifier("Paladin")}.aura-of-protection`, units: "ft" }),
           },
         },
       },

@@ -1,7 +1,7 @@
 import Generic from "./Generic";
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDataUtils from "../../lib/DDBDataUtils";
-import { activityConsumption, hitDiceTarget, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityConsumption, activityRoll, hitDiceTarget, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Aberrant Dragonmark. The 2014 Eberron feat spends Hit Dice for temporary hit points; the 2024
@@ -32,13 +32,11 @@ export default class AbberantDragonmark extends Generic {
       rangeSelf: true,
       addItemConsume: true,
       data: {
-        roll: {
+        roll: activityRoll({
           // the identifier _GreaterMarkOf derives for its upgrade
           formula: `@scale.${DDBDataUtils.featureIdentifier(this.ddbParser?.originalName ?? this.name)}.die`,
           name: "Bonus to Save",
-          prompt: false,
-          visible: true,
-        },
+        }),
       },
     };
   }

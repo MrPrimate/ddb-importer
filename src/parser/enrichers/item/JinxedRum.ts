@@ -9,7 +9,7 @@ import { activityRoll } from "../data/ActivityShapes";
  */
 export default class JinxedRum extends CrookedMoonPotion {
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "1", units: "hour" };
   }
 

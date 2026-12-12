@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { area } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
-import { damagePatch, durationPatch, specialActivation } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, savePatch, specialActivation } from "../../data/ActivityShapes";
 
 interface IHellstorm {
   label: string;
@@ -83,10 +83,7 @@ export default class MasterOfHell extends _Illrigger {
       data: {
         target: area("sphere", "50", {}, "enemy"),
         duration: durationPatch({ units: "minute", value: "1" }),
-        save: {
-          ability: [storm.ability],
-          dc: _Illrigger.INTERDICT_DC,
-        },
+        save: savePatch({ ability: storm.ability, ..._Illrigger.INTERDICT_DC }),
         damage: damagePatch({ onSave: "half", parts: storm.parts }),
         // built here rather than in the static table, which is evaluated while the enricher
         // modules load
@@ -123,10 +120,7 @@ export default class MasterOfHell extends _Illrigger {
         generateSave: true,
         generateDamage: true,
         activationOverride: specialActivation("At the end of each of a burning creature's turns; a success ends Burning"),
-        saveOverride: {
-          ability: ["dex"],
-          dc: _Illrigger.INTERDICT_DC,
-        },
+        saveOverride: activitySave({ ability: "dex", ..._Illrigger.INTERDICT_DC }),
         onSave: "none",
         damageParts: [
           DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "fire" }),

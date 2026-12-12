@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, feetRange, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Rod of Thought Projection (The Griffon's Saddlebag: Book Two): an action opens a telepathic
@@ -37,7 +37,7 @@ export default class RodOfThoughtProjection extends DDBEnricherData {
         range: feetRange("120"),
         charges: "1",
         // concentration starts on use, before the target saves: Mental Connection starts it on a failure
-        data: { duration: { value: "", units: "spec", special, override: true } },
+        data: { duration: durationPatch({ value: "", units: "spec", special, override: true }) },
       }),
       itemFeature(RodOfThoughtProjection.SENSES, {
         activationType: "action",

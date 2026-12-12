@@ -43,12 +43,11 @@ export default class WallOfDeath extends DDBEnricherData {
           generateConsumption: true,
           generateSave: true,
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
             // "a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot thick"
-            template: { count: "1", contiguous: false, type: "ring", size: "10", width: "1", height: "20", units: "ft" },
-            affects: {},
-          },
+            template: templatePatch({ count: "1", contiguous: false, type: "ring", size: "10", width: "1", height: "20", units: "ft" }),
+          }),
         },
         overrides: { data: { behaviors: BEHAVIORS() } },
       },

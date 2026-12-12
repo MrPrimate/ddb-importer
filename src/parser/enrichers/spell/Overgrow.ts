@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, spellcastingCheck } from "../data/ActivityShapes";
+import { actionActivation, spellcastingCheck, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A creature that fails the Strength save is Restrained until the spell ends (DDB gave the condition
@@ -12,7 +12,14 @@ export default class Overgrow extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: { override: true, affects: { count: "1", type: "creatureOrObject", choice: false, special: "A Huge or smaller creature or object not worn or carried; one more per slot level above 2nd" }, template: {} },
+        target: targetPatch({
+          override: true,
+          count: "1",
+          type: "creatureOrObject",
+          choice: false,
+          special: "A Huge or smaller creature or object not worn or carried; one more per slot level above 2nd",
+          template: templatePatch(),
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * The Hellspeaker's two Invoke Hell options, built from DDB's actions. Both spend the shared
@@ -32,10 +33,7 @@ export default class InvokeHellHellspeaker extends _Illrigger {
           rangeType: "ft",
           rangeValue: 60,
           data: {
-            save: {
-              ability: ["cha"],
-              dc: _Illrigger.INTERDICT_DC,
-            },
+            save: savePatch({ ability: "cha", ..._Illrigger.INTERDICT_DC }),
           },
         },
       },

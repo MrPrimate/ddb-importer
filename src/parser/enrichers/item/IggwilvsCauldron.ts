@@ -102,7 +102,6 @@ export default class IggwilvsCauldron extends SRDSummonItem {
 
   get ironActivities(): IDDBAdditionalActivity[] {
     // the table's swarm of bats summon, once per dawn on its own use
-    const recovery: I5eSystemLimitedUses["recovery"] = [{ period: "dawn", type: "recoverAll", formula: "" }];
     const bats = (super.additionalActivities ?? []).map((summon): IDDBAdditionalActivity => ({
       ...summon,
       // the id the activity had before it was the table's summon, so world copies keep it
@@ -112,7 +111,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
         // the table's item-use target is replaced by the activity's own use
         noConsumeTargets: true,
         addActivityConsume: true,
-        data: { ...summon.overrides?.data, uses: { spent: 0, max: "1", recovery } },
+        data: { ...summon.overrides?.data, uses: limitedUses({ max: "1", period: "dawn" }) },
       },
     }));
     return [

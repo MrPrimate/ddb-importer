@@ -1,5 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityRoll } from "../../data/ActivityShapes";
 
 export default class Feed extends DDBEnricherData {
 
@@ -32,12 +33,11 @@ export default class Feed extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 5,
       data: {
-        roll: {
+        roll: activityRoll({
           prompt: true,
-          visible: true,
           formula: this.feedFormula,
           name: "Feed Dice (roll up to max; regain Blood Points)",
-        },
+        }),
       },
     };
   }

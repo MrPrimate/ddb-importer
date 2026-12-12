@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch } from "../data/ActivityShapes";
+import { damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled one 2d4 with no modifier. Each comet deals 2d4 plus the spellcasting modifier as Force
@@ -17,11 +17,14 @@ export default class CometShards extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", type: "force", scalingMode: "none", scalingNumber: null }),
           ],
         }),
-        target: {
+        target: targetPatch({
           override: true,
-          affects: { count: "2 + @item.level", type: "creature", choice: false, special: "One comet per target; several can strike the same creature" },
-          template: {},
-        },
+          count: "2 + @item.level",
+          type: "creature",
+          choice: false,
+          special: "One comet per target; several can strike the same creature",
+          template: templatePatch(),
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityTransform, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
+import { activityTransform, durationPatch, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class WildShape extends DDBEnricherData {
 
@@ -19,10 +19,10 @@ export default class WildShape extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        duration: {
+        duration: durationPatch({
           value: `(floor(@classes.${this.classIdentifier("Druid")}.levels / 2))`,
           units: "hour",
-        },
+        }),
         img: "systems/dnd5e/icons/svg/abilities/intelligence.svg",
         transform: activityTransform({ preset: "wildshape" }),
         visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),

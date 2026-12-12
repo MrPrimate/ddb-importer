@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class InstrumentOfIllusions extends DDBEnricherData {
 
@@ -19,7 +20,7 @@ export default class InstrumentOfIllusions extends DDBEnricherData {
       noConsumeTargets: true,
       rangeSelf: true,
       overrideTarget: true,
-      data: { target: { affects: { type: "space", count: "" }, template: { type: "radius", size, units: "ft" } } },
+      data: { target: targetPatch({ type: "space", count: "", template: templatePatch({ type: "radius", size, units: "ft" }) }) },
     };
   }
 

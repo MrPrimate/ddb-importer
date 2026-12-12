@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, castSpellPatch, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, castSpellPatch, durationPatch, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class MantleOfMajesty extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,10 +12,7 @@ export default class MantleOfMajesty extends DDBEnricherData {
       addItemConsume: true,
       activationType: "bonus",
       data: {
-        duration: {
-          "concentration": true,
-          "override": true,
-        },
+        duration: durationPatch({ concentration: true, override: true }),
       },
     };
   }

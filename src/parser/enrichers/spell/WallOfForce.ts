@@ -32,17 +32,16 @@ export default class WallOfForce extends DDBEnricherData {
           generateConsumption: true,
           generateSave: true,
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "1",
               contiguous: false,
               type: "sphere",
               size: "10",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
       },
     ];

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemText } from "./_ItemActivities";
-import { enchantRestrictions, rangePatch, weaponRestrictions } from "../data/ActivityShapes";
+import { activityDuration, enchantRestrictions, rangePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Arcane Oil (Lairs of Etharis, Grim Hollow Campaign Guide): coats a nonmagical weapon or up to 20
@@ -10,7 +10,6 @@ import { enchantRestrictions, rangePatch, weaponRestrictions } from "../data/Act
  * applies no magical bonus to an item without the property. What a magical item gains against the
  * hraptnon is left to the description.
  */
-const DURATION: I5eActivityDuration = { value: "1", units: "minute", special: "", override: true };
 
 export default class ArcaneOil extends DDBEnricherData {
 
@@ -31,7 +30,7 @@ export default class ArcaneOil extends DDBEnricherData {
       name: ArcaneOil.WEAPON,
       activationType: this.activationType,
       data: {
-        duration: { ...DURATION },
+        duration: activityDuration({ units: "minute", value: "1" }),
         restrictions: weaponRestrictions(),
       },
     };
@@ -47,7 +46,7 @@ export default class ArcaneOil extends DDBEnricherData {
         activationType: this.activationType,
         activationCondition: "Up to 20 pieces of ammunition: split a larger stack first",
         data: {
-          duration: { ...DURATION },
+          duration: activityDuration({ units: "minute", value: "1" }),
           restrictions: enchantRestrictions({ type: "consumable", categories: ["ammo"] }),
         },
       }, {

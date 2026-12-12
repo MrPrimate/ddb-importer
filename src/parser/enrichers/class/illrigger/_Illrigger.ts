@@ -14,8 +14,11 @@ export default class _Illrigger extends DDBEnricherData {
 
   static INVOKE_HELL = "Invoke Hell";
 
-  /** The interdict save DC: 8 + proficiency bonus + Charisma modifier. */
-  static INTERDICT_DC = { calculation: "cha", formula: "" };
+  /**
+   * The interdict save DC: 8 + proficiency bonus + Charisma modifier, as save builder fields. The
+   * empty `dc` clears any fixed formula the parser read.
+   */
+  static INTERDICT_DC = { calculation: "cha", dc: "" };
 
   static ILLRIGGER_LEVEL = "@classes.illrigger.levels";
 

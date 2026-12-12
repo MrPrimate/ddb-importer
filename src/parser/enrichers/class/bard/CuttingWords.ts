@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 export default class CuttingWords extends DDBEnricherData {
 
@@ -13,11 +13,7 @@ export default class CuttingWords extends DDBEnricherData {
       targetType: "creature",
       data: {
         roll: activityRoll({ formula: `@scale.${this.classIdentifier("Bard")}.inspiration`, name: "Subtraction Roll", visible: false }),
-        range: {
-          value: 60,
-          long: null,
-          units: "ft",
-        },
+        range: rangePatch({ value: 60, units: "ft" }),
       },
     };
   }

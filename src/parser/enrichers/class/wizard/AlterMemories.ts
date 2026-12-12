@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Enchantment: once before a charming Enchantment spell ends, an action forces the chosen creature
@@ -24,11 +24,11 @@ export default class AlterMemories extends DDBEnricherData {
           ability: ["int"],
           calculation: "spellcasting",
         }),
-        duration: {
+        duration: durationPatch({
           override: true,
           units: "inst",
           special: `Lost memories: 1 + ${ability} modifier hours (minimum 1)`,
-        },
+        }),
       },
     };
   }

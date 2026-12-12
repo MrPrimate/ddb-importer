@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityRoll, limitedUses, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, limitedUses, rangePatch, savePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IBladeBreakerManeuver {
   cost: number;
@@ -20,7 +20,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
 
   // Martial Maneuvers: 8 + proficiency + Strength or Dexterity (the fighter's choice); the table
   // holds the higher of the two for the muncher, and saveDc swaps in a character's own choice
-  static SAVE_DC = { calculation: "", formula: "8 + @prof + max(@abilities.str.mod, @abilities.dex.mod)" };
+  static SAVE_DC = "8 + @prof + max(@abilities.str.mod, @abilities.dex.mod)";
 
   static save(abilities: string[], cost: number, condition: string): IBladeBreakerManeuver {
     return {
@@ -32,7 +32,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
         activationType: "special",
         activationCondition: condition,
         data: {
-          save: { ability: abilities, dc: _BladeBreakerManeuver.SAVE_DC },
+          save: savePatch({ ability: abilities, calculation: "", dc: _BladeBreakerManeuver.SAVE_DC }),
         },
       },
     };
@@ -127,7 +127,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
         activity: {
           activationType: "action",
           data: {
-            save: { ability: ["dex"], dc: _BladeBreakerManeuver.SAVE_DC },
+            save: savePatch({ ability: "dex", calculation: "", dc: _BladeBreakerManeuver.SAVE_DC }),
             target: targetPatch({
               type: "creature",
               template: templatePatch({ type: "line", size: "30", width: "5", units: "ft" }),
@@ -170,14 +170,14 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
     return this.maneuver === null;
   }
 
-  /** The maneuver save DC from the ability the fighter chose for Martial Maneuvers, when the character has chosen. */
-  get saveDc(): { calculation: string; formula: string } {
+  /** The maneuver save DC formula from the ability the fighter chose for Martial Maneuvers, when the character has chosen. */
+  get saveDc(): string {
     const ddbData = this.ddbParser?.ddbData;
     const chose = (ability: string) => ddbData !== undefined && ddbData !== null
       && DDBDataUtils.hasChosenCharacterOption(ddbData, `Martial Maneuvers: ${ability}`);
-    if (chose("Strength")) return { calculation: "", formula: "8 + @prof + @abilities.str.mod" };
-    if (chose("Dexterity")) return { calculation: "", formula: "8 + @prof + @abilities.dex.mod" };
-    return { ..._BladeBreakerManeuver.SAVE_DC };
+    if (chose("Strength")) return "8 + @prof + @abilities.str.mod";
+    if (chose("Dexterity")) return "8 + @prof + @abilities.dex.mod";
+    return _BladeBreakerManeuver.SAVE_DC;
   }
 
   override get activity(): IDDBActivityData | null {
@@ -186,7 +186,7 @@ export default class _BladeBreakerManeuver extends DDBEnricherData {
     // a copy, so the shared table's save is never written to
     const activity = foundry.utils.deepClone(maneuver.activity);
     const save = (activity.data as Partial<I5eSaveActivity> | undefined)?.save;
-    if (save) save.dc = this.saveDc;
+    if (save) Object.assign(save, savePatch({ calculation: "", dc: this.saveDc }));
     return {
       name: this.maneuverName,
       ...activity,

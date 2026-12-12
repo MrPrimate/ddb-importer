@@ -12,7 +12,7 @@ import {
 } from "./_ItemActivities";
 import { lastChargeCheck } from "./_LastChargeCheck";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityDuration, activityRange, activityRoll, activityTemplate, feetRange, instantDuration, selfRange, specialActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityRoll, activityTarget, activityTemplate, durationPatch, feetRange, instantDuration, selfRange, specialActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of Wonder: "Use Wand" spends the charge (an action, a target or point within 120 feet) and
@@ -82,13 +82,9 @@ export default class WandOfWonder extends SRDSummonItem {
       rangeType: "ft",
       rangeValue: 120,
       data: {
-        target: {
-          override: true,
-          affects: this.is2014
-            ? { count: "1", type: "any", choice: false, special: "A creature, an object or a point in space" }
-            : { count: "1", type: "space", choice: false, special: "A point, the origin of the effect" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        } as I5eActivity["target"],
+        target: this.is2014
+          ? activityTarget({ count: "1", type: "any", special: "A creature, an object or a point in space" })
+          : activityTarget({ count: "1", type: "space", special: "A point, the origin of the effect" }),
         roll: activityRoll({ formula: "1d100", name: "Wand of Wonder Effect" }),
         duration: WandOfWonder.instant(),
       },
@@ -99,22 +95,24 @@ export default class WandOfWonder extends SRDSummonItem {
   static areaResult(
     name: string,
     condition: string,
-    template: Partial<I5eActivityTarget["template"]>,
-    duration: Partial<I5eActivityDuration>,
+    template: TActivityTemplateShape,
+    duration: TActivityDurationPatch,
   ): IDDBAdditionalActivity {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {
       noTemplate: false,
       data: {
-        duration: { value: "", units: "inst", special: "", ...duration, override: true },
+        duration: durationPatch({ value: "", units: "inst", special: "", ...duration, override: true }),
       },
     }, {
       activationOverride: specialActivation(condition),
       rangeOverride: feetRange("120"),
-      targetOverride: {
+      targetOverride: targetPatch({
         override: true,
-        affects: { count: "", type: "", choice: false },
-        template: { count: "1", contiguous: false, width: "", height: "", units: "ft", ...template },
-      } as IDDBActivityBuild["targetOverride"],
+        count: "",
+        type: "",
+        choice: false,
+        template: templatePatch({ count: "1", contiguous: false, width: "", height: "", units: "ft", ...template }),
+      }),
     });
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
-import { damagePatch } from "../../data/ActivityShapes";
+import { damagePatch, savePatch } from "../../data/ActivityShapes";
 
 export default class BloodCurseOfBinding extends _BloodCurse {
 
@@ -22,10 +22,7 @@ export default class BloodCurseOfBinding extends _BloodCurse {
       // the DDB action carries the Blood Curses die scale as a damage part
       removeDamageParts: true,
       data: {
-        save: {
-          ability: ["str"],
-          dc: this.hemocraftSaveDC,
-        },
+        save: savePatch({ ability: "str", ...this.hemocraftSaveDC }),
         damage: damagePatch({ onSave: "none" }),
       },
     };

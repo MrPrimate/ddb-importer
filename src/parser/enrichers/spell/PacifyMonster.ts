@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, damagePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A pacified creature can't attack, cast a spell that affects an enemy, or deal
@@ -17,12 +17,15 @@ export default class PacifyMonster extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
           override: true,
           // one more creature per slot level above 4th
-          affects: { count: "@item.level - 3", type: "creature", choice: false, special: "Creatures within 30 feet of each other" },
-          template: {},
-        },
+          count: "@item.level - 3",
+          type: "creature",
+          choice: false,
+          special: "Creatures within 30 feet of each other",
+          template: templatePatch(),
+        }),
         save: activitySave({
           ability: ["wis"],
           calculation: "spellcasting",

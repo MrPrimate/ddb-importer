@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityCheck, activitySave, damagePatch } from "../../data/ActivityShapes";
+import { activityCheck, activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalSmite extends DDBEnricherData {
 
@@ -43,11 +43,7 @@ export default class ElementalSmite extends DDBEnricherData {
           activationCondition: "You use Divine Smite",
           noTemplate: true,
           data: {
-            range: {
-              value: 30,
-              long: null,
-              units: "ft",
-            },
+            range: rangePatch({ value: 30, units: "ft" }),
           },
         },
       },
@@ -77,11 +73,7 @@ export default class ElementalSmite extends DDBEnricherData {
                 }),
               ],
             }),
-            range: {
-              value: 30,
-              long: null,
-              units: "ft",
-            },
+            range: rangePatch({ value: 30, units: "ft" }),
           },
         },
       },

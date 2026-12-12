@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, savePatch } from "../../data/ActivityShapes";
 
 export default class IronGaol extends _Illrigger {
 
@@ -18,10 +18,7 @@ export default class IronGaol extends _Illrigger {
       rangeType: "touch",
       data: {
         duration: durationPatch({ units: "minute", value: "1" }),
-        save: {
-          ability: ["cha"],
-          dc: _Illrigger.INTERDICT_DC,
-        },
+        save: savePatch({ ability: "cha", ..._Illrigger.INTERDICT_DC }),
       },
     };
   }

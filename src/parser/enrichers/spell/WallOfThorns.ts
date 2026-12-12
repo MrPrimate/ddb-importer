@@ -44,9 +44,9 @@ export default class WallOfThorns extends DDBEnricherData {
           generateTarget: true,
           img: "icons/magic/nature/trap-spikes-thorns-green.webp",
           partialDamageParts: [0],
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "1",
               contiguous: false,
               // "a circle that has a 20-foot diameter and is up to 20 feet high and 5 feet thick"
@@ -55,9 +55,8 @@ export default class WallOfThorns extends DDBEnricherData {
               height: "20",
               width: "5",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
         overrides: {
           data: {

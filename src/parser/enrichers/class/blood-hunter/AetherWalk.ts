@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Order of the Ghostslayer, 7th level. Steps into the veil between the planes
@@ -31,10 +32,10 @@ export default class AetherWalk extends _BloodHunter {
       addItemConsume: true,
       data: {
         // an active effect duration is numeric, so the formula lives here only
-        duration: {
+        duration: durationPatch({
           value: `max(1, ${this.hemocraftModifier})`,
           units: "round",
-        },
+        }),
       },
     };
   }

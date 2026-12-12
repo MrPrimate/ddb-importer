@@ -8,7 +8,7 @@ import CrookedMoonPotion from "./_CrookedMoonPotion";
  */
 export default class HarvestBrew extends CrookedMoonPotion {
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "1", units: "hour" };
   }
 

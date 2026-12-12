@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityTransform, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
+import { activityTransform, durationPatch, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class CircleForms extends DDBEnricherData {
 
@@ -25,10 +25,10 @@ export default class CircleForms extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "Wild Shape",
       data: {
-        duration: {
+        duration: durationPatch({
           value: `(floor(@classes.${this.classIdentifier("Druid")}.levels / 2))`,
           units: "hour",
-        },
+        }),
         img: "systems/dnd5e/icons/svg/abilities/intelligence.svg",
         // the wildshape preset supplies the Moon druid's 13 + Wisdom minimum AC and temp HP
         transform: activityTransform({ preset: "wildshape" }),

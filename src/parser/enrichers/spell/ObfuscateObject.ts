@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTarget } from "../data/ActivityShapes";
 
 /**
  * Advantage on Sleight of Hand checks to hide the obscured objects (one, two at 5th level, three at
@@ -14,17 +15,12 @@ export default class ObfuscateObject extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        target: {
-          override: true,
+        target: activityTarget({
           prompt: true,
-          affects: {
-            count: "1",
-            type: "object",
-            choice: false,
-            special: "Two at 5th level, three at 11th, four at 17th; no larger than a shortsword, on your person, held or unattended",
-          },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+          count: "1",
+          type: "object",
+          special: "Two at 5th level, three at 11th, four at 17th; no larger than a shortsword, on your person, held or unattended",
+        }),
       },
     };
   }

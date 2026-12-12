@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * Noble's Presence level 15. The warlord is always under Sanctuary (save DC 8 + Charisma modifier +
@@ -22,10 +23,7 @@ export default class UntouchablePresence extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        save: {
-          ability: ["wis"],
-          dc: _Warlord.CHA_DC,
-        },
+        save: savePatch({ ability: "wis", ..._Warlord.CHA_DC }),
       },
     };
   }

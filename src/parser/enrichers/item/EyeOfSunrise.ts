@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRange, activityTarget, damagePatch, instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, damagePatch, instantDuration, permanentDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Eye of Sunrise (Flee, Mortals!): a bonus action toggles red light (10 feet bright, 10 more dim),
@@ -23,11 +23,14 @@ export default class EyeOfSunrise extends DDBEnricherData {
       overrideActivation: true,
       data: {
         range: activityRange({ units: "self", value: "" }),
-        target: {
+        target: targetPatch({
           override: true,
-          affects: { type: "creature", count: "", choice: false, special: "" },
-          template: { ...EyeOfSunrise.CONE, units: "ft", count: "", contiguous: false },
-        },
+          type: "creature",
+          count: "",
+          choice: false,
+          special: "",
+          template: templatePatch({ ...EyeOfSunrise.CONE, units: "ft", count: "", contiguous: false }),
+        }),
         damage: damagePatch({
           onSave: "half",
           parts: [

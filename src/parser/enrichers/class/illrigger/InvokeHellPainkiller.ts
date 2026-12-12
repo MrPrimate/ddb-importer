@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * The Painkiller's two Invoke Hell options, built from DDB's actions. Both spend the shared
@@ -35,10 +36,7 @@ export default class InvokeHellPainkiller extends _Illrigger {
           targetType: "creature",
           targetCount: 1,
           data: {
-            save: {
-              ability: ["wis"],
-              dc: _Illrigger.INTERDICT_DC,
-            },
+            save: savePatch({ ability: "wis", ..._Illrigger.INTERDICT_DC }),
           },
         },
       },

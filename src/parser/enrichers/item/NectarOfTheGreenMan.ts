@@ -14,7 +14,7 @@ export default class NectarOfTheGreenMan extends CrookedMoonPotion {
 
   static DREAD = "Dread of the Green Man";
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "8", units: "hour" };
   }
 

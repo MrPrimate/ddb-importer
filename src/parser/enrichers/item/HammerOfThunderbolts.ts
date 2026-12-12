@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangedWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, rangedWeaponAttack, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class HammerOfThunderbolts extends DDBEnricherData {
 
@@ -42,12 +42,8 @@ export default class HammerOfThunderbolts extends DDBEnricherData {
           generateAttack: true,
           generateConsumption: true,
           attackOverride: rangedWeaponAttack({ ability: "str" }),
-          rangeOverride: {
-            override: true,
-            value: "20",
-            // long: "60",
-            units: "ft",
-          },
+          // dnd5e's activity range has no long range, so the 60-foot long range is not stored
+          rangeOverride: rangePatch({ override: true, value: "20", units: "ft" }),
           targetOverride: targetPatch({
             type: "creature",
             count: "1",

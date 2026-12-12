@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 export default class TreeStride extends DDBEnricherData {
 
@@ -39,11 +39,11 @@ export default class TreeStride extends DDBEnricherData {
           generateSave: false,
           generateTarget: true,
           activationOverride: specialActivation("Costs 5 feet of movement and requires eligible living trees"),
-          rangeOverride: {
+          rangeOverride: rangePatch({
             value: "500",
             units: "ft",
             special: "Between eligible living trees; tree restrictions are adjudicated manually.",
-          },
+          }),
           targetOverride: targetPatch({
             type: "self",
             count: "1",

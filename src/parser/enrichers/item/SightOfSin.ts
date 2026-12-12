@@ -11,7 +11,7 @@ import { durationPatch, specialActivation } from "../data/ActivityShapes";
  */
 export default class SightOfSin extends CrookedMoonPotion {
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "10", units: "minute" };
   }
 

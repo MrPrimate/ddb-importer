@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { DDBCompendiumFolders, DDBItemImporter, utils, CompendiumHelper } from "../../../../lib/_module";
-import { durationPatch, rangePatch, selfEnchant } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, selfEnchant, targetPatch } from "../../data/ActivityShapes";
 
 
 export default class EerieToken extends DDBEnricherData {
@@ -41,14 +41,7 @@ export default class EerieToken extends DDBEnricherData {
             img: "systems/dnd5e/icons/svg/trait-languages.svg",
             duration: durationPatch({ units: "inst", override: true }),
             range: rangePatch({ units: "mi", value: "10", override: true }),
-            target: {
-              "affects": {
-                "choice": false,
-                "type": "creature",
-                "count": "1",
-                "special": "The Token Bearer",
-              },
-            },
+            target: targetPatch({ choice: false, type: "creature", count: "1", special: "The Token Bearer" }),
           },
         },
       },
@@ -64,14 +57,7 @@ export default class EerieToken extends DDBEnricherData {
             _id: "eerRemoteViewing",
             duration: durationPatch({ units: "minute", value: "1", override: true }),
             range: rangePatch({ units: "mi", value: "10", override: true }),
-            target: {
-              "affects": {
-                "choice": false,
-                "type": "object",
-                "count": "1",
-                "special": "The Token",
-              },
-            },
+            target: targetPatch({ choice: false, type: "object", count: "1", special: "The Token" }),
           },
         },
       },

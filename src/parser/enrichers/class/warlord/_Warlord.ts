@@ -30,8 +30,11 @@ export default class _Warlord extends DDBEnricherData {
 
   static WARLORD_LEVEL = "@classes.warlord.levels";
 
-  /** The Presence save DC: 8 + proficiency bonus + Charisma modifier. */
-  static CHA_DC = { calculation: "cha", formula: "" };
+  /**
+   * The Presence save DC: 8 + proficiency bonus + Charisma modifier, as save builder fields. The
+   * empty `dc` clears any fixed formula the parser read.
+   */
+  static CHA_DC = { calculation: "cha", dc: "" };
 
   /** The dice rolled for the Leadership Dice spent on a use (the activity's scaling value). */
   static spentDice(count = "@scaling"): string {

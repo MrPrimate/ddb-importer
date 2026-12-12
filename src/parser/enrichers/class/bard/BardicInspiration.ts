@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityRoll, classLevelVisibility } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, classLevelVisibility, rangePatch } from "../../data/ActivityShapes";
 
 export default class BardicInspiration extends DDBEnricherData {
 
@@ -16,11 +16,7 @@ export default class BardicInspiration extends DDBEnricherData {
         duration: this.is2014
           ? { value: "10", units: "minute" }
           : { value: "1", units: "hour" },
-        range: {
-          value: 60,
-          long: null,
-          units: "ft",
-        },
+        range: rangePatch({ value: 60, units: "ft" }),
       },
     };
   }

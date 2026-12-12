@@ -11,7 +11,7 @@ import { instantDuration, specialRange } from "../data/ActivityShapes";
  */
 export default class ReapersRevenge extends CrookedMoonPotion {
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "1", units: "minute" };
   }
 

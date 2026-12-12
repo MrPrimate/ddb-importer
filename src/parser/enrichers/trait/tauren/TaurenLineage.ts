@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Lineage from "../generic/Lineage";
-import { actionActivation, activityActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 type TTaurenLineage = "Mulgore Tauren" | "Highmountain Tauren" | "Taunka";
 
@@ -58,7 +58,7 @@ export default class TaurenLineage extends Lineage {
 
   #save({ lineage, ability, multiple }: { lineage: TTaurenLineage; ability: string; multiple: boolean }): IDDBAdditionalActivity {
     const suffix = multiple ? ` (${ability.toUpperCase()} DC)` : "";
-    const saveDC = { calculation: ability, formula: "" };
+    const saveDC = { calculation: ability, dc: "" };
     if (lineage === "Mulgore Tauren") {
       return {
         init: { name: `War Stomp${suffix}`, type: DDBEnricherData.ACTIVITY_TYPES.SAVE },
@@ -80,7 +80,7 @@ export default class TaurenLineage extends Lineage {
             override: true,
           }),
           rangeOverride: rangePatch({ units: "self" }),
-          saveOverride: { ability: ["con"], dc: saveDC },
+          saveOverride: activitySave({ ability: "con", ...saveDC }),
         },
       };
     }
@@ -94,7 +94,7 @@ export default class TaurenLineage extends Lineage {
         generateConsumption: false,
         activationOverride: actionActivation("Move up to your Speed through other creatures' spaces without provoking Opportunity Attacks"),
         targetOverride: targetPatch({ type: "creature", override: true }),
-        saveOverride: { ability: ["str"], dc: saveDC },
+        saveOverride: activitySave({ ability: "str", ...saveDC }),
         onSave: "none",
         damageParts: [
           DDBEnricherData.basicDamagePart({ customFormula: "@prof + @abilities.str.mod", types: ["bludgeoning"] }),

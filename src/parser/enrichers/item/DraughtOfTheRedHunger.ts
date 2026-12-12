@@ -13,7 +13,7 @@ import { actionActivation, activityRange, bonusActivation, durationPatch, target
  */
 export default class DraughtOfTheRedHunger extends CrookedMoonPotion {
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "1", units: "minute" };
   }
 

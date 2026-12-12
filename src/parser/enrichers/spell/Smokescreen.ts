@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /** The cantrip's tier for any caster: 1 at character level 5, 2 at 11 and 3 at 17. */
 const TIER = "@scaling.increase";
@@ -15,16 +16,15 @@ export default class Smokescreen extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        target: {
+        target: targetPatch({
           override: true,
-          affects: {},
-          template: {
+          template: templatePatch({
             type: "cylinder",
             size: `2.5 + 5 * ${TIER} + 2.5 * floor(${TIER} / 3)`,
             height: `10 + 5 * ${TIER} + 5 * floor(${TIER} / 2) + 10 * floor(${TIER} / 3)`,
             units: "ft",
-          },
-        },
+          }),
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, durationPatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityRoll, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
 
@@ -33,11 +33,11 @@ export default class SoulBladesPsychicTeleportation extends DDBEnricherData {
           generateSave: false,
           generateTarget: true,
           activationOverride: specialActivation("After rolling Psychic Teleportation; stop at the rolled distance in feet"),
-          rangeOverride: {
+          rangeOverride: rangePatch({
             value: `10 * @scale.${this.subclassIdentifier("Soulknife")}.die.faces`,
             units: "ft",
             special: "Maximum possible distance; use the rolled distance result.",
-          },
+          }),
           targetOverride: targetPatch({
             type: "self",
             count: "1",

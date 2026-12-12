@@ -44,17 +44,16 @@ export default class WallOfIce extends DDBEnricherData {
           generateTarget: true,
           img: "icons/magic/water/barrier-ice-shield.webp",
           partialDamageParts: [0],
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "1",
               contiguous: false,
               type: "sphere",
               size: "10",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
       },
       slotFreeActivity({

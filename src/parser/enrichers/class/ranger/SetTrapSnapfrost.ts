@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, specialActivation } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Snapfrost (Magical)". Same split as Miasma:
@@ -25,17 +25,10 @@ export default class SetTrapSnapfrost extends DDBEnricherData {
       useActivitySnippet: true,
       addItemConsume: true,
       data: {
-        target: {
+        target: targetPatch({
           override: true,
-          affects: {},
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "square",
-            size: "5",
-            units: "ft",
-          },
-        },
+          template: templatePatch({ count: "1", contiguous: false, type: "square", size: "5", units: "ft" }),
+        }),
       },
     };
   }
@@ -59,21 +52,13 @@ export default class SetTrapSnapfrost extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           activationOverride: specialActivation("The trap is triggered"),
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            affects: {
-              type: "creature",
-            },
+            type: "creature",
             // "a 20-foot-radius sphere centred on the trap": fixed where the trap is, not an emanation
             // following whoever was clicked
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "sphere",
-              size: "20",
-              units: "ft",
-            },
-          },
+            template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: "20", units: "ft" }),
+          }),
         },
         overrides: {
           data: {

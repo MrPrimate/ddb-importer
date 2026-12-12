@@ -61,14 +61,8 @@ export default class PhoenixRocketSword extends DDBEnricherData {
           includeBaseDamage: false,
           onSave: "none",
           activationOverride: actionActivation("Pushed 20 feet per charge expended (you can choose to fail); the bludgeoning damage applies if you strike something, and a struck creature makes the same save"),
-          saveOverride: {
-            ability: ["str"],
-            dc: {
-              calculation: "",
-              // @scaling is the scaling value, i.e. the charges spent, not the increase over one
-              formula: "10 + @scaling",
-            },
-          },
+          // @scaling is the scaling value, i.e. the charges spent, not the increase over one
+          saveOverride: activitySave({ ability: "str", dc: "10 + @scaling" }),
           damageParts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning", scalingMode: "whole", scalingNumber: 1 }),
           ],

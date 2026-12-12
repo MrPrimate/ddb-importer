@@ -33,9 +33,9 @@ export default class WallOfWater extends DDBEnricherData {
           generateDamage: false,
           generateConsumption: true,
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "1",
               contiguous: false,
               // the ringed wall: 20 ft diameter, 20 ft high, 1 ft thick
@@ -44,9 +44,8 @@ export default class WallOfWater extends DDBEnricherData {
               width: "1",
               height: "20",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
         overrides: {
           data: {

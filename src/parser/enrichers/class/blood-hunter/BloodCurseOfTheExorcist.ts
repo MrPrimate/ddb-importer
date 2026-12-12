@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, activitySave } from "../../data/ActivityShapes";
 
 /**
  * Order of the Ghostslayer, 15th level. The base curse frees the target;
@@ -52,10 +52,7 @@ export default class BloodCurseOfTheExorcist extends _BloodCurse {
             type: "bonus",
             condition: `${_BloodCurse.AMPLIFY_CONDITION}. Targets the creature that charmed, frightened or possessed the target of your curse.`,
           }),
-          saveOverride: {
-            ability: ["wis"],
-            dc: this.hemocraftSaveDC,
-          },
+          saveOverride: activitySave({ ability: "wis", ...this.hemocraftSaveDC }),
           onSave: "full",
           damageParts: [
             DDBEnricherData.basicDamagePart({

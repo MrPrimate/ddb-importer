@@ -54,11 +54,14 @@ export default class _BloodHunter extends DDBEnricherData {
     return `@abilities.${this.hemocraftAbility}.mod`;
   }
 
-  /** Save DC of 8 + proficiency + hemocraft modifier. */
-  get hemocraftSaveDC(): { calculation: string; formula: string } {
+  /**
+   * Save DC of 8 + proficiency + hemocraft modifier, as save builder fields. The empty `dc` clears
+   * any fixed formula the parser read.
+   */
+  get hemocraftSaveDC(): { calculation: string; dc: string } {
     return {
       calculation: this.hemocraftAbility,
-      formula: "",
+      dc: "",
     };
   }
 

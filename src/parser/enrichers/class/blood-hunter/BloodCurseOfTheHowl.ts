@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
-import { targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { savePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Order of the Lycan, 18th level. The document is built from the DDB action
@@ -33,10 +33,7 @@ export default class BloodCurseOfTheHowl extends _BloodCurse {
           special: "Each creature within range that can hear you. You can choose any number of creatures you can see to be unaffected.",
           template: templatePatch({ contiguous: false, type: "radius", size: "30", units: "ft" }),
         }),
-        save: {
-          ability: ["wis"],
-          dc: this.hemocraftSaveDC,
-        },
+        save: savePatch({ ability: "wis", ...this.hemocraftSaveDC }),
       },
     };
   }

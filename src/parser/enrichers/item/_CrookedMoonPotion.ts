@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 /**
  * A potion from The Crooked Moon Part One. DDB parses a Drink utility that spends nothing, then
@@ -9,7 +10,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
  */
 export default abstract class CrookedMoonPotion extends DDBEnricherData {
 
-  abstract get drinkDuration(): { value: string; units: string };
+  abstract get drinkDuration(): { value: string; units: TDurationUnit };
 
   /** Drink's effects are alternatives (the ordinary and the Heightened Potency one), so midi-qol
    * applies only the one picked rather than all of them */
@@ -30,7 +31,7 @@ export default abstract class CrookedMoonPotion extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        duration: { ...this.drinkDuration, special: "", override: true },
+        duration: durationPatch({ ...this.drinkDuration, special: "", override: true }),
         ...(this.chooseDrinkEffect ? { midiProperties: { chooseEffects: true } } : {}),
       } as Partial<I5eActivity>,
     };

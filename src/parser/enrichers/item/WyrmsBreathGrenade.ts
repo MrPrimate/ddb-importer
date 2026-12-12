@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionTrigger } from "../data/RegionBuilders";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { durationPatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const ONGOING = "Ongoing Save";
 
@@ -49,20 +49,12 @@ export default class WyrmsBreathGrenade extends DDBEnricherData {
       // what the cloud does to a creature belongs to the roll the region fires
       noeffect: true,
       data: {
-        target: {
+        target: targetPatch({
           override: true,
-          affects: {
-            type: "creature",
-          },
+          type: "creature",
           // a cloud where the grenade lands, not an emanation following whoever was clicked
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "sphere",
-            size: "15",
-            units: "ft",
-          },
-        },
+          template: templatePatch({ count: "1", contiguous: false, type: "sphere", size: "15", units: "ft" }),
+        }),
         range: rangePatch({ units: "ft", value: "60", override: true }),
         duration: durationPatch({ units: "minute", value: "1", override: true }),
         behaviors: [

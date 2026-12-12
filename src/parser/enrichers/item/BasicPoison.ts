@@ -1,13 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
-import {
-  activityRange,
-  enchantRestrictions,
-  instantDuration,
-  touchRange,
-  weaponRestrictions,
-} from "../data/ActivityShapes";
+import { activityDuration, activityRange, enchantRestrictions, instantDuration, touchRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Basic Poison (the 2024 record) and Poison, Basic (vial) (the 2014 one): one vial coats a weapon or up
@@ -21,7 +15,6 @@ import {
  * used from the ammunition after a hit. The coat's limits (stack size, the 2014 damage types, one
  * target per use) are stated in the activity conditions and left to the user.
  */
-const DURATION: I5eActivityDuration = { value: "1", units: "minute", special: "", override: true };
 
 export default class BasicPoison extends DDBEnricherData {
 
@@ -50,7 +43,7 @@ export default class BasicPoison extends DDBEnricherData {
       itemConsumeValue: "1",
       noTemplate: true,
       data: {
-        duration: { ...DURATION },
+        duration: activityDuration({ units: "minute", value: "1" }),
         range: touchRange(),
         restrictions,
       },

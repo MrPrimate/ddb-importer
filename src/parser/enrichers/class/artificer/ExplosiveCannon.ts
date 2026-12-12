@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ExplosiveCannon extends Generic {
 
@@ -7,9 +7,7 @@ export default class ExplosiveCannon extends Generic {
     if (!this.isAction) return null;
     return {
       data: {
-        range: {
-          value: 60,
-        },
+        range: rangePatch({ value: 60 }),
         target: targetPatch({
           template: templatePatch({ size: "20" }),
         }),

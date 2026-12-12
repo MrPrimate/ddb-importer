@@ -24,7 +24,7 @@ export default class ElixirOfFogwalking extends CrookedMoonPotion {
     return true;
   }
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "10", units: "minute" };
   }
 

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { actionActivation, activityConsumption, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, activitySave, itemUsesTarget, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Infernal Conduit is a pool of d10s (Infernal Conduit Dice scale, long rest
@@ -54,10 +54,7 @@ export default class InfernalConduit extends _Illrigger {
               types: ["necrotic"],
             }),
           ],
-          saveOverride: {
-            ability: ["con"],
-            dc: _Illrigger.INTERDICT_DC,
-          },
+          saveOverride: activitySave({ ability: "con", ..._Illrigger.INTERDICT_DC }),
           consumptionOverride: activityConsumption({
             targets: [itemUsesTarget(1, "", { scalingMode: "amount" })],
             scaling: "@scale.illrigger.infernal-conduit",

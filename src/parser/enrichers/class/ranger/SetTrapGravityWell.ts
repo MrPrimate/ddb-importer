@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, specialActivation } from "../../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper ranger, "Set Trap: Gravity Well (Magical)". "Create Magical Trap"
@@ -26,17 +26,10 @@ export default class SetTrapGravityWell extends DDBEnricherData {
       useActivitySnippet: true,
       addItemConsume: true,
       data: {
-        target: {
+        target: targetPatch({
           override: true,
-          affects: {},
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "square",
-            size: "5",
-            units: "ft",
-          },
-        },
+          template: templatePatch({ count: "1", contiguous: false, type: "square", size: "5", units: "ft" }),
+        }),
       },
     };
   }
@@ -72,21 +65,13 @@ export default class SetTrapGravityWell extends DDBEnricherData {
           generateTarget: true,
           noSpellslot: true,
           activationOverride: specialActivation("The trap is triggered; the well lasts until the end of your next turn"),
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            affects: {
-              type: "creature",
-            },
+            type: "creature",
             // "a 30-foot-radius circle centred on the trap": fixed where the trap is, not an emanation
             // following whoever was clicked
-            template: {
-              count: "1",
-              contiguous: false,
-              type: "circle",
-              size: "30",
-              units: "ft",
-            },
-          },
+            template: templatePatch({ count: "1", contiguous: false, type: "circle", size: "30", units: "ft" }),
+          }),
         },
         overrides: {
           data: {

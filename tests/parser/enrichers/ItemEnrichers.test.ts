@@ -12852,7 +12852,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", (
 
   it("adds the dexterity harpoon shot, the wisdom strike and the orbiting strike as their own attacks", () => {
     const harpoon = named(ItemEnrichers.SteamHarpoon, "Steam Harpoon", "weapon");
-    expect(harpoon.additionalActivities[0].overrides.data).toMatchObject({ attack: { ability: "dex", type: { value: "ranged" } }, range: { value: "20", long: null } });
+    expect(harpoon.additionalActivities[0].overrides.data).toMatchObject({ attack: { ability: "dex", type: { value: "ranged" } }, range: { value: "20" } });
     const saves: Record<string, any> = { save: { type: "save", name: "Save" } };
     runFunc(harpoon, saves);
     expect(saves.save.name).toBe("Harpoon Pull");
@@ -12861,7 +12861,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", (
     const sliver = named(ItemEnrichers.StarmetalSliver, "Starmetal Sliver", "weapon");
     expect(names(sliver)).toEqual(["Toss into Orbit", "Orbiting Strike", "Gravitational Ward"]);
     expect(sliver.additionalActivities[1].build.activationOverride.type).toBe("bonus");
-    expect(sliver.additionalActivities[1].overrides.data.range).toMatchObject({ value: "10", long: null });
+    expect(sliver.additionalActivities[1].overrides.data.range).toMatchObject({ value: "10" });
     expect(sliver.additionalActivities[2].overrides).toMatchObject({ requireMagic: true, data: { roll: { formula: "1d10 + 4" } } });
   });
 

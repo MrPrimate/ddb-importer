@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch, specialRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Blasting Powder (Explorer's Guide to Wildemount): an ignited pouch explodes, each creature within
@@ -20,13 +20,12 @@ export default class BlastingPowder extends DDBEnricherData {
       addConsumptionScalingMax: "8",
       data: {
         range: specialRange("Where the pouch explodes"),
-        target: {
-          override: true,
+        target: activityTarget({
           prompt: true,
-          affects: { count: "", type: "creature", choice: false, special: "" },
+          type: "creature",
           // a placed area: a radius template would follow the user's token
-          template: { count: "1", contiguous: false, type: "sphere", size: "min(5 * @scaling, 20)", width: "", height: "", units: "ft" },
-        },
+          template: activityTemplate({ count: "1", type: "sphere", size: "min(5 * @scaling, 20)" }),
+        }),
         damage: damagePatch({
           onSave: "half",
           parts: [

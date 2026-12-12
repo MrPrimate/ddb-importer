@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, activityTarget } from "../data/ActivityShapes";
 
 /**
  * The touch heals 1d6 and puts the creature into the healing sleep (Unconscious, 10 minutes per hit
@@ -20,13 +20,13 @@ export default class Hibernation extends DDBEnricherData {
       name: "Cast",
       data: {
         healing: DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["healing"], scalingMode: "none", scalingNumber: null }),
-        target: {
-          override: true,
+        target: activityTarget({
           prompt: true,
           // 1 creature at 2nd level, then one per slot level: floor(2 / level) is 1 only at 2nd
-          affects: { count: "max(@item.level, 3) - (2 * floor(2 / @item.level))", type: "creature", choice: false, special: "Not undead or immune to being charmed" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
+          count: "max(@item.level, 3) - (2 * floor(2 / @item.level))",
+          type: "creature",
+          special: "Not undead or immune to being charmed",
+        }),
       },
     };
   }

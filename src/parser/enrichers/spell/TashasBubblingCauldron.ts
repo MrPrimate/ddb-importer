@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ItemRarity from "../../../lib/ItemRarity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class TashasBubblingCauldron extends DDBEnricherData {
 
@@ -27,18 +27,10 @@ export default class TashasBubblingCauldron extends DDBEnricherData {
       itemConsumeValue: "-@attributes.spell.dc",
       data: {
         img: "systems/dnd5e/icons/svg/activity/summon.svg",
-        target: {
+        target: targetPatch({
           override: true,
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "",
-            size: "",
-            height: "",
-            units: "",
-          },
-          affects: {},
-        },
+          template: templatePatch({ count: "1", contiguous: false, type: "", size: "", height: "", units: "" }),
+        }),
       },
     };
   }

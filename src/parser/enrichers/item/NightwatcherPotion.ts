@@ -12,7 +12,7 @@ export default class NightwatcherPotion extends CrookedMoonPotion {
     return true;
   }
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "24", units: "hour" };
   }
 

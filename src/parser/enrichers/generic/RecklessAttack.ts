@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { durationPatch } from "../data/ActivityShapes";
 
 export default class RecklessAttack extends DDBEnricherData {
 
@@ -8,10 +9,7 @@ export default class RecklessAttack extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        duration: {
-          units: "turn",
-          value: "1",
-        },
+        duration: durationPatch({ units: "turn", value: "1" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, damagePatch, instantDuration, specialActivation, specialRange } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Dragonbreath Ammunition (The Griffon's Saddlebag: Book Two): when you take the Attack action and
@@ -41,13 +41,15 @@ export default class DragonbreathAmmunition extends DDBEnricherData {
     }, {
       activationOverride: specialActivation(`When you take the Attack action and make a ranged weapon attack, fire the ${metal.toLowerCase()} ammunition at a point you can see within range instead: it explodes, destroying it, into a ${size}-foot ${shape === "line" ? "5-foot-wide line" : "cone"} in the direction it was fired`),
       rangeOverride: specialRange("A point within the weapon's range"),
-      targetOverride: {
+      targetOverride: targetPatch({
         override: true,
-        affects: { count: "", type: "creature", choice: false },
+        count: "",
+        type: "creature",
+        choice: false,
         template: shape === "line"
-          ? { type: "line", size, width: "5", units: "ft", count: "", contiguous: false }
-          : { type: "cone", size, units: "ft", count: "", contiguous: false },
-      } as IDDBActivityBuild["targetOverride"],
+          ? templatePatch({ type: "line", size, width: "5", units: "ft", count: "", contiguous: false })
+          : templatePatch({ type: "cone", size, units: "ft", count: "", contiguous: false }),
+      }),
     }));
   }
 

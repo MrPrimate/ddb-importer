@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { reactionActivation } from "../../data/ActivityShapes";
+import { activitySave, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * Red Cant keeps DDB's action. Slippery Ploy (13th level) is a Charisma save DDB ships as a plain
@@ -35,10 +35,7 @@ export default class MolochsInterdiction extends _Illrigger {
           generateTarget: true,
           generateSave: true,
           activationOverride: reactionActivation("When a creature targets you with an attack, spell, or other magical effect. Place a seal on it; on a failure it must choose a new target or lose the attack or effect."),
-          saveOverride: {
-            ability: ["cha"],
-            dc: _Illrigger.INTERDICT_DC,
-          },
+          saveOverride: activitySave({ ability: "cha", ..._Illrigger.INTERDICT_DC }),
         },
         overrides: {
           targetType: "creature",

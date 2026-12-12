@@ -13,7 +13,7 @@ export default class TinctureOfMourning extends CrookedMoonPotion {
 
   static SHARED = "Heightened Potency: Shared Grief";
 
-  get drinkDuration(): { value: string; units: string } {
+  get drinkDuration(): { value: string; units: TDurationUnit } {
     return { value: "1", units: "hour" };
   }
 

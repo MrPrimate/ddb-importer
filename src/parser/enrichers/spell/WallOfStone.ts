@@ -34,9 +34,9 @@ export default class WallOfStone extends DDBEnricherData {
           generateSave: true,
           saveOverride: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "10",
               contiguous: true,
               type: "wall",
@@ -44,9 +44,8 @@ export default class WallOfStone extends DDBEnricherData {
               width: "0.25",
               height: "10",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
       },
     ];

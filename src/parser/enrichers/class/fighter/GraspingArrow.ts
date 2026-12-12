@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import ArcaneShotOption from "./ArcaneShotOption";
-import { actionActivation, activityCheck, damagePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityCheck, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class GraspingArrow extends ArcaneShotOption {
 
@@ -17,11 +17,7 @@ export default class GraspingArrow extends ArcaneShotOption {
       ? {
         name: "Cast",
         data: {
-          range: {
-            value: null,
-            long: null,
-            units: "spec",
-          },
+          range: rangePatch({ value: null, units: "spec" }),
         },
       }
       : null;

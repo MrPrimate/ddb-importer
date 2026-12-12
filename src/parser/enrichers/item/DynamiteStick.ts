@@ -2,9 +2,6 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
 import { actionActivation, activitySave, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
-// the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
-const INSTANT: I5eActivityDuration = instantDuration();
-
 /**
  * Dynamite Stick (2024) and Dynamite (Stick) (2014): the 5-foot sphere burst the parser leaves off the
  * save, and a Throw Bundle for sticks bound together beforehand. A bundle is at least two sticks, and
@@ -24,7 +21,8 @@ export default class DynamiteStick extends DDBEnricherData {
     return {
       data: {
         target: targetPatch({ template: templatePatch({ count: "", type: "sphere", size: "5", units: "ft" }) }),
-        duration: { ...INSTANT },
+        // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
+        duration: instantDuration(),
       },
     };
   }
@@ -63,7 +61,7 @@ export default class DynamiteStick extends DDBEnricherData {
         addScalingFormula: "1",
         // dnd5e's dialog offers 1 to max and spends max + 1 sticks at the top, so a stack of n offers n - 1
         addConsumptionScalingMax: "min(7, @item.quantity - 1)",
-        data: { damage: damagePatch({ onSave: "half" }), duration: { ...INSTANT } },
+        data: { damage: damagePatch({ onSave: "half" }), duration: instantDuration() },
       },
     }];
   }

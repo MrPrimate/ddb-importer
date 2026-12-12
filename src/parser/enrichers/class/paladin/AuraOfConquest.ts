@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AuraOfConquest extends DDBEnricherData {
 
@@ -14,10 +14,10 @@ export default class AuraOfConquest extends DDBEnricherData {
       targetType: "enemy",
       data: {
         sort: 2,
-        range: {
+        range: rangePatch({
           value: `@scale.${this.subclassIdentifier("Oath of Conquest")}.aura-of-conquest`,
           units: "ft",
-        },
+        }),
         damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({

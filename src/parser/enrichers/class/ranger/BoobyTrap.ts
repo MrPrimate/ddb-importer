@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, damagePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Trapper: the augment chosen after a long rest retaliates when a nearby creature hits you in melee,
@@ -42,11 +42,11 @@ export default class BoobyTrap extends DDBEnricherData {
         data: {
           save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
           damage: damagePatch({ onSave }),
-          target: {
+          target: targetPatch({
             override: true,
-            affects: { type: "creature" },
-            template: { contiguous: false, type: "radius", size, units: "ft" },
-          },
+            type: "creature",
+            template: templatePatch({ contiguous: false, type: "radius", size, units: "ft" }),
+          }),
         },
       },
     };

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * Order of the Mutant, 11th level. A rider on Brand of Castigation rather than an action of its
@@ -23,10 +24,7 @@ export default class BrandOfAxiom extends _BloodHunter {
       activationCondition: "A creature branded by your Brand of Castigation attempts to alter its form",
       removeDamageParts: true,
       data: {
-        save: {
-          ability: ["wis"],
-          dc: this.hemocraftSaveDC,
-        },
+        save: savePatch({ ability: "wis", ...this.hemocraftSaveDC }),
       },
     };
   }

@@ -253,9 +253,9 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
  * ability calculation (8 + proficiency + that modifier) for a DC that follows the grappler.
  */
 export function escapeCheck(
-  dc: string | { calculation: string; formula: string }, name = "Escape Check",
+  dc: string | { calculation: string; dc?: string }, name = "Escape Check",
 ): IDDBAdditionalActivity {
-  const checkDc = typeof dc === "string" ? { dc } : { calculation: dc.calculation, dc: dc.formula };
+  const checkDc = typeof dc === "string" ? { dc } : dc;
   return {
     init: { name, type: DDBEnricherData.ACTIVITY_TYPES.CHECK },
     build: {

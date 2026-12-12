@@ -1,4 +1,5 @@
 import _Dreadlord from "./_Dreadlord";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence: when a creature ends its turn within 5 feet, a Reaction spends
@@ -23,10 +24,7 @@ export default class DemoralizationDiceAreYouSure extends _Dreadlord {
       rangeValue: this.dominionRange(5),
       ..._Dreadlord.spendDemoralization({ scaling: true }),
       data: {
-        save: {
-          ability: ["wis"],
-          dc: _Dreadlord.CHA_DC,
-        },
+        save: savePatch({ ability: "wis", ..._Dreadlord.CHA_DC }),
       },
     };
   }

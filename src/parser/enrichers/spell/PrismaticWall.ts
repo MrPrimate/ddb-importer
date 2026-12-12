@@ -32,16 +32,15 @@ export default class PrismaticWall extends DDBEnricherData {
           generateConsumption: true,
           generateSave: false,
           generateTarget: true,
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               contiguous: false,
               type: "radius",
               size: "15",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
       },
       slotFreeActivity({

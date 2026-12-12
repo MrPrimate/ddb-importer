@@ -44,9 +44,9 @@ export default class WallOfFire extends DDBEnricherData {
           generateTarget: true,
           img: "icons/magic/fire/barrier-wall-flame-ring-yellow.webp",
           partialDamageParts: [0],
-          targetOverride: {
+          targetOverride: targetPatch({
             override: true,
-            template: {
+            template: templatePatch({
               count: "1",
               contiguous: false,
               // "a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot thick"
@@ -55,9 +55,8 @@ export default class WallOfFire extends DDBEnricherData {
               width: "1",
               height: "20",
               units: "ft",
-            },
-            affects: {},
-          },
+            }),
+          }),
         },
         overrides: {
           data: {

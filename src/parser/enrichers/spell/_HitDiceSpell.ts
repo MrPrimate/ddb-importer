@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, hitDiceTarget } from "../data/ActivityShapes";
+import { activityRoll, activitySave, durationPatch, hitDiceTarget } from "../data/ActivityShapes";
 
 /** The Hit Point Die sizes a character can hold. */
 export const HIT_DIE_SIZES = [6, 8, 10, 12];
@@ -159,13 +159,11 @@ export function hitDieCastActivities({ count, perLevel = false, roll, target, ra
       ...(roll
         ? {
           generateRoll: true,
-          rollOverride: {
-            prompt: false,
-            visible: true,
+          rollOverride: activityRoll({
             name: roll.name,
             // a utility roll has no damage scaling, so the extra dice read the slot from roll data
             formula: `${perLevel ? `(${count} + @scaling.increase)` : count}d${die}${roll.bonus ? ` + ${roll.bonus}` : ""}`,
-          },
+          }),
         }
         : {}),
       ...targetBuild(target, range),

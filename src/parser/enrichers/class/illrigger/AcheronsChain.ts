@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { escapeCheck } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
+import { savePatch } from "../../data/ActivityShapes";
 
 /**
  * A Strength save against the interdict DC grapples the target until the end of the illrigger's
@@ -22,10 +23,7 @@ export default class AcheronsChain extends _Illrigger {
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        save: {
-          ability: ["str"],
-          dc: _Illrigger.INTERDICT_DC,
-        },
+        save: savePatch({ ability: "str", ..._Illrigger.INTERDICT_DC }),
       },
     };
   }

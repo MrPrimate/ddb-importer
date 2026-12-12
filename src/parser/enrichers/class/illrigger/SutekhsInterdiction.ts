@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { specialActivation } from "../../data/ActivityShapes";
+import { savePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Foul Interchange keeps DDB's action with the interdict DC; the condition it moves is chosen at
@@ -20,10 +20,7 @@ export default class SutekhsInterdiction extends _Illrigger {
         overrides: {
           ..._Illrigger.sealConsume(),
           data: {
-            save: {
-              ability: ["con"],
-              dc: _Illrigger.INTERDICT_DC,
-            },
+            save: savePatch({ ability: "con", ..._Illrigger.INTERDICT_DC }),
           },
         },
       },

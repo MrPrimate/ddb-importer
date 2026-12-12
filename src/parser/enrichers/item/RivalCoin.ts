@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activitySave, damagePatch } from "../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Toss Coin spends the once-per-dawn use and rolls 1d2 to call the side; the player then uses the
@@ -28,7 +28,7 @@ export default class RivalCoin extends DDBEnricherData {
       noTemplate: true,
       rangeSelf: true,
       targetType: "self",
-      data: { roll: { formula: "1d2", name: "Odd: Tails; Even: Heads", prompt: false, visible: true } },
+      data: { roll: activityRoll({ formula: "1d2", name: "Odd: Tails; Even: Heads" }) },
     };
   }
 

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityRoll } from "../data/ActivityShapes";
 
 export default class ThinBloodedFeed extends DDBEnricherData {
 
@@ -17,12 +18,11 @@ export default class ThinBloodedFeed extends DDBEnricherData {
       rangeType: "ft",
       rangeValue: 5,
       data: {
-        roll: {
+        roll: activityRoll({
           prompt: true,
-          visible: true,
           formula: "(2 + max(0, @abilities.con.mod))d6",
           name: "Feed Dice (Necrotic damage; reduces Hit Point maximum; 6s regain Blood Points)",
-        },
+        }),
       },
     };
   }
