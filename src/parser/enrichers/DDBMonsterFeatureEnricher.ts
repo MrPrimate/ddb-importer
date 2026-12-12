@@ -1070,6 +1070,13 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Piper at the Gate": "Summon Creatures",
     "Ember Flame": "Illumination",
     "Natural Light": "Illumination",
+    // Tome of Beasts 1
+    "Danger Sense": "Ability Save Advantage",
+    "Darkness Hypersensitivity": "Sunlight Sensitivity",
+    "Desperate Hunger": "Bloodied Fury",
+    "Divine Blessing": "Condition Save Advantage",
+    "Divine Fists": "Chosen Damage Type",
+    "Divine Weapons": "Chosen Damage Type",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

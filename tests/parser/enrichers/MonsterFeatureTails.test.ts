@@ -240,6 +240,26 @@ import CallToTheFuture from "../../../src/parser/enrichers/monster/EonicDrifter/
 import Absorption from "../../../src/parser/enrichers/monster/Generic/Absorption";
 import MonolithGreatsword from "../../../src/parser/enrichers/monster/MonolithChampion/Greatsword";
 import MonolithSlam from "../../../src/parser/enrichers/monster/MonolithChampion/Slam";
+import DraconicBreath from "../../../src/parser/enrichers/monster/Ashwalker/DraconicBreath";
+import DiligentSentinel from "../../../src/parser/enrichers/monster/EmptyCloak/DiligentSentinel";
+import DiligentTracker from "../../../src/parser/enrichers/monster/ClockworkHound/DiligentTracker";
+import DozensOfEyes from "../../../src/parser/enrichers/monster/RiftSwine/DozensOfEyes";
+import DiscombobulatingBite from "../../../src/parser/enrichers/monster/AlehouseDrake/DiscombobulatingBite";
+import DevilsInk from "../../../src/parser/enrichers/monster/InkDevil/DevilsInk";
+import DisruptConcentration from "../../../src/parser/enrichers/monster/InkDevil/DisruptConcentration";
+import DefensiveTransformation from "../../../src/parser/enrichers/monster/HulkingWhelp/DefensiveTransformation";
+import DivisiveChatter from "../../../src/parser/enrichers/monster/Ratatosk/DivisiveChatter";
+import DistortionGaze from "../../../src/parser/enrichers/monster/FearSmith/DistortionGaze";
+import Distortion from "../../../src/parser/enrichers/monster/MalakbelDemon/Distortion";
+import DuelistsMobility from "../../../src/parser/enrichers/monster/ShadowFeyDuelist/DuelistsMobility";
+import Delight from "../../../src/parser/enrichers/monster/Strife/Delight";
+import DevouringEmbrace from "../../../src/parser/enrichers/monster/SharkjawSkeleton/DevouringEmbrace";
+import DeceptiveAdvice from "../../../src/parser/enrichers/monster/OrobasDevil/DeceptiveAdvice";
+import DefilingSmear from "../../../src/parser/enrichers/monster/Bouda/DefilingSmear";
+import DisintegratingGaze from "../../../src/parser/enrichers/monster/StarSpawnOfCthulhu/DisintegratingGaze";
+import AbsorbSpell from "../../../src/parser/enrichers/monster/QueenOfWitches/AbsorbSpell";
+import HealingTonic from "../../../src/parser/enrichers/monster/Millitaur/HealingTonic";
+import EncourageDreams from "../../../src/parser/enrichers/monster/Sandman/EncourageDreams";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1635,6 +1655,14 @@ describe("Glory of the Giants and Shattered Obelisk monster enrichers", () => {
     expect(hit.activity).not.toHaveProperty("activationCondition");
   });
 
+  it("reads a pair with the dice repeated after the or, and a hit with a named attack", () => {
+    const trait = feature(ChosenDamageType, "Holy Fists", "Each time the test statue hits with a Slam attack, the blow deals an extra 2d8 necrotic damage or 2d8 radiant damage (included in the attack), the test statue's choice.");
+    expect(trait.activity).toMatchObject({
+      activationCondition: "Included in the weapon attacks' damage; for reference only.",
+      damageParts: [{ number: 2, denomination: 8, types: ["necrotic", "radiant"] }],
+    });
+  });
+
   it("splits the chest cavity damage off the chosen-type breath", () => {
     const e = feature(ElementalBreath, "Elemental Breath (Recharge 5-6)", "In a 60-foot cone, creatures save (DC 18 Dexterity) against 27 (6d8) damage of a type of the colossus's choosing: acid or fire. Also, creatures inside the colossus's chest cavity take 13 (3d8) force damage.");
     expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 6, types: ["acid", "fire"] });
@@ -2991,5 +3019,143 @@ describe("Tome of Beasts monster enrichers", () => {
     const [save] = e.additionalActivities;
     expect(save).toMatchObject({ init: { name: "Future Self Destroyed", id: "ddbFutureSelfSav", type: "save" }, build: { saveOverride: { ability: ["wis"], dc: { formula: "11" } }, targetOverride: { affects: { type: "self" } } }, overrides: { noeffect: false } });
     expect(e.effects).toMatchObject([{ statuses: ["Stunned"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
+  });
+
+  it("reads the breath's type from Breath Born as the burst does", () => {
+    const e = plain(DraconicBreath, "Draconic Breath (Recharge 6)", "Each creature in the area takes 14 (4d6) damage of the type noted in its Breath Born trait.");
+    expect(e).toBeInstanceOf(BurstOfBreath);
+    expect(plain(DraconicBreath, "Draconic Breath (Recharge 6)", "Each creature in the area takes 14 (4d6) fire damage.").activity).toBeNull();
+  });
+
+  it("gives skill Advantage as passive effects, the tracker's as a toggle", () => {
+    expect(plain(DiligentSentinel, "Diligent Sentinel").effects).toMatchObject([{ options: { transfer: true }, changes: [ChangeHelper.advantageSkillChange("prc")] }]);
+    expect(plain(DiligentTracker, "Diligent Tracker").effects).toMatchObject([{ options: { transfer: true, disabled: true }, changes: [ChangeHelper.advantageSkillChange("prc"), ChangeHelper.advantageSkillChange("sur")] }]);
+    const eyes = plain(DozensOfEyes, "Dozens of Eyes");
+    expect(eyes.effects.map((effect) => effect.name)).toEqual(["Dozens of Eyes", "Dozens of Eyes: Perception"]);
+    expect(eyes.effects[0]).toMatchObject({ ac5eOnly: true, ac5eChanges: [{ value: "riderStatuses.blinded" }] });
+    expect(eyes.effects[1].changes).toEqual([ChangeHelper.advantageSkillChange("prc")]);
+  });
+
+  it("puts each failed save's condition on the save", () => {
+    expect(plain(DiscombobulatingBite, "Discombobulating Bite").effects).toMatchObject([{ name: "Discombobulated", statuses: ["Incapacitated"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
+    expect(plain(DevilsInk, "Devil's Ink").effects).toMatchObject([{ name: "Fiendish Tattoo", activityTypesMatch: ["save"], options: { durationSeconds: 86400 } }]);
+    const chatter = plain(DivisiveChatter, "Divisive Chatter");
+    expect(chatter.activity).toMatchObject({ data: { target: { affects: { type: "creature", count: "4" } } } });
+    expect(chatter.effects).toMatchObject([{ name: "Irritated", activityTypesMatch: ["save"], options: { durationSeconds: 60 } }]);
+  });
+
+  it("targets one concentrating caster, and the whelp's transformation itself", () => {
+    expect(plain(DisruptConcentration, "Disrupt Concentration").activity).toMatchObject({ noTemplate: true, data: { range: { units: "ft", value: 30 }, target: { affects: { type: "creature", count: "1" } } } });
+    expect(plain(DefensiveTransformation, "Defensive Transformation (Whelp Form Only)").activity).toMatchObject({ data: { range: { units: "self" }, target: { affects: { type: "self" } } } });
+  });
+
+  it("disorients on the Wisdom save and leaves the fall's Dexterity save to the first move", async () => {
+    const e = feature(DistortionGaze, "Distortion Gaze", "");
+    expect(e.activity).toEqual({ name: "Wisdom Save", primaryOnly: true });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([
+      { name: "Prone", statuses: ["Prone"], activityMatch: "Dex Save" },
+      { name: "Disoriented", activityMatch: "Wisdom Save", options: { expiry: "targetStart" } },
+    ]);
+    expect(e.effects[0].options).toBeUndefined();
+    e.document.system.activities = {
+      wis: { _id: "wis", name: "Wisdom Save", type: "save", save: { ability: new Set(["wis"]) }, activation: { type: "turnStart" } },
+      dex: { _id: "dex", name: "Dex Save", type: "save", save: { ability: new Set(["dex"]) }, activation: { type: "turnStart" } },
+    };
+    await e.cleanup();
+    const [wis, dex] = e.activities;
+    expect(wis.activation).toEqual({ type: "turnStart" });
+    expect(dex.activation).toMatchObject({ type: "special", condition: expect.stringContaining("moves for the first time") });
+    expect(dex.range).toMatchObject({ units: "spec" });
+  });
+
+  it("gives ranged attacks against the demon Disadvantage under midi and AC5e", () => {
+    const [effect] = plain(Distortion, "Distortion").effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.midiChanges).toEqual([
+      ChangeHelper.customChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.rwak"),
+      ChangeHelper.customChange("1", 20, "flags.midi-qol.grants.disadvantage.attack.rsak"),
+    ]);
+    expect(effect.ac5eChanges).toEqual([ChangeHelper.ac5eChange("actionType.rwak || actionType.rsak", 20, "flags.automated-conditions-5e.grants.attack.disadvantage")]);
+  });
+
+  it("makes conditional standing and divination advice special activations", () => {
+    expect(plain(DuelistsMobility, "Duelist's Mobility").activity).toMatchObject({ data: { activation: { type: "special" } } });
+    const advice = plain(DeceptiveAdvice, "Deceptive Advice");
+    expect(advice.type).toBe("utility");
+    expect(advice.activity).toMatchObject({ data: { activation: { type: "special" }, target: { affects: { type: "self" } } } });
+    expect(advice.effects).toMatchObject([{ options: { durationSeconds: 60 }, changes: [ChangeHelper.advantageSkillChange("dec")] }]);
+  });
+
+  it("grants the strife temporary hit points and its next attack's Advantage on psychic damage nearby", () => {
+    const e = plain(Delight, "Delight");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ name: "Temporary Hit Points", data: { activation: { type: "special" }, healing: { types: ["temphp"] }, target: { affects: { type: "self" } } } });
+    expect(e.additionalActivities[0].init).toEqual({ name: "Advantage", id: "ddbDelightAdvant", type: "utility" });
+    expect(e.additionalActivities[0].overrides).toMatchObject({ noeffect: false });
+    expect(e.effects).toMatchObject([{ activityMatch: "Advantage", daeSpecialDurations: ["1Attack"], options: { expiry: "sourceEnd" }, changes: [ChangeHelper.ruleAdvantageChange("attack")] }]);
+  });
+
+  it("devours a grappled creature and bites on later turns, leaving the pry check an action", () => {
+    const e = plain(DevouringEmbrace, "Devouring Embrace");
+    expect(e.activity).toMatchObject({ name: "Jaws Damage", primaryOnly: true, data: { activation: { type: "special" } } });
+    expect(e.additionalActivities[0]).toMatchObject({ init: { name: "Devour", id: "ddbDevourEmbrace", type: "utility" }, build: { activationOverride: { type: "action" }, rangeOverride: { units: "ft", value: 5 } }, overrides: { noeffect: false } });
+    expect(e.effects).toMatchObject([{ name: "Devoured", statuses: ["Restrained"], activityMatch: "Devour" }]);
+  });
+
+  it("makes the smear's Constitution save the turn start of another creature near the target", async () => {
+    const e = feature(DefilingSmear, "Defiling Smear", "");
+    e.document.system.activities = {
+      con: { _id: "con", type: "save", save: { ability: new Set(["con"]) }, activation: { type: "bonus" }, target: { affects: { type: "" } } },
+      dex: { _id: "dex", type: "save", save: { ability: new Set(["dex"]) }, activation: { type: "bonus" } },
+    };
+    await e.cleanup();
+    expect(e.activities[0].activation).toMatchObject({ type: "special", condition: expect.stringContaining("starts its turn within 30 feet") });
+    expect(e.activity).toEqual({ noTemplate: true });
+    expect(e.activities[0].target).toMatchObject({ affects: { type: "creature", count: "1" } });
+    expect(e.activities[0].range).toMatchObject({ units: "spec" });
+    expect(e.activities[1].activation).toEqual({ type: "bonus" });
+  });
+
+  it("rolls the gaze's first damage, turns the target to mist and repeats the save for the later damage", () => {
+    const e = plain(DisintegratingGaze, "Disintegrating Gaze (Recharge 5-6)", "A creature the test eye looks at makes a DC 19 Constitution saving throw or take 27 (6d8) necrotic damage and turns to fog. The fog can repeat the saving throw on each of its turns, taking 13 (3d8) necrotic damage on a failure.");
+    expect(e.activity).toMatchObject({ data: { damage: { parts: [{ number: 6, denomination: 8, types: ["necrotic"] }] } } });
+    expect(e.additionalActivities[0]).toMatchObject({
+      init: { name: "Repeat Save", id: "ddbDisintegRepSv", type: "save" },
+      build: { saveOverride: { ability: ["con"], dc: { formula: "19" } }, damageParts: [{ number: 3, denomination: 8, types: ["necrotic"] }], onSave: "none", activationOverride: { type: "special" } },
+    });
+    const [cloud] = e.effects;
+    expect(cloud).toMatchObject({ name: "Misty Cloud", activityTypesMatch: ["save"], options: { durationSeconds: 60 } });
+    expect(cloud.changes).toContainEqual(ChangeHelper.overrideChange("10", 50, "system.attributes.movement.speeds.fly"));
+    expect(cloud.changes).toContainEqual(ChangeHelper.overrideChange("0", 50, "system.attributes.movement.speeds.walk"));
+    expect(plain(DisintegratingGaze, "Disintegrating Gaze", "The test spawn stares.").additionalActivities).toEqual([]);
+  });
+
+  it("keeps the counter a reaction utility and heals the Queen for a countered spell", () => {
+    const e = plain(AbsorbSpell, "Absorb Spell");
+    expect(e.type).toBe("utility");
+    expect(e.additionalActivities[0]).toMatchObject({
+      init: { name: "Regain Hit Points", id: "ddbAbsorbSpellHl", type: "heal" },
+      build: { healingPart: { bonus: "5", types: ["healing"] }, activationOverride: { type: "special" }, targetOverride: { affects: { type: "self" } }, rangeOverride: { units: "self" } },
+    });
+  });
+
+  it("heals one willing creature with the tonic, with no area", async () => {
+    const e = feature(HealingTonic, "Healing Tonic (2/Day)", "");
+    e.document.system.activities = { heal: { _id: "heal", type: "heal", target: { template: { type: "radius", size: "5" }, affects: { type: "" } } } };
+    await e.cleanup();
+    expect(e.activities[0].target).toMatchObject({ template: { type: "" }, affects: { type: "creature", count: "1" } });
+  });
+
+  it("makes the dream heal a special activation for a target that saved", async () => {
+    const e = feature(EncourageDreams, "Encourage Dreams (Recharge 5-6)", "");
+    expect(e.activity).toMatchObject({ primaryOnly: true, data: { target: { affects: { type: "creature", count: "3" } } } });
+    e.document.system.activities = {
+      save: { _id: "save", type: "save", activation: { type: "action" } },
+      heal: { _id: "heal", type: "heal", activation: { type: "action" }, target: { affects: { type: "" } } },
+    };
+    await e.cleanup();
+    expect(e.activities[0].activation).toEqual({ type: "action" });
+    expect(e.activities[1]).toMatchObject({ activation: { type: "special" }, target: { affects: { type: "creature", count: "1" } } });
   });
 });

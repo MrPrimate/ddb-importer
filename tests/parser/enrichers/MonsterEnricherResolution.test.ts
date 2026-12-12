@@ -177,6 +177,12 @@ describe("monster enricher resolution", () => {
     ["Piper at the Gate (1/Round)", "Summon Creatures"],
     ["Ember Flame", "Illumination"],
     ["Natural Light", "Illumination"],
+    ["Danger Sense", "Ability Save Advantage"],
+    ["Darkness Hypersensitivity", "Sunlight Sensitivity"],
+    ["Desperate Hunger", "Bloodied Fury"],
+    ["Divine Blessing", "Condition Save Advantage"],
+    ["Divine Fists", "Chosen Damage Type"],
+    ["Divine Weapons", "Chosen Damage Type"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
