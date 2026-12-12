@@ -4,7 +4,7 @@
 
 ## New
 
-- **D&D Beyond dice:** roll your D&D Beyond dice sets in Dice So Nice, with their own models, materials, animations, particles and sounds, or in Polyhedron, with their models and materials. Pick and download sets from the new Dice tab in the muncher; they are stored in your Data folder (`ddb-dice/`). Downloading is available to GOD tier Patreon supporters while dice are in the trial ALPHA period. (They will be coming more broadly to Undying tier as a holiday treat).
+- **D&D Beyond dice:** roll your D&D Beyond dice sets in Dice So Nice, with their own models, materials, animations, particles and sounds, or in Polyhedron, with their models and materials. Pick and download sets from the new Dice tab in the muncher. Downloading is available to GOD tier Patreon supporters while dice are in the trial ALPHA period. (They will be coming more broadly to Undying tier as a holiday treat).
 - **2024 species lineages:** the 2024 Elf, Gnome and Tiefling each import as a single species, with the lineage picked on the lineage trait. Dragonborn and Goliath hold their ancestry choice on the Draconic and Giant Ancestry traits, using the official names. After a species munch, the old per-lineage documents are deprecated or deleted.
 - **Items cast spells from their descriptions:** when DDB doesn't list the spells an item casts, they are now read from the item's description, including their costs and limits. A new character import option keeps the "(Legacy)" suffix on item spell casts.
 - **Transforming items:** items that turn into weapons, tools or other forms (e.g. Rod of Mercurial Form, Warrior's Passkey, Manifold Tool) change form through an enchantment.
