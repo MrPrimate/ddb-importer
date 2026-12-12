@@ -125,6 +125,9 @@ describe("monster enricher resolution", () => {
     ["Chromatic Rapier", "Chosen Damage Type"],
     ["Dazzling Visage", "Displacement"],
     ["Speed Spike", "Teleport"],
+    ["Incessant Gibberish", "Concentration Disadvantage Aura"],
+    ["Pacification", "Teleport"],
+    ["Unfettered Steps", "Ignores Difficult Terrain"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

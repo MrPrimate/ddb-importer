@@ -97,6 +97,14 @@ import Overdrive from "../../../src/parser/enrichers/monster/Glaive/Overdrive";
 import EagerBetrayer from "../../../src/parser/enrichers/monster/KasTheBetrayer/EagerBetrayer";
 import ParryingRiposte from "../../../src/parser/enrichers/monster/KasTheBetrayer/ParryingRiposte";
 import SilverFire from "../../../src/parser/enrichers/monster/AlustrielSilverhand/SilverFire";
+import GrenadeLauncher from "../../../src/parser/enrichers/monster/CombatRobot/GrenadeLauncher";
+import TreeShape from "../../../src/parser/enrichers/monster/Derwyth/TreeShape";
+import UnholyBeam from "../../../src/parser/enrichers/monster/Nafik/UnholyBeam";
+import AuraOfResilience from "../../../src/parser/enrichers/monster/ChampionOfGorm/AuraOfResilience";
+import AuraOfDeception from "../../../src/parser/enrichers/monster/ChampionOfUsamigaras/AuraOfDeception";
+import ConcentrationDisadvantageAura from "../../../src/parser/enrichers/monster/Generic/ConcentrationDisadvantageAura";
+import DrainMemories from "../../../src/parser/enrichers/monster/MemoryWeb/DrainMemories";
+import BreathOfTranquility from "../../../src/parser/enrichers/monster/TheGardener/BreathOfTranquility";
 import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
 import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
 import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
@@ -1898,5 +1906,112 @@ describe("Eve of Ruin monster enrichers", () => {
       options: { durationSeconds: 3600 },
     }]);
     expect(e.effects[0].tokenChanges).toBeUndefined();
+  });
+});
+
+describe("Infinite Staircase monster enrichers", () => {
+  it("places every grenade save in the shared sphere", () => {
+    const e = feature(GrenadeLauncher, "Grenade Launcher (Recharge 5-6)", "The test drone lobs a shell at a point it can see within 90 feet of itself. The shell explodes in a 15-foot-radius sphere centered on that point, with one of these effects (drone's choice): Smoke Shell. Each creature there makes a DC 12 Dexterity saving throw, taking 7 (2d6) fire damage on a failure. Sleep Grenade. Each creature there must succeed on a DC 12 Constitution saving throw or have the unconscious condition for 2 hours. The condition ends on a creature early if the creature takes damage.");
+    // no primaryOnly: the factory gives the area to every parsed grenade save
+    expect(e.activity).not.toHaveProperty("primaryOnly");
+    expect(e.activity?.data?.target).toMatchObject({ override: true, affects: { type: "creature" }, template: { count: "1", type: "sphere", size: "15", units: "ft" } });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ activityMatch: "Sleep Grenade", statuses: ["Unconscious"], daeSpecialDurations: ["isDamaged"], options: { durationSeconds: 7200 } }]);
+    expect(feature(GrenadeLauncher, "Grenade Launcher", "The test drone fires at one creature.").activity).toBeNull();
+  });
+
+  it("sets the tree form's AC, Incapacitated and no movement for its hours", () => {
+    const e = feature(TreeShape, "Tree Shape (2/Day)", "The test druid can become a tree and remain in that form for 8 hours. While in this form, her Armor Class is 14, she has the incapacitated condition, and she can't move or speak.");
+    expect(e.activity).toEqual({ targetSelf: true, noTemplate: true });
+    expect(e.effects).toMatchObject([{
+      name: "Tree Shape",
+      statuses: ["Incapacitated"],
+      changes: [{ key: "system.attributes.ac.override", value: "14" }, { key: "system.attributes.movement.multiplier", value: "0" }],
+      options: { expiry: null, durationSeconds: 28800 },
+    }]);
+  });
+
+  it("gives the next attack against the beam's target Advantage until the source's turn ends", () => {
+    const e = feature(UnholyBeam, "Unholy Beam", "Ranged Spell Attack: +5 to hit, range 90 ft., one target. Hit: 10 (3d6) necrotic damage, and the next attack roll made against this target before the end of the test cultist's next turn has advantage.");
+    expect(e.effects).toMatchObject([{
+      activityTypesMatch: ["attack"],
+      daeSpecialDurations: ["isAttacked"],
+      midiChanges: [{ key: "flags.midi-qol.grants.advantage.attack.all" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.advantage", value: "once" }],
+      options: { expiry: "sourceEnd" },
+    }]);
+  });
+
+  it("turns an activated saving throw aura into an ally emanation for its minutes", () => {
+    const e = feature(AuraOfResilience, "Aura of Resilience (1/Day)", "The test knight glows. Its light fills a 15-foot-radius sphere centered on itself. While it shines, the knight and each creature of its choice within the aura have advantage on saving throws. The aura moves with the knight and lasts for 2 minutes.");
+    expect(e.activity).toMatchObject({
+      targetType: "ally",
+      data: {
+        duration: { override: true, value: "2", units: "minute" },
+        range: { units: "self" },
+        target: { affects: { type: "ally" }, template: { type: "radius", size: "15" } },
+        behaviors: [{ type: "applyActiveEffect", config: { effects: ["Aura of Resilience"] } }],
+      },
+    });
+    expect(e.effects).toMatchObject([{ name: "Aura of Resilience", standalone: true, changes: [{ key: "save" }] }]);
+  });
+
+  it("leaves an aura with no stated duration to the parser", () => {
+    const e = feature(AuraOfResilience, "Aura of Resilience", "Its light fills a 15-foot-radius sphere centered on itself. The test knight and each creature of its choice within the aura have advantage on saving throws.");
+    expect(e.activity).toBeNull();
+    expect(e.effects).toEqual([]);
+  });
+
+  it("gives allies in a deception aura a Disadvantage grant on attacks against them", () => {
+    const e = feature(AuraOfDeception, "Aura of Deception (1/Day)", "The test priest calls up phantoms, and their mist fills a 10-foot-radius sphere centered on itself. While they swirl, creatures have disadvantage on attack rolls against the test priest and any of the test priest's allies that are in the aura. The aura moves with the priest and lasts for 1 minute.");
+    expect(e.activity?.data?.target).toMatchObject({ affects: { type: "ally" }, template: { type: "radius", size: "10" } });
+    expect(e.effects).toMatchObject([{
+      name: "Aura of Deception",
+      midiChanges: [{ key: "flags.midi-qol.grants.disadvantage.attack.all" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.grants.attack.disadvantage" }],
+    }]);
+    expect(feature(AuraOfDeception, "Aura of Deception", "The test priest fills a 10-foot-radius sphere centered on itself with mist.").effects).toEqual([]);
+  });
+
+  it("puts enemies near a babbler at Disadvantage to keep concentration", () => {
+    const e = feature(ConcentrationDisadvantageAura, "Incessant Gibberish", "Any creature other than a babbler that is within 20 feet of the test babbler and doesn't have the deafened condition has disadvantage on Constitution saving throws to maintain concentration.");
+    expect(e.activity).toMatchObject({
+      name: "Aura",
+      targetType: "enemy",
+      data: { range: { units: "self" }, target: { affects: { type: "enemy" }, template: { type: "radius", size: "20" } } },
+    });
+    expect(e.effects).toMatchObject([{ standalone: true, changes: [{ key: "system.attributes.concentration.roll.mode" }] }]);
+    expect(JSON.parse(e.effects[0].changes?.[0].conditions as string)).toEqual({ o: "NOT", v: { k: "statuses.deafened", o: "gte", v: 1 } });
+    const hearing = feature(ConcentrationDisadvantageAura, "Incessant Gibberish", "Any creature within 20 feet of the test babbler has disadvantage on Constitution saving throws to maintain concentration.");
+    expect(hearing.effects[0].changes?.[0].conditions).toBeUndefined();
+    expect(hearing.effects[0].options?.description).not.toMatch(/Deafened/);
+    // one effect serves every carrier of the name, so it names no radius
+    expect(e.effects[0].options?.description).not.toMatch(/\d+ feet/);
+    expect(feature(ConcentrationDisadvantageAura, "Incessant Gibberish", "The test babbler talks a lot.").activity).toBeNull();
+  });
+
+  it("swaps the parser's Unconscious for the drain's die penalty", () => {
+    const e = feature(DrainMemories, "Drain Memories", "The test web makes a DC 10 Intelligence saving throw demand. On a failed save, the target is drained: until it recovers it must roll a d6 each time it makes an ability check or attack roll, subtracting that number. A fully drained target falls unconscious.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{
+      name: "Memory Drained",
+      activityTypesMatch: ["save"],
+      changes: [{ key: "attack", value: "-1d6" }, { key: "check", value: "-1d6" }],
+      options: { expiry: "longRest", durationSeconds: null },
+    }]);
+  });
+
+  it("poisons until the next turn's end and sleeps on a failed repeat save", () => {
+    const e = feature(BreathOfTranquility, "Breath of Tranquility (Recharge 5-6)", "The test sprite breathes a 15-foot cone of mist. Each creature in that area must succeed on a DC 13 Constitution saving throw or have the poisoned condition. Anyone still poisoned will repeat the saving throw at the end of its next turn, gaining the unconscious condition if it fails. A sleeper remains unconscious for 2 hours or until it takes damage.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.additionalActivities).toMatchObject([{
+      init: { name: "Repeat Save", id: "ddbBreathTranqSv", type: "save" },
+      build: { saveOverride: { ability: ["con"], dc: { formula: "13" } }, activationOverride: { type: "turnEnd" } },
+      overrides: { noConsumeTargets: true, noeffect: false },
+    }]);
+    expect(e.effects).toMatchObject([
+      { statuses: ["Poisoned"], activityTypesMatch: ["save"], activityIdsExclude: ["ddbBreathTranqSv"], options: { expiry: "targetEnd" } },
+      { statuses: ["Unconscious"], activityMatch: "Repeat Save", daeSpecialDurations: ["isDamaged"], options: { durationSeconds: 7200 } },
+    ]);
   });
 });

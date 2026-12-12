@@ -1008,6 +1008,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Dazzling Visage": "Displacement",
     "Self-Preservation": "Damage Reduction",
     "Speed Spike": "Teleport",
+    // Quests from the Infinite Staircase
+    "Incessant Gibberish": "Concentration Disadvantage Aura",
+    "Pacification": "Teleport",
+    "Unfettered Steps": "Ignores Difficult Terrain",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1210,6 +1214,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Brutal Critical": MonsterEnrichers.Generic.BrutalCritical,
     "Cast Healing": MonsterEnrichers.Generic.CastHealing,
     "Concentration Advantage": MonsterEnrichers.Generic.ConcentrationAdvantage,
+    "Concentration Disadvantage Aura": MonsterEnrichers.Generic.ConcentrationDisadvantageAura,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};

@@ -32,6 +32,7 @@ export { default as CheckSaveAdvantage } from "./CheckSaveAdvantage";
 export { default as ChosenDamageType } from "./ChosenDamageType";
 export { default as CommandAlly } from "./CommandAlly";
 export { default as ConcentrationAdvantage } from "./ConcentrationAdvantage";
+export { default as ConcentrationDisadvantageAura } from "./ConcentrationDisadvantageAura";
 export { default as ConditionSaveAdvantage } from "./ConditionSaveAdvantage";
 export { default as ConferFireResistance } from "./ConferFireResistance";
 export { default as ConsumeLife } from "./ConsumeLife";

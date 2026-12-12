@@ -265,6 +265,7 @@ describe("monster IgnoresDifficultTerrain", () => {
     ["The test goat ignores nonmagical difficult terrain.", "nonmagical"],
     ["Testra's movement is unaffected by Difficult Terrain.", "all"],
     ["The test raptor ignores non-magical difficult terrain.", "nonmagical"],
+    ["The test gardener is unaffected by difficult terrain.", "all"],
   ])("adds the terrain to the ignored set: %s", (text, value) => {
     const [effect] = feature(IgnoresDifficultTerrain, "Unhindered", text).effects;
     expect(effect).toMatchObject({ name: "Unhindered", options: { transfer: true } });
