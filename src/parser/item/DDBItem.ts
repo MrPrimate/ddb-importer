@@ -12,6 +12,7 @@ import { DDBTable, DDBReferenceLinker, DDBModifiers, DDBDataUtils, DDBDescriptio
 import DDBCharacter, { IDDBCharacterDataStub } from "../DDBCharacter";
 import DDBActivityFactoryMixin from "../activities/mixins/DDBActivityFactoryMixin";
 import DDBSummonsManager from "../companions/DDBSummonsManager";
+import { activityActivation, activityRoll, descriptionPatch } from "../enrichers/data/ActivityShapes";
 
 interface IDDBItemMartialArtsDie {
   diceCount: number | null;
@@ -3089,7 +3090,7 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
       const flatTarget = this.#flatPrimaryTarget;
       return flatTarget ? { ...options, targetOverride: flatTarget } : options;
     }
-    return { ...options, data: { description: { value: this.multiSaveSections[0].slice.section } } };
+    return { ...options, data: { description: descriptionPatch({ value: this.multiSaveSections[0].slice.section }) } };
   }
 
   /**
@@ -5008,15 +5009,14 @@ export default class DDBItem extends DDBActivityFactoryMixin<T5eInventoryTypes> 
         ...rest,
         type: "utility",
         name: (/^Cast\s/).test(cast.name ?? "") ? cast.name : `Cast ${cast.name || spell}`,
-        activation: {
+        activation: activityActivation({
           type: ownActivation?.type ?? fallbackActivation.type,
           value: ownActivation?.value ?? fallbackActivation.value,
           // the spell's own trigger (a reaction's) follows, unless the enricher set its own activation
           condition: [`Cast ${spell}${castLevel}${fixed ? ` (${fixed})` : ""}`, ownActivation ? ownActivation.condition : fallbackActivation.condition]
             .filter(Boolean).join(": "),
-          override: true,
-        },
-        roll: { formula: "", name: "", prompt: false, visible: false },
+        }),
+        roll: activityRoll({ formula: "", visible: false }),
         visibility: { ...(cast.visibility ?? {}), requireMagic: true },
       } as I5eActivity;
     }

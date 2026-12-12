@@ -14,6 +14,7 @@ import { DICTIONARY } from "../../config/_module";
 import { getFindFamiliarActivityData } from "./types/FindFamiliar";
 import DDBMonsterFactory from "../DDBMonsterFactory";
 import DDBMonsterImporter from "../../muncher/DDBMonsterImporter";
+import { activitySummon } from "../enrichers/data/ActivityShapes";
 
 type TDDBOriginDocument = TAll5eItemDocuments;
 
@@ -745,10 +746,7 @@ export default class DDBCompanionFactory {
     // });
     const summonsData = CR_DATA[this.originName]
       ? {
-        summon: {
-          prompt: true,
-          mode: "cr",
-        },
+        summon: activitySummon({ mode: "cr" }),
         profiles: CR_DATA[this.originName].profiles,
         creatureTypes: CR_DATA[this.originName].creatureTypes,
         ...(CR_DATA[this.originName].match ? { match: CR_DATA[this.originName].match } : {}),

@@ -8,6 +8,7 @@ import { DDBMonsterFeatureEnricher } from "../enrichers/_module";
 import { DDBMonsterFeatureActivity } from "../activities/_module";
 import { baseItemEffect } from "../../effects/effects";
 import { ChangeHelper } from "../enrichers/effects/_module";
+import { activitySummon, summonBonuses, summonMatchPatch } from "../enrichers/data/ActivityShapes";
 
 
 export default class DDBCompanionMixin {
@@ -73,28 +74,13 @@ export default class DDBCompanionMixin {
     this.challengeRating = null;
 
     this.summons = {
-      match: {
-        proficiency: false,
-        attacks: false,
-        saves: false,
-        disposition: true,
-      },
+      match: summonMatchPatch({ proficiency: false, attacks: false, saves: false, disposition: true }),
       creatureSizes: [],
       creatureTypes: [],
-      bonuses: {
-        ac: "",
-        hp: "",
-        hd: "",
-        attackDamage: "",
-        saveDamage: "",
-        healing: "",
-      },
+      bonuses: summonBonuses(),
       profiles: [],
-      summon: {
-        identifier: "",
-        mode: "", // cr for cr based cusooms
-        prompt: true,
-      },
+      // mode "cr" for challenge rating summons
+      summon: activitySummon(),
     };
   }
 

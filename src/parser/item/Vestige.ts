@@ -1,6 +1,7 @@
 import { utils } from "../../lib/_module";
 import { Effects } from "../enrichers/_module";
 import type DDBItem from "./DDBItem";
+import { enchantRestrictions, selfEnchant } from "../enrichers/data/ActivityShapes";
 
 export type TVestigeStage = "dormant" | "awakened" | "exalted";
 
@@ -233,8 +234,8 @@ export default class Vestige {
 
       const activity = item._getEnchantActivity({ name: activityName, nameIdPostfix: stage });
       foundry.utils.mergeObject(activity.data, {
-        enchant: { self: true },
-        restrictions: { type: "", categories: [], properties: [], allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: enchantRestrictions({ allowMagical: true }),
         // the GM raises the vestige's stage, which is not a power of the item, so attunement does not gate it
         visibility: { requireMagic: false },
         // Linking the effect here rather than letting _activityEffectLinking do it: an activity

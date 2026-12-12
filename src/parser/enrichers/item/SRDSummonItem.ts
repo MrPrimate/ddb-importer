@@ -85,7 +85,7 @@ export default class SRDSummonItem extends DDBEnricherData {
         // the summons settings reach the activity only with profile keys, so a blank profile takes
         // them here: the creature dropped in still takes the user's disposition
         ...(entry.blankProfile ? { summon: activitySummon(), profiles: [summonProfile({ count: "1", name: "" })], ...this.summons } : {}),
-        ...(entry.duration ? { duration: entry.duration } : {}),
+        ...(entry.duration ? { duration: durationPatch(entry.duration) } : {}),
         // how far away the creature appears ("within 20 feet of you")
         ...(entry.range ? { range: activityRange({ units: entry.range.units, value: String(entry.range.value) }) } : {}),
         ...(entry.rangeSpecial
@@ -217,7 +217,7 @@ export default class SRDSummonItem extends DDBEnricherData {
           ...(entry.blankProfile ? {} : { profileKeys: this.profileKeys, summons: this.summons }),
           data: {
             ...(entry.blankProfile ? { summon: activitySummon(), profiles: [summonProfile({ count: "1", name: "" })] } : {}),
-            ...(entry.duration ? { duration: entry.duration } : {}),
+            ...(entry.duration ? { duration: durationPatch(entry.duration) } : {}),
             // without override dnd5e takes a weapon's own reach as the activity range
             ...(entry.range ? { range: rangePatch({ units: entry.range.units, value: String(entry.range.value), override: true }) } : {}),
             ...(entry.rangeSpecial

@@ -2,6 +2,7 @@ import { CompendiumHelper } from "../../../lib/_module";
 
 import logger from "../../../lib/Logger";
 import DDBMonsterFactory from "../../DDBMonsterFactory";
+import { activitySummon, summonBonusesPatch, summonMatchPatch } from "../../enrichers/data/ActivityShapes";
 
 const animals2014 = [
   {
@@ -317,23 +318,10 @@ export async function getFindFamiliarActivityData(activity: I5eActivity, options
         : ["celestial", "fey", "fiend"],
     profiles: profilesChoice,
     creatureSizes: [],
-    match: {
-      attacks: false,
-      proficiency: false,
-      saves: false,
-    },
-    summon: {
-      identifier: "",
-      mode: listsNamedForms ? "" : "cr",
-      prompt: true,
-    },
-    bonuses: {
-      ac: "",
-      hp: "",
-      attackDamage: "",
-      saveDamage: "",
-      healing: "",
-    },
+    // patches: this is merged over the activity (DDBCompanionFactory.addCRSummoning)
+    match: summonMatchPatch({ attacks: false, proficiency: false, saves: false }),
+    summon: activitySummon({ mode: listsNamedForms ? "" : "cr" }),
+    bonuses: summonBonusesPatch({ ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" }),
   };
 
   logger.verbose("Final find familiar Activity Data", activityData);

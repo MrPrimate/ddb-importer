@@ -510,6 +510,15 @@ export function summonMatch({
   return { ability, attacks, disposition, proficiency, saves };
 }
 
+/**
+ * Only the match fields given, for a block merged over one already built: the parser's summon
+ * defaults, the companion data and the Find Familiar data are all merged over the activity, so a
+ * whole block there would reset a field the enricher set (Vermin Companions' disposition).
+ */
+export function summonMatchPatch(fields: I5eSummonsMatch): I5eSummonsMatch {
+  return definedFields({ ...fields });
+}
+
 /** A summon activity's whole `bonuses` block: formulas added to the creature, blank by default. */
 export function summonBonuses({
   ac = "", hd = "", hp = "", attackDamage = "", saveDamage = "", healing = "",

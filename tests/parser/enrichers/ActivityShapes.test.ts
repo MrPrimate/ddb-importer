@@ -10,6 +10,7 @@ import {
   summonBonuses,
   summonBonusesPatch,
   summonMatch,
+  summonMatchPatch,
   summonProfile,
   activityTransform,
   transformProfile,
@@ -464,6 +465,11 @@ describe("ActivityShapes summon", () => {
     expect(summonBonuses({ hp: "5 * @item.level" })).toEqual({
       ac: "", attackDamage: "", hd: "", healing: "", hp: "5 * @item.level", saveDamage: "",
     });
+  });
+
+  it("summonMatchPatch writes only the match fields given", () => {
+    expect(summonMatchPatch({ disposition: true })).toEqual({ disposition: true });
+    expect(summonMatchPatch({ attacks: false, proficiency: false, saves: undefined })).toEqual({ attacks: false, proficiency: false });
   });
 
   it("summonBonusesPatch writes only the bonuses given", () => {

@@ -1,3 +1,5 @@
+import { summonMatchPatch } from "../../enrichers/data/ActivityShapes";
+
 /**
  * Challenge-rating summons. `match` is merged onto the activity: the Conjure spells call friendly
  * creatures, so they take the caster's token disposition as the dnd5e SRD pack has it, while the
@@ -5,7 +7,7 @@
  */
 export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTypes?: TCreatureTypes[]; match?: I5eSummonsMatch }> = {
   "Conjure Animals": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1 * floor((@item.level - 1) / 2)",
@@ -32,7 +34,7 @@ export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTyp
     creatureTypes: ["fey"],
   },
   "Conjure Celestial": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1",
@@ -56,7 +58,7 @@ export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTyp
     creatureTypes: [],
   },
   "Conjure Elemental": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1",
@@ -67,7 +69,7 @@ export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTyp
     creatureTypes: ["elemental"],
   },
   "Conjure Fey": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1",
@@ -79,7 +81,7 @@ export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTyp
     creatureTypes: ["fey"],
   },
   "Conjure Minor Elementals": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1 * min(3, floor((@item.level - 2) / 2))",
@@ -105,7 +107,7 @@ export const CR_DATA: Record<string, { profiles: I5eSummonProfile[]; creatureTyp
     creatureTypes: [],
   },
   "Conjure Woodland Beings": {
-    match: { disposition: true },
+    match: summonMatchPatch({ disposition: true }),
     profiles: [
       {
         "count": "1 * min(3, floor((@item.level - 2) / 2))",

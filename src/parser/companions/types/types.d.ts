@@ -120,22 +120,8 @@ global {
     creatureTypes: string[];
     profiles: (IFamiliarUUIDProfile | IFamiliarCRProfile)[];
     creatureSizes: string[];
-    match: {
-      attacks: boolean;
-      proficiency: boolean;
-      saves: boolean;
-    };
-    summon: {
-      identifier: string;
-      mode: string;
-      prompt: boolean;
-    };
-    bonuses: {
-      ac: string;
-      hp: string;
-      attackDamage: string;
-      saveDamage: string;
-      healing: string;
-    };
+    match: I5eSummonsMatch;
+    summon: I5eActivitiesSummon;
+    bonuses: I5eSummonsBonuses;
   }
 }

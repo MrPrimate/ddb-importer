@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { logger, utils } from "../../../lib/_module";
 import DDBDescriptions from "../../lib/DDBDescriptions";
-import { activityRange, activityTarget, instantDuration, limitedUses, selfTarget } from "../../enrichers/data/ActivityShapes";
+import { activityRange, activityTarget, descriptionPatch, instantDuration, limitedUses, selfTarget } from "../../enrichers/data/ActivityShapes";
 import DDBEnricherFactoryMixin from "../../enrichers/mixins/DDBEnricherFactoryMixin";
 import SystemHelpers from "../../../lib/SystemHelpers";
 import BehaviorHelper from "../../enrichers/effects/BehaviorHelper";
@@ -1049,7 +1049,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
         // the thing the split was meant to stop. `_generateSnippetDescription` cannot supply this:
         // it copies the PARENT's snippet, and skips NPCs outright on the reasoning that a monster
         // feature's own text already covers its one activity, which stops being true here.
-        ...(section ? { data: { description: { value: section } } } : {}),
+        ...(section ? { data: { description: descriptionPatch({ value: section }) } } : {}),
         generateSave: true,
         generateDamage: damageParts.length > 0,
         generateActivation: true,
@@ -1307,7 +1307,7 @@ export default abstract class DDBActivityFactoryMixin<TDoc extends string = TAFM
       options: {
         // the sentence IS the rules text for this roll; without it dnd5e shows the whole item
         ...(check.sentence
-          ? { data: { description: { value: `<p>${DDBActivityFactoryMixin.#escapeHtml(check.sentence)}</p>` } } }
+          ? { data: { description: descriptionPatch({ value: `<p>${DDBActivityFactoryMixin.#escapeHtml(check.sentence)}</p>` }) } }
           : {}),
         generateCheck: true,
         generateActivation: true,

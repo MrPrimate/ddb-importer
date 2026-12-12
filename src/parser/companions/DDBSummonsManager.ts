@@ -6,6 +6,7 @@ import {
 } from "../../lib/_module";
 import DDBMonsterImporter from "../../muncher/DDBMonsterImporter";
 import { legacySummonKeys } from "./types/SRDItemSummonTable";
+import { activitySummon, summonBonusesPatch, summonMatchPatch } from "../enrichers/data/ActivityShapes";
 
 const JB2A_LICENSE = `<p>The assets in this actor are kindly provided by JB2A and are licensed by <a href="https://creativecommons.org/licenses/by-nc-sa/4.0">Attribution-NonCommercial-ShareAlike 4.0 International</a>.</p>
 <p>Check them out at <a href="https://jb2a.com">https://jb2a.com</a> they have a free and patreon supported Foundry module providing wonderful animations and assets for a variety of situations.</p>
@@ -37,26 +38,14 @@ interface ISummonsIndexMock {
 
 export default class DDBSummonsManager {
 
+  // patches: this is merged over the activity, so it names only the fields it resets
   static DEFAULT_SUMMON: I5eSummonActivity = {
-    match: {
-      proficiency: false,
-      attacks: false,
-      saves: false,
-    },
-    bonuses: {
-      ac: "",
-      hp: "",
-      attackDamage: "",
-      saveDamage: "",
-      healing: "",
-    },
+    match: summonMatchPatch({ proficiency: false, attacks: false, saves: false }),
+    bonuses: summonBonusesPatch({ ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" }),
     profiles: [],
     creatureSizes: [],
     creatureTypes: [],
-    summon: {
-      prompt: true,
-      mode: "",
-    },
+    summon: activitySummon(),
   };
 
   itemHandler: DDBItemImporter<I5eMonsterData> | null;
