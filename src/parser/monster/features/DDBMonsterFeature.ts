@@ -761,7 +761,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   static OUTCOME_LABEL = /^\s*(?:(?:Failure|Success)\s+or\s+(?:Failure|Success)|Hit\s+or\s+Miss|Failure|Success|Hit|Miss):\s*/i;
 
   /** "hit point maximum is reduced by an amount equal to the necrotic damage taken" */
-  static HP_MAX_REDUCTION = /\bhit point maximum (?:is )?(?:reduced|decreases) by an amount equal to (?:half )?(?:the |that )(?:\w+ )?damage\b/i;
+  // "The target's Hit Points maximum decreases" (Yithian's Sup) misspells it
+  static HP_MAX_REDUCTION = /\bhit points? maximum (?:is )?(?:reduced|decreases) by an amount equal to (?:half )?(?:the |that )(?:\w+ )?damage\b/i;
 
   /**
    * A drain whose size is the damage just rolled ("the target's hit point maximum is reduced by an
@@ -4243,7 +4244,10 @@ ${this.data.system.description.value}
     // Hold Person, or Banishment (level 5 version), using Charisma as the spellcasting ability"); a
     // "(spell save DC 15)" may sit before the ability clause, which may say "its" and "modifier".
     const subject = "(?:The (?:.*)|(?:^|(?<=[.!?:]\\s))[A-Z][\\w’'-]+(?: (?:[A-Z][\\w’'-]+|of|the|von|d’[A-Z][\\w’'-]+))*)";
-    const basicRegex = new RegExp(`${subject} casts(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell[’']s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from|in) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
+    // "Saidra asks a creature she can see within 60 feet to identify itself and casts Disintegrate
+    // targeting the creature, ... using Charisma as the spellcasting ability": a clause may sit
+    // between the subject and the cast, and the target after the spell
+    const basicRegex = new RegExp(`${subject}(?: [^.]*? and)? casts(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature| targeting (?:the|that) creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell[’']s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from|in) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
     // a bare cast with no ability clause, "The witch casts Misty Step.", "Response: The spellsword casts
     // the Shield spell.": case-sensitive, so only capitalised spell names read ("casts a spell" never does)
     const bareRegex = /(?:^|(?<=[.!?:]\s))(?:The [a-z][\w’' -]*?|[A-Z][\w’'-]+(?: [A-Z][\w’'-]+)*) casts (?:the )?(?<spells>[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*(?:(?:, (?:or )?| or )[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*)*)(?: spell)?\./;

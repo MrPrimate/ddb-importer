@@ -63,6 +63,11 @@ describe("DDBDescriptions.getDuration", () => {
     expect(result.seconds).toBe(60);
   });
 
+  it("reads the cap when it follows the automatic success", () => {
+    const result = DDBDescriptions.getDuration("The target has the Deafened condition and repeats the save at the end of each of its turns. The target succeeds automatically after 2 minutes.");
+    expect(result.seconds).toBe(120);
+  });
+
   it("reads no cap from an automatic success that ends no repeating save", () => {
     const result = DDBDescriptions.getDuration("The glyph flares. After 1 minute, it succeeds automatically on any check to read the glyph.", false);
     expect(result.value).toBeNull();

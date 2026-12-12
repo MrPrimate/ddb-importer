@@ -1235,9 +1235,13 @@ export default class DDBDescriptions {
     // the 2024 repeat-save wording caps the effect without a "for": "it repeats the save at the end
     // of each of its turns ... After 1 minute, it succeeds automatically"
     const capped = /\bAfter (\d+) (minute|hour|round|turn|day|month|year)s?, (?:it|the target|the creature|that creature|they) succeeds? automatically/i;
+    // "The target succeeds automatically after 1 minute" puts the cap last
+    const cappedAfter = /\b(?:it|the target|the creature|that creature|they) succeeds? automatically after (\d+) (minute|hour|round|turn|day|month|year)s?\b/i;
     // the cap is only the end of a repeating save, never an unrelated automatic success
     const match = text.match(re)
-      ?? ((/\brepeats? the sav(?:e|ing throw)\b|\bending the (?:effect|condition)\b/i).test(text) ? text.match(capped) : null);
+      ?? ((/\brepeats? the sav(?:e|ing throw)\b|\bending the (?:effect|condition)\b/i).test(text)
+        ? (text.match(capped) ?? text.match(cappedAfter))
+        : null);
     if (match) {
       let seconds = parseInt(match[1]);
       const unit = match[2].toLowerCase();

@@ -830,6 +830,11 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
     expect(mock.getOtherCastSpells().map((s: any) => s.name)).not.toContain("same");
   });
 
+  it("reads a named caster's cast after a clause, with the target after the spell", () => {
+    const mock = makeCastMock("Zorvath asks a creature it can see within 30 feet a question and casts Fireball targeting the creature, requiring no Material components and using Charisma as the spellcasting ability (DC 14).", "1", "Zorvath the Test");
+    expect(mock.getOtherCastSpells()).toMatchObject([{ name: "Fireball", ability: "Charisma", consumeType: "itemUses" }]);
+  });
+
   it("reads a named caster's use of Spellcasting", () => {
     const mock = makeCastMock("Zorvath uses Spellcasting to cast Ray of Sickness (level 4 version). He can't take this action again until the start of his next turn.", "", "Zorvath the Test (Variant)");
     expect(mock.getOtherCastSpells()).toMatchObject([{ name: "Ray of Sickness", level: "4" }]);
@@ -1393,6 +1398,7 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "The target's hit point maximum is reduced by an amount equal to the necrotic damage taken.",
     "the target's Hit Point maximum decreases by an amount equal to the damage taken.",
     "its hit point maximum reduced by an amount equal to half the damage taken.",
+    "Its Hit Points maximum decreases by an amount equal to half the force damage taken.",
   ])("reads a hit point maximum reduction sized by the damage: %s", (text) => {
     expect(DDBMonsterFeature.HP_MAX_REDUCTION.test(text)).toBe(true);
   });

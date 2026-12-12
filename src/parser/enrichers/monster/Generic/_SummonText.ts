@@ -382,12 +382,16 @@ export function parseRises(source: string): { name: string; verb: "become" | "ri
     const sentence = text.slice(start, end === -1 ? undefined : end + 1).replace(match.creature, shown).trim()
       // a 2024 outcome label opens the sentence ("Failure or Success: A Humanoid reduced to 0 ...")
       .replace(OUTCOME_LABEL, "");
-    const known = rises.find((rise) => rise.name.toLowerCase() === name.toLowerCase());
+    // "it instead becomes a werepanther ... (use the Weretiger stat block)": the stat block names
+    // the creature to summon
+    const statBlock = (/\(use the ([A-Z][\w'’ -]*?) stat block\)/).exec(sentence)?.[1];
+    const risen = statBlock ? (creatureName(statBlock).name || name) : name;
+    const known = rises.find((rise) => rise.name.toLowerCase() === risen.toLowerCase());
     if (known) {
       if (!known.sentence.includes(sentence)) known.sentence = `${known.sentence} ${sentence}`;
       continue;
     }
-    rises.push({ name, verb: (/^become/i).test(match.verb) ? "become" : "rise", sentence });
+    rises.push({ name: risen, verb: (/^become/i).test(match.verb) ? "become" : "rise", sentence });
   }
   return rises;
 }

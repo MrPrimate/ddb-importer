@@ -241,6 +241,11 @@ describe("a victim that rises under control", () => {
     expect(parseRise(`Bite. Hit: 5 (1d6 + 2) Piercing damage. ${text}`)).toEqual({ name, verb, sentence });
   });
 
+  it("summons the stat block a victim's form uses", () => {
+    expect(parseRise("Hit: 6 (1d8 + 2) Piercing damage. A Humanoid slain by this bite becomes a moon hound under the test witch's control (use the Werewolf stat block).")?.name)
+      .toBe("Werewolf");
+  });
+
   it("splits a paragraph glued to the one before", () => {
     expect(parseRise("The target dies if its hit point maximum is reduced to 0.A humanoid slain by this attack rises as a zombie under its control.")?.sentence)
       .toBe("A humanoid slain by this attack rises as a zombie under its control.");
