@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, enchantRestrictions, limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, effectDurationPatch, enchantRestrictions, limitedUses } from "../../data/ActivityShapes";
 
 export default class StrangeModifications extends DDBEnricherData {
 
@@ -62,10 +62,7 @@ export default class StrangeModifications extends DDBEnricherData {
         ],
         activityMatch: "Strange Modification: Ferocity",
         data: {
-          duration: {
-            value: null,
-            units: null,
-          },
+          duration: effectDurationPatch({ value: null, units: null }),
         },
       },
     ];

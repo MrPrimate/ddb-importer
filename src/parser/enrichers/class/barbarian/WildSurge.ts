@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, activitySave, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch, weaponRestrictions } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch, durationPatch, effectDurationPatch, rangePatch, specialActivation, targetPatch, templatePatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -274,11 +274,7 @@ export default class WildSurge extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.upgradeChange("60", 2, "system.range.long"),
         ],
         data: {
-          duration: {
-            value: null,
-            expiry: null,
-            expired: null,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
       {

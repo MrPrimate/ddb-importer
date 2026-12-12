@@ -18,12 +18,7 @@ export default class PartiallyAmphibious extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [
       {
-        data: {
-          duration: {
-            value: 3600,
-            units: "seconds",
-          },
-        },
+        options: { durationSeconds: 3600 },
       },
     ];
   }

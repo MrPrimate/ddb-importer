@@ -184,12 +184,9 @@ export default class StarryForm extends DDBEnricherData {
             DDBEnricherData.ChangeHelper.overrideChange(`Active: ${formType}`, 20, "activities[enchant].name"),
           ],
           activityMatch: "Assume Starry Form",
+          options: { durationSeconds: 600 },
           data: {
             _id: utils.namedIDStub(formType, { prefix: "choice", postfix: `ef${data.min !== null ? data.min : "1"}` }),
-            duration: {
-              value: 600,
-              units: "seconds",
-            },
             flags: {
               ddbimporter: {
                 activityRiders,

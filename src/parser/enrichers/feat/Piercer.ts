@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { effectDurationPatch } from "../data/ActivityShapes";
 
 /**
  * Piercer. With midi, the macro handles both the once per turn damage die reroll and the
@@ -55,10 +56,7 @@ export default class Piercer extends DDBEnricherData {
           { macroPass: "postDamageRoll", macroType: "feat", macroName: "piercer.js", document: this.data },
         ],
         data: {
-          duration: {
-            value: null,
-            expired: undefined,
-          },
+          duration: effectDurationPatch({ value: null }),
         },
       },
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { classLevelVisibility, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { classLevelVisibility, damagePatch, durationPatch, effectDurationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class SneakAttack extends DDBEnricherData {
 
@@ -110,11 +110,7 @@ export default class SneakAttack extends DDBEnricherData {
           { macroType: "feat", macroName: "sneakAttack.js", document: this.data },
         ],
         data: {
-          duration: {
-            value: null,
-            expiry: null,
-            expired: null,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
       {

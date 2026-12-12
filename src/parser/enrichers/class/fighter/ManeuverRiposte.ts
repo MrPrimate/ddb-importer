@@ -33,13 +33,7 @@ export default class ManeuverRiposte extends Maneuver {
     return [
       {
         daeSpecialDurations: ["1Attack:mwak"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: null,
-          },
-        },
+        options: { durationSeconds: 6, expiry: "turnStart" },
         midiChanges: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.rolls.damage.mwak.bonus"),
         ],

@@ -50,13 +50,7 @@ export default class ManeuverAmbush extends Maneuver {
         name: "Ambush Bonus",
         activityMatch: "Initiative Bonus",
         daeSpecialDurations: ["Initiative"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: null,
-          },
-        },
+        options: { durationSeconds: 6, expiry: "turnStart" },
         changes: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.attributes.init.roll.bonus"),
         ],

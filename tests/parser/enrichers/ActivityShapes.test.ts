@@ -17,6 +17,7 @@ import {
   transformSettings,
   descriptionPatch,
   teleportPatch,
+  effectDurationPatch,
   castSpell,
   castSpellPatch,
   activityEnchant,
@@ -513,6 +514,12 @@ describe("ActivityShapes description and teleport", () => {
   it("teleportPatch writes only the fields given, leaving the world's default unit", () => {
     expect(teleportPatch({ override: true, value: "30" })).toEqual({ override: true, value: "30" });
     expect(teleportPatch({ override: true, units: "ft", value: "" })).toEqual({ override: true, units: "ft", value: "" });
+  });
+
+  it("effectDurationPatch writes only the Active Effect duration fields given, nulls included", () => {
+    expect(effectDurationPatch({ value: null, expiry: null, expired: null })).toEqual({ value: null, expiry: null, expired: null });
+    expect(effectDurationPatch({ value: null, expiry: undefined })).toEqual({ value: null });
+    expect(effectDurationPatch({ value: 5, units: "minutes" })).toEqual({ value: 5, units: "minutes" });
   });
 });
 

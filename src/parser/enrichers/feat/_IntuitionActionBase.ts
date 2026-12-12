@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rollPatch } from "../data/ActivityShapes";
+import { effectDurationPatch, rollPatch } from "../data/ActivityShapes";
 
 export default class _IntuitionActionBase extends DDBEnricherData {
 
@@ -19,11 +19,7 @@ export default class _IntuitionActionBase extends DDBEnricherData {
           durationSeconds: undefined,
         },
         data: {
-          duration: {
-            value: null,
-            expiry: null,
-            expired: undefined,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null }),
         },
         changes: [],
       },

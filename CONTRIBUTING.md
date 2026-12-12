@@ -362,6 +362,12 @@ Two activity settings have their own hint fields instead of a `data` entry:
 - `midiOtherActivityCompatible: false` stops midi-qol from running this activity after every attack hit with the item.
   A utility, check or save that sits beside a weapon attack on the same item usually needs it.
 
+An effect hint's duration is an Active Effect duration, not an activity block.
+Set it with the hint's options: `options: { durationSeconds: 6, expiry: "turnStart" }`.
+`durationSeconds` sets the value in seconds, and it stops the description parser from stamping a duration of its own.
+For what the options cannot express, use `data: { duration: effectDurationPatch({ ... }) }`, also from `ActivityShapes.ts`.
+That covers clearing the value while keeping the built expiry (`effectDurationPatch({ value: null, expiry: null })`), a duration on a `noCreate` effect (the options do not reach a reused effect's duration), and a unit other than seconds.
+
 Bracer of Flying Daggers, at `src/parser/enrichers/item/BracerOfFlyingDaggers.ts` (trimmed):
 
 ```ts

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { effectDurationPatch } from "../../data/ActivityShapes";
 
 export default class VigilantBlessing extends DDBEnricherData {
 
@@ -20,11 +21,7 @@ export default class VigilantBlessing extends DDBEnricherData {
         ],
         daeSpecialDurations: ["Initiative"],
         data: {
-          duration: {
-            value: null,
-            expiry: null,
-            expired: null,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
     ];

@@ -17,12 +17,7 @@ export default class MindLinkResponse extends DDBEnricherData {
         changes: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(";Telepathy", 10, "system.traits.languages.custom"),
         ],
-        data: {
-          duration: {
-            value: 3600,
-            units: "seconds",
-          },
-        },
+        options: { durationSeconds: 3600 },
       },
     ];
   }

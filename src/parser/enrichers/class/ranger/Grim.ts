@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { summonBonuses, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
+import { effectDurationPatch, summonBonuses, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class Grim extends DDBEnricherData {
 
@@ -92,11 +92,7 @@ export default class Grim extends DDBEnricherData {
               },
             },
           },
-          duration: {
-            value: null,
-            expiry: null,
-            expired: null,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
     ];

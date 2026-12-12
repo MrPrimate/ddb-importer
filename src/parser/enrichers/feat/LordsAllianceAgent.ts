@@ -20,16 +20,11 @@ export default class LordsAllianceAgent extends DDBEnricherData {
         name: "Reassert Honor: Advantage Mark",
         options: {
           description: "Advantage on the next attack roll. Without DAE or AC5e the effect lasts for every attack until the start of the next turn.",
+          durationSeconds: 6,
+          expiry: "turnStart",
         },
         // DAE and AC5e each end the effect after the one attack; the duration is the ceiling
         daeSpecialDurations: ["1Attack"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: undefined,
-          },
-        },
         changes: [
           DDBEnricherData.ChangeHelper.ruleAdvantageChange("attack"),
         ],

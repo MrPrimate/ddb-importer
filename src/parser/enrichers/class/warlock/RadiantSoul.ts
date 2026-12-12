@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { effectDurationPatch } from "../../data/ActivityShapes";
 
 export default class RadiantSoul extends DDBEnricherData {
 
@@ -34,11 +35,7 @@ export default class RadiantSoul extends DDBEnricherData {
           { macroType: "feat", macroName: "radiantSoul.js", document: this.data },
         ],
         data: {
-          duration: {
-            value: null,
-            expiry: null,
-            expired: null,
-          },
+          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
     ];

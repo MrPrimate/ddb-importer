@@ -21,12 +21,7 @@ export default class MindLink extends DDBEnricherData {
         changes: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(";Telepathy (Only with Origin Character)", 10, "system.traits.languages.custom"),
         ],
-        data: {
-          duration: {
-            value: 3600,
-            units: "seconds",
-          },
-        },
+        options: { durationSeconds: 3600 },
       },
       {
         name: "Mind Link: Telepathy",

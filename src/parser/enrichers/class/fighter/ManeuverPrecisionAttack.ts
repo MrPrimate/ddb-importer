@@ -29,13 +29,7 @@ export default class ManeuverPrecisionAttack extends Maneuver {
       {
         name: "Precision Attack Bonus",
         daeSpecialDurations: ["1Attack"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: null,
-          },
-        },
+        options: { durationSeconds: 6, expiry: "turnStart" },
         changes: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.rolls.attack.mwak.bonus"),
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.rolls.attack.rwak.bonus"),

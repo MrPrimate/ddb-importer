@@ -137,12 +137,9 @@ export default class SymbioticBiosphere extends DDBEnricherData {
         changes: [
           DDBEnricherData.ChangeHelper.overrideChange("Symbiotic Biosphere (Active)", 20, "name"),
         ],
+        options: { durationSeconds: 60 },
         data: {
           _id: SymbioticBiosphere.ENCHANTMENT_ID,
-          duration: {
-            value: 60,
-            units: "seconds",
-          },
           flags: {
             ddbimporter: {
               activityRiders,

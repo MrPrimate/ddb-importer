@@ -62,13 +62,7 @@ export default class MightySwarm extends DDBEnricherData {
         name: "Swarm Protection",
         activityMatch: "Swarm Protection",
         statuses: ["coverHalf"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: null,
-          },
-        },
+        options: { durationSeconds: 6, expiry: "turnStart" },
       },
     ];
   }

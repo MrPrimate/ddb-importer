@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { effectDurationPatch } from "../data/ActivityShapes";
 
 /**
  * Crusher. DDB ships the push and the critical as actions ("Crusher" and "Crusher: Critical" in
@@ -41,10 +42,7 @@ export default class Crusher extends DDBEnricherData {
           { macroType: "feat", macroName: "crusher.js", document: this.data },
         ],
         data: {
-          duration: {
-            value: null,
-            expired: undefined,
-          },
+          duration: effectDurationPatch({ value: null }),
         },
       },
     ];

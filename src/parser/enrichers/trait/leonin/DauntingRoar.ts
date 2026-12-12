@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { effectDurationPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class DauntingRoar extends DDBEnricherData {
 
@@ -30,11 +30,7 @@ export default class DauntingRoar extends DDBEnricherData {
         midiOnly: true,
         noCreate: true,
         data: {
-          duration: {
-            value: 6,
-            expiry: "turnEnd",
-            units: "seconds",
-          },
+          duration: effectDurationPatch({ value: 6, expiry: "turnEnd", units: "seconds" }),
         },
       },
     ];

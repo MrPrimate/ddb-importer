@@ -14,13 +14,7 @@ export default class ManeuverQuickToss extends Maneuver {
       {
         midiOnly: true,
         daeSpecialDurations: ["1Attack"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: null,
-          },
-        },
+        options: { durationSeconds: 6, expiry: "turnStart" },
         midiChanges: [
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.rolls.damage.mwak.bonus"),
           DDBEnricherData.ChangeHelper.unsignedAddChange(this.diceString, 20, "system.rolls.damage.rwak.bonus"),

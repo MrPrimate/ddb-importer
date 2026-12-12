@@ -36,15 +36,10 @@ export default class MaceOfDisruption extends DDBEnricherData {
         name: "Frightened",
         activityMatch: "Frighten",
         statuses: ["Frightened"],
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnEnd",
-            expired: null,
-          },
-        },
         options: {
           transfer: false,
+          durationSeconds: 6,
+          expiry: "turnEnd",
         },
       },
     ];

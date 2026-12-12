@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch } from "../data/ActivityShapes";
+import { activationPatch, effectDurationPatch } from "../data/ActivityShapes";
 
 export default class HuntersMark extends DDBEnricherData {
 
@@ -100,10 +100,7 @@ export default class HuntersMark extends DDBEnricherData {
           expiry: null,
         },
         data: {
-          duration: {
-            "value": null,
-            "units": "seconds",
-          },
+          duration: effectDurationPatch({ value: null, units: "seconds" }),
         },
       },
     ];

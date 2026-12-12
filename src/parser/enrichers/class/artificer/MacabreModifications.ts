@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
-import { activitySave, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, effectDurationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const GAUNT_SAVE = "Macabre Modification: Gaunt Save";
 
@@ -174,10 +174,7 @@ export default class MacabreModifications extends DDBEnricherData {
         ],
         activityMatch: "Macabre Modification: Gaunt",
         data: {
-          duration: {
-            value: null,
-            units: null as unknown as TEffectDurationUnit, // null clears the duration units; local type is narrower
-          },
+          duration: effectDurationPatch({ value: null, units: null }),
         },
       },
       {
@@ -196,10 +193,7 @@ export default class MacabreModifications extends DDBEnricherData {
         },
         activityMatch: GAUNT_SAVE,
         data: {
-          duration: {
-            value: null,
-            units: null as unknown as TEffectDurationUnit, // null clears the duration units; local type is narrower
-          },
+          duration: effectDurationPatch({ value: null, units: null }),
         },
       },
     ];
