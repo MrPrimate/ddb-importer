@@ -42,6 +42,7 @@ export { default as CultBenefits } from "./CultBenefits";
 export { default as CurlUp } from "./CurlUp";
 export { default as CurseCrossReference } from "./CurseCrossReference";
 export { default as DamageAura } from "./DamageAura";
+export { default as DamageReduction } from "./DamageReduction";
 export { default as DarkDevotion } from "./DarkDevotion";
 export { default as DarklordRestoration } from "./DarklordRestoration";
 export { default as DeathThroes } from "./DeathThroes";

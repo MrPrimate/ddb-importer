@@ -1002,6 +1002,12 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     // Monstrous Compendium Vol. 4: Eldraine Creatures and Adventure Atlas: The Mortuary
     "Faerie Illumination": "Illumination",
     "Near-Death Experience": "Teleport",
+    // Vecna: Eve of Ruin
+    "Absorb Blow": "Damage Reduction",
+    "Chromatic Rapier": "Chosen Damage Type",
+    "Dazzling Visage": "Displacement",
+    "Self-Preservation": "Damage Reduction",
+    "Speed Spike": "Teleport",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1179,6 +1185,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Consume Life": MonsterEnrichers.Generic.ConsumeLife,
     "Grapple Conditions": MonsterEnrichers.Generic.GrappleConditions,
     "Damage Aura": MonsterEnrichers.Generic.DamageAura,
+    "Damage Reduction": MonsterEnrichers.Generic.DamageReduction,
     "Observer Check": MonsterEnrichers.Generic.ObserverCheck,
     "Staged Save": MonsterEnrichers.Generic.StagedSave,
     "Infernal Wound": MonsterEnrichers.Generic.InfernalWound,

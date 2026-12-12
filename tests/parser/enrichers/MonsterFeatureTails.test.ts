@@ -88,6 +88,15 @@ import Daggersword from "../../../src/parser/enrichers/monster/XenkYendar/Dagger
 import DaggerswordFlourish from "../../../src/parser/enrichers/monster/XenkYendar/DaggerswordFlourish";
 import ShadowDash from "../../../src/parser/enrichers/monster/HarrowHawk/ShadowDash";
 import ChosenDamageType from "../../../src/parser/enrichers/monster/Generic/ChosenDamageType";
+import DamageReduction from "../../../src/parser/enrichers/monster/Generic/DamageReduction";
+import AbyssalVisage from "../../../src/parser/enrichers/monster/TashaTheWitch/AbyssalVisage";
+import ArcaneRebuff from "../../../src/parser/enrichers/monster/TashaTheWitch/ArcaneRebuff";
+import PhantomDeathwolf from "../../../src/parser/enrichers/monster/Deathwolf/PhantomDeathwolf";
+import SerratedBolt from "../../../src/parser/enrichers/monster/Glaive/SerratedBolt";
+import Overdrive from "../../../src/parser/enrichers/monster/Glaive/Overdrive";
+import EagerBetrayer from "../../../src/parser/enrichers/monster/KasTheBetrayer/EagerBetrayer";
+import ParryingRiposte from "../../../src/parser/enrichers/monster/KasTheBetrayer/ParryingRiposte";
+import SilverFire from "../../../src/parser/enrichers/monster/AlustrielSilverhand/SilverFire";
 import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
 import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
 import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
@@ -1789,5 +1798,105 @@ describe("Eldraine and Mortuary monster enrichers", () => {
     const e = feature(CapriciousStep, "Capricious Step", "Immediately after taking damage, the test fae magically has the invisible condition and teleports to an unoccupied space it can see within 20 feet of itself.");
     expect(e.type).toBe("teleport");
     expect(e.effects).toContainEqual(expect.objectContaining({ activityTypesMatch: ["teleport"], statuses: ["Invisible"], options: expect.objectContaining({ expiry: "sourceEnd" }) }));
+  });
+});
+
+describe("Eve of Ruin monster enrichers", () => {
+  it("rolls a reaction's damage reduction", () => {
+    const e = feature(DamageReduction, "Absorb Blow", "When struck by an attack roll, the test beetle hardens its shell, reducing the damage it takes by 7 (2d6).");
+    expect(e.activity).toEqual({ data: { roll: { formula: "2d6", name: "Damage Reduction", visible: true, prompt: false } } });
+    expect(feature(DamageReduction, "Absorb Blow", "The test beetle hardens its shell and takes no extra damage this turn.").activity).toBeNull();
+  });
+
+  it("offers every listed type for a weapon's chosen extra damage, and lets it crit", () => {
+    const e = feature(ChosenDamageType, "Chromatic Rapier", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage plus 7 (2d6) cold, fire, or thunder damage (the test duelist's choice).");
+    expect(e.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, allowCritical: true, damageParts: [{ number: 2, denomination: 6, types: ["cold", "fire", "thunder"] }] });
+  });
+
+  it("gives a timed self effect with flight, poison immunity and Advantage against the wounded", () => {
+    const e = feature(AbyssalVisage, "Abyssal Visage (2/Day)", "The test witch takes a fiendish shape for 1 minute and gains a flying speed of 40 feet. In that shape she is immune to poison damage. She is also immune to the poisoned condition. She attacks with advantage, which applies against any creature that doesn't have all its hit points.");
+    expect(e.activity).toEqual({ targetSelf: true, noTemplate: true });
+    expect(e.effects).toMatchObject([{
+      activityTypesMatch: ["utility"],
+      changes: [{ key: "system.attributes.movement.speeds.fly", value: "40" }, { key: "system.traits.di.value", value: "poison" }, { key: "system.traits.ci.value", value: "poisoned" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.attack.advantage", value: "opponentActor.attributes.hp.value < opponentActor.attributes.hp.max" }],
+      options: { durationSeconds: 60 },
+    }]);
+  });
+
+  it("reads the wounded-target Advantage with a curly apostrophe, and no immunity the text does not give", () => {
+    const e = feature(AbyssalVisage, "Abyssal Visage (2/Day)", "The test witch gains a flying speed of 30 feet for 1 minute. She attacks with advantage, which applies against any creature that doesn’t have all its hit points.");
+    expect((e.effects[0].changes ?? []).map((c: { key: string }) => c.key)).toEqual(["system.attributes.movement.speeds.fly"]);
+    expect(e.effects[0].ac5eChanges).toMatchObject([{ key: "flags.automated-conditions-5e.attack.advantage" }]);
+  });
+
+  it("gives a sphere centred on the witch a self range beside the teleport", () => {
+    const e = feature(ArcaneRebuff, "Arcane Rebuff", "After taking damage, the test witch releases a burst in a 15-foot-radius sphere centered on herself; creatures there make a DC 15 Dexterity saving throw, taking 13 (2d12) lightning damage on a failure or half on a success. She then teleports to an unoccupied space she can see within 30 feet of herself.");
+    expect(e.activity).toEqual({ primaryOnly: true, rangeSelf: true });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Teleport", type: "teleport" }, build: { rangeOverride: { value: "30", units: "ft" } } }]);
+  });
+
+  it("moves a phantom's psychic from the save to the target's turns", () => {
+    const e = feature(PhantomDeathwolf, "Phantom Deathwolf (Recharge 5-6)", "A creature the test wolf sees within 30 feet makes a DC 13 Intelligence saving throw or has the frightened condition for 1 minute. While it is frightened, the phantom deals 10 (3d6) psychic damage to it at the start of each of its turns.", { isSave: true });
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Ongoing Damage", type: "damage" }, build: { damageParts: [{ number: 3, denomination: 6, types: ["psychic"] }], activationOverride: { type: "turnStart" } } }]);
+  });
+
+  it("rolls a lodged bolt's removal damage apart from the hit", () => {
+    const e = feature(SerratedBolt, "Serrated Bolt", "Ranged Weapon Attack: +5 to hit, range 60 ft., one target. Hit: 7 (2d6) piercing damage. With advantage the bolt sticks, and the target's speed is reduced by 15 feet while it stays. Any creature can pull it out as an action; when the bolt is removed from a creature, that creature takes 3 (1d6) slashing damage.");
+    expect(e.activity).toEqual({ primaryOnly: true, removeDamageParts: true });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.additionalActivities).toMatchObject([
+      { init: { name: "Lodged Bolt", id: "ddbSerratedLodge", type: "utility" }, overrides: { noeffect: false } },
+      { init: { name: "Remove Bolt", id: "ddbSerratedRemov", type: "damage" }, build: { allowCritical: false, damageParts: [{ number: 1, denomination: 6, types: ["slashing"] }] } },
+    ]);
+    expect(e.effects).toMatchObject([{
+      activityMatch: "Lodged Bolt",
+      changes: [{ key: "system.attributes.movement.bonus", value: "-15" }],
+      options: { durationSeconds: null, expiry: null },
+    }]);
+  });
+
+  it("leaves a bolt with no Advantage slow to the hit alone", () => {
+    const e = feature(SerratedBolt, "Serrated Bolt", "Ranged Weapon Attack: +5 to hit, range 60 ft., one target. Hit: 7 (2d6) piercing damage. When the bolt is removed from a creature, that creature takes 3 (1d6) slashing damage.");
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.effects).toEqual([]);
+    expect(e.additionalActivities.map((a: IDDBAdditionalActivity) => a.init?.name)).toEqual(["Remove Bolt"]);
+  });
+
+  it("gives overdrive Strength Advantage and a faster walk for 1 minute", () => {
+    const e = feature(Overdrive, "Overdrive (Recharges after Finishing a Short or Long Rest)", "The test automaton enters a state of overdrive that lasts for 1 minute. It has advantage on Strength checks and Strength saving throws, and its speed increases to 45 feet.");
+    expect(e.activity).toEqual({ targetSelf: true, noTemplate: true });
+    expect(e.effects).toMatchObject([{
+      changes: [{ key: "system.abilities.str.check.roll.mode" }, { key: "system.abilities.str.save.roll.mode" }, { key: "system.attributes.movement.speeds.walk", value: "45" }],
+      options: { durationSeconds: 60 },
+    }]);
+  });
+
+  it("adds an initiative die and Advantage against the frightened", () => {
+    const e = feature(EagerBetrayer, "Eager Betrayer", "The test vampire adds 1d6 to its initiative rolls, and it has advantage on attack rolls against any creature that has the frightened condition.");
+    expect(e.effects).toMatchObject([{
+      changes: [{ key: "system.attributes.init.roll.bonus", value: "1d6" }],
+      ac5eChanges: [{ key: "flags.automated-conditions-5e.attack.advantage", value: "opponentActor.statuses.frightened" }],
+      options: { transfer: true },
+    }]);
+  });
+
+  it("parries and rolls the riposte's extra damage", () => {
+    const e = feature(ParryingRiposte, "Parrying Riposte", "The test duelist adds 2 to its AC against one melee attack that would hit it, then strikes back at the attacker. On a hit, the target takes an additional 4 (1d8) slashing damage.");
+    expect(e.type).toBe("utility");
+    expect(e.effects).toMatchObject([{ changes: [{ key: "system.attributes.ac.bonus", value: "2" }], options: { expiry: "sourceStart" } }]);
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Riposte Damage", id: "ddbParryRiposteD", type: "damage" }, build: { allowCritical: true, damageParts: [{ number: 1, denomination: 8, types: ["slashing"] }] } }]);
+  });
+
+  it("gives truesight on the actor for 1 hour, leaving the token's vision to dnd5e's sense sync", () => {
+    const e = feature(SilverFire, "Silver Fire (2/Day)", "Pale fire wreathes the test mage for 1 hour; while it burns, the mage gains truesight within 20 feet.");
+    expect(e.activity).toEqual({ targetSelf: true, noTemplate: true, rangeSelf: true });
+    expect(e.effects).toMatchObject([{
+      changes: [{ key: "system.attributes.senses.ranges.truesight", value: "20" }],
+      options: { durationSeconds: 3600 },
+    }]);
+    expect(e.effects[0].tokenChanges).toBeUndefined();
   });
 });

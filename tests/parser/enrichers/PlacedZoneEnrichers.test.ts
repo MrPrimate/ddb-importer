@@ -10,6 +10,7 @@
  */
 import PlacedZone from "../../../src/parser/enrichers/monster/Generic/PlacedZone";
 import StormOfCrows from "../../../src/parser/enrichers/monster/AbhorrentOverlord/StormOfCrows";
+import SnareTrap from "../../../src/parser/enrichers/monster/BladeScout/SnareTrap";
 import LairActions from "../../../src/parser/enrichers/monster/Generic/LairActions";
 import { parseShape, parseTrigger, terrainTypes } from "../../../src/parser/enrichers/monster/Generic/_ZoneText";
 import { MOVEMENT_EVENTS } from "../../../src/parser/enrichers/data/RegionBuilders";
@@ -284,5 +285,30 @@ describe("AbhorrentOverlord StormOfCrows", () => {
   it("leaves the duration alone without the concentration", () => {
     const e = storm("Birds fill a 10-foot-radius sphere within 60 feet. A creature that starts its turn there must make a DC 12 Constitution saving throw.");
     expect(e.activity.data.duration).toBeUndefined();
+  });
+});
+
+describe("BladeScout SnareTrap", () => {
+  function trap(text: string): any {
+    return makeEnricherData(SnareTrap as any, {
+      name: "Snare Trap",
+      actions: null,
+      data: { name: "Snare Trap" },
+      ddbParser: { strippedHtml: text, isSave: true, type: "action", actionData: { damageParts: [{}], healingParts: [], target: { template: {} } } },
+    });
+  }
+
+  it("places the trap's own radius within reach, not a radius of the reach", () => {
+    const e = trap("The test scout deploys a small spring trap on a solid surface within 5 feet of itself. Whenever an enemy enters a space within 15 feet of the trap or starts its turn there, it makes a DC 12 Dexterity saving throw or takes 7 (2d6) piercing damage.");
+    expect(e.target).toEqual({ template: { type: "circle", size: "15" }, range: "5" });
+    expect(e.activity.data.target.template).toMatchObject({ type: "circle", size: "15" });
+    expect(e.activity.data.range).toMatchObject({ value: "5", units: "ft" });
+    expect(macro(e)).toBeDefined();
+    expect(e.minutes).toBeNull();
+  });
+
+  it("gives the placing activity the trap's lifetime, so its area expires with it", () => {
+    const e = trap("The test scout deploys a small spring trap on a solid surface within 5 feet of itself. The trap lasts for 2 minutes. Whenever an enemy enters a space within 15 feet of the trap or starts its turn there, it makes a DC 12 Dexterity saving throw or takes 7 (2d6) piercing damage.");
+    expect(e.activity.data.duration).toEqual({ value: "2", units: "minute", special: "", override: true });
   });
 });
