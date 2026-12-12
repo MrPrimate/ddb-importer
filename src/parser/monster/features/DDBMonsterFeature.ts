@@ -1053,10 +1053,18 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   }
 
 
+  /**
+   * The recharge range from the feature's title, "(Recharge 5–6; Requires at Least Two Heads)"
+   * carrying a note after it, or from the start of its text, where some third-party blocks print
+   * it after the bold title: "<strong>Ashen Breath.</strong> (Recharge 5-6). The ...".
+   */
+  static matchRecharge(fullName: string, text: string): RegExpMatchArray | null {
+    return fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)[);]/)
+      ?? text.trim().toLowerCase().match(/^\(recharge ([0-9–\u2014−-]+)\)/);
+  }
+
   #matchRecharge(): RegExpMatchArray | null {
-    // "(Recharge 5–6; Requires at Least Two Heads)" carries a note after the recharge
-    const matches = this.fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)[);]/);
-    return matches;
+    return DDBMonsterFeature.matchRecharge(this.fullName, this.strippedHtml);
   }
 
   _getRechargeRecovery(): I5eSystemLimitedUsesRecovery | undefined {
@@ -1196,8 +1204,9 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       reach: this.getReach(),
     };
 
-    // DDB sometimes prints "ranged 20/60 ft." for "range 20/60 ft.", and "feet" for "ft."
-    const rangeSearch1 = /ranged?\s*(\d+)\s*\/\s*(\d+)\s*(?:ft|feet)/;
+    // DDB sometimes prints "ranged 20/60 ft." or "reach 80/320 ft." for "range 20/60 ft.", and
+    // "feet" for "ft."; a normal and long distance pair is always a range
+    const rangeSearch1 = /(?:ranged?|reach)\s*(\d+)\s*\/\s*(\d+)\s*(?:ft|feet)/;
     const rangeSearch2 = /ranged?\s*(\d+)\s*(?:ft|feet)[.]*\s*\/\s*(\d+)\s*(?:ft|feet)/;
     const rangeSearch3 = /ranged?\s*(\d+)\s*(:?ft|feet)/;
     const reachSearch = /reach\s*(\d+)\s*(:?ft|feet)/;

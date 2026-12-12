@@ -107,6 +107,14 @@ describe("DDBMonsterFeature.prototype.getRange", () => {
     expect(range.units).toBe("ft");
   });
 
+  it("parses DDB's 'reach N/M ft' misprint on a ranged attack as a range", () => {
+    const mock = makeFeatureMock({ strippedHtml: "Ranged Weapon Attack: +6 to hit, reach 30/90 ft., one creature." });
+    const range = mock.getRange();
+    expect(range.value).toBe(30);
+    expect(range.long).toBe(90);
+    expect(range.reach).toBeNull();
+  });
+
   it("parses a dual range written in feet", () => {
     const mock = makeFeatureMock({ strippedHtml: "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or ranged 30/90 feet, one target." });
     const range = mock.getRange();
@@ -1150,6 +1158,25 @@ describe("DDBMonsterFeature.lairOptionLabel", () => {
     expect(DDBMonsterFeature.lairOptionLabel("One ally gains a bonus; if it does not use it in that time, it is lost.", 1)).toBe("Lair Action 2");
     expect(DDBMonsterFeature.lairOptionLabel("A swift current sweeps through the pool.", 0)).toBe("Current");
     expect(DDBMonsterFeature.lairOptionLabel("Time slows around the test sphinx.", 0)).toBe("Time");
+  });
+});
+
+// =============================================================================
+// matchRecharge - the recharge range from a feature's title or text
+// =============================================================================
+
+describe("DDBMonsterFeature.matchRecharge", () => {
+  it("reads the recharge from the title", () => {
+    expect(DDBMonsterFeature.matchRecharge("Test Breath (Recharge 5–6).", "The test drake exhales.")?.[1]).toBe("5–6");
+    expect(DDBMonsterFeature.matchRecharge("Test Bite (Recharge 6; Requires Two Heads)", "")?.[1]).toBe("6");
+  });
+
+  it("reads a recharge printed at the start of the text, after the bold title", () => {
+    expect(DDBMonsterFeature.matchRecharge("Test Breath.", "(Recharge 5-6). The test drake exhales.")?.[1]).toBe("5-6");
+  });
+
+  it("ignores a recharge mentioned later in the text", () => {
+    expect(DDBMonsterFeature.matchRecharge("Test Breath.", "The test drake exhales (Recharge 5-6) a cloud.")).toBeNull();
   });
 });
 
