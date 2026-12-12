@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 /** Explicit AC reactions share the source guard, amount and expiry; recipients are feature-specific. */
 export default abstract class _MonsterArmorClass extends _MonsterFeatureSupport {
@@ -57,7 +58,7 @@ export default abstract class _MonsterArmorClass extends _MonsterFeatureSupport 
     return {
       name: this.key,
       ...(this.selfTarget ? { targetSelf: true, noTemplate: true } : {}),
-      data: { description: { value: `<p>${this.text}</p>` } },
+      data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
     };
   }
 

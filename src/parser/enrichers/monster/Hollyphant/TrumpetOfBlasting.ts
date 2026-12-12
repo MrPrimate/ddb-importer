@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "Nonmagical objects in the cone that aren't being held or worn take 35 (10d6) thunder damage":
@@ -14,7 +15,7 @@ export default class TrumpetOfBlasting extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const part = this.creatureDamage;
     if (!part || !(/\bobjects in the cone\b/i).test(this.text)) return null;
-    return { data: { damage: { onSave: "half", parts: [part] } } };
+    return { data: { damage: damagePatch({ onSave: "half", parts: [part] }) } };
   }
 
 }

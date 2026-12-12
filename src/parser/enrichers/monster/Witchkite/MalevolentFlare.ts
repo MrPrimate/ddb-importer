@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A failed save takes the fire damage and one of two effects the witchkite picks: an attack the
@@ -35,8 +36,8 @@ export default class MalevolentFlare extends _MonsterFeatureSupport {
       this.extra("Psychic Flare", "ddbMalevolentPsy", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: "On a failed save, if the witchkite picks the psychic damage" },
-        ...(this.range ? { rangeOverride: { value: this.range, units: "ft" } } : {}),
+        activationOverride: specialActivation("On a failed save, if the witchkite picks the psychic damage"),
+        ...(this.range ? { rangeOverride: rangePatch({ units: "ft", value: this.range }) } : {}),
       }),
     ];
   }

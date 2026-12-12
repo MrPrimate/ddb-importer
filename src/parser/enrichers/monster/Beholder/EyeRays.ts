@@ -2,6 +2,7 @@ import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type { DDBMonsterDamage } from "../../../monster/features/DDBMonsterDamage";
 import type DDBMonsterFeature from "../../../monster/features/DDBMonsterFeature";
+import { activityRoll, descriptionPatch } from "../../data/ActivityShapes";
 
 export default class EyeRays extends DDBEnricherData {
 
@@ -15,12 +16,7 @@ export default class EyeRays extends DDBEnricherData {
       name: `Roll 1d${rayChoices.length}`,
       noTemplate: true,
       data: {
-        roll: {
-          prompt: false,
-          visible: false,
-          formula: `1d${rayChoices.length}`,
-          name: "Choose Ray",
-        },
+        roll: activityRoll({ formula: `1d${rayChoices.length}`, name: "Choose Ray", visible: false }),
       },
     };
   }
@@ -111,9 +107,7 @@ export default class EyeRays extends DDBEnricherData {
           // (the portion of an object destroyed) would read as an area on that ray
           noTemplate: true,
           data: {
-            description: {
-              value: rayDescription,
-            },
+            description: descriptionPatch({ value: rayDescription }),
           },
         },
       };

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Yan-C-Bin's region strikes with lightning and with cyclones, both against the same DC 21
@@ -25,7 +26,7 @@ export default class RegionalEffects extends _MonsterFeatureSupport {
     const sentence = this.cycloneSentence;
     if (!sentence) return [];
     const cyclone = this.saveExtra("Cyclone", "ddbYanCBinCyclon", sentence, {
-      activationOverride: { type: "special", value: null, condition: "A creature caught in the path of a cyclone." },
+      activationOverride: specialActivation("A creature caught in the path of a cyclone."),
     });
     return cyclone ? [cyclone] : [];
   }

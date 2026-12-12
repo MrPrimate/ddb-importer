@@ -3,6 +3,7 @@ import { MOVEMENT_EVENTS, regionTrigger } from "../../data/RegionBuilders";
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import utils from "../../../../lib/Utils";
 import { parseShape, parseTrigger, splitZoneEvents, terrainTypes } from "./_ZoneText";
+import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 type TZoneTrigger = NonNullable<ReturnType<typeof parseTrigger>>;
 
@@ -258,12 +259,12 @@ export default class PlacedZone extends DDBEnricherData {
       data: {
         ...(target
           ? {
-            target: {
+            target: targetPatch({
               override: true,
-              affects: { type: "creature" },
-              template: { count: "1", contiguous: false, units: "ft", ...target.template },
-            },
-            ...(target.range ? { range: { override: true, value: target.range, units: "ft" } } : {}),
+              type: "creature",
+              template: templatePatch({ count: "1", contiguous: false, units: "ft", ...target.template }),
+            }),
+            ...(target.range ? { range: rangePatch({ units: "ft", value: target.range, override: true }) } : {}),
           }
           : {}),
         behaviors: this.behaviors,

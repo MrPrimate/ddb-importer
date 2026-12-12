@@ -2,6 +2,7 @@ import { ACTOR } from "../../../../config/dictionary/actor/actor";
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IStatusRider {
   name: string;
@@ -383,7 +384,7 @@ export default class StatusRider extends _MonsterFeatureSupport {
   emanation({ feet, who }: { feet: string; who: string }): { target: I5eActivityTarget; range: I5eActivityRange } {
     const target = _MonsterFeatureSupport.targetWith({ type: "creature", count: "" }, { type: "radius", size: feet });
     if (target.affects) target.affects.special = who;
-    return { target, range: { value: null, units: "self" } };
+    return { target, range: rangePatch({ units: "self", value: null }) };
   }
 
   override get additionalActivities(): Partial<IDDBAdditionalActivity>[] | null {
@@ -391,9 +392,9 @@ export default class StatusRider extends _MonsterFeatureSupport {
     const rider = this.riders.find((entry) => entry.self);
     if (!rider) return [];
     const activity = this.extra(this.selfName(rider), StatusRider.SELF_ID, "utility", {
-      targetOverride: { affects: { type: "self", count: "1" }, template: { type: "" } },
-      rangeOverride: { units: "self" },
-      activationOverride: { type: "special", value: null, condition: rider.condition ?? "" },
+      targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch({ type: "" }) }),
+      rangeOverride: rangePatch({ units: "self" }),
+      activationOverride: specialActivation(rider.condition ?? ""),
     });
     // extra() keeps secondary rolls effect-free; this activity exists to carry the rider
     activity.overrides = { ...activity.overrides, noeffect: false };

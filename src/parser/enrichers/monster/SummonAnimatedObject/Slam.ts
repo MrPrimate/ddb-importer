@@ -1,4 +1,5 @@
 import DDBEnricherData, { IDDBBasicDamage } from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Slam extends DDBEnricherData {
 
@@ -28,13 +29,13 @@ export default class Slam extends DDBEnricherData {
     if (this.is2014) return null;
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart(foundry.utils.mergeObject(this.damage, {
               types: ["force"],
             }) as IDDBBasicDamage),
           ],
-        },
+        }),
       },
     };
   }

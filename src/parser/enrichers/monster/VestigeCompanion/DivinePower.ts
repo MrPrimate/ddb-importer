@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _VestigeCompanionForm from "./_VestigeCompanionForm";
+import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 type TVestigeForm = "Celestial" | "Fiend" | "Undead";
 
@@ -38,7 +39,7 @@ export default class DivinePower extends _VestigeCompanionForm {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            range: { units: "touch" },
+            range: rangePatch({ units: "touch" }),
             healing: DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["healing"] }),
           },
         };
@@ -49,13 +50,14 @@ export default class DivinePower extends _VestigeCompanionForm {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            range: { value: "60", units: "ft" },
-            target: {
-              override: true,
+            range: rangePatch({ units: "ft", value: "60" }),
+            target: targetPatch({
+              type: "creature",
+              count: "2",
+              special: "The vestige and you, swapping places",
               prompt: false,
-              affects: { count: "2", type: "creature", special: "The vestige and you, swapping places" },
-              template: {},
-            },
+              override: true,
+            }),
           },
         };
       case "Undead":
@@ -66,8 +68,8 @@ export default class DivinePower extends _VestigeCompanionForm {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            range: { value: "30", units: "ft" },
-            duration: { value: "1", units: "minute" },
+            range: rangePatch({ units: "ft", value: "30" }),
+            duration: durationPatch({ units: "minute", value: "1" }),
           },
         };
       default:

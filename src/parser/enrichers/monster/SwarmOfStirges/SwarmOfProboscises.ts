@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SwarmOfProboscises extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,7 +12,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -21,7 +22,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
               types: ["piercing"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -33,7 +34,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
         overrides: {
           data: {
             name: "Bloodied Attack",
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -43,7 +44,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
                   types: ["piercing"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -62,7 +63,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
           activationCondition: "End of the targets turn",
           noTemplate: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -70,7 +71,7 @@ export default class SwarmOfProboscises extends DDBEnricherData {
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

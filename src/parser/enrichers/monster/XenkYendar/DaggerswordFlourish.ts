@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * One option per daggersword form. Longsword: the blade flies at one creature within 30 feet, whose
@@ -34,7 +35,7 @@ export default class DaggerswordFlourish extends _MonsterFeatureSupport {
       rangeValue: 30,
       rangeType: "ft",
       overrideRange: true,
-      data: { damage: { onSave: "none" } } as Partial<I5eActivity>,
+      data: { damage: damagePatch({ onSave: "none" }) },
     };
   }
 
@@ -44,8 +45,8 @@ export default class DaggerswordFlourish extends _MonsterFeatureSupport {
     if (!option || !radius) return [];
     const extra = this.saveExtra("Shortsword and Dagger", "ddbFlourishSd001", option, {
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature", choice: true }, { type: "radius", size: radius }),
-      rangeOverride: { units: "self" },
-      activationOverride: { type: "action", value: 1, condition: "The daggersword is in its shortsword and dagger form" },
+      rangeOverride: rangePatch({ units: "self" }),
+      activationOverride: actionActivation("The daggersword is in its shortsword and dagger form"),
     }, this.save(option) ?? this.save(this.option("Longsword")));
     if (!extra) return [];
     // the failed save's attack Disadvantage is linked to this activity

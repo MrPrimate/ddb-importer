@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityConsumption, itemUsesTarget, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Overcasting lightning bolt or thunderwave rolls a die: on an odd number the blastseeker takes
@@ -40,14 +41,10 @@ export default class GalvanicOvercast extends _MonsterFeatureSupport {
       damageParts: this.damageTokens(sentence).map((token) => token.part),
       // either roll of the die spends the recharge
       generateConsumption: true,
-      consumptionOverride: {
-        spellSlot: false,
-        scaling: { allowed: false, max: "" },
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-      },
-      activationOverride: { type: "special", value: null, condition: sentence },
+      consumptionOverride: activityConsumption({ targets: [itemUsesTarget()], spellSlot: false }),
+      activationOverride: specialActivation(sentence),
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "self" }),
-      rangeOverride: { units: "self" },
+      rangeOverride: rangePatch({ units: "self" }),
     });
     // `extra` clears consumption targets, which this roll keeps
     return [{ ...backlash, overrides: { noeffect: true } }];

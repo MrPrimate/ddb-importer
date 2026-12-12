@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Leadership, in two shapes:
@@ -69,20 +70,20 @@ export default class Leadership extends _MonsterFeatureSupport {
     if (!this.isAura) {
       return {
         targetType: "ally",
-        data: { range: { override: true, value: this.radius, units: "ft" } },
+        data: { range: rangePatch({ units: "ft", value: this.radius, override: true }) },
       };
     }
     const minutes = this.text.match(/\bFor (\d+) minutes?\b/i)?.[1] ?? "1";
     return {
       targetType: "ally",
       data: {
-        duration: { override: true, value: minutes, units: "minute" },
-        range: { override: true, value: "", units: "self" },
-        target: {
+        duration: durationPatch({ units: "minute", value: minutes, override: true }),
+        range: rangePatch({ units: "self", value: "", override: true }),
+        target: targetPatch({
+          type: "ally",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: this.radius, units: "ft" }),
           override: true,
-          affects: { type: "ally" },
-          template: { count: "1", contiguous: false, type: "radius", size: this.radius, units: "ft" },
-        },
+        }),
         behaviors: [DDBEnricherData.BehaviorHelper.applyEffect({ effects: this.key })],
       },
     };

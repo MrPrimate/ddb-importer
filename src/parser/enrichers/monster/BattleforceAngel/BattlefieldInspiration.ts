@@ -1,6 +1,7 @@
 import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * "The angel chooses up to three creatures it can see within 30 feet of it. Until the end of the
@@ -34,7 +35,7 @@ export default class BattlefieldInspiration extends _MonsterFeatureSupport {
       targetType: "creature",
       targetCount: this.count,
       noTemplate: true,
-      data: { range: { override: true, value: this.range, units: "ft" } },
+      data: { range: rangePatch({ units: "ft", value: this.range, override: true }) },
     };
   }
 

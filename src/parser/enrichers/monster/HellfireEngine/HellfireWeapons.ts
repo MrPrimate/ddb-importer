@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, activityActivation, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Three weapons in one action: a lightning flail whose hit arcs to other creatures, a cone of
@@ -19,8 +20,6 @@ export default class HellfireWeapons extends _MonsterFeatureSupport {
   saveSentence(text: string): string | undefined {
     return this.sentences(text).find((sentence) => (/saving throw/i).test(sentence));
   }
-
-  static ACTION: I5eActivityActivation = { type: "action", value: 1, condition: "" } as I5eActivityActivation;
 
   override get activity(): IDDBActivityData {
     const hit = this.option("Lightning Flail").match(/Hit:[^.]*\./)?.[0] ?? "";
@@ -44,9 +43,9 @@ export default class HellfireWeapons extends _MonsterFeatureSupport {
     if (spray) {
       const cone = sprayer.match(/(\d+)-foot cone/i)?.[1];
       activities.push(this.saveExtra("Bonemelt Sprayer", "ddbBonemeltSpray", spray, {
-        activationOverride: HellfireWeapons.ACTION,
+        activationOverride: actionActivation(),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, cone ? { type: "cone", size: cone } : null),
-        rangeOverride: { value: "", units: "self", special: "" } as unknown as I5eActivityRange,
+        rangeOverride: rangePatch({ units: "self", value: "", special: "" }),
       }));
       // "Creatures that fail the saving throw are drenched in burning acid and take ... at the end of their turns"
       const burn = this.sentences(sprayer).find((sentence) => (/\bat the (?:start|end) of (?:their|its) turns?\b/i).test(sentence));
@@ -54,7 +53,7 @@ export default class HellfireWeapons extends _MonsterFeatureSupport {
         activities.push(this.extra("Burning Acid", "ddbBonemeltBurn1", "damage", {
           generateDamage: true,
           damageParts: this.damageTokens(burn).map((token) => token.part),
-          activationOverride: { type: "turnEnd", value: null, condition: burn.replace(/\.$/, "") },
+          activationOverride: activityActivation({ type: "turnEnd", condition: burn.replace(/\.$/, "") }),
         }));
       }
     }
@@ -64,7 +63,7 @@ export default class HellfireWeapons extends _MonsterFeatureSupport {
       const count = arc.match(/\bUp to (\w+) other creatures\b/i)?.[1]?.toLowerCase();
       const counts: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", five: "5" };
       activities.push(this.saveExtra("Lightning Arc", "ddbLightningArc1", arc, {
-        activationOverride: { type: "special", value: null, condition: "When the hellfire engine attacks with the Lightning Flail." },
+        activationOverride: specialActivation("When the hellfire engine attacks with the Lightning Flail."),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature", count: counts[count ?? ""] ?? count ?? "", choice: true }),
       }));
     }
@@ -75,9 +74,9 @@ export default class HellfireWeapons extends _MonsterFeatureSupport {
       const size = blast.match(/within (\d+) feet of that point/i)?.[1];
       const range = cannon.match(/a point within (\d+) feet of it/i)?.[1];
       activities.push(this.saveExtra("Thunder Cannon", "ddbThunderCannon", blast, {
-        activationOverride: HellfireWeapons.ACTION,
+        activationOverride: actionActivation(),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, size ? { type: "sphere", size } : null),
-        ...(range ? { rangeOverride: { value: range, units: "ft", special: "" } as I5eActivityRange } : {}),
+        ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range, special: "" }) } : {}),
       }));
     }
 

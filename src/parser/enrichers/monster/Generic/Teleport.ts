@@ -1,6 +1,6 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import BasicActions from "./BasicActions";
-import { emptyTargetTemplate } from "../../data/ActivityShapes";
+import { emptyTargetTemplate, feetRange, targetPatch } from "../../data/ActivityShapes";
 
 interface IMonsterTeleport {
   distance: string;
@@ -100,13 +100,14 @@ export default class Teleport extends _MonsterFeatureSupport {
     if (!teleport || teleport.rider) return null;
     return {
       data: {
-        range: { override: true, value: teleport.distance, units: "ft", special: "" },
-        target: {
+        range: feetRange(teleport.distance),
+        target: targetPatch({
           override: true,
           prompt: false,
-          affects: { count: "1", type: "self" },
+          type: "self",
+          count: "1",
           template: emptyTargetTemplate(),
-        },
+        }),
       },
     };
   }
@@ -116,8 +117,8 @@ export default class Teleport extends _MonsterFeatureSupport {
     const activities: IDDBAdditionalActivity[] = [];
     if (teleport?.rider) {
       activities.push(this.extra("Teleport", "ddbTeleport00001", "teleport", {
-        rangeOverride: { override: true, value: teleport.distance, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: emptyTargetTemplate() },
+        rangeOverride: feetRange(teleport.distance),
+        targetOverride: targetPatch({ prompt: false, type: "self", count: "1", template: emptyTargetTemplate() }),
       }));
     }
     activities.push(...BasicActions.offerActivities(this, BasicActions.offersFor(this), { partOf: this.key }));

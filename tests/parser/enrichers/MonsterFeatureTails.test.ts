@@ -699,7 +699,9 @@ it("keeps a lowercase daily limit on the maneuver utility", async () => {
   e.document.system.activities = { maneuver: { name: "Maneuver", type: "utility" } };
   await e.cleanup();
   expect(e.document.system.uses).toMatchObject({ max: "2", recovery: [{ period: "day" }] });
-  expect(e.activities[0].consumption?.targets).toEqual([{ type: "itemUses", target: "", value: "1" }]);
+  expect(e.activities[0].consumption?.targets).toEqual([
+    { type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } },
+  ]);
   expect(e.activity?.noTemplate).toBe(true);
 });
 

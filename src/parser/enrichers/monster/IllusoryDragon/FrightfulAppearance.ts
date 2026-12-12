@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The importer-built Illusory Dragon summon. Used from the dragon token when it
@@ -22,19 +23,12 @@ export default class FrightfulAppearance extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When the dragon appears, any enemy that can see it",
       data: {
-        range: {
-          units: "spec",
-        },
-        save: {
+        range: rangePatch({ units: "spec" }),
+        save: activitySave({
           ability: ["wis"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
-          parts: [],
-        },
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({ parts: [] }),
       },
     };
   }

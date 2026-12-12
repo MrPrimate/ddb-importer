@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
 import { linkMonsterSummons, monsterSummon } from "../_MonsterSummons";
+import { durationPatch } from "../../data/ActivityShapes";
 
 // DDB's text gives the summoned rotweaver no Hunting Horn; dnd5e cannot take an item off a summon
 const BLIGHT_SPAWN = [{ name: "Rotweaver", label: "Rotweaver (lacks a Hunting Horn)", ddbId: 5559940 }];
@@ -29,14 +30,14 @@ export default class RottingRitual extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Vanishes after 1 minute, or when it or the keeper dies",
         range: "30",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
       }),
       regionPlacer("Devouring Fungus", {
         template: { type: "radius", size: "60", stationary: true },
         // the ritual is part of the keeper's Multiattack, as the parsed save is
         activationType: "special",
         activationCondition: "Lasts until the keeper uses this effect again or dies",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["plants"] }),
           DDBEnricherData.BehaviorHelper.applyEffect({ effects: DDBEnricherData.SRDEffects.condition("poisoned") }),

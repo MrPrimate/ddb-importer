@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** "in a 5-foot-wide, 60-foot-long line": the parser reads no area from the width-first wording. */
 export default class RadiantBeam extends _MonsterFeatureSupport {
@@ -9,7 +10,14 @@ export default class RadiantBeam extends _MonsterFeatureSupport {
     return {
       rangeSelf: true,
       overrideTemplate: true,
-      data: { target: { template: { type: "line", size: line[2], width: line[1], units: "ft" }, affects: { type: "creature", count: "", choice: false } } } as Partial<I5eActivity>,
+      data: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          template: templatePatch({ type: "line", size: line[2], width: line[1], units: "ft" }),
+        }),
+      },
     };
   }
 

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * "The sapphire has 3 charges. As an action, the golem can expend 1 charge to cast dispel magic ...
@@ -22,11 +23,12 @@ export default class Sapphire extends _MonsterFeatureSupport {
     const charges = this.charges;
     if (!charges) return null;
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: charges.max,
-        recovery: [{ period: "dawn", type: "formula", formula: charges.regain }],
-      },
+        period: "dawn",
+        type: "formula",
+        formula: charges.regain,
+      }),
     };
   }
 

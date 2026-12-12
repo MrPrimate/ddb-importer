@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { feetRange, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * When she takes damage, Skylla turns invisible and teleports up to 60 feet. The invisibility lasts
@@ -19,8 +20,8 @@ export default class EldritchEscape extends _MonsterFeatureSupport {
     if (!distance) return [];
     return [
       this.extra("Teleport", "ddbEldritchTelep", "teleport", {
-        rangeOverride: { override: true, value: distance, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} },
+        rangeOverride: feetRange(distance),
+        targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch(), prompt: false }),
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * The urn's hit only deals its bludgeoning damage; the necrotic damage and paralysis come from a
@@ -23,7 +24,7 @@ export default class ThrownUrn extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const hitParts = this.hitParts;
     if (!this.touchSentence || hitParts.length === 0) return null;
-    return { data: { damage: { parts: hitParts } } };
+    return { data: { damage: damagePatch({ parts: hitParts }) } };
   }
 
   /**

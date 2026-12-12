@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "On a failed save, the target takes 26 (4d12) necrotic damage and is cursed for 1 minute. While
@@ -35,7 +36,7 @@ export default class BreathOfHopelessness extends _MonsterFeatureSupport {
       this.extra("Cursed Damage", "ddbHopelessCurse", "damage", {
         generateDamage: true,
         damageParts: this.damageTokens(curse).map((token) => token.part),
-        activationOverride: { type: "special", value: null, condition: "The eater of hope hits a target cursed by its breath with an attack." },
+        activationOverride: specialActivation("The eater of hope hits a target cursed by its breath with an attack."),
       }),
     ];
   }

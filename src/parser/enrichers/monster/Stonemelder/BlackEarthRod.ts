@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { consumptionPatch, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * "can also expend a spell slot to deal extra damage, dealing 2d8 bludgeoning damage for a 1st
@@ -32,15 +33,12 @@ export default class BlackEarthRod extends _MonsterFeatureSupport {
     const activity = this.extra("Spell Slot Damage", "ddbBlkEarthSlot1", "damage", {
       generateDamage: true,
       damageParts: [part],
-      activationOverride: { type: "special", value: null, condition: "On a hit, expend a spell slot" },
+      activationOverride: specialActivation("On a hit, expend a spell slot"),
     });
     activity.overrides = {
       noeffect: true,
       data: {
-        consumption: {
-          targets: [{ type: "spellSlots", value: "1", target: "1", scaling: { mode: "level", formula: "" } }],
-          scaling: { allowed: true, max: "9" },
-        },
+        consumption: consumptionPatch({ targets: [spellSlotTarget("1", "1", { scalingMode: "level" })], scaling: "9" }),
       },
     };
     return [activity];

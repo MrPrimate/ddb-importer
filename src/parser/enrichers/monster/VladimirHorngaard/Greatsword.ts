@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Vladimir Horngaard's +2 Greatsword: "Against Strahd, Vladimir deals an extra 14 (4d6) slashing
@@ -32,9 +33,7 @@ export default class Greatsword extends _MonsterFeatureSupport {
           name: `Against ${foeDamage.foe}`,
           activationCondition: `The target is ${foeDamage.foe}`,
           data: {
-            damage: {
-              parts: [foeDamage.part],
-            },
+            damage: damagePatch({ parts: [foeDamage.part] }),
           },
         },
       },

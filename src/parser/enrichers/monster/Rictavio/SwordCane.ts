@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * "4 (1d6 + 1) bludgeoning damage (wooden cane) or 4 (1d6 + 1) piercing damage (silvered sword)".
@@ -23,9 +24,7 @@ export default class SwordCane extends DDBEnricherData {
           noTemplate: true,
           activationType: "special",
           data: {
-            enchant: {
-              self: true,
-            },
+            enchant: selfEnchant(),
           },
         },
       },

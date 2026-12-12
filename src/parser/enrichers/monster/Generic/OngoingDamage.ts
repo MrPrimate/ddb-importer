@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { actionActivation, activityActivation, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** Splits a recognised turn-bound damage sentence from the initial attack or saving throw. */
 export default class OngoingDamage extends _MonsterFeatureSupport {
@@ -48,7 +49,15 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
     if (!this.split) return null;
     if (this.key === "Create Whirlwind") {
       const cylinder = this.text.match(/(\d+)-foot-radius, (\d+)-foot-high Cylinder/i);
-      if (cylinder) return { data: { target: { template: { type: "cylinder", size: cylinder[1], height: cylinder[2], units: "ft" } } } };
+      if (cylinder) {
+        return {
+          data: {
+            target: targetPatch({
+              template: templatePatch({ type: "cylinder", size: cylinder[1], height: cylinder[2], units: "ft" }),
+            }),
+          },
+        };
+      }
     }
     return this.type === "utility" ? { targetType: "creature", targetCount: "1", noTemplate: true } : null;
   }
@@ -90,21 +99,17 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
       this.extra("Ongoing Damage", "ddbOngoingDmg001", "damage", {
         generateDamage: true,
         damageParts: split.ongoing,
-        activationOverride: {
+        activationOverride: activityActivation({
           type: (/at the end of/i).test(split.condition) ? "turnEnd" : "turnStart",
-          value: null,
           condition: `${split.condition}. Resolve only for affected creatures; end the conditions manually when released.`,
-        },
+        }),
       }),
     ];
     if (this.grappleInstead) {
       const grapple = this.extra("Grapple Instead", "ddbGrappleAlt001", "utility", {
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition:
-            "On a hit, apply the grapple instead of dealing the attack's damage. The ongoing damage begins on the turn specified in the description.",
-        },
+        activationOverride: specialActivation(
+          "On a hit, apply the grapple instead of dealing the attack's damage. The ongoing damage begins on the turn specified in the description.",
+        ),
       });
       grapple.overrides = { noConsumeTargets: true };
       activities.push(grapple);
@@ -120,9 +125,9 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
       if (roll) {
         const regurgitate = this.extra(this.regurgitateName, "ddbRegurgitate01", save ? "save" : "check", {
           ...roll,
-          targetOverride: { affects: { type: "self", count: "1" } },
-          rangeOverride: { units: "self" },
-          activationOverride: { type: "turnEnd", value: null, condition: clause },
+          targetOverride: targetPatch({ type: "self", count: "1" }),
+          rangeOverride: rangePatch({ units: "self" }),
+          activationOverride: activityActivation({ type: "turnEnd", condition: clause }),
         });
         // it carries the regurgitated creatures' Prone (see effects)
         if (this.regurgitatedProne) regurgitate.overrides = { noConsumeTargets: true };
@@ -136,12 +141,9 @@ export default class OngoingDamage extends _MonsterFeatureSupport {
           this.extra("Pull Free", "ddbPullFree00001", "check", {
             generateCheck: true,
             checkOverride: check,
-            activationOverride: {
-              type: "action",
-              value: 1,
-              condition:
-                "A creature within 5 feet uses its action to pull a trapped creature free. On success remove the engulfing conditions.",
-            },
+            activationOverride: actionActivation(
+              "A creature within 5 feet uses its action to pull a trapped creature free. On success remove the engulfing conditions.",
+            ),
           }),
         );
       }

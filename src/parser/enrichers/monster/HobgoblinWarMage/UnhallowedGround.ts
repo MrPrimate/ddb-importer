@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacerData } from "../../data/RegionBuilders";
 import { DAMAGE_TYPES } from "../Generic/_ResistanceText";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * A square of unholy ground the mage places within range for up to a minute of concentration:
@@ -44,7 +45,7 @@ export default class UnhallowedGround extends DDBEnricherData {
       affects: "enemy",
       range: ground.range,
       activationType: "action",
-      duration: { value: ground.minutes, units: "minute", concentration: true },
+      duration: durationPatch({ units: "minute", value: ground.minutes, concentration: true }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.applyEffect({ effects: this.effectName }),
       ],

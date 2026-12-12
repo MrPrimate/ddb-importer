@@ -2,6 +2,7 @@ import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import utils from "../../../../lib/Utils";
 import type DDBMonsterFeature from "../../../monster/features/DDBMonsterFeature";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * The 2014 manticore's spikes are counted in a separate trait, "Tail Spike Regrowth. The manticore
@@ -40,7 +41,7 @@ export default class TailSpike extends _MonsterFeatureSupport {
     const spikes = this.spikes;
     if (!spikes) return null;
     return {
-      uses: { spent: 0, max: `${spikes}`, recovery: [{ period: "lr", type: "recoverAll" }] },
+      uses: limitedUses({ max: `${spikes}`, period: "lr" }),
     };
   }
 

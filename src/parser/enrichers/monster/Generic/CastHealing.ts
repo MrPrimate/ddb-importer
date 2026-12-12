@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { consumptionPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * A stat block's printed casting of a healing spell ("casts healing word, restoring 16 (4d4 + 6)
@@ -36,10 +37,7 @@ export default class CastHealing extends _MonsterFeatureSupport {
         healing: this.damage(healing.formula, "healing"),
         ...(this.slotLevel
           ? {
-            consumption: {
-              targets: [{ type: "spellSlots", value: "1", target: this.slotLevel, scaling: { mode: "", formula: "" } }],
-              scaling: { allowed: false, max: "" },
-            },
+            consumption: consumptionPatch({ targets: [spellSlotTarget(this.slotLevel)], scaling: false }),
           }
           : {}),
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Valorous Rebuke (Valkyrie, D&D Beyond Drops November 2026): a 3/Day Reaction making one
@@ -20,24 +21,15 @@ export default class ValorousRebuke extends DDBEnricherData {
       targetType: "creature",
       addItemConsume: true,
       data: {
-        range: {
-          value: 5,
-          units: "ft",
-        },
-        attack: {
-          ability: "str",
-          type: {
-            value: "melee",
-            classification: "weapon",
-          },
-        },
-        damage: {
+        range: rangePatch({ units: "ft", value: 5 }),
+        attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, bonus: "@mod", types: ["piercing"] }),
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["radiant"] }),
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["radiant"] }),
           ],
-        },
+        }),
       },
     };
   }

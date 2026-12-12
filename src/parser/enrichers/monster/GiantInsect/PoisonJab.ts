@@ -1,11 +1,12 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class PoisonJab extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -18,7 +19,7 @@ export default class PoisonJab extends DDBEnricherData {
               type: "poison",
             }),
           ],
-        },
+        }),
       },
     };
   }

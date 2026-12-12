@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "When a hostile creature within 5 feet of the black gauntlet makes an attack roll or a saving
@@ -30,11 +31,11 @@ export default class AuraOfTerror extends _MonsterFeatureSupport {
       targetType: "enemy",
       noConsumeTargets: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "enemy",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: radius, units: "ft" }),
           override: true,
-          affects: { type: "enemy" },
-          template: { count: "1", contiguous: false, type: "radius", size: radius, units: "ft" },
-        },
+        }),
         behaviors: [
           _MonsterFeatureSupport.BehaviorHelper.applyEffect({ effects: this.key }),
         ],

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The 2014 satyr variant's Panpipes: one Wisdom save against the tune the satyr picks, a charming
@@ -41,7 +42,7 @@ export default class Panpipes extends _MonsterFeatureSupport {
     if (!size) return null;
     const target = _MonsterFeatureSupport.targetWith({ type: "creature", count: "" }, { type: "radius", size });
     if (target.affects) target.affects.special = Panpipes.LISTENERS;
-    return { target, range: { value: null, units: "self" } };
+    return { target, range: rangePatch({ units: "self", value: null }) };
   }
 
   override get activity(): IDDBActivityData | null {

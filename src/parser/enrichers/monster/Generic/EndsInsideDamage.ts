@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Movement through creatures, each of which saves against a rider, that hurts the monster itself if
@@ -38,9 +39,9 @@ export default class EndsInsideDamage extends _MonsterFeatureSupport {
       this.extra("Ends Inside", "ddbEndsInsideDmg", "damage", {
         generateDamage: true,
         damageParts: [self.token.part],
-        activationOverride: { type: "special", value: null, condition: self.sentence },
+        activationOverride: specialActivation(self.sentence),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "self", count: "1" }),
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
       }),
     ];
   }

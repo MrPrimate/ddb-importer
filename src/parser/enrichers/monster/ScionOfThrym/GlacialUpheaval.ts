@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The upheaval's failed save deals the bludgeoning and cold damage up front. At the start of the
@@ -29,7 +30,7 @@ export default class GlacialUpheaval extends _MonsterFeatureSupport {
     if (target.template) target.template.height = (/\b(\d+)-foot-high\b/i).exec(sentence)?.[1] ?? "";
     const extra = this.saveExtra("Falling Ice", "ddbGlacialFall01", sentence, {
       targetOverride: target,
-      activationOverride: { type: "special", value: null, condition: "At the start of the scion's next turn" },
+      activationOverride: specialActivation("At the start of the scion's next turn"),
     });
     return extra ? [extra] : [];
   }

@@ -1033,7 +1033,7 @@ describe("SunlightSensitivity on other situations", () => {
 describe("SorceryPoints", () => {
   it("makes the points the pool's uses, regained on a long rest when the text says so", () => {
     const e = feature(SorceryPoints, "Sorcery Points", "The test hexer has 6 sorcery points, and regains all expended sorcery points when it finishes a long rest. Its options follow:");
-    expect(e.override?.uses).toEqual({ spent: 0, max: "6", recovery: [{ period: "lr", type: "recoverAll" }] });
+    expect(e.override?.uses).toEqual({ spent: 0, max: "6", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] });
   });
 
   it("gives no recovery the text does not state", () => {
@@ -1843,7 +1843,7 @@ describe("ErkyTimbers ChannelDivinityTurnUndead", () => {
         target: { affects: { type: "creature", choice: true, special: "Undead" }, template: { type: "radius", size: "20" } },
       },
     });
-    expect(e.override?.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] });
+    expect(e.override?.uses).toEqual({ spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll", formula: "" }] });
     expect(e.effects[0]).toMatchObject({ name: "Turned", options: { durationSeconds: 60 } });
   });
 
@@ -2794,7 +2794,7 @@ describe("Amble BalmOfTheSummerCourt", () => {
     const e = feature(BalmOfTheSummerCourt, "Balm of the Summer Court", text, { originalName: "Balm of the Summer Court (9d8)" });
     expect(e.type).toBe("heal");
     expect(e.activity).toMatchObject({ addItemConsume: true, addScalingMode: "amount", addConsumptionScalingMax: "3", data: { healing: { custom: { enabled: true, formula: "(@scaling)d8" } } } });
-    expect(e.override).toEqual({ uses: { spent: 0, max: "9", recovery: [{ period: "lr", type: "recoverAll" }] } });
+    expect(e.override).toEqual({ uses: { spent: 0, max: "9", recovery: [{ period: "lr", type: "recoverAll", formula: "" }] } });
   });
 
   it("changes nothing when the pool's die does not match", () => {

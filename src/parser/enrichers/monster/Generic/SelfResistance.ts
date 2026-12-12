@@ -8,6 +8,7 @@ import {
   parseSelfResistance,
   resistanceChanges,
 } from "./_ResistanceText";
+import { activityConsumption, activityRange, attributeTarget, durationPatch, feetRange, selfEnchant, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const SPIKES_ID = "ddbSelfResDmg001";
 const TELEPORT_ID = "ddbSelfResTele01";
@@ -62,18 +63,18 @@ export default class SelfResistance extends _MonsterFeatureSupport {
   }
 
   /** The activity duration, which dnd5e 6.0 also stamps onto an applied effect with no expiry. */
-  get activityDuration(): Partial<I5eActivityDuration> | null {
+  get activityDuration(): I5eActivityDuration | null {
     const duration = this.duration;
     if (duration.seconds) {
       const minutes = duration.seconds % 3600 === 0 ? null : duration.seconds / 60;
-      return {
+      return durationPatch({
         override: true,
         value: String(minutes ?? duration.seconds / 3600),
         units: minutes ? "minute" : "hour",
         concentration: duration.concentration,
-      };
+      });
     }
-    if (duration.concentration) return { override: true, value: "", units: "spec", concentration: true };
+    if (duration.concentration) return durationPatch({ override: true, value: "", units: "spec", concentration: true });
     return null;
   }
 
@@ -87,8 +88,8 @@ export default class SelfResistance extends _MonsterFeatureSupport {
       removeDamageParts: true,
       ...((/^At the start of each of/i).test(this.text) ? { activationType: "turnStart" as const } : {}),
       data: {
-        enchant: { self: true },
-        ...(duration ? { duration: duration as I5eActivityDuration } : {}),
+        enchant: selfEnchant(),
+        ...(duration ? { duration } : {}),
       },
     };
   }
@@ -120,23 +121,22 @@ export default class SelfResistance extends _MonsterFeatureSupport {
     if (endExhaustion) {
       const exhaustion = this.extra("Gain Exhaustion", EXHAUSTION_ID, "utility", {
         generateConsumption: true,
-        consumptionOverride: {
+        consumptionOverride: activityConsumption({
+          targets: [attributeTarget("attributes.exhaustion", "-1")],
           spellSlot: false,
-          scaling: { allowed: false, max: "" },
-          targets: [{ type: "attribute", target: "attributes.exhaustion", value: "-1", scaling: { mode: "", formula: "" } }],
-        },
-        activationOverride: { type: "special", value: null, condition: endExhaustion.replace(/\.$/, "") },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} } as I5eActivityTarget,
-        rangeOverride: { override: true, units: "self", value: "", special: "" },
+        }),
+        activationOverride: specialActivation(endExhaustion.replace(/\.$/, "")),
+        targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch(), prompt: false }),
+        rangeOverride: activityRange({ units: "self", value: "" }),
       });
       activities.push({ ...exhaustion, overrides: { noeffect: true } });
     }
     const distance = this.teleportDistance;
     if (distance) {
       activities.push(this.extra("Teleport", TELEPORT_ID, "teleport", {
-        rangeOverride: { override: true, value: distance, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} } as I5eActivityTarget,
-        activationOverride: { type: "special", value: null, condition: `Part of ${this.key}` },
+        rangeOverride: feetRange(distance),
+        targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch(), prompt: false }),
+        activationOverride: specialActivation(`Part of ${this.key}`),
       }));
     }
     const spikeParts = this.spikeParts;
@@ -146,11 +146,7 @@ export default class SelfResistance extends _MonsterFeatureSupport {
       this.extra("Damage", SPIKES_ID, "damage", {
         generateDamage: true,
         damageParts: spikeParts,
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "When a creature triggers the damage described in the feature",
-        },
+        activationOverride: specialActivation("When a creature triggers the damage described in the feature"),
       }),
     ];
   }

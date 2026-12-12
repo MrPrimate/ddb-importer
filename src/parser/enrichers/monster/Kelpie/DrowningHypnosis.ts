@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The charm lasts while the kelpie concentrates, up to the printed minutes, as if on a spell: the
@@ -13,7 +14,7 @@ export default class DrowningHypnosis extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const minutes = this.minutes;
     if (!minutes) return null;
-    return { data: { duration: { value: minutes, units: "minute", concentration: true } } };
+    return { data: { duration: durationPatch({ units: "minute", value: minutes, concentration: true }) } };
   }
 
 }

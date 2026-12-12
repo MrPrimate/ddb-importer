@@ -1,5 +1,6 @@
 import utils from "../../../../lib/Utils";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { meleeWeaponAttack, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "Nintra causes her shadow to attack a creature within 10 feet of her. Her shadow makes two claw
@@ -39,15 +40,12 @@ export default class ShadowStrikes extends _MonsterFeatureSupport {
       this.extra(`Shadow ${utils.capitalize(swap.attack.toLowerCase())}`, "ddbShadowStrikeC", "attack", {
         generateAttack: true,
         generateDamage: true,
-        attackOverride: {
-          ability: "",
-          bonus: source.bonus,
-          flat: true,
-          type: { value: "melee", classification: "weapon" },
-        } as I5eActivityAttack,
+        attackOverride: meleeWeaponAttack({ bonus: source.bonus, flat: true }),
         damageParts: [this.damage(source.formula, swap.type)],
-        activationOverride: { type: "special", value: null, condition: `The shadow makes ${swap.count} ${swap.attack.toLowerCase()} attacks: roll this once for each.` },
-        ...(this.range ? { rangeOverride: { value: this.range, units: "ft" } as I5eActivityRange } : {}),
+        activationOverride: specialActivation(
+          `The shadow makes ${swap.count} ${swap.attack.toLowerCase()} attacks: roll this once for each.`,
+        ),
+        ...(this.range ? { rangeOverride: rangePatch({ units: "ft", value: this.range }) } : {}),
       }),
     ];
   }

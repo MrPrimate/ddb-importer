@@ -1,6 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 const PACK_SAVE_ID = "ddbPackDamageSav";
 
@@ -27,13 +28,10 @@ export default class PackDamage extends DDBEnricherData {
       activationCondition:
         "Moves within 10 feet of a creature you can see and whenever a creature you can see enters a space within 10 feet of the pack or ends its turn there",
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }
@@ -69,10 +67,7 @@ export default class PackDamage extends DDBEnricherData {
         overrides: {
           activationType: "none",
           data: {
-            range: {
-              value: 10,
-              units: "ft",
-            },
+            range: rangePatch({ units: "ft", value: 10 }),
             midiProperties: {
               automationOnly: true,
             },

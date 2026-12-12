@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { actionActivation, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The wound ticks on the wounded target's turn, not the devil's, so the untyped damage roll uses a
@@ -46,22 +47,17 @@ export default class InfernalWound extends _MonsterFeatureSupport {
       this.extra(this.woundName ?? "Infernal Wound", "ddbWoundDamage01", "damage", {
         generateDamage: true,
         damageParts: [this.damage(wound.formula, "")],
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition:
-            "At the start of each of the wounded target's turns. Hit Point loss: untyped, so only resistance or immunity to all damage applies. Wounds do not stack; closes per the description."
-            + escalation,
-        },
+        activationOverride: specialActivation(
+          "At the start of each of the wounded target's turns. Hit Point loss: untyped, so only resistance or immunity to all damage applies. Wounds do not stack; closes per the description."
+          + escalation,
+        ),
       }),
       this.extra("Stanch Wound", "ddbStanchWound01", "check", {
         generateCheck: true,
         checkOverride: wound.check,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "The target or a creature within 5 feet uses its action. A successful check closes the wound.",
-        },
+        activationOverride: actionActivation(
+          "The target or a creature within 5 feet uses its action. A successful check closes the wound.",
+        ),
       }),
     ];
   }

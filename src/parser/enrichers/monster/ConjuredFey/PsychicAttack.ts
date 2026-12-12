@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class PsychicAttack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,18 +12,9 @@ export default class PsychicAttack extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
-        attack: {
-          ability: "",
-          type: {
-            value: "ranged",
-            classification: "spell",
-          },
-        },
-        damage: {
+        range: rangePatch({ units: "ft", value: "5" }),
+        attack: attackPatch({ ability: "", type: "ranged", classification: "spell" }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 3,
@@ -30,7 +22,7 @@ export default class PsychicAttack extends DDBEnricherData {
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

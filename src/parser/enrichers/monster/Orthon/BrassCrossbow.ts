@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A hit deals the crossbow's force damage, and the orthon picks one rider, each its own activity:
@@ -39,7 +40,7 @@ export default class BrassCrossbow extends _MonsterFeatureSupport {
       this.extra("Blindness Damage", "ddbBrassBoltBlnd", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: "The Blindness bolt hits" },
+        activationOverride: specialActivation("The Blindness bolt hits"),
       }),
     ];
   }

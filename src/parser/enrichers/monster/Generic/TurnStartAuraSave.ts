@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionPlacerData, regionTrigger } from "../../data/RegionBuilders";
 import { ONCE_PER_TURN, parseTrigger, splitZoneEvents } from "./_ZoneText";
+import { durationPatch } from "../../data/ActivityShapes";
 
 interface IParsedAura {
   strippedHtml?: string;
@@ -186,7 +187,7 @@ export default class TurnStartAuraSave extends DDBEnricherData {
       template: { type: "radius", size: this.radius ?? "", count: "1" },
       affects: this.enemiesOnly ? "enemy" : "creature",
       activationType: "special",
-      duration: { units: "perm" },
+      duration: durationPatch({ units: "perm" }),
       behaviors: this.auraBehaviors(BUILT_TRIGGER),
     });
   }
@@ -228,7 +229,7 @@ export default class TurnStartAuraSave extends DDBEnricherData {
         affects: this.enemiesOnly ? "enemy" : "creature",
         activationType: "special",
         activationCondition: "While the aura is active",
-        duration: { units: "perm" },
+        duration: durationPatch({ units: "perm" }),
         behaviors: this.auraBehaviors(this.name),
       })];
     }

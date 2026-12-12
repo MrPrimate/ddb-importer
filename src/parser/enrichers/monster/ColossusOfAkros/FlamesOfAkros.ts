@@ -1,5 +1,6 @@
 import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * "Magical flames issue from the colossus toward up to three creatures the colossus can see within
@@ -57,7 +58,10 @@ export default class FlamesOfAkros extends _MonsterFeatureSupport {
     const save = this.save();
     if (!repeat || !this.activity) return [];
     const burning = this.saveExtra("Burning", "ddbFlamesAkrosBn", repeat, {
-      activationOverride: { type: "turnEnd", value: null, condition: "At the end of each of the burning target's turns. On a success, remove the burning." },
+      activationOverride: activityActivation({
+        type: "turnEnd",
+        condition: "At the end of each of the burning target's turns. On a success, remove the burning.",
+      }),
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature", count: "1" }),
     }, save);
     return burning ? [burning] : [];

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Adhesive. */
 export default class Adhesive extends _MonsterFeatureSupport {
@@ -11,7 +12,7 @@ export default class Adhesive extends _MonsterFeatureSupport {
         // the release checks the parser reads from the same text keep their own names, so they do
         // not carry the Adhered effect they end
         primaryOnly: true,
-        data: { description: { value: `<p>${this.text}</p>` } },
+        data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
       };
     }
     return null;

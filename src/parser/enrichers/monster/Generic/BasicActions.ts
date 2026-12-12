@@ -3,6 +3,7 @@ import utils from "../../../../lib/Utils";
 import { parseTags } from "../../../lib/DDBReferenceLinker";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityCheck, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /** One standard action (CONFIG.DDB.basicActions) a monster feature lets it take. */
 interface IBasicActionOffer {
@@ -204,11 +205,11 @@ export default class BasicActions extends _MonsterFeatureSupport {
       .map((label) => ACTOR.skills.find((skill) => skill.label.toLowerCase() === label.trim().toLowerCase())?.name)
       .filter((skill): skill is T5eSkillKey => !!skill));
     const dc = is2014 ? null : plain(action.description).match(/\bDC (\d+) \w+ \(\w+\) check/i)?.[1];
-    return {
+    return activityCheck({
       ability: groups.length === 1 ? groups[0][1].slice(0, 3).toLowerCase() : "",
       associated,
-      dc: { calculation: "", formula: dc ?? "" },
-    } as I5eActivityCheck;
+      dc: dc ?? "",
+    });
   }
 
   /**
@@ -239,7 +240,7 @@ export default class BasicActions extends _MonsterFeatureSupport {
     return offers.map((offer) => {
       const followUp = !!partOf && offer.opening;
       const activation = followUp
-        ? { type: "special", value: null, condition: `As part of ${partOf}.` }
+        ? specialActivation(`As part of ${partOf}.`)
         : { ...foundry.utils.deepClone(featureActivation), type: offer.activationType };
       return {
         init: {
@@ -261,7 +262,7 @@ export default class BasicActions extends _MonsterFeatureSupport {
           generateTarget: true,
           targetOverride: _MonsterFeatureSupport.targetWith({ type: "self", count: "" }),
           generateRange: true,
-          rangeOverride: { value: null, units: "self", special: "" } as I5eActivityRange,
+          rangeOverride: rangePatch({ units: "self", value: null, special: "" }),
           includeBaseDamage: false,
         },
       };

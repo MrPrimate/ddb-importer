@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityRoll, descriptionPatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Reflective Carapace. */
 export default class ReflectiveCarapace extends _MonsterFeatureSupport {
@@ -10,8 +11,8 @@ export default class ReflectiveCarapace extends _MonsterFeatureSupport {
         targetSelf: true,
         noConsumeTargets: true,
         data: {
-          roll: { formula: "1d6", name: "Reflective Carapace", visible: true, prompt: false },
-          description: { value: `<p>${this.text}</p>` },
+          roll: activityRoll({ formula: "1d6", name: "Reflective Carapace" }),
+          description: descriptionPatch({ value: `<p>${this.text}</p>` }),
         },
       };
     }

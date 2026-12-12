@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "In addition, the weapon emits a burst of cold that deals 10 (3d6) cold damage to each creature
@@ -27,8 +28,8 @@ export default class Matalotok extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts: [burst.part],
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "radius", size: burst.radius }),
-        rangeOverride: { units: "self" },
-        activationOverride: { type: "special", value: null, condition: "When the hammer hits" },
+        rangeOverride: rangePatch({ units: "self" }),
+        activationOverride: specialActivation("When the hammer hits"),
       }),
     ];
   }

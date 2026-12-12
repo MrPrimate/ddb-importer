@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Animal Spirit. */
 export default class AnimalSpirit extends _MonsterFeatureSupport {
@@ -10,13 +11,11 @@ export default class AnimalSpirit extends _MonsterFeatureSupport {
         this.extra("Temporary Hit Points", "ddbSecondaryHP01", "heal", {
           generateHealing: true,
           healingPart: this.damage(hp[1], "temphp"),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "Forager only, after Animal Spirit: grant these temporary HP to the animal lord.",
-          },
-          targetOverride: { affects: { type: "self", count: "1" } },
-          rangeOverride: { units: "self" },
+          activationOverride: specialActivation(
+            "Forager only, after Animal Spirit: grant these temporary HP to the animal lord.",
+          ),
+          targetOverride: targetPatch({ type: "self", count: "1" }),
+          rangeOverride: rangePatch({ units: "self" }),
         }),
       );
     }

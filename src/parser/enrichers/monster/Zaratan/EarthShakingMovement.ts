@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import PlacedZone from "../Generic/PlacedZone";
+import { actionActivation, activityCheck, activitySave, feetRange, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 const BURIED = "Buried: Dex Save";
 const ESCAPE = "Escape the Rubble";
@@ -24,15 +25,11 @@ export default class EarthShakingMovement extends PlacedZone {
           generateConsumption: false,
           generateTarget: true,
           generateRange: true,
-          saveOverride: { ability: ["dex"], dc: { calculation: "", formula: "25" } },
+          saveOverride: activitySave({ ability: ["dex"], dc: "25" }),
           damageParts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, types: ["bludgeoning"] })],
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "A creature within half a collapsing structure's height of it",
-          },
-          targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
-          rangeOverride: { override: true, value: "120", units: "ft", special: "" },
+          activationOverride: specialActivation("A creature within half a collapsing structure's height of it"),
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
+          rangeOverride: feetRange("120"),
         },
         overrides: {
           noConsumeTargets: true,
@@ -46,13 +43,9 @@ export default class EarthShakingMovement extends PlacedZone {
           generateActivation: true,
           generateConsumption: false,
           generateTarget: true,
-          checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "", formula: "20" } },
-          activationOverride: {
-            type: "action",
-            value: 1,
-            condition: "The trapped creature, or another creature within 5 feet of it",
-          },
-          targetOverride: { override: true, affects: { count: "1", type: "creature" }, template: {} },
+          checkOverride: activityCheck({ ability: "str", associated: "ath", dc: "20" }),
+          activationOverride: actionActivation("The trapped creature, or another creature within 5 feet of it"),
+          targetOverride: targetPatch({ type: "creature", count: "1", override: true }),
         },
         overrides: {
           noConsumeTargets: true,

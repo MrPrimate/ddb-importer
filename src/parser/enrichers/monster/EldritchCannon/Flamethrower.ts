@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Flamethrower extends DDBEnricherData {
 
@@ -11,13 +12,13 @@ export default class Flamethrower extends DDBEnricherData {
       activationType: "bonus",
       activationCondition: "Only if the artificer uses a bonus action, in addition the cannon can also move",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({
             bonus: "",
             type: "fire",
           })],
-        },
+        }),
       },
     };
   }

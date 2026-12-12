@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The hit deals the club's bludgeoning damage to the target. The thunder burst, once per turn, hits
@@ -25,7 +26,7 @@ export default class ThunderingStoneClub extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts,
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "radius", size: radius }),
-        activationOverride: { type: "special", value: null, condition: "Once per turn, after a hit, around the target (not the giant)" },
+        activationOverride: specialActivation("Once per turn, after a hit, around the target (not the giant)"),
       }),
     ];
   }

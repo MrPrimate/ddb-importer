@@ -1,4 +1,5 @@
 import Parry from "../Generic/Parry";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Parry's AC bonus, then a Vengeful Sword attack against the attacker (made with that weapon) whose
@@ -20,7 +21,7 @@ export default class ParryingRiposte extends Parry {
         damageParts,
         // extra damage on the sword's hit doubles on its critical hit like the hit's own dice
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: "On a hit with the riposte's Vengeful Sword attack" },
+        activationOverride: specialActivation("On a hit with the riposte's Vengeful Sword attack"),
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Once on each of his turns Strongheart can make the blade gleam, blinding the creature he hits
@@ -9,8 +10,8 @@ export default class Steel extends _MonsterFeatureSupport {
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const gleam = this.extra("Gleaming Blade", "ddbSteelGleaming", "utility", {
-      activationOverride: { type: "special", value: null, condition: "Once on each of his turns, when Strongheart hits a creature with Steel" },
-      rangeOverride: { value: "5", units: "ft" },
+      activationOverride: specialActivation("Once on each of his turns, when Strongheart hits a creature with Steel"),
+      rangeOverride: rangePatch({ units: "ft", value: "5" }),
     });
     gleam.overrides = { noConsumeTargets: true };
     return [gleam];

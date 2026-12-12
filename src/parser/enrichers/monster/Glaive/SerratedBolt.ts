@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The bolt lodges, slowing the target, only when the attack had Advantage, so the slow belongs to
@@ -32,7 +33,7 @@ export default class SerratedBolt extends _MonsterFeatureSupport {
     const activities: IDDBAdditionalActivity[] = [];
     if (this.slow) {
       const lodge = this.extra("Lodged Bolt", "ddbSerratedLodge", "utility", {
-        activationOverride: { type: "special", value: null, condition: "If the attack had Advantage and hit" },
+        activationOverride: specialActivation("If the attack had Advantage and hit"),
       });
       // extra() keeps secondary uses effect-free; this one exists to carry the slow
       lodge.overrides = { ...lodge.overrides, noeffect: false };
@@ -45,7 +46,7 @@ export default class SerratedBolt extends _MonsterFeatureSupport {
         damageParts,
         // pulling the bolt out is no hit, so it never rolls critical damage
         allowCritical: false,
-        activationOverride: { type: "special", value: null, condition: "When a lodged serrated bolt is removed from the creature" },
+        activationOverride: specialActivation("When a lodged serrated bolt is removed from the creature"),
       }));
     }
     return activities;

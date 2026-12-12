@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The importer-built Faithful Hound's watch. Using Bark from the hound token
@@ -20,19 +21,11 @@ export default class Bark extends DDBEnricherData {
       activationType: "special",
       activationCondition: "A Small or larger creature comes within 30 feet without speaking the password",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "30", units: "ft" }),
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "30",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.macro({
             name: "Bark",

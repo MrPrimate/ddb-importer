@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * A monster's Relentless Endurance (orc and half-orc NPCs): "When reduced to 0 hit points, she drops
@@ -36,7 +37,7 @@ export default class RelentlessEndurance extends _MonsterFeatureSupport {
     // "(Recharges after a Long Rest)" in the name already gives the use
     if (!(/\buntil (?:it|he|she|they) finish(?:es)? a long rest\b/i).test(this.text)) return null;
     return {
-      uses: { spent: 0, max: "1", recovery: [{ period: "lr", type: "recoverAll" }] },
+      uses: limitedUses({ max: "1", period: "lr" }),
     };
   }
 

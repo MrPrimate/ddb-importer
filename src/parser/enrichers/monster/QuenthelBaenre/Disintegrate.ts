@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activitySave, activityTarget, damagePatch, feetRange } from "../../data/ActivityShapes";
 
 /**
  * Quenthel's throne casting of disintegrate: the text gives the save DC and the damage on a failed
@@ -29,14 +30,13 @@ export default class Disintegrate extends _MonsterFeatureSupport {
     return {
       activationCondition: "While seated on her throne",
       data: {
-        range: { override: true, value: "60", units: "ft", special: "" },
-        target: {
-          override: true,
-          affects: { type: "creature", count: "1", choice: false, special: "" },
-          template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-        },
-        save: { ability: ["dex"], dc: { calculation: "", formula: dc } },
-        damage: { onSave: "none", parts: [part] },
+        range: feetRange("60"),
+        target: activityTarget({
+          type: "creature",
+          count: "1",
+        }),
+        save: activitySave({ ability: ["dex"], dc }),
+        damage: damagePatch({ onSave: "none", parts: [part] }),
       },
     };
   }

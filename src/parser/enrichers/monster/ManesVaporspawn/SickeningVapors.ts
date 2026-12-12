@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 export default class SickeningVapors extends DDBEnricherData {
   override get type(): IDDBActivityType {
@@ -10,7 +11,7 @@ export default class SickeningVapors extends DDBEnricherData {
     return regionPlacerData("Place Aura", {
       template: { type: "radius", size: "5" },
       activationType: "special",
-      duration: { units: "perm" },
+      duration: durationPatch({ units: "perm" }),
       behaviors: [
         DDBEnricherData.BehaviorHelper.activity({
           ownerTurn: true,

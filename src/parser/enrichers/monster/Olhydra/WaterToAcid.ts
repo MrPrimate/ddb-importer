@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The legendary action only turns the body to acid until her next turn; the contact damage is rolled
@@ -39,7 +40,7 @@ export default class WaterToAcid extends _MonsterFeatureSupport {
       this.extra("Acid Contact", "ddbWaterAcidCnt1", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: this.contactSentence ?? "" },
+        activationOverride: specialActivation(this.contactSentence ?? ""),
       }),
       ...this.grappledActivities,
     ];
@@ -54,7 +55,7 @@ export default class WaterToAcid extends _MonsterFeatureSupport {
       this.extra("Ongoing Damage", "ddbWaterAcidGrp1", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "turnStart", value: null, condition: sentence },
+        activationOverride: activityActivation({ type: "turnStart", condition: sentence }),
       }),
     ];
   }

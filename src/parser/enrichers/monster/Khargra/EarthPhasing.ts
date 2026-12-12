@@ -1,4 +1,4 @@
-import { specialDuration } from "../../data/ActivityShapes";
+import { rangePatch, specialActivation, specialDuration, targetPatch, templatePatch } from "../../data/ActivityShapes";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
 
 /**
@@ -36,9 +36,9 @@ export default class EarthPhasing extends _MonsterFeatureSupport {
       this.extra("Ends Within Stone", "earthPhasingEnd1", "damage", {
         generateDamage: true,
         damageParts: parts,
-        activationOverride: { type: "special", value: null, condition: "When the ability ends while the khargra is within earth or stone" },
-        targetOverride: { affects: { type: "self", count: "1", choice: false }, template: { type: "" } },
-        rangeOverride: { units: "self" },
+        activationOverride: specialActivation("When the ability ends while the khargra is within earth or stone"),
+        targetOverride: targetPatch({ type: "self", count: "1", choice: false, template: templatePatch({ type: "" }) }),
+        rangeOverride: rangePatch({ units: "self" }),
       }),
     ];
   }

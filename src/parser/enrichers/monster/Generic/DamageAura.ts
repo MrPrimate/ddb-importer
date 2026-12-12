@@ -1,6 +1,7 @@
 import RegionBehaviorSettings from "../../../../lib/RegionBehaviorSettings";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { damagePatch, descriptionPatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** The owner turn controls the aura; touching the owner is a separate damage trigger. */
 export default class DamageAura extends _MonsterFeatureSupport {
@@ -24,8 +25,8 @@ export default class DamageAura extends _MonsterFeatureSupport {
           this.extra("Contact Damage", "ddbAuraContact01", "damage", {
             generateDamage: true,
             damageParts: parts,
-            activationOverride: { type: "special", value: null, condition: contact.trim() },
-            rangeOverride: { units: "ft", value: contact.match(/within (\d+) feet/i)?.[1] ?? "5" },
+            activationOverride: specialActivation(contact.trim()),
+            rangeOverride: rangePatch({ units: "ft", value: contact.match(/within (\d+) feet/i)?.[1] ?? "5" }),
           }),
         ]
         : [];
@@ -34,7 +35,7 @@ export default class DamageAura extends _MonsterFeatureSupport {
         regionPlacer("Place Aura", {
           template: { type: "radius", size: this.aura.radius },
           activationType: "special",
-          duration: { units: "perm" },
+          duration: durationPatch({ units: "perm" }),
           behaviors: [
             DamageAura.BehaviorHelper.activity({
               ownerTurn: true,
@@ -70,13 +71,15 @@ export default class DamageAura extends _MonsterFeatureSupport {
       targetType: "creature",
       targetChoice: choice,
       data: {
-        damage: { includeBase: false },
-        target: {
+        damage: damagePatch({ includeBase: false }),
+        target: targetPatch({
           override: true,
-          affects: { type: "creature", count: "", choice },
-          template: automated ? {} : { type: "radius", size: aura.radius, units: "ft" },
-        },
-        description: { value: `<p>${this.text}</p>` },
+          type: "creature",
+          count: "",
+          choice,
+          template: automated ? templatePatch() : templatePatch({ type: "radius", size: aura.radius, units: "ft" }),
+        }),
+        description: descriptionPatch({ value: `<p>${this.text}</p>` }),
       },
     };
   }

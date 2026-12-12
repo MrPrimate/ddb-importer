@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { actionActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** Riders match the parser's numbered modes; successful-save riders remain independently applicable. */
 export default class CataclysmicEvent extends _MonsterFeatureSupport {
@@ -63,13 +64,11 @@ export default class CataclysmicEvent extends _MonsterFeatureSupport {
         generateConsumption: false,
         generateDamage: false,
         includeBaseDamage: false,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "The buried creature or another creature within 5 feet can attempt this check.",
-        },
-        targetOverride: { affects: { type: "creature", count: "1" }, template: { type: "" } },
-        rangeOverride: { units: "any" },
+        activationOverride: actionActivation(
+          "The buried creature or another creature within 5 feet can attempt this check.",
+        ),
+        targetOverride: targetPatch({ type: "creature", count: "1", template: templatePatch({ type: "" }) }),
+        rangeOverride: rangePatch({ units: "any" }),
       },
     );
     activity.data._id = "ddbBuriedCheck01";

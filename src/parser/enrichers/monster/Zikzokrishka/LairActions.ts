@@ -1,5 +1,6 @@
 import GenericLairActions from "../Generic/LairActions";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation, activitySave, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Two of the lair's options ask for the same DC 15 Dexterity save: the collapsing ceiling, which
@@ -40,17 +41,17 @@ export default class LairActions extends GenericLairActions {
           generateTarget: true,
           generateRange: true,
           includeBaseDamage: false,
-          saveOverride: { ability: [save[2].slice(0, 3).toLowerCase()], dc: { calculation: "", formula: save[1] } },
+          saveOverride: activitySave({ ability: [save[2].slice(0, 3).toLowerCase()], dc: save[1] }),
           damageParts: [LairActions.basicDamagePart({
             number: Number(damage[2]), denomination: Number(damage[3]), types: [damage[4].toLowerCase()], scalingMode: "none",
           })],
           onSave: "none",
-          activationOverride: { type: "lair", value: null, condition: "" },
+          activationOverride: activityActivation({ type: "lair" }),
           targetOverride: foundry.utils.mergeObject(
             _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "line", size: length }),
             { template: { width } },
           ),
-          rangeOverride: { value: length, units: "ft", special: "" } as I5eActivityRange,
+          rangeOverride: rangePatch({ units: "ft", value: length, special: "" }),
         },
         overrides: { noConsumeTargets: true, noeffect: true },
       },

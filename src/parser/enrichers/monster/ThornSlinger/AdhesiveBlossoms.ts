@@ -1,4 +1,5 @@
 import Adhesive from "../Generic/Adhesive";
+import { activityActivation, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Adhesive, with acid damage at the end of each of the thorn slinger's turns to anything it holds.
@@ -22,10 +23,15 @@ export default class AdhesiveBlossoms extends Adhesive {
       this.extra("Grappled Damage", "ddbAdhesiveAcid1", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "turnEnd", value: null, condition: sentence },
+        activationOverride: activityActivation({ type: "turnEnd", condition: sentence }),
         // every creature it holds takes the damage
-        targetOverride: { affects: { type: "creature", count: "", choice: false }, template: { type: "" } },
-        rangeOverride: { units: "self" },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          template: templatePatch({ type: "" }),
+        }),
+        rangeOverride: rangePatch({ units: "self" }),
       }),
     ];
   }

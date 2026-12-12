@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "Against a target wearing no armor, the reaver deals an extra die of damage with this sword":
@@ -30,7 +31,7 @@ export default class SharktoothedLongsword extends _MonsterFeatureSupport {
       overrides: {
         name,
         activationCondition: name === "No Armor" ? "The target wears no armor" : "The target wears no armor, wielded with two hands",
-        data: { damage: { includeBase: false, parts: [part] } },
+        data: { damage: damagePatch({ includeBase: false, parts: [part] }) },
       },
     }));
   }

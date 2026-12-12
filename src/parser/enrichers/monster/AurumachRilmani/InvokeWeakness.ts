@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The save only curses the target. The extra damage lands on the aurumach's next hit against the
@@ -22,7 +23,9 @@ export default class InvokeWeakness extends _MonsterFeatureSupport {
       this.extra("Cursed Hit Damage", "ddbInvokeWeakHit", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: `The next hit against the cursed target${attack ? ` with a ${attack} attack` : ""}` },
+        activationOverride: specialActivation(
+          `The next hit against the cursed target${attack ? ` with a ${attack} attack` : ""}`,
+        ),
       }),
     ];
   }

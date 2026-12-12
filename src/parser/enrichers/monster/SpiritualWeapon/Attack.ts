@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class Attack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,11 +13,8 @@ export default class Attack extends DDBEnricherData {
       activationType: "bonus",
       noTemplate: true,
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
-        damage: {
+        range: rangePatch({ units: "ft", value: "5" }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.is2014
@@ -25,7 +23,7 @@ export default class Attack extends DDBEnricherData {
               types: ["force"],
             }),
           ],
-        },
+        }),
       },
     };
   }

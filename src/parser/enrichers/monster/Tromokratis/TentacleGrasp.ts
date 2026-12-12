@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 const THROW_ID = "ddbTentacleThrow";
 
@@ -29,7 +30,7 @@ export default class TentacleGrasp extends _MonsterFeatureSupport {
     const activity = this.extra("Throw", THROW_ID, "damage", {
       generateDamage: true,
       damageParts: this.damageTokens(landing).map((token) => token.part),
-      activationOverride: { type: "special", value: null, condition: "The grappled target fails to escape by the end of its next turn." },
+      activationOverride: specialActivation("The grappled target fails to escape by the end of its next turn."),
     });
     // extra() keeps secondary rolls effect-free; this one carries the landing's Prone, and only
     // that, as the hit's Grappled is already on the target

@@ -1,5 +1,6 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import { choiceLabel, parseGrantedResistance, parseResistanceDuration, resistanceChanges } from "./_ResistanceText";
+import { specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const GRANT_ID = "ddbGrantResist01";
 
@@ -68,8 +69,8 @@ export default class GrantResistance extends _MonsterFeatureSupport {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.grant || !this.keepsParsedActivity || this.ridesSave) return [];
     const activity = this.extra("Grant Resistance", GRANT_ID, "utility", {
-      targetOverride: { affects: { type: "creature", count: "", choice: true }, template: { type: "" } },
-      activationOverride: { type: "special", value: null, condition: `When ${this.key} grants its resistance` },
+      targetOverride: targetPatch({ type: "creature", count: "", choice: true, template: templatePatch({ type: "" }) }),
+      activationOverride: specialActivation(`When ${this.key} grants its resistance`),
     });
     // extra() keeps secondary rolls effect-free; this activity exists to carry the effects
     activity.overrides = {

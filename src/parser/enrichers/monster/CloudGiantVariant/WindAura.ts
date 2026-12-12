@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * A concentration aura of wind giving the giant a bonus to AC against ranged weapon attacks. dnd5e
@@ -22,7 +23,7 @@ export default class WindAura extends _MonsterFeatureSupport {
       targetType: "self",
       rangeSelf: true,
       noTemplate: true,
-      data: { duration: { value: "", units: "perm", concentration: true } },
+      data: { duration: durationPatch({ units: "perm", value: "", concentration: true }) },
     };
   }
 

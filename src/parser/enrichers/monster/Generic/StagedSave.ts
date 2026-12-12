@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /** A second failure changes the condition; it is never another use of the original attack/breath. */
 export default class StagedSave extends _MonsterFeatureSupport {
@@ -19,12 +20,11 @@ export default class StagedSave extends _MonsterFeatureSupport {
     const second = this.extra("Second Save", "ddbSecondSave001", "save", {
       generateSave: true,
       saveOverride: this.save(),
-      activationOverride: {
+      activationOverride: activityActivation({
         type: "turnEnd",
-        value: null,
         condition:
           "At the end of the affected creature's next turn, if the first-stage condition still applies. On success remove it; on failure replace it with the second-stage condition.",
-      },
+      }),
     });
     second.overrides = { noConsumeTargets: true };
     return [second];

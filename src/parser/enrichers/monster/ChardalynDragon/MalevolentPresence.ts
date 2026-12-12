@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "Any creature with an Intelligence of 4 or more that is within 30 feet of the dragon must succeed
@@ -14,7 +15,12 @@ export default class MalevolentPresence extends _MonsterFeatureSupport {
       targetType: "creature",
       rangeSelf: true,
       overrideTemplate: true,
-      data: { target: { template: { type: "radius", size: radius, units: "ft" }, affects: { type: "creature" } } },
+      data: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ type: "radius", size: radius, units: "ft" }),
+        }),
+      },
     };
   }
 

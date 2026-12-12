@@ -1,5 +1,6 @@
 import { ACTOR } from "../../../../config/dictionary/actor/actor";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A failed Wisdom save curses the creature for 1 minute with Disadvantage on ability checks, attack
@@ -30,7 +31,7 @@ export default class DestinyCurse extends _MonsterFeatureSupport {
       this.extra("Curse Damage", "ddbDestinyDmg001", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: sentence },
+        activationOverride: specialActivation(sentence),
       }),
     ];
   }

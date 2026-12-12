@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * A dragonborn's breath weapon written as a trait: the line of energy is used once and comes back
@@ -18,7 +19,7 @@ export default class Dragonborn extends _MonsterFeatureSupport {
 
   override get override(): IDDBOverrideData | null {
     if (!this.oncePerRest) return null;
-    return { uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] } };
+    return { uses: limitedUses({ max: "1", period: "sr" }) };
   }
 
 }

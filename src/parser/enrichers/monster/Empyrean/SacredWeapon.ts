@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SacredWeapon extends DDBEnricherData {
 
@@ -9,7 +10,7 @@ export default class SacredWeapon extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -19,7 +20,7 @@ export default class SacredWeapon extends DDBEnricherData {
               types: ["force"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -39,14 +40,14 @@ export default class SacredWeapon extends DDBEnricherData {
           activationType: "special",
           activationCondition: "Bypasses Resistance or Immunity",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   bonus: "21",
                   types: ["force"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

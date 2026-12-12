@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** "Trostani bestows 20 temporary hit points on another creature she can see within 120 feet of her." */
 export default class VoiceOfLife extends _MonsterFeatureSupport {
@@ -21,7 +22,7 @@ export default class VoiceOfLife extends _MonsterFeatureSupport {
       targetCount: "1",
       noTemplate: true,
       data: {
-        range: { override: true, value: grant.range, units: "ft" },
+        range: rangePatch({ units: "ft", value: grant.range, override: true }),
         healing: DDBEnricherData.basicDamagePart({ bonus: grant.amount, type: "temphp" }),
       },
     };

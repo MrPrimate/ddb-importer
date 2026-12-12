@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "The archon causes a corpse it can see within 30 feet of it to burst ... Each creature within 10
@@ -16,7 +17,12 @@ export default class ReturnToNyx extends _MonsterFeatureSupport {
       rangeType: "ft",
       overrideRange: true,
       overrideTemplate: true,
-      data: { target: { template: { type: "sphere", size: radius, units: "ft" }, affects: { type: "creature" } } },
+      data: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ type: "sphere", size: radius, units: "ft" }),
+        }),
+      },
     };
   }
 

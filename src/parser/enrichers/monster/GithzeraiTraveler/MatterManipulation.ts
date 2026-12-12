@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * DDB sets the three results of this d6 table as bold-only paragraphs under it, so they are
@@ -23,7 +24,7 @@ export default class MatterManipulation extends DDBEnricherData {
       regionPlacer("3-4: Growth", {
         template: { type: "radius", size: "15" },
         activationType: "bonus",
-        duration: { value: "1", units: "round" },
+        duration: durationPatch({ units: "round", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["plants"] }),

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const GAS = "Lingering Gas";
 const GAS_DAMAGE = "Gas Damage";
@@ -40,7 +41,7 @@ export default class HarmfulBreath extends _MonsterFeatureSupport {
       rangeSpecial: "A point where the cone meets the ground",
       activationType: "special",
       activationCondition: "After the breath, until the start of the dragon's next turn",
-      duration: { value: "1", units: "round" },
+      duration: durationPatch({ units: "round", value: "1" }),
       behaviors: [DDBEnricherData.BehaviorHelper.activity({ events: ["tokenTurnStart"], activityName: GAS_DAMAGE })],
     });
     const trigger = regionTrigger(GAS_DAMAGE, {

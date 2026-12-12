@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import RisesUnderControl from "./RisesUnderControl";
+import { activityRoll, specialActivation } from "../../data/ActivityShapes";
 
 interface IDrain {
   ability: string;
@@ -67,14 +68,10 @@ export default class AbilityDrain extends RisesUnderControl {
       ...(rolled
         ? {
           generateRoll: true,
-          rollOverride: { formula: drain.formula, name: `Decrease: ${drain.label} Score`, visible: true, prompt: false },
+          rollOverride: activityRoll({ formula: drain.formula, name: `Decrease: ${drain.label} Score` }),
         }
         : {}),
-      activationOverride: {
-        type: "special",
-        value: null,
-        condition: "When the reduction applies; apply the effect for the amount rolled.",
-      },
+      activationOverride: specialActivation("When the reduction applies; apply the effect for the amount rolled."),
     });
     // the effects are this activity's to apply, and only they: a condition the feature's own save
     // imposes stays on the save

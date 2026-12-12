@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const CHILL = "Frost Squall: Chill";
 
@@ -26,7 +27,7 @@ export default class ConvocationOfIce extends DDBEnricherData {
       regionPlacer("Frost Squall", {
         template: { type: "radius", size: "15" },
         activationType: "bonus",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Rak Tulkhesh's spawned weapons, with his Deadly Critical: "When Rak Tulkhesh scores a critical
@@ -18,7 +19,7 @@ export default class SpawnedMeleeWeapon extends _MonsterFeatureSupport {
     const bonus = this.thirdRoll;
     if (!bonus) return null;
     return {
-      data: { damage: { critical: { bonus } } },
+      data: { damage: damagePatch({ criticalBonus: bonus }) },
     };
   }
 

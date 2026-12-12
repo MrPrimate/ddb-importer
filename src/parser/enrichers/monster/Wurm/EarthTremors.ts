@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Creatures near the moving wurm save against bludgeoning damage and falling prone, while anchored
@@ -25,9 +26,9 @@ export default class EarthTremors extends _MonsterFeatureSupport {
       this.extra("Structures and Objects", "ddbEarthTremorOb", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: sentence },
+        activationOverride: specialActivation(sentence),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "object" }),
-        rangeOverride: { value: "30", units: "ft" },
+        rangeOverride: rangePatch({ units: "ft", value: "30" }),
       }),
     ];
   }

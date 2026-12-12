@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * A creature takes fire damage when the elemental first enters its space, whatever its save, and
@@ -25,7 +26,7 @@ export default class MoltenForm extends _MonsterFeatureSupport {
       this.extra("Restrained: Start of Turn", "ddbMoltenFormTrn", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "turnStart", value: null, condition: sentence },
+        activationOverride: activityActivation({ type: "turnStart", condition: sentence }),
       }),
     ];
   }

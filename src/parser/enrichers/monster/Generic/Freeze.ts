@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 export default class Freeze extends _MonsterFeatureSupport {
   get applies(): boolean {
@@ -18,7 +19,7 @@ export default class Freeze extends _MonsterFeatureSupport {
       name: "Freeze",
       targetSelf: true,
       noTemplate: true,
-      data: { description: { value: `<p>${this.text}</p>` } },
+      data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
     };
   }
 

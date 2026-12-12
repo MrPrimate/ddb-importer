@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activitySave, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * The 2014 cleric Turn Undead: a Wisdom save against a Wisdom save DC for each undead within
@@ -30,7 +31,7 @@ export default class ChannelDivinityTurnUndead extends _MonsterFeatureSupport {
       rangeSelf: true,
       overrideTarget: true,
       data: {
-        save: { ability: ["wis"], dc: { calculation: "wis", formula: "" } },
+        save: activitySave({ ability: ["wis"], calculation: "wis" }),
         target: {
           ..._MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "radius", size: this.radius ?? "30" }),
           affects: { type: "creature", count: "", choice: true, special: "Undead" },
@@ -41,7 +42,7 @@ export default class ChannelDivinityTurnUndead extends _MonsterFeatureSupport {
 
   override get override(): IDDBOverrideData | null {
     if (!this.oncePerRest) return null;
-    return { uses: { spent: 0, max: "1", recovery: [{ period: "sr", type: "recoverAll" }] } };
+    return { uses: limitedUses({ max: "1", period: "sr" }) };
   }
 
   override get effects(): IDDBEffectHint[] {

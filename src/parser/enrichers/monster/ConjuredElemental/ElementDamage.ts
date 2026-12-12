@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 const ELEMENT_SAVE_ID = "ddbElemDamageSav";
 
@@ -44,14 +45,11 @@ export default class ElementDamage extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Enters the spirit’s space or starts its turn within 5 feet of it, while the spirit has no creature Restrained",
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 8,
@@ -59,7 +57,7 @@ export default class ElementDamage extends DDBEnricherData {
               types: damageType ? [damageType] : [],
             }),
           ],
-        },
+        }),
       },
     };
   }

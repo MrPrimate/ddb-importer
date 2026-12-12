@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityTarget, feetRange } from "../../data/ActivityShapes";
 
 /**
  * "Spell Reflection" is three different reactions under one name:
@@ -32,12 +33,11 @@ export default class SpellReflection extends _MonsterFeatureSupport {
           ? "Succeeds on a saving throw against a spell that targets only it and has no area of effect, or a spell attack misses it"
           : "Succeeds on a saving throw against a spell, or a spell attack misses it",
         data: {
-          target: {
-            override: true,
-            affects: { type: "creature", count: "1", choice: false, special: "" },
-            template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
-          },
-          range: { override: true, value: range, units: "ft", special: "" },
+          target: activityTarget({
+            type: "creature",
+            count: "1",
+          }),
+          range: feetRange(range),
         },
       };
     }

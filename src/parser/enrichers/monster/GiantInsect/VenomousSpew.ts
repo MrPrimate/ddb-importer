@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 export default class VenomousSpew extends DDBEnricherData {
 
@@ -10,17 +11,11 @@ export default class VenomousSpew extends DDBEnricherData {
     return {
       targetType: "creature",
       data: {
-        range: {
-          units: "ft",
-          value: "10",
-        },
-        save: {
+        range: rangePatch({ units: "ft", value: "10" }),
+        save: activitySave({
           ability: ["con"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

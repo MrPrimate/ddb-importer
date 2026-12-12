@@ -1,4 +1,5 @@
 import _MonsterTemporaryHP from "../Generic/_MonsterTemporaryHP";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The mythic action gives the dragon turtle its temporary hit points until the start of its next
@@ -23,11 +24,9 @@ export default class ArmorOfStorms extends _MonsterTemporaryHP {
       this.extra("Storm Retaliation", "ddbStormRetaliat", "damage", {
         generateDamage: true,
         damageParts: [retaliation.part],
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "A creature touches the dragon turtle or hits it with a melee attack while any of these temporary hit points remain",
-        },
+        activationOverride: specialActivation(
+          "A creature touches the dragon turtle or hits it with a melee attack while any of these temporary hit points remain",
+        ),
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import TurnStartAuraSave from "./TurnStartAuraSave";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface ILordlyOption {
   name: string;
@@ -71,9 +72,14 @@ export default class LordlyPresence extends TurnStartAuraSave {
           includeBaseDamage: false,
           generateTarget: true,
           generateRange: true,
-          activationOverride: { type: "special", value: null, condition: "The target fails the saving throw" },
-          targetOverride: { affects: { type: "enemy", count: "1", choice: false }, template: { type: "" } },
-          rangeOverride: { value: this.radius ?? "", units: "ft" },
+          activationOverride: specialActivation("The target fails the saving throw"),
+          targetOverride: targetPatch({
+            type: "enemy",
+            count: "1",
+            choice: false,
+            template: templatePatch({ type: "" }),
+          }),
+          rangeOverride: rangePatch({ units: "ft", value: this.radius ?? "" }),
         },
         overrides: { noConsumeTargets: true },
       };

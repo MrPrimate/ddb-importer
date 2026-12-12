@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 const GRAPPLE_ID = "ddbGrappleInstd1";
 
@@ -26,7 +27,7 @@ export default class GrappleInstead extends _MonsterFeatureSupport {
   static insteadActivities(support: _MonsterFeatureSupport): IDDBAdditionalActivity[] {
     if (!GrappleInstead.matches(support.text)) return [];
     const activity = support.extra("Grapple Instead", GRAPPLE_ID, "utility", {
-      activationOverride: { type: "special", value: null, condition: "On a hit, grapple the target instead of dealing damage" },
+      activationOverride: specialActivation("On a hit, grapple the target instead of dealing damage"),
     });
     // extra() keeps secondary rolls effect-free; this activity exists to carry the Grappled effect
     activity.overrides = { ...activity.overrides, noeffect: false };

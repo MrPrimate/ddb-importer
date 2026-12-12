@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "Instead, she regains 200 hit points. In addition, Arasta's children immediately swarm over her
@@ -19,8 +20,8 @@ export default class ArmorOfSpiders extends _MonsterFeatureSupport {
         generateHealing: true,
         healingPart: _MonsterFeatureSupport.basicDamagePart({ bonus: amount, types: ["temphp"], scalingMode: "none", scalingNumber: null }),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "self", count: "1" }),
-        rangeOverride: { units: "self" },
-        activationOverride: { type: "special", value: null, condition: "When the mythic trait regains its hit points." },
+        rangeOverride: rangePatch({ units: "self" }),
+        activationOverride: specialActivation("When the mythic trait regains its hit points."),
       }),
     ];
   }

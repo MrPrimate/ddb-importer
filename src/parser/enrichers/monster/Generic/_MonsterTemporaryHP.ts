@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 /** Temporary-HP activities share source formula parsing and removal of duplicate parser healing. */
 export default abstract class _MonsterTemporaryHP extends _MonsterFeatureSupport {
@@ -21,7 +22,7 @@ export default abstract class _MonsterTemporaryHP extends _MonsterFeatureSupport
     return {
       name: "Temporary Hit Points",
       ...(this.selfTarget ? { targetSelf: true, noTemplate: true } : {}),
-      data: { healing, description: { value: `<p>${this.text}</p>` } },
+      data: { healing, description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
     };
   }
 

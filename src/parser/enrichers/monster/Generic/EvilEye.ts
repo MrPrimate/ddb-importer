@@ -1,5 +1,6 @@
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const BLINDED_ID = "ddbEvilEyeBlind1";
 
@@ -37,9 +38,9 @@ export default class EvilEye extends _MonsterFeatureSupport {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.backfire) return [];
     const activity = this.extra(`${this.key}: Blinded`, BLINDED_ID, "utility", {
-      targetOverride: { affects: { type: "self", count: "1" }, template: { type: "" } },
-      rangeOverride: { units: "self" },
-      activationOverride: { type: "special", value: null, condition: "The target succeeds on the initial saving throw" },
+      targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch({ type: "" }) }),
+      rangeOverride: rangePatch({ units: "self" }),
+      activationOverride: specialActivation("The target succeeds on the initial saving throw"),
     });
     // extra() keeps secondary rolls effect-free; this activity exists to carry the Blinded effect
     activity.overrides = { ...activity.overrides, noeffect: false };

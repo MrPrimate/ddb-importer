@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * The syringe's save only poisons; the damage, the speed loss and the healing or concentration
@@ -40,11 +41,10 @@ export default class Syringe extends _MonsterFeatureSupport {
         return this.extra(`${label} Damage`, `ddbSyringeSerum${index}`, "damage", {
           generateDamage: true,
           damageParts,
-          activationOverride: {
+          activationOverride: activityActivation({
             type: "turnStart",
-            value: null,
             condition: `Start of the turn of a creature poisoned by the ${label}.`,
-          },
+          }),
         });
       })
       .filter((activity): activity is IDDBAdditionalActivity => activity !== null);

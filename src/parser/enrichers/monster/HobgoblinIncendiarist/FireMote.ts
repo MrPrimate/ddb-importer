@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The mote asks the target and then everyone around it for the same DC 13 Dexterity save, with a
@@ -17,7 +18,7 @@ export default class FireMote extends _MonsterFeatureSupport {
     if (!sentence) return [];
     const radius = sentence.match(/within (\d+) feet of the target/i)?.[1] ?? "";
     const splash = this.saveExtra("Splash", "ddbFireMoteSpl01", sentence, {
-      activationOverride: { type: "special", value: null, condition: "Everyone else around the mote's target." },
+      activationOverride: specialActivation("Everyone else around the mote's target."),
       // the burst follows the target, so it is an emanation placed on that token
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, radius ? { type: "radius", size: radius } : null),
     });

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, damagePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 const SWALLOW = "Swallow";
 const DIGEST = "Digest";
@@ -23,7 +24,7 @@ export default class ConsumeCreature extends DDBEnricherData {
       activationType: "bonus",
       removeDamageParts: true,
       data: {
-        damage: { parts: [] },
+        damage: damagePatch({ parts: [] }),
       },
     };
   }
@@ -41,16 +42,14 @@ export default class ConsumeCreature extends DDBEnricherData {
           generateActivation: true,
           generateTarget: true,
           damageParts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })],
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "At the start of each of the flesh meld's turns, to the creature it has swallowed",
-          },
-          targetOverride: {
+          activationOverride: specialActivation(
+            "At the start of each of the flesh meld's turns, to the creature it has swallowed",
+          ),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
             override: true,
-            affects: { count: "1", type: "creature" },
-            template: {},
-          },
+          }),
         },
         overrides: {
           noConsumeTargets: true,
@@ -68,17 +67,14 @@ export default class ConsumeCreature extends DDBEnricherData {
           generateConsumption: false,
           generateActivation: true,
           generateTarget: true,
-          saveOverride: { ability: ["con"], dc: { calculation: "", formula: "15" } },
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "End of a turn in which the swallowed creature dealt the flesh meld 30 or more damage; on a failure the creature is regurgitated and falls prone within 5 feet",
-          },
-          targetOverride: {
+          saveOverride: activitySave({ ability: ["con"], dc: "15" }),
+          activationOverride: specialActivation(
+            "End of a turn in which the swallowed creature dealt the flesh meld 30 or more damage; on a failure the creature is regurgitated and falls prone within 5 feet",
+          ),
+          targetOverride: targetPatch({
+            type: "self",
             override: true,
-            affects: { type: "self" },
-            template: {},
-          },
+          }),
         },
         overrides: {
           noConsumeTargets: true,

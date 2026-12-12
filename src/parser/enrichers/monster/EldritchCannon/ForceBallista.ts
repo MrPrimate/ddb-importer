@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ForceBallista extends DDBEnricherData {
 
@@ -12,17 +13,13 @@ export default class ForceBallista extends DDBEnricherData {
       activationType: "bonus",
       activationCondition: "Only if the artificer uses a bonus action, in addition the cannon can also move",
       data: {
-        range: {
-          value: 120,
-          long: null,
-          units: "ft",
-        },
-        damage: {
+        range: rangePatch({ units: "ft", value: "120" }),
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({
             bonus: "",
             type: "force",
           })],
-        },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * The half-dragon deals "damage of the type chosen for the Draconic Origin trait": acid, cold, fire,
@@ -24,7 +25,7 @@ export default class DragonsBreath extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const part = DragonsBreath.originPart(this.text);
     if (!part) return null;
-    return { data: { damage: { onSave: "half", parts: [part] } } };
+    return { data: { damage: damagePatch({ onSave: "half", parts: [part] }) } };
   }
 
 }

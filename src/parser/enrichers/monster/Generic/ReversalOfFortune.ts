@@ -20,12 +20,9 @@ export default class ReversalOfFortune extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     return [
       {
-        data: {
-          duration: {
-            value: 6,
-            expiry: "turnStart",
-            expired: undefined,
-          },
+        options: {
+          durationSeconds: 6,
+          expiry: "turnStart",
         },
         midiOnly: true,
         // the damage is reduced to 0: Midi adds traits.dm values to the damage and caps a

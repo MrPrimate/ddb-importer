@@ -1,4 +1,5 @@
 import _VestigeCompanionForm from "./_VestigeCompanionForm";
+import { attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024) companion stat block. Vestige's Strike is a melee (reach 5 feet) or
@@ -23,10 +24,10 @@ export default class VestigesStrike extends _VestigeCompanionForm {
       name: "Melee",
       targetType: "creature",
       data: {
-        attack: { type: { value: "melee", classification: "weapon" } },
-        range: { value: "5", units: "ft" },
+        attack: attackPatch({ type: "melee", classification: "weapon" }),
+        range: rangePatch({ units: "ft", value: "5" }),
         // the companion's strike is a feature, so the damage sits on the activity, not a weapon base
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             _VestigeCompanionForm.basicDamagePart({
@@ -36,7 +37,7 @@ export default class VestigesStrike extends _VestigeCompanionForm {
               types: damageType ? [damageType] : Object.values(_VestigeCompanionForm.DAMAGE_TYPES),
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -48,8 +49,8 @@ export default class VestigesStrike extends _VestigeCompanionForm {
         overrides: {
           name: "Ranged",
           data: {
-            attack: { type: { value: "ranged", classification: "weapon" } },
-            range: { value: "60", units: "ft" },
+            attack: attackPatch({ type: "ranged", classification: "weapon" }),
+            range: rangePatch({ units: "ft", value: "60" }),
           },
         },
       },

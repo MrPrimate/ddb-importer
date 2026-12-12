@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, activityRoll, activitySave, activityTemplate, durationPatch, rangePatch, selfEnchant, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface ISpellfireBenefit {
   label: string;
@@ -46,7 +47,7 @@ export default class Spellfire extends _MonsterFeatureSupport {
   }
 
   get fireSave(): I5eActivitySave {
-    return this.save() ?? { ability: ["dex"], dc: { calculation: "", formula: "21" } };
+    return this.save() ?? activitySave({ ability: ["dex"], dc: "21" });
   }
 
   get fireDamage(): I5eDamagePart {
@@ -66,8 +67,8 @@ export default class Spellfire extends _MonsterFeatureSupport {
       noTemplate: true,
       removeDamageParts: true,
       data: {
-        enchant: { self: true },
-        duration: { override: true, value: "", units: "spec", concentration: false } as I5eActivityDuration,
+        enchant: selfEnchant(),
+        duration: durationPatch({ units: "spec", value: "", concentration: false, override: true }),
       },
     };
   }
@@ -80,11 +81,9 @@ export default class Spellfire extends _MonsterFeatureSupport {
   /** An extra action taken while the silver fire burns. */
   riderAction(name: string, id: string, type: IDDBActivityType, fades: string, build: IDDBActivityBuild): IDDBAdditionalActivity {
     return this.extra(name, id, type, {
-      activationOverride: {
-        type: "action",
-        value: 1,
-        condition: `While the silver fire is present. Afterwards roll a d6: on ${fades} the silver fire disappears.`,
-      },
+      activationOverride: actionActivation(
+        `While the silver fire is present. Afterwards roll a d6: on ${fades} the silver fire disappears.`,
+      ),
       ...build,
     });
   }
@@ -92,21 +91,34 @@ export default class Spellfire extends _MonsterFeatureSupport {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     const save = this.fireSave;
     const damage = this.fireDamage;
-    const area = (template: Record<string, string>) => ({
-      affects: { type: "creature" as const, count: "", choice: false, special: "" },
-      template: { count: "1", contiguous: false, units: "ft", size: "", width: "", height: "", type: "", ...template },
-    }) as I5eActivityTarget;
+    const area = (template: TActivityTemplateShape) => targetPatch({
+      type: "creature",
+      count: "",
+      choice: false,
+      special: "",
+      template: activityTemplate({ count: "1", ...template }),
+    });
 
     return [
       this.riderAction("Cure Wounds", RIDER_ACTIVITIES.cure, "heal", "a 1", {
         generateHealing: true,
         healingPart: _MonsterFeatureSupport.basicDamagePart({ number: 1, denomination: 8, bonus: "5", types: ["healing"] }),
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } } as I5eActivityTarget,
-        rangeOverride: { units: "touch" },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: templatePatch({ type: "" }),
+        }),
+        rangeOverride: rangePatch({ units: "touch" }),
       }),
       this.riderAction("Revivify", RIDER_ACTIVITIES.revivify, "utility", "a 1-2", {
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } } as I5eActivityTarget,
-        rangeOverride: { units: "touch" },
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: templatePatch({ type: "" }),
+        }),
+        rangeOverride: rangePatch({ units: "touch" }),
       }),
       this.riderAction("Silver Fire Line", RIDER_ACTIVITIES.line, "save", "a 1-3", {
         generateSave: true,
@@ -115,7 +127,7 @@ export default class Spellfire extends _MonsterFeatureSupport {
         damageParts: [damage],
         onSave: "half",
         targetOverride: area({ type: "line", size: "60", width: "5" }),
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
       }),
       this.riderAction("Silver Fire Cone", RIDER_ACTIVITIES.cone, "save", "a 1-3", {
         generateSave: true,
@@ -124,18 +136,21 @@ export default class Spellfire extends _MonsterFeatureSupport {
         damageParts: [damage],
         onSave: "half",
         targetOverride: area({ type: "cone", size: "30" }),
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
       }),
       this.riderAction("Silver Fire Fades", RIDER_ACTIVITIES.fade, "utility", "the listed roll", {
         generateRoll: true,
-        rollOverride: { formula: "1d6", name: "Silver Fire Fades", visible: true, prompt: false },
-        targetOverride: { affects: { type: "self", count: "1", choice: false }, template: { type: "" } } as I5eActivityTarget,
-        rangeOverride: { units: "self" },
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "After a silver fire action: the fire disappears on a 1 (Cure Wounds), 1-2 (Revivify) or 1-3 (Silver Fire). Quench Spellfire when it does.",
-        },
+        rollOverride: activityRoll({ formula: "1d6", name: "Silver Fire Fades" }),
+        targetOverride: targetPatch({
+          type: "self",
+          count: "1",
+          choice: false,
+          template: templatePatch({ type: "" }),
+        }),
+        rangeOverride: rangePatch({ units: "self" }),
+        activationOverride: specialActivation(
+          "After a silver fire action: the fire disappears on a 1 (Cure Wounds), 1-2 (Revivify) or 1-3 (Silver Fire). Quench Spellfire when it does.",
+        ),
       }),
     ];
   }

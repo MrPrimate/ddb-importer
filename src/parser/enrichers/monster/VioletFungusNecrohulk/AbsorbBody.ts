@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation } from "../../data/ActivityShapes";
 
 /**
  * "The grafted target or a creature within 5 feet of the necrohulk can take an action to make a
@@ -16,11 +17,9 @@ export default class AbsorbBody extends _MonsterFeatureSupport {
       this.extra("Escape Check", "ddbEscapeGraft01", "check", {
         generateCheck: true,
         checkOverride: check,
-        activationOverride: {
-          type: "action",
-          value: 1,
-          condition: "The grafted target or a creature within 5 feet of the necrohulk. On a success, the target is no longer grafted.",
-        },
+        activationOverride: actionActivation(
+          "The grafted target or a creature within 5 feet of the necrohulk. On a success, the target is no longer grafted.",
+        ),
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * A monster's sorcery point pool, "The sporeslinger has 7 sorcery points. It regains all its spent
@@ -17,11 +18,7 @@ export default class SorceryPoints extends _MonsterFeatureSupport {
     if (!points) return null;
     const longRest = (/\bregains all (?:its )?(?:spent |expended )?sorcery points when it finishes a long rest\b/i).test(this.text);
     return {
-      uses: {
-        spent: 0,
-        max: points,
-        recovery: longRest ? [{ period: "lr", type: "recoverAll" }] : [],
-      },
+      uses: limitedUses({ max: points, period: longRest ? "lr" : undefined }),
     };
   }
 

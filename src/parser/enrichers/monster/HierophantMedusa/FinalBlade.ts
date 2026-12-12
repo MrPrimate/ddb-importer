@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The hit deals slashing and force damage. On a 20 the target makes the decapitation save, which
@@ -26,7 +27,7 @@ export default class FinalBlade extends _MonsterFeatureSupport {
       this.extra("Immune Target Damage", "ddbFinalBladeX01", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: "On a 20, a target immune to the decapitation takes this from the hit." },
+        activationOverride: specialActivation("On a 20, a target immune to the decapitation takes this from the hit."),
       }),
     ];
   }

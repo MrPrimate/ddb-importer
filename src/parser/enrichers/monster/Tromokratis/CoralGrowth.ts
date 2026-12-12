@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 const AC_ID = "ddbCoralGrowthAC";
 
@@ -17,8 +18,8 @@ export default class CoralGrowth extends _MonsterFeatureSupport {
     if (!this.acBonus) return [];
     const activity = this.extra("AC Bonus", AC_ID, "utility", {
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "self", count: "1" }),
-      rangeOverride: { units: "self" },
-      activationOverride: { type: "special", value: null, condition: "After using Coral Growth." },
+      rangeOverride: rangePatch({ units: "self" }),
+      activationOverride: specialActivation("After using Coral Growth."),
     });
     // extra() keeps secondary rolls effect-free; this one carries the AC bonus
     activity.overrides = { ...activity.overrides, noeffect: false };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Bite extends DDBEnricherData {
 
@@ -9,9 +10,7 @@ export default class Bite extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          parts: this._buildDamagePartsWithBase(),
-        },
+        damage: damagePatch({ parts: this._buildDamagePartsWithBase() }),
       },
     };
   }

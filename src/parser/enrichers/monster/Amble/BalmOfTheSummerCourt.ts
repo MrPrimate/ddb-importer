@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * "Balm of the Summer Court (12d6). ... spend up to 6d6 of their die pool. Roll the spent dice and
@@ -43,11 +44,10 @@ export default class BalmOfTheSummerCourt extends _MonsterFeatureSupport {
     const pool = this.pool;
     if (!pool || !(/\bregains all expended dice when (?:they|it|he|she) finish(?:es)? a long rest\b/i).test(this.text)) return null;
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: pool.size,
-        recovery: [{ period: "lr", type: "recoverAll" }],
-      },
+        period: "lr",
+      }),
     };
   }
 

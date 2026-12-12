@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Thunder damage to each creature within a radius of the monster: the radius is centred on him. The
@@ -16,7 +17,7 @@ export default class PealOfThunder extends _MonsterFeatureSupport {
     return {
       data: {
         target: _MonsterFeatureSupport.targetWith({ type: "creature", count: "" }, { type: "radius", size: feet }),
-        range: { value: null, units: "self" },
+        range: rangePatch({ units: "self", value: null }),
       },
     };
   }

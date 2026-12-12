@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "When the rakshasa hits a creature with a melee weapon attack, the attack deals an extra 11
@@ -38,7 +39,7 @@ export default class MartialProwess extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts: [part],
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: "When the rakshasa hits a creature with a melee weapon attack" },
+        activationOverride: specialActivation("When the rakshasa hits a creature with a melee weapon attack"),
       }),
     ];
   }

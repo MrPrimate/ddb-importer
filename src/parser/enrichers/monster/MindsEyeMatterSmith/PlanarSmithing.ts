@@ -1,4 +1,4 @@
-import { selfRange, selfTarget } from "../../data/ActivityShapes";
+import { bonusActivation, selfRange, selfTarget, specialActivation } from "../../data/ActivityShapes";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
 
 /**
@@ -43,7 +43,7 @@ export default class PlanarSmithing extends _MonsterFeatureSupport {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.applies) return [];
     const shield = this.extra("Magic Shield", "ddbPlanarShield1", "utility", {
-      activationOverride: { type: "bonus", value: 1, condition: "" },
+      activationOverride: bonusActivation(),
       targetOverride: selfTarget(),
       rangeOverride: selfRange(),
     });
@@ -54,7 +54,9 @@ export default class PlanarSmithing extends _MonsterFeatureSupport {
       activities.push(this.extra("Shield Retaliation", "ddbPlanarShield2", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: "The first creature to miss the matter smith with a melee attack roll while the shield is conjured" },
+        activationOverride: specialActivation(
+          "The first creature to miss the matter smith with a melee attack roll while the shield is conjured",
+        ),
       }));
     }
     return activities;

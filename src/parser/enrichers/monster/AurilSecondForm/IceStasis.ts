@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * "Auril then targets a creature she can see within 60 feet of the crystal. The target must succeed
@@ -47,13 +48,16 @@ export default class IceStasis extends _MonsterFeatureSupport {
       this.extra("Stasis Cold", "ddbIceStasisCold", "damage", {
         generateDamage: true,
         damageParts: this.damageTokens(cold).map((token) => token.part),
-        activationOverride: { type: "turnStart", value: null, condition: cold },
+        activationOverride: activityActivation({ type: "turnStart", condition: cold }),
       }),
     ];
     const repeat = this.repeatSentence;
     const save = repeat
       ? this.saveExtra("Repeat Save", "ddbIceStasisSave", repeat, {
-        activationOverride: { type: "turnEnd", value: null, condition: "At the end of each of the trapped creature's turns. On a success, remove the stasis." },
+        activationOverride: activityActivation({
+          type: "turnEnd",
+          condition: "At the end of each of the trapped creature's turns. On a success, remove the stasis.",
+        }),
       }, this.save())
       : null;
     if (save) activities.push(save);

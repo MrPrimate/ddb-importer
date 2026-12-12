@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 /**
  * Fear of Fire and Aversion to Fire: "If the golem takes fire damage, it has disadvantage on attack
@@ -20,7 +21,7 @@ export default class FearOfFire extends _MonsterFeatureSupport {
       name: this.key,
       targetSelf: true,
       noTemplate: true,
-      data: { description: { value: `<p>${this.text}</p>` } },
+      data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
     };
   }
 

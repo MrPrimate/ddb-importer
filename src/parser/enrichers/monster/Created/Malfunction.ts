@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityRoll, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A recharge action that rolls 1d4 for one of four effects. The parser split the three saves out
@@ -15,7 +16,7 @@ export default class Malfunction extends _MonsterFeatureSupport {
     return this.optionText(label, Malfunction.LABELS) ?? "";
   }
 
-  area(text: string): { type: string; size: string } | null {
+  area(text: string): { type: TTemplate; size: string } | null {
     const cone = text.match(/(\d+)-foot Cone/i)?.[1];
     if (cone) return { type: "cone", size: cone };
     const within = text.match(/each creature within (\d+) feet/i)?.[1];
@@ -38,7 +39,7 @@ export default class Malfunction extends _MonsterFeatureSupport {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        roll: { formula: "1d4", name: "Malfunction Effect", visible: true, prompt: false },
+        roll: activityRoll({ formula: "1d4", name: "Malfunction Effect" }),
       },
     };
   }
@@ -50,15 +51,11 @@ export default class Malfunction extends _MonsterFeatureSupport {
       if (!text) return;
       const [roll, name] = label.split(/:\s*/);
       const id = `ddbMalfunctionO${index + 1}`;
-      const activationOverride: I5eActivityActivation = {
-        type: "special",
-        value: null,
-        condition: `On a Malfunction roll of ${roll}.`,
-      };
+      const activationOverride = specialActivation(`On a Malfunction roll of ${roll}.`);
       const save = this.saveExtra(name, id, text, {
         activationOverride,
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, this.area(text)),
-        rangeOverride: { units: "self" },
+        rangeOverride: rangePatch({ units: "self" }),
       });
       if (save) {
         // only the saves with a rider keep their effect link
@@ -68,7 +65,7 @@ export default class Malfunction extends _MonsterFeatureSupport {
         const utility = this.extra(name, id, "utility", {
           activationOverride,
           targetOverride: _MonsterFeatureSupport.targetWith({ type: "self" }),
-          rangeOverride: { units: "self" },
+          rangeOverride: rangePatch({ units: "self" }),
         });
         // Haywire applies its minute of berserk rolls to the created itself
         utility.overrides = { noConsumeTargets: true };

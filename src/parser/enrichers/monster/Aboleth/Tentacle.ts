@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Tentacle extends DDBEnricherData {
   override get activity(): IDDBActivityData | null {
@@ -11,9 +12,7 @@ export default class Tentacle extends DDBEnricherData {
       : [this.ddbParser.actionData.damageParts[0].part];
     return {
       data: {
-        damage: {
-          parts,
-        },
+        damage: damagePatch({ parts }),
       },
     };
   }

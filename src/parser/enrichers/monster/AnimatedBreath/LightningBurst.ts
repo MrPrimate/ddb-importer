@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { feetRange, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * One bonus action: the animated breath teleports up to 30 feet, then each creature within 5 feet of
@@ -19,7 +20,12 @@ export default class LightningBurst extends _MonsterFeatureSupport {
     return {
       rangeSelf: true,
       overrideTemplate: true,
-      data: { target: { template: { type: "radius", size: distances.radius, units: "ft" }, affects: { type: "creature" } } } as Partial<I5eActivity>,
+      data: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ type: "radius", size: distances.radius, units: "ft" }),
+        }),
+      },
     };
   }
 
@@ -28,9 +34,9 @@ export default class LightningBurst extends _MonsterFeatureSupport {
     if (!distances) return [];
     return [
       this.extra("Teleport", "ddbLightningTele", "teleport", {
-        activationOverride: { type: "special", value: null, condition: "As part of Lightning Burst, before the burst" },
-        rangeOverride: { override: true, value: distances.teleport, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} },
+        activationOverride: specialActivation("As part of Lightning Burst, before the burst"),
+        rangeOverride: feetRange(distances.teleport),
+        targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch(), prompt: false }),
       }),
     ];
   }

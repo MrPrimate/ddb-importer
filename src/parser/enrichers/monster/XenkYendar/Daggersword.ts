@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, meleeWeaponAttack, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Two forms in one action: the Longsword attack (the parser's, with one radiant part, not one per
@@ -42,11 +43,11 @@ export default class Daggersword extends _MonsterFeatureSupport {
     return this.extra(name, id, "attack", {
       generateAttack: true,
       generateDamage: true,
-      attackOverride: { bonus: bonus.replace(/^\+/, ""), flat: true, type: { value: "melee", classification: "weapon" } } as I5eActivityAttack,
+      attackOverride: meleeWeaponAttack({ bonus: bonus.replace(/^\+/, ""), flat: true }),
       damageParts,
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "creatureOrObject", count: "1" }),
-      rangeOverride: { value: "5", units: "ft" },
-      activationOverride: { type: "action", value: 1, condition },
+      rangeOverride: rangePatch({ units: "ft", value: "5" }),
+      activationOverride: actionActivation(condition),
     });
   }
 

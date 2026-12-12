@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Absorbing lightning charges the golem until the end of its next turn: its weapon hits deal extra
@@ -44,7 +45,7 @@ export default class ConductiveBody extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts,
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: "A weapon hit while charged, until the end of the golem's next turn" },
+        activationOverride: specialActivation("A weapon hit while charged, until the end of the golem's next turn"),
       }),
     ];
   }

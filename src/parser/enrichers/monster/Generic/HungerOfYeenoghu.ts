@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Hunger of Yeenoghu. */
 export default class HungerOfYeenoghu extends _MonsterFeatureSupport {
@@ -10,12 +11,9 @@ export default class HungerOfYeenoghu extends _MonsterFeatureSupport {
         this.extra("Temporary Hit Points", "ddbSecondaryHP01", "heal", {
           generateHealing: true,
           healingPart: this.damage(hp[1], "temphp"),
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition:
-              "After a failed save, grant these temporary HP to the gnoll or its chosen creature that it can see.",
-          },
+          activationOverride: specialActivation(
+            "After a failed save, grant these temporary HP to the gnoll or its chosen creature that it can see.",
+          ),
         }),
       );
     }

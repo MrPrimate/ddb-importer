@@ -1,4 +1,5 @@
 import _MonsterTemporaryHP from "./_MonsterTemporaryHP";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Bolster extends _MonsterTemporaryHP {
   protected override get selfTarget(): boolean {
@@ -14,16 +15,14 @@ export default class Bolster extends _MonsterTemporaryHP {
     const radius = this.text.match(/each ally within (\d+) feet/i)?.[1];
     if (!radius) return [];
     const buff = this.extra("Bolster Allies", "ddbBolsterBuff01", "utility", {
-      activationOverride: {
-        type: "special",
-        value: null,
-        condition: "Apply to the monster and eligible allies when Bolster is used.",
-      },
-      targetOverride: {
-        affects: { type: "ally", count: "", choice: false },
-        template: { type: "radius", size: radius, units: "ft" },
-      },
-      rangeOverride: { units: "self" },
+      activationOverride: specialActivation("Apply to the monster and eligible allies when Bolster is used."),
+      targetOverride: targetPatch({
+        type: "ally",
+        count: "",
+        choice: false,
+        template: templatePatch({ type: "radius", size: radius, units: "ft" }),
+      }),
+      rangeOverride: rangePatch({ units: "self" }),
     });
     buff.overrides = { noConsumeTargets: true };
     return [buff];

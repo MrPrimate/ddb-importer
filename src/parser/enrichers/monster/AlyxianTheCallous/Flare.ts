@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** The damage hits the chosen creature and every creature within 10 feet of it: an area on the target. */
 export default class Flare extends _MonsterFeatureSupport {
@@ -8,7 +9,14 @@ export default class Flare extends _MonsterFeatureSupport {
     if (!radius) return null;
     return {
       overrideTemplate: true,
-      data: { target: { template: { type: "radius", size: radius, units: "ft" }, affects: { type: "creature", count: "", choice: false } } } as Partial<I5eActivity>,
+      data: {
+        target: targetPatch({
+          type: "creature",
+          count: "",
+          choice: false,
+          template: templatePatch({ type: "radius", size: radius, units: "ft" }),
+        }),
+      },
     };
   }
 

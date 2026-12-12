@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class VenomSpray extends DDBEnricherData {
 
@@ -7,7 +8,7 @@ export default class VenomSpray extends DDBEnricherData {
       activationType: "action",
       data: {
         sort: 2,
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 4,
@@ -15,7 +16,7 @@ export default class VenomSpray extends DDBEnricherData {
               type: "poison",
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -38,7 +39,7 @@ export default class VenomSpray extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             sort: 1,
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -46,7 +47,7 @@ export default class VenomSpray extends DDBEnricherData {
                   type: "slashing",
                 }),
               ],
-            },
+            }),
           },
         },
       },

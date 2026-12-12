@@ -1,6 +1,7 @@
 import { ACTOR } from "../../../../config/dictionary/actor/actor";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBMonsterFeature from "../../../monster/features/DDBMonsterFeature";
+import { activityCheck, activitySave, activityTarget, activityTemplate, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Source-text helpers for monster families whose numbers and rules vary between stat blocks.
@@ -92,11 +93,11 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
     );
     if (!m) return null;
     const skill = ACTOR.skills.find((s) => s.label.toLowerCase() === m[3]?.trim().toLowerCase());
-    return {
+    return activityCheck({
       ability: m[2].slice(0, 3).toLowerCase(),
       associated: skill ? [skill.name] : [],
-      dc: { calculation: "", formula: m[1] },
-    };
+      dc: m[1],
+    });
   }
 
   save(text = this.text): I5eActivitySave | null {
@@ -107,10 +108,10 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
       /DC\s*(\d+)\s+(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i,
     );
     if (!modern && !legacy) return null;
-    return {
+    return activitySave({
       ability: [(modern?.[1] ?? legacy![2]).slice(0, 3).toLowerCase()],
-      dc: { calculation: "", formula: modern?.[2] ?? legacy![1] },
-    };
+      dc: modern?.[2] ?? legacy![1],
+    });
   }
 
   seconds(text: string): number | null {
@@ -136,23 +137,17 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
 
   /** A full target block, which a partial targetOverride would otherwise leave half filled. */
   static targetWith(
-    affects: { type?: string; count?: string; choice?: boolean },
-    area: { type: string; size: string } | null = null,
+    affects: { type?: TTarget; count?: string; choice?: boolean },
+    area: { type: TTemplate; size: string } | null = null,
   ): I5eActivityTarget {
-    return {
-      affects: { type: affects.type ?? "creature", count: affects.count ?? "", choice: affects.choice ?? false, special: "" },
-      template: {
-        count: area ? "1" : "",
-        contiguous: false,
-        type: area?.type ?? "",
-        size: area?.size ?? "",
-        width: "",
-        height: "",
-        units: "ft",
-      },
+    return activityTarget({
+      type: affects.type ?? "creature",
+      count: affects.count ?? "",
+      choice: affects.choice ?? false,
+      template: activityTemplate(area ? { count: "1", type: area.type, size: area.size } : {}),
       override: false,
       prompt: true,
-    } as I5eActivityTarget;
+    });
   }
 
   /**
@@ -186,9 +181,14 @@ export default abstract class _MonsterFeatureSupport extends DDBEnricherData {
         generateTarget: true,
         generateRange: true,
         includeBaseDamage: false,
-        activationOverride: { type: "special", value: null, condition: "" },
-        targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
-        rangeOverride: { units: "any" },
+        activationOverride: specialActivation(),
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "1",
+          choice: false,
+          template: templatePatch({ type: "" }),
+        }),
+        rangeOverride: rangePatch({ units: "any" }),
         ...build,
       },
       overrides: { noConsumeTargets: true, noeffect: true },

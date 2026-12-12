@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { bonusActivation } from "../../data/ActivityShapes";
 
 /**
  * The monster conjures a spectral dagger within range and makes a melee spell attack ("+10 to hit")
@@ -54,7 +55,9 @@ export default class SpectralDagger extends _MonsterFeatureSupport {
         attackOverride: { ...this.attack, bonus: strike.bonus, flat: true } as I5eActivityAttack,
         damageParts: [strike.part],
         // the dagger can have moved anywhere since it was conjured, so the attack's reach is the dagger's
-        activationOverride: { type: "bonus", value: 1, condition: "On a later turn while the dagger lasts: move it up to 20 feet, then attack a creature within 5 feet of it" },
+        activationOverride: bonusActivation(
+          "On a later turn while the dagger lasts: move it up to 20 feet, then attack a creature within 5 feet of it",
+        ),
       }),
     ];
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityRoll } from "../../data/ActivityShapes";
 
 /**
  * The leech's bonus action drains the creature it is attached to. Hit point loss is not damage, so
@@ -22,7 +23,7 @@ export default class BloodDrain extends _MonsterFeatureSupport {
       targetType: "creature",
       activationCondition: "Only while attached to a creature. Subtract the roll from its current hit points (not temporary hit points; resistance does not apply).",
       data: {
-        roll: { formula: loss, name: "Hit Point Loss", visible: true, prompt: false },
+        roll: activityRoll({ formula: loss, name: "Hit Point Loss" }),
       },
     };
   }

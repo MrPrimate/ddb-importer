@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Shadow Escape. */
 export default class ShadowEscape extends _MonsterFeatureSupport {
@@ -9,7 +10,7 @@ export default class ShadowEscape extends _MonsterFeatureSupport {
         activationType: "special",
         targetSelf: true,
         noConsumeTargets: true,
-        data: { description: { value: `<p>${this.text}</p>` } },
+        data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
       };
     }
     return null;

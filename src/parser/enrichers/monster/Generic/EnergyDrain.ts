@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityRoll, specialActivation } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Energy Drain. */
 export default class EnergyDrain extends _MonsterFeatureSupport {
@@ -9,12 +10,10 @@ export default class EnergyDrain extends _MonsterFeatureSupport {
       activities.push(
         this.extra("HP Maximum Decrease", "ddbMaxHPLoss0001", "utility", {
           generateRoll: true,
-          rollOverride: { formula: loss[2] ?? loss[1], name: "HP Maximum Decrease", visible: true, prompt: false },
-          activationOverride: {
-            type: "special",
-            value: null,
-            condition: "After a failed save, reduce the target's HP maximum by this roll manually.",
-          },
+          rollOverride: activityRoll({ formula: loss[2] ?? loss[1], name: "HP Maximum Decrease" }),
+          activationOverride: specialActivation(
+            "After a failed save, reduce the target's HP maximum by this roll manually.",
+          ),
         }),
       );
     }

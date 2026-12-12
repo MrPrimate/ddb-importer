@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The nereid turns invisible as a bonus action while immersed; the invisibility lasts until it
@@ -22,7 +23,7 @@ export default class AquaticInvisibility extends _MonsterFeatureSupport {
       rangeSelf: true,
       noTemplate: true,
       activationCondition: "While immersed in water",
-      data: { duration: { value: "", units: "perm" } },
+      data: { duration: durationPatch({ units: "perm", value: "" }) },
     };
   }
 

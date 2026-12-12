@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A spell attack whose hit lets the caster deal a second, fixed amount of Force damage to one other
@@ -26,8 +27,8 @@ export default class ExponentialLash extends _MonsterFeatureSupport {
         generateDamage: true,
         // a damage activity has no ability for the hit's @mod to read, so the printed bonus is kept
         damageParts: [this.damage(second.token.formula, second.token.type, { recurring: true })],
-        activationOverride: { type: "special", value: null, condition: `On a hit: one other creature within ${second.range} feet of the target` },
-        rangeOverride: { units: "spec", special: `Within ${second.range} feet of the target` },
+        activationOverride: specialActivation(`On a hit: one other creature within ${second.range} feet of the target`),
+        rangeOverride: rangePatch({ units: "spec", special: `Within ${second.range} feet of the target` }),
       }),
     ];
   }

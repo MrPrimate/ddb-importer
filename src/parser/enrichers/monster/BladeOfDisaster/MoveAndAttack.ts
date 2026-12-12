@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { attackPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class MoveAndAttack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,12 +11,8 @@ export default class MoveAndAttack extends DDBEnricherData {
     return {
       activationType: "bonus",
       data: {
-        attack: {
-          critical: {
-            threshold: 18,
-          },
-        },
-        damage: {
+        attack: attackPatch({ criticalThreshold: 18 }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 10,
@@ -23,7 +20,7 @@ export default class MoveAndAttack extends DDBEnricherData {
               types: ["force"],
             }),
           ],
-        },
+        }),
       },
     };
   }

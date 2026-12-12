@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "+2 Warhammer ... Hit: 10 (1d8 + 6) bludgeoning damage, or 11 (1d10+6) bludgeoning damage if
@@ -22,12 +23,12 @@ export default class Warhammer extends DDBEnricherData {
         ...(activationCondition ? { activationCondition } : {}),
         data: {
           name,
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [
               DDBEnricherData.basicDamagePart({ number, denomination, bonus: "@mod + 2", types: ["bludgeoning"] }),
             ],
-          },
+          }),
         },
       },
     };

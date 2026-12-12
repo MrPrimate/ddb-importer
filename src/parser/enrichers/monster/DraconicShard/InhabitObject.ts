@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The shard possesses a Medium or smaller object within 30 feet. A creature wearing or carrying that
@@ -30,7 +31,9 @@ export default class InhabitObject extends _MonsterFeatureSupport {
   override get additionalActivities(): IDDBAdditionalActivity[] {
     if (!this.bearerDice) return [];
     const bearer = this.extra("Bearer's Benefits", "ddbShardBearer01", "utility", {
-      activationOverride: { type: "special", value: null, condition: "While the shard inhabits an object, for the creature wearing or carrying it" },
+      activationOverride: specialActivation(
+        "While the shard inhabits an object, for the creature wearing or carrying it",
+      ),
     });
     // The benefits effect links to this activity, so it keeps effects.
     return [{ ...bearer, overrides: { ...bearer.overrides, noeffect: false } }];

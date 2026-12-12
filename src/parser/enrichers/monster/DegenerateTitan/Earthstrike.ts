@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The line's Dexterity save deals its force damage, halved on a success, and flings a creature that
@@ -47,11 +48,9 @@ export default class Earthstrike extends _MonsterFeatureSupport {
       this.extra("Flung Into a Surface", "ddbFlungSurface1", "damage", {
         generateDamage: true,
         damageParts: [collision.part],
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "A creature that failed the save and strikes a solid surface. The roll is for the full distance it was flung.",
-        },
+        activationOverride: specialActivation(
+          "A creature that failed the save and strikes a solid surface. The roll is for the full distance it was flung.",
+        ),
       }),
     ];
     const struck = this.struckSentence;
@@ -63,7 +62,7 @@ export default class Earthstrike extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts: [foundry.utils.deepClone(collision.part)],
         onSave: "none",
-        activationOverride: { type: "special", value: null, condition: "A creature a flung creature is flung at." },
+        activationOverride: specialActivation("A creature a flung creature is flung at."),
       });
       // the parser's Prone links to it
       extra.overrides = { noConsumeTargets: true };

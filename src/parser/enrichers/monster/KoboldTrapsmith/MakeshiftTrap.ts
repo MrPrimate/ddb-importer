@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The trapsmith throws one of four traps, each with its own area, damage and consequence, against
@@ -46,7 +47,7 @@ export default class MakeshiftTrap extends _MonsterFeatureSupport {
       primaryOnly: true,
       removeDamageParts: true,
       damageParts: net.parts,
-      data: { target: this.trapTarget(net.size), damage: { onSave: "none" } } as Partial<I5eActivity>,
+      data: { target: this.trapTarget(net.size), damage: damagePatch({ onSave: "none" }) },
     };
   }
 
@@ -63,9 +64,9 @@ export default class MakeshiftTrap extends _MonsterFeatureSupport {
         generateDamage: trap.parts.length > 0,
         damageParts: trap.parts,
         onSave: "none",
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         targetOverride: this.trapTarget(trap.size),
-        ...(range ? { rangeOverride: { value: range, units: "ft", special: "" } as I5eActivityRange } : {}),
+        ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range, special: "" }) } : {}),
       });
       // the effects below link to their own trap
       extra.overrides = { noConsumeTargets: true };

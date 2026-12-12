@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * "A poisoned creature must repeat the saving throw at the end of its next turn. On a failed save,
@@ -30,11 +31,10 @@ export default class BreathOfTranquility extends _MonsterFeatureSupport {
     const repeat = this.extra("Repeat Save", "ddbBreathTranqSv", "save", {
       generateSave: true,
       saveOverride: this.save(),
-      activationOverride: {
+      activationOverride: activityActivation({
         type: "turnEnd",
-        value: null,
         condition: "At the end of a poisoned creature's next turn: on a failure it falls unconscious, on a success the effect ends",
-      },
+      }),
     });
     // extra() keeps secondary uses effect-free; this one carries the sleep
     repeat.overrides = { ...repeat.overrides, noConsumeTargets: true, noeffect: false };

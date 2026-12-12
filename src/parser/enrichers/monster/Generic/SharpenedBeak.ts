@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Sharpened Beak. */
 export default class SharpenedBeak extends _MonsterFeatureSupport {
@@ -11,11 +12,7 @@ export default class SharpenedBeak extends _MonsterFeatureSupport {
           this.extra("Nearby Creature Damage", "ddbNearbyDmg0001", "damage", {
             generateDamage: true,
             damageParts: [parts[1].part],
-            activationOverride: {
-              type: "special",
-              value: null,
-              condition: "On a hit, choose a creature within 5 feet of the attack's target.",
-            },
+            activationOverride: specialActivation("On a hit, choose a creature within 5 feet of the attack's target."),
           }),
         );
       }

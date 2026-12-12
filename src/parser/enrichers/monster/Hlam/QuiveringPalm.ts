@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A touch whose save decides between two outcomes: a failure drops the target to 0 hit points, a
@@ -26,9 +27,9 @@ export default class QuiveringPalm extends _MonsterFeatureSupport {
       this.extra("Damage on a Successful Save", "ddbQuiverPalmSuc", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: sentence },
+        activationOverride: specialActivation(sentence),
         // the touch's own reach
-        rangeOverride: { value: "5", units: "ft" },
+        rangeOverride: rangePatch({ units: "ft", value: "5" }),
       }),
     ];
   }

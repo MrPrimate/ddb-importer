@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * "The target must succeed on a DC 26 Wisdom saving throw or expend one of its spell slots of 3rd
@@ -35,8 +36,8 @@ export default class MaddeningSecrets extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts: burst.parts,
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "radius", size: burst.radius }),
-        ...(burst.range ? { rangeOverride: { value: burst.range, units: "ft" } } : {}),
-        activationOverride: { type: "special", value: null, condition: "When the target fails the save and expends a spell slot" },
+        ...(burst.range ? { rangeOverride: rangePatch({ units: "ft", value: burst.range }) } : {}),
+        activationOverride: specialActivation("When the target fails the save and expends a spell slot"),
       }),
     ];
   }

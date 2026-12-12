@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import TurnStartAuraSave from "../Generic/TurnStartAuraSave";
+import { rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The aura's turn-start save poisons and deals nothing; the Acid damage is for a creature that
@@ -39,9 +40,16 @@ export default class PutridAura extends TurnStartAuraSave {
           generateRange: true,
           includeBaseDamage: false,
           damageParts: [touch],
-          activationOverride: { type: "special", value: null, condition: "A creature touches the animated breath or hits it with a melee attack" },
-          targetOverride: { affects: { type: "creature", count: "1", choice: false }, template: { type: "" } },
-          rangeOverride: { units: "any" },
+          activationOverride: specialActivation(
+            "A creature touches the animated breath or hits it with a melee attack",
+          ),
+          targetOverride: targetPatch({
+            type: "creature",
+            count: "1",
+            choice: false,
+            template: templatePatch({ type: "" }),
+          }),
+          rangeOverride: rangePatch({ units: "any" }),
         },
         overrides: { noConsumeTargets: true, noeffect: true },
       },

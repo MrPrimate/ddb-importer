@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { savePatch } from "../../data/ActivityShapes";
 
 export default class BalefulHowl extends DDBEnricherData {
 
@@ -9,9 +10,9 @@ export default class BalefulHowl extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        save: {
+        save: savePatch({
           ability: ["wis"],
-        },
+        }),
       },
     };
   }

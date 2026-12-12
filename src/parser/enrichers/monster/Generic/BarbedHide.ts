@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { damagePatch, descriptionPatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Barbed Hide and its rewordings (Bladed Hide): the turn-start damage to a grappler. */
 export default class BarbedHide extends _MonsterFeatureSupport {
@@ -10,7 +11,10 @@ export default class BarbedHide extends _MonsterFeatureSupport {
         noConsumeTargets: true,
         removeDamageParts: true,
         damageParts: this.damageTokens(this.text).map((p) => p.part),
-        data: { damage: { includeBase: false }, description: { value: `<p>${this.text}</p>` } },
+        data: {
+          damage: damagePatch({ includeBase: false }),
+          description: descriptionPatch({ value: `<p>${this.text}</p>` }),
+        },
       };
     }
     return null;

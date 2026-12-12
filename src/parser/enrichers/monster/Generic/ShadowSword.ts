@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const DARKNESS_ID = "ddbShadowSwrdDrk";
 
@@ -26,10 +27,13 @@ export default class ShadowSword extends _MonsterFeatureSupport {
     return {
       noTemplate: true,
       data: {
-        target: {
+        target: targetPatch({
+          type: "creatureOrObject",
+          count: "1",
+          choice: false,
+          special: "",
           override: true,
-          affects: { type: "creatureOrObject", count: "1", choice: false, special: "" },
-        },
+        }),
       },
     };
   }
@@ -40,13 +44,19 @@ export default class ShadowSword extends _MonsterFeatureSupport {
     const duration = (/\bremains for (\d+) minutes?\b/i).exec(darkness.sentence)?.[1];
     return [
       this.extra(`${this.key}: Darkness`, DARKNESS_ID, "utility", {
-        activationOverride: { type: "special", value: null, condition: `After a ${this.key} hit` },
-        targetOverride: {
-          affects: { type: "space", count: "", choice: false },
-          template: { type: "cube", size: darkness.size, units: "ft", count: "1" },
-        },
-        rangeOverride: { value: null, units: "spec", special: `Within ${darkness.within} feet of the target` },
-        ...(duration ? { durationOverride: { value: duration, units: "minute" } } : {}),
+        activationOverride: specialActivation(`After a ${this.key} hit`),
+        targetOverride: targetPatch({
+          type: "space",
+          count: "",
+          choice: false,
+          template: templatePatch({ count: "1", type: "cube", size: darkness.size, units: "ft" }),
+        }),
+        rangeOverride: rangePatch({
+          units: "spec",
+          value: null,
+          special: `Within ${darkness.within} feet of the target`,
+        }),
+        ...(duration ? { durationOverride: durationPatch({ units: "minute", value: duration }) } : {}),
       }),
     ];
   }

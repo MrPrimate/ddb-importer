@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { consumptionPatch, descriptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Maneuver. */
 export default class Maneuver extends _MonsterFeatureSupport {
@@ -15,7 +16,7 @@ export default class Maneuver extends _MonsterFeatureSupport {
         targetType: "ally",
         targetCount: "1",
         activationCondition: this.text,
-        data: { description: { value: `<p>${this.text}</p>` } },
+        data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) },
       };
     }
     return null;
@@ -37,7 +38,7 @@ export default class Maneuver extends _MonsterFeatureSupport {
           spent: this.document.system.uses?.spent ?? 0,
           recovery: [{ period: "day", type: "recoverAll" }],
         };
-        activity.consumption = { targets: [{ type: "itemUses", target: "", value: "1" }], spellSlot: false };
+        activity.consumption = consumptionPatch({ targets: [itemUsesTarget()], spellSlot: false });
       }
     }
   }

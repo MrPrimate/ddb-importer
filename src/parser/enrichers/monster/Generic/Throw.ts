@@ -1,5 +1,6 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import StatusRider from "./StatusRider";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Throw keeps the StatusRider Prone. Two printings need more:
@@ -66,7 +67,7 @@ export default class Throw extends StatusRider {
         data: {
           ...(base?.data ?? {}),
           // the thrown creature and whoever is in the landing space
-          target: { override: true, affects: { type: "creature", count: "", choice: false, special: "" } },
+          target: targetPatch({ type: "creature", count: "", choice: false, special: "", override: true }),
         },
       };
     }

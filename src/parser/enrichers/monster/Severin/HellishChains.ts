@@ -1,4 +1,5 @@
 import OngoingDamage from "../Generic/OngoingDamage";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * The chains restrain the target with no save to avoid them; the Strength save is made at the end
@@ -25,7 +26,10 @@ export default class HellishChains extends OngoingDamage {
       this.extra("End of Turn Save", "ddbChainsSave001", "save", {
         generateSave: true,
         saveOverride: save,
-        activationOverride: { type: "turnEnd", value: null, condition: "At the end of each of its turns, the chained target ends the effect on itself on a success." },
+        activationOverride: activityActivation({
+          type: "turnEnd",
+          condition: "At the end of each of its turns, the chained target ends the effect on itself on a success.",
+        }),
       }),
     ];
   }

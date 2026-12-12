@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { durationPatch } from "../../data/ActivityShapes";
 
 /**
  * DDB sets the two effects this feature grants as bold-only paragraphs under it, so they are
@@ -21,7 +22,7 @@ export default class ConvocationOfAir extends DDBEnricherData {
         template: { type: "radius", size: "20" },
         affects: "enemy",
         activationType: "bonus",
-        duration: { value: "1", units: "minute" },
+        duration: durationPatch({ units: "minute", value: "1" }),
         consume: true,
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),

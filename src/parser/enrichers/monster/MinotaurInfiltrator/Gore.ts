@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "8 (1d8 + 4) piercing damage, or 13 (2d8 + 4) piercing damage while enlarged. If the minotaur
@@ -28,7 +29,7 @@ export default class Gore extends DDBEnricherData {
         activationCondition,
         data: {
           name,
-          damage: { includeBase, parts },
+          damage: damagePatch({ includeBase, parts }),
         },
       },
     };

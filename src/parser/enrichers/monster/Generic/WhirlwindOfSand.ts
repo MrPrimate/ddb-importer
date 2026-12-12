@@ -1,6 +1,7 @@
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import _MonsterArmorClass from "./_MonsterArmorClass";
 import Teleport from "./Teleport";
+import { descriptionPatch, feetRange, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 const TELEPORT_ID = "ddbWhirlSandTele";
 const BLINDED_ID = "ddbWhirlSandBlnd";
@@ -51,7 +52,14 @@ export default class WhirlwindOfSand extends _MonsterArmorClass {
     const activity = super.activity;
     if (!activity) return null;
     // the chat card carries the hand step too, not only the effect
-    return { ...activity, rangeSelf: true, data: { ...activity.data, description: { value: `<p>${this.text}</p><p>${this.effectNote}</p>` } } };
+    return {
+      ...activity,
+      rangeSelf: true,
+      data: {
+        ...activity.data,
+        description: descriptionPatch({ value: `<p>${this.text}</p><p>${this.effectNote}</p>` }),
+      },
+    };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -60,21 +68,23 @@ export default class WhirlwindOfSand extends _MonsterArmorClass {
     const distance = Teleport.selfTeleportDistance(this.text);
     if (distance) {
       activities.push(this.extra("Teleport", TELEPORT_ID, "teleport", {
-        rangeOverride: { override: true, value: distance, units: "ft", special: "" },
-        targetOverride: { prompt: false, affects: { count: "1", type: "self" }, template: {} } as I5eActivityTarget,
-        activationOverride: { type: "special", value: null, condition: `Part of ${this.key}` },
+        rangeOverride: feetRange(distance),
+        targetOverride: targetPatch({ type: "self", count: "1", template: templatePatch(), prompt: false }),
+        activationOverride: specialActivation(`Part of ${this.key}`),
       }));
     }
     const blinding = this.blinding;
     if (!blinding) return activities;
     const activity = this.extra(`${this.key}: Blinded`, BLINDED_ID, "utility", {
-      activationOverride: { type: "special", value: null, condition: "After the reaction's teleport" },
-      targetOverride: {
-        affects: { type: "creature", count: "", choice: true },
+      activationOverride: specialActivation("After the reaction's teleport"),
+      targetOverride: targetPatch({
+        type: "creature",
+        count: "",
+        choice: true,
         // the area marks who was around the destination; it stays put if the mummy moves on
-        template: { type: "radius", size: blinding.within, units: "ft", count: "1", stationary: true },
-      },
-      rangeOverride: { units: "self" },
+        template: templatePatch({ type: "radius", size: blinding.within, units: "ft", count: "1", stationary: true }),
+      }),
+      rangeOverride: rangePatch({ units: "self" }),
     });
     // extra() keeps secondary rolls effect-free; this activity exists to carry the Blinded effect
     activity.overrides = { ...activity.overrides, noeffect: false };

@@ -1,5 +1,6 @@
 import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "Sul Khatesh conjures orbs of magical energy that plummet to the ground at three different points
@@ -25,9 +26,9 @@ export default class ArcaneCataclysm extends _MonsterFeatureSupport {
       rangeType: "mi",
       overrideRange: true,
       data: {
-        target: {
-          template: { count: points.count },
-        },
+        target: targetPatch({
+          template: templatePatch({ count: points.count }),
+        }),
       },
     };
   }

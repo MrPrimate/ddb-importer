@@ -1,5 +1,6 @@
 import { NUMBER_MATRIX } from "../../../../config/dictionary/generics/numbers";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "The lich fills up to ten 10-foot cubes with fire ... each cube must have at least one face
@@ -22,10 +23,16 @@ export default class FireStorm extends _MonsterFeatureSupport {
     return {
       overrideTemplate: true,
       data: {
-        target: {
-          template: { count: `${cubes.count}`, contiguous: true, type: "cube", size: cubes.size, units: "ft" },
-          affects: { type: "creature" },
-        },
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({
+            count: `${cubes.count}`,
+            contiguous: true,
+            type: "cube",
+            size: cubes.size,
+            units: "ft",
+          }),
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 import StatusRider from "./StatusRider";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Whirlwind keeps the StatusRider Prone. The 2014 elemental wording also flings a creature that
@@ -56,11 +57,9 @@ export default class Whirlwind extends StatusRider {
     const surface = this.extra("Flung Into a Surface", "ddbFlungSurface1", "damage", {
       generateDamage: true,
       damageParts: [collision.part],
-      activationOverride: {
-        type: "special",
-        value: null,
-        condition: `A creature that failed the save and strikes an object, such as a wall or floor. Scale by the distance flung: one step per ${collision.stepFeet} feet, up to ${collision.steps * collision.stepFeet} feet.`,
-      },
+      activationOverride: specialActivation(
+        `A creature that failed the save and strikes an object, such as a wall or floor. Scale by the distance flung: one step per ${collision.stepFeet} feet, up to ${collision.steps * collision.stepFeet} feet.`,
+      ),
     });
     if (collision.steps > 1) surface.overrides = { ...surface.overrides, addConsumptionScalingMax: `${collision.steps}` };
     const activities: IDDBAdditionalActivity[] = [surface];
@@ -76,13 +75,11 @@ export default class Whirlwind extends StatusRider {
           ? [foundry.utils.deepClone(collision.part)]
           : this.damageTokens(struck).map((token) => token.part),
         onSave: (/\bhalf as much\b|\bhalf damage\b/i).test(struck) ? "half" : "none",
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: sameDamage
+        activationOverride: specialActivation(
+          sameDamage
             ? `A creature a flung creature is thrown at. Scale by the distance flung: one step per ${collision.stepFeet} feet, up to ${collision.steps * collision.stepFeet} feet.`
             : "A creature a flung creature is thrown at.",
-        },
+        ),
       });
       // the Prone rider links to it
       extra.overrides = {

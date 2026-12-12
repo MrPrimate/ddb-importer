@@ -1,15 +1,13 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BeastsStrike extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          includeBase: true,
-          parts: [],
-        },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

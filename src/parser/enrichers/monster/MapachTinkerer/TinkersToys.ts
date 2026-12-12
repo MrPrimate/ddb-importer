@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, limitedUses, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Four gadgets in one action, each usable once per day. The Nettle Gun's weapon attack became the
@@ -21,7 +22,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
 
   get dailyUses(): Partial<I5eActivity> {
     return this.oncePerDay
-      ? { uses: { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] } } as Partial<I5eActivity>
+      ? { uses: limitedUses({ max: "1", period: "day" }) }
       : {};
   }
 
@@ -30,7 +31,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
     if (!extra) return null;
     extra.build = {
       ...extra.build,
-      activationOverride: { type: "action", value: 1, condition: "" },
+      activationOverride: actionActivation(),
       ...(this.oncePerDay ? { generateUses: true, usesOverride: this.dailyUses.uses } : {}),
     };
     extra.overrides = {
@@ -63,7 +64,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
       const range = bird.match(/within (\d+) feet/i)?.[1];
       activities.push(this.gadget(this.extra("Cogwork Bird", "ddbCogworkBird01", "utility", {
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature", count: "1" }),
-        ...(range ? { rangeOverride: { value: range, units: "ft", special: "" } as I5eActivityRange } : {}),
+        ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range, special: "" }) } : {}),
       })));
     }
 
@@ -74,7 +75,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
       const range = flash.match(/up to (\d+) (?:ft\.?|feet) away/i)?.[1];
       activities.push(this.gadget(this.saveExtra("Flash-bangs", "ddbFlashBangs001", flashSave, {
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, size ? { type: "sphere", size } : null),
-        ...(range ? { rangeOverride: { value: range, units: "ft", special: "" } as I5eActivityRange } : {}),
+        ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range, special: "" }) } : {}),
       }), { effect: true }));
     }
 
@@ -84,7 +85,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
     if (spray) {
       const size = spray.match(/within (\d+) (?:ft\.?|feet) of the target/i)?.[1];
       activities.push(this.saveExtra("Nettle Spray", "ddbNettleSpray01", spray, {
-        activationOverride: { type: "special", value: null, condition: "When the tinkerer fires the Nettle Gun." },
+        activationOverride: specialActivation("When the tinkerer fires the Nettle Gun."),
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, size ? { type: "radius", size } : null),
       }));
     }
@@ -96,7 +97,7 @@ export default class TinkersToys extends _MonsterFeatureSupport {
       const range = grease.match(/up to (\d+) feet away/i)?.[1];
       activities.push(this.gadget(this.saveExtra("Grease Balloon", "ddbGreaseBalloon", greaseSave, {
         targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, size ? { type: "square", size } : null),
-        ...(range ? { rangeOverride: { value: range, units: "ft", special: "" } as I5eActivityRange } : {}),
+        ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range, special: "" }) } : {}),
       }), { effect: true }));
     }
 

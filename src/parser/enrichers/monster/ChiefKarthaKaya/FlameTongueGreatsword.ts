@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * A flame tongue's fire dice apply only while the blade is ablaze (a bonus action lights it): the
@@ -25,7 +26,7 @@ export default class FlameTongueGreatsword extends _MonsterFeatureSupport {
       overrides: {
         name: "Ablaze",
         activationCondition: "While the sword is ablaze",
-        data: { damage: { includeBase: true, parts: [fire] } },
+        data: { damage: damagePatch({ includeBase: true, parts: [fire] }) },
       },
     }];
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * The living fence's Strength save restrains on a failure, and the damage it names comes later:
@@ -28,11 +29,10 @@ export default class ASucculentDragonsLair extends _MonsterFeatureSupport {
         damageParts: [_MonsterFeatureSupport.basicDamagePart({
           number: Number(fence[3]), denomination: Number(fence[4]), types: [fence[5].toLowerCase()], scalingMode: "none",
         })],
-        activationOverride: {
+        activationOverride: activityActivation({
           type: "turnStart",
-          value: null,
           condition: "Start of the turn of a creature restrained by the fence.",
-        },
+        }),
       }),
     ];
   }

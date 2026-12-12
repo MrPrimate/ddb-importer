@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * "The Hand of Vecna has 8 charges and regains 1d4 + 4 expended charges daily at dawn. Arkhan can
@@ -18,11 +19,12 @@ export default class HandOfVecna extends _MonsterFeatureSupport {
     const charges = this.charges;
     if (!charges) return null;
     return {
-      uses: {
-        spent: 0,
+      uses: limitedUses({
         max: charges.max,
-        recovery: [{ period: "dawn", type: "formula", formula: charges.regain }],
-      },
+        period: "dawn",
+        type: "formula",
+        formula: charges.regain,
+      }),
     };
   }
 

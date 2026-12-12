@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Elkhorn gives himself Advantage on his next attack this turn against a creature within 5 feet,
@@ -29,7 +30,7 @@ export default class Feint extends _MonsterFeatureSupport {
           number: Number(dice[1]), denomination: Number(dice[2]), types: ["piercing", "slashing"], scalingMode: "none",
         })],
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: "If the attack made with Advantage hits: the weapon's damage type" },
+        activationOverride: specialActivation("If the attack made with Advantage hits: the weapon's damage type"),
       }),
     ];
   }

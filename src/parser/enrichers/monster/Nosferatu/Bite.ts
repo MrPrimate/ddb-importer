@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Bite extends DDBEnricherData {
 
@@ -10,7 +11,7 @@ export default class Bite extends DDBEnricherData {
     return {
       name: "Bite (Full Hit Points)",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -18,7 +19,7 @@ export default class Bite extends DDBEnricherData {
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -30,7 +31,7 @@ export default class Bite extends DDBEnricherData {
         overrides: {
           name: "Bite (Missing Hit Points)",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -38,7 +39,7 @@ export default class Bite extends DDBEnricherData {
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

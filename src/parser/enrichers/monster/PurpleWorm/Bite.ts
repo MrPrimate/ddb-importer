@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Bite extends DDBEnricherData {
 
@@ -21,9 +22,7 @@ export default class Bite extends DDBEnricherData {
       // the bite's own damage is the weapon's base roll
       data: this.is2014
         ? {
-          damage: {
-            parts: [],
-          },
+          damage: damagePatch({ parts: [] }),
         }
         : {
 

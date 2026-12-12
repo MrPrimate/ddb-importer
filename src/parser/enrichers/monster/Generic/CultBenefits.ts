@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { targetPatch } from "../../data/ActivityShapes";
 
 /**
  * A demon lord's or archdevil's "Cultists of ..." block lists traits its cultists can gain; it is not
@@ -18,7 +19,7 @@ export default class CultBenefits extends _MonsterFeatureSupport {
       noTemplate: true,
       rangeSelf: true,
       overrideTarget: true,
-      data: { target: { affects: { type: "", count: "", choice: false } } } as Partial<I5eActivity>,
+      data: { target: targetPatch({ type: "", count: "", choice: false }) },
       noeffect: true,
     };
   }

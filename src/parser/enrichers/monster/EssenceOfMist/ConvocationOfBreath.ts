@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * DDB sets the two effects this feature grants as bold-only paragraphs under it, so they are
@@ -21,13 +22,13 @@ export default class ConvocationOfBreath extends DDBEnricherData {
       addItemConsume: true,
       activationCondition: "Lightly obscured; ends early in a moderate or stronger wind",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "10", units: "ft" }),
           override: true,
-          affects: { type: "creature" },
-          template: { count: "1", contiguous: false, type: "radius", size: "10", units: "ft" },
-        },
-        range: { override: true, value: null, units: "self" },
-        duration: { override: true, value: "1", units: "minute" },
+        }),
+        range: rangePatch({ units: "self", value: null, override: true }),
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnStart"],

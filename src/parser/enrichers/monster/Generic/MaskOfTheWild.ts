@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityCheck } from "../../data/ActivityShapes";
 
 export default class MaskOfTheWild extends DDBEnricherData {
 
@@ -9,14 +10,9 @@ export default class MaskOfTheWild extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        check: {
-          associated: ["ste"],
-          ability: "",
-          dc: {
-            calculation: "",
-            formula: "",
-          },
-        },
+        check: activityCheck({
+          associated: "ste",
+        }),
       },
     };
   }

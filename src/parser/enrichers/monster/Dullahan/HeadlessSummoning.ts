@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class HeadlessSummoning extends DDBEnricherData {
 
@@ -11,14 +12,14 @@ export default class HeadlessSummoning extends DDBEnricherData {
       activationType: "bonus",
       targetType: "self",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               bonus: "97",
               type: "healing",
             }),
           ],
-        },
+        }),
       },
     };
   }

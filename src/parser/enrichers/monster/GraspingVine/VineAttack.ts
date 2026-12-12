@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, attackPatch, damagePatch, rangePatch, spellcastingCheck } from "../../data/ActivityShapes";
 
 /**
  * The summoned Grasping Vine's lash. The 2024 vine makes a melee spell attack that damages,
@@ -18,21 +19,12 @@ export default class VineAttack extends DDBEnricherData {
         activationType: "bonus",
         noeffect: true,
         data: {
-          range: {
-            units: "ft",
-            value: "30",
-          },
-          save: {
+          range: rangePatch({ units: "ft", value: "30" }),
+          save: activitySave({
             ability: ["dex"],
-            dc: {
-              calculation: "spellcasting",
-              formula: "",
-            },
-          },
-          damage: {
-            onSave: "none",
-            parts: [],
-          },
+            calculation: "spellcasting",
+          }),
+          damage: damagePatch({ onSave: "none", parts: [] }),
         },
       };
     }
@@ -40,24 +32,15 @@ export default class VineAttack extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "ft",
-          value: "30",
-        },
-        attack: {
-          ability: "",
-          type: {
-            value: "melee",
-            classification: "spell",
-          },
-        },
-        damage: {
+        range: rangePatch({ units: "ft", value: "30" }),
+        attack: attackPatch({ ability: "", type: "melee", classification: "spell" }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               types: ["bludgeoning"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -74,17 +57,7 @@ export default class VineAttack extends DDBEnricherData {
           generateCheck: true,
           generateTarget: false,
           generateRange: false,
-          checkOverride: {
-            "associated": [
-              "acr",
-              "ath",
-            ],
-            "ability": "",
-            "dc": {
-              "calculation": "spellcasting",
-              "formula": "",
-            },
-          },
+          checkOverride: spellcastingCheck("", ["acr", "ath"]),
         },
       },
     ];

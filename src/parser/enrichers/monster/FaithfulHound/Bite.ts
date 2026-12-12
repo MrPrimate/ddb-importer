@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, rangePatch } from "../../data/ActivityShapes";
 
 export default class Bite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,17 +14,11 @@ export default class Bite extends DDBEnricherData {
       activationCondition: "Start of each of your turn",
       noTemplate: true,
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
-        save: {
+        range: rangePatch({ units: "ft", value: "5" }),
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
+          calculation: "spellcasting",
+        }),
       },
     };
   }

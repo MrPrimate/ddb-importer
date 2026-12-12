@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The bandit gives itself Advantage on its next attack this turn, and that attack deals extra Poison
@@ -31,7 +32,7 @@ export default class DeadlyAim extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts: [this.damage(token.formula, token.type)],
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: "If the attack made with Advantage hits" },
+        activationOverride: specialActivation("If the attack made with Advantage hits"),
       }),
     ];
   }

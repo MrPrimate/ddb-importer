@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The weird burns a creature the first time it enters that creature's space on a turn, and the
@@ -24,7 +25,7 @@ export default class FormOfFireAndWater extends _MonsterFeatureSupport {
       targetType: "creature",
       targetCount: "1",
       noTemplate: true,
-      data: { range: { override: true, value: null, units: "touch" } },
+      data: { range: rangePatch({ units: "touch", value: null, override: true }) },
     };
   }
 

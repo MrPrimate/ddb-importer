@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, activityActivation, activitySave, rangePatch } from "../../data/ActivityShapes";
 
 interface ILanternBlast {
   name: string;
@@ -52,10 +53,10 @@ export default class LanternBlast extends _MonsterFeatureSupport {
       // the fire, the target takes 35 (10d6) fire damage at the start of each of its turns"
       const [now, later] = blast.sentence.split(/;\s*(?=[^;]*\bat the (?:start|end) of each\b)/i);
       const extra = this.saveExtra(blast.name, LanternBlast.blastId(index), now, {
-        activationOverride: { type: "action", value: 1, condition: "" },
+        activationOverride: actionActivation(),
         onSave: this.halfOnSave ? "half" : "none",
-        rangeOverride: { value: "120", units: "ft", special: "" } as I5eActivityRange,
-      }, { ability: [blast.ability], dc: { calculation: "", formula: dc } });
+        rangeOverride: rangePatch({ units: "ft", value: "120", special: "" }),
+      }, activitySave({ ability: [blast.ability], dc }));
       if (!extra) return;
       // the blasts that impose a condition link it by name
       if (["Forceful Blast", "Blinding Blast"].includes(blast.name)) extra.overrides = { noConsumeTargets: true };
@@ -64,7 +65,7 @@ export default class LanternBlast extends _MonsterFeatureSupport {
         activities.push(this.extra(`${blast.name}: Burning`, "ddbLanternBurn01", "damage", {
           generateDamage: true,
           damageParts: this.damageTokens(later).map((token) => token.part),
-          activationOverride: { type: "turnStart", value: null, condition: later.replace(/\.$/, "") },
+          activationOverride: activityActivation({ type: "turnStart", condition: later.replace(/\.$/, "") }),
         }));
       }
     });

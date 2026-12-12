@@ -1,4 +1,4 @@
-import { activityDuration } from "../../data/ActivityShapes";
+import { activityDuration, targetPatch, templatePatch } from "../../data/ActivityShapes";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
 
 /**
@@ -24,7 +24,7 @@ export default class BlizzardVeil extends _MonsterFeatureSupport {
       rangeSelf: true,
       overrideTemplate: true,
       data: {
-        target: { template: { type: "radius", size: radius, units: "ft" } },
+        target: targetPatch({ template: templatePatch({ type: "radius", size: radius, units: "ft" }) }),
         ...(concentration
           ? { duration: activityDuration({ units: "spec", special: "Until she drops to 0 hit points in this form or ends it", concentration: true }) }
           : {}),

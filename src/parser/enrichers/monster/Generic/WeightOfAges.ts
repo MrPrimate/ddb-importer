@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  *The elf / shadar-kai exemption is manual.
@@ -15,19 +16,11 @@ export default class WeightOfAges extends DDBEnricherData {
       activationType: "special",
       targetType: "creature",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "5",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.applyEffect({
             effects: "Weight of Ages",

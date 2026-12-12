@@ -3,6 +3,7 @@ import logger from "../../../lib/Logger";
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { findInMonsterBatch, findInMonsterBatchById, monsterNameKey } from "../../monster/batch";
+import { activityActivation, activitySummon, feetRange, summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 interface IMonsterSummonCreature {
   /** The creature's name as the monster compendium holds it. */
@@ -50,9 +51,9 @@ function profileId(creature: IMonsterSummonCreature): string {
 export function monsterSummonData(summon: Pick<IMonsterSummon, "creatures" | "challenge">): Partial<I5eSummonActivity> {
   const blank = { level: { min: null, max: null } };
   return {
-    summon: { mode: summon.challenge ? "cr" : "", prompt: true },
-    match: { proficiency: false, attacks: false, saves: false, disposition: true },
-    bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+    summon: activitySummon({ mode: summon.challenge ? "cr" : "" }),
+    match: summonMatch({ disposition: true }),
+    bonuses: summonBonuses(),
     creatureSizes: [],
     creatureTypes: [],
     profiles: summon.challenge
@@ -90,12 +91,11 @@ export function monsterSummon(name: string, summon: IMonsterSummon): IDDBAdditio
       generateRange: Boolean(summon.range),
       generateDuration: Boolean(summon.duration),
       generateConsumption: false,
-      activationOverride: {
+      activationOverride: activityActivation({
         type: summon.activationType ?? "action",
-        value: null,
         condition: summon.activationCondition ?? "",
-      },
-      ...(summon.range ? { rangeOverride: { override: true, value: summon.range, units: "ft", special: "" } } : {}),
+      }),
+      ...(summon.range ? { rangeOverride: feetRange(summon.range) } : {}),
       ...(summon.duration ? { durationOverride: { override: true, ...summon.duration } } : {}),
     },
     overrides: {

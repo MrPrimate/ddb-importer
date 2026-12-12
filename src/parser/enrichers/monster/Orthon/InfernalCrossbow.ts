@@ -1,5 +1,6 @@
 import { applyNativeExpiry } from "../../effects/EffectExpiryHelpers";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityConsumption, activityUsesTarget, limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The crossbow's hit adds one of a list of bolt effects, each its own activity. The parser also
@@ -36,7 +37,7 @@ export default class InfernalCrossbow extends _MonsterFeatureSupport {
         this.extra(`${option.name} Damage`, `ddbOrthonBoltDm${index + 1}`, "damage", {
           generateDamage: true,
           damageParts,
-          activationOverride: { type: "special", value: null, condition: `The ${option.name} bolt hits` },
+          activationOverride: specialActivation(`The ${option.name} bolt hits`),
         }),
       ];
     });
@@ -55,13 +56,13 @@ export default class InfernalCrossbow extends _MonsterFeatureSupport {
     if (!attack || daily.length === 0) return;
     attack.damage = { ...attack.damage, includeBase: true, parts: [] };
     attack.target = _MonsterFeatureSupport.targetWith({ type: "creature", count: "1" });
-    attack.consumption = { targets: [], scaling: { allowed: false, max: "" }, spellSlot: false };
+    attack.consumption = activityConsumption({ spellSlot: false });
     // the display profile of an area the attack does not place
     attack.behaviors = [];
     const areaOptions = this.#areaOptionDamage.map((option) => option.name);
     for (const option of daily) {
-      option.uses = { spent: 0, max: "1", recovery: [{ period: "day", type: "recoverAll", formula: "" }] };
-      option.consumption = { ...option.consumption, targets: [{ type: "activityUses", target: "", value: "1", scaling: {} }], spellSlot: false };
+      option.uses = limitedUses({ max: "1", period: "day" });
+      option.consumption = { ...option.consumption, targets: [activityUsesTarget()], spellSlot: false };
       if (!option.damage) continue;
       if (areaOptions.some((name) => (option.name ?? "").includes(`${name} (1/Day)`))) {
         // the area's save carries no damage: the target's share is the separate damage activity

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "36 (8d8) bludgeoning, 36 (8d8) piercing, or 36 (8d8) slashing damage (the bone swarm's choice),
@@ -19,10 +20,10 @@ export default class SwirlingBones extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, types: SwirlingBones.TYPES })],
-        },
+        }),
       },
     };
   }
@@ -35,10 +36,10 @@ export default class SwirlingBones extends DDBEnricherData {
           activationCondition: "the swarm has half of its hit points or fewer",
           data: {
             name: "Bloodied Attack",
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, types: SwirlingBones.TYPES })],
-            },
+            }),
           },
         },
       },

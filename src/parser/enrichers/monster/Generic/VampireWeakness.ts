@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityActivation, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /** Environmental harm and staking are separate uses, each with its own trigger and effects. */
 export default class VampireWeakness extends _MonsterFeatureSupport {
@@ -23,23 +24,20 @@ export default class VampireWeakness extends _MonsterFeatureSupport {
       const activity = this.extra(name, `ddbVampireDmg00${i}`, "damage", {
         generateDamage: true,
         damageParts: this.damageTokens(section).map((p) => p.part),
-        targetOverride: { affects: { type: "self", count: "1" } },
-        rangeOverride: { units: "self" },
-        activationOverride: { type: i === 0 ? "turnEnd" : "turnStart", value: null, condition: section },
+        targetOverride: targetPatch({ type: "self", count: "1" }),
+        rangeOverride: rangePatch({ units: "self" }),
+        activationOverride: activityActivation({ type: i === 0 ? "turnEnd" : "turnStart", condition: section }),
       });
       activity.overrides = { noConsumeTargets: true };
       return activity;
     });
     if ((/Stake to the Heart\./).test(this.text)) {
       const stake = this.extra("Stake to the Heart", "ddbVampStake0001", "utility", {
-        targetOverride: { affects: { type: "self", count: "1" } },
-        rangeOverride: { units: "self" },
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition:
-            "Only when staked under the conditions in this feature. Remove Paralyzed when the stake is removed.",
-        },
+        targetOverride: targetPatch({ type: "self", count: "1" }),
+        rangeOverride: rangePatch({ units: "self" }),
+        activationOverride: specialActivation(
+          "Only when staked under the conditions in this feature. Remove Paralyzed when the stake is removed.",
+        ),
       });
       stake.overrides = { noConsumeTargets: true };
       result.push(stake);

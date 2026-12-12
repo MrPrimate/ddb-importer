@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The revenant curses one creature it can see within 30 feet. The curse lasts until the revenant
@@ -10,7 +11,7 @@ export default class VowOfRevenge extends _MonsterFeatureSupport {
     return {
       targetType: "creature",
       targetCount: "1",
-      data: { range: { units: "ft", value: "30", special: "" } },
+      data: { range: rangePatch({ units: "ft", value: "30", special: "" }) },
     };
   }
 

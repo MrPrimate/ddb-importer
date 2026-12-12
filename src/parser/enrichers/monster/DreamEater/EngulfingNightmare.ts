@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * A failed Wisdom save engulfs the target, which is Restrained and Blinded until it escapes. The
@@ -16,7 +17,7 @@ export default class EngulfingNightmare extends _MonsterFeatureSupport {
       activities.push(this.extra("Ongoing Damage", "ddbOngoingDmg001", "damage", {
         generateDamage: true,
         damageParts: parts,
-        activationOverride: { type: "turnStart", value: null, condition: ongoing },
+        activationOverride: activityActivation({ type: "turnStart", condition: ongoing }),
       }));
     }
     const escape = this.sentences(this.text).find((sentence) => (/\bescapes at the start of its turn\b/i).test(sentence));
@@ -27,7 +28,10 @@ export default class EngulfingNightmare extends _MonsterFeatureSupport {
       this.extra("Escape Save", "ddbEngulfEscape1", "save", {
         generateSave: true,
         saveOverride: save,
-        activationOverride: { type: "turnStart", value: null, condition: "At the start of its turn the engulfed target escapes on a success; remove the effect." },
+        activationOverride: activityActivation({
+          type: "turnStart",
+          condition: "At the start of its turn the engulfed target escapes on a success; remove the effect.",
+        }),
       }),
     ];
   }

@@ -1,5 +1,6 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
 import { linkMonsterSummons, monsterSummonData } from "../_MonsterSummons";
+import { limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Breaking a yellow elemental gem summons an earth elemental, as the item does. The text names the
@@ -33,7 +34,7 @@ export default class ElementalGem extends _MonsterFeatureSupport {
   /** One gem, broken once. */
   override get override(): IDDBOverrideData | null {
     if (this.creatures.length === 0) return null;
-    return { uses: { spent: 0, max: "1", recovery: [] } };
+    return { uses: limitedUses({ max: "1" }) };
   }
 
   override async cleanup(): Promise<void> {

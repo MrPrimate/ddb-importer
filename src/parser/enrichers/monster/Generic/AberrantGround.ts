@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AberrantGround extends DDBEnricherData {
 
@@ -12,14 +13,10 @@ export default class AberrantGround extends DDBEnricherData {
       targetType: "self",
       activationType: "special",
       data: {
-        target: {
+        target: targetPatch({
+          template: templatePatch({ type: "radius", size: "10", units: "ft" }),
           override: true,
-          template: {
-            type: "radius",
-            size: "10",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain(),
         ],

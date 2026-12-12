@@ -1,5 +1,6 @@
 // import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Proboscis extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,7 +12,7 @@ export default class Proboscis extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -21,7 +22,7 @@ export default class Proboscis extends DDBEnricherData {
               types: ["piercing"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -43,7 +44,7 @@ export default class Proboscis extends DDBEnricherData {
           activationCondition: "Start of the Stirge's turn",
           noTemplate: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -51,7 +52,7 @@ export default class Proboscis extends DDBEnricherData {
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

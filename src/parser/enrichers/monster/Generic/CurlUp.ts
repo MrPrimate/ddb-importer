@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A hedge's Curl Up (Humblewood): "The witch curls up into a spiny ball. While curled up in this
@@ -33,11 +34,9 @@ export default class CurlUp extends _MonsterFeatureSupport {
       this.extra("Quills", "ddbCurlUpQuill01", "damage", {
         generateDamage: true,
         damageParts: [this.damage(quills.formula, quills.type)],
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: `A creature misses the curled up monster with ${melee ? "a melee" : "an"} attack`,
-        },
+        activationOverride: specialActivation(
+          `A creature misses the curled up monster with ${melee ? "a melee" : "an"} attack`,
+        ),
       }),
     ];
   }

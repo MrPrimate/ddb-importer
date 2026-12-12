@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Each creature within 30 feet is outlined in orange light, shedding dim light in a 10 foot radius;
@@ -16,7 +17,7 @@ export default class IlluminatingCrystals extends _MonsterFeatureSupport {
     const area = this.area;
     if (!area) return null;
     const target = _MonsterFeatureSupport.targetWith({ type: "creature", count: "" }, { type: "radius", size: area.feet });
-    return { data: { target, range: { value: null, units: "self" } } };
+    return { data: { target, range: rangePatch({ units: "self", value: null }) } };
   }
 
   override get effects(): IDDBEffectHint[] {

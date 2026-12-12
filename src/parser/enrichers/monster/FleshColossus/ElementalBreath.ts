@@ -1,4 +1,5 @@
 import ChosenDamageType from "../Generic/ChosenDamageType";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The breath's damage type is the colossus's pick. The force damage to creatures inside its chest
@@ -17,7 +18,7 @@ export default class ElementalBreath extends ChosenDamageType {
       this.extra("Chest Cavity Damage", "ddbChestCavity01", "damage", {
         generateDamage: true,
         damageParts,
-        activationOverride: { type: "special", value: null, condition: "Creatures inside the chest cavity, when the colossus exhales" },
+        activationOverride: specialActivation("Creatures inside the chest cavity, when the colossus exhales"),
       }),
     ];
   }

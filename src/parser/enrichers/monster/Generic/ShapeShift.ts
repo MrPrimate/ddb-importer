@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { parseSelfResistance, resistanceChanges } from "./_ResistanceText";
+import { durationPatch } from "../../data/ActivityShapes";
 
 const SPEED_KEYS: Record<string, string> = {
   speed: "walk",
@@ -89,7 +90,7 @@ export default class ShapeShift extends DDBEnricherData {
     return {
       ...base,
       data: {
-        duration: { units: "inst" },
+        duration: durationPatch({ units: "inst" }),
         ...DDBEnricherData.formTransformData({ formless: true }),
       },
     };

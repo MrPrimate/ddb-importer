@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The importer-built Flaming Sphere summon. Using Flame Damage from the sphere
@@ -19,19 +20,11 @@ export default class FlameDamage extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Any creature that ends its turn within 5 feet of the sphere",
       data: {
-        target: {
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: "5",
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenTurnEnd"],
@@ -39,21 +32,18 @@ export default class FlameDamage extends DDBEnricherData {
             auraeffectsNever: this.useMidiAutomations,
           }),
         ],
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               bonus: "",
               types: ["fire"],
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class MoveAndAttack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,25 +11,19 @@ export default class MoveAndAttack extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "ft",
-          value: "5",
-        },
-        save: {
+        range: rangePatch({ units: "ft", value: "5" }),
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               bonus: "",
               types: ["fire"],
             }),
           ],
-        },
+        }),
       },
     };
   }

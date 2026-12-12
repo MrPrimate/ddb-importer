@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import DDBDescriptions from "../../../lib/DDBDescriptions";
 import SRDEffects from "../../effects/SRDEffects";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Ally-buff emanations: "the hobgoblin and its allies have Advantage on attack
@@ -71,19 +72,11 @@ export default class AllyBuffAura extends DDBEnricherData {
       activationType: "special",
       targetType: "ally",
       data: {
-        target: {
+        target: targetPatch({
+          type: "ally",
+          template: templatePatch({ count: "1", contiguous: false, type: "radius", size: this.radius, units: "ft" }),
           override: true,
-          affects: {
-            type: "ally",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "radius",
-            size: this.radius,
-            units: "ft",
-          },
-        },
+        }),
         behaviors: [
           this.isAdvantageAura || this.conditionSaveStatuses.length > 0
             ? DDBEnricherData.BehaviorHelper.applyEffect({

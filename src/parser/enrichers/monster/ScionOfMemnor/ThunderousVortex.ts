@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The Strength save only decides who is pulled toward the center. Every creature in the smaller
@@ -24,7 +25,7 @@ export default class ThunderousVortex extends _MonsterFeatureSupport {
     const extra = this.saveExtra("Thunder Burst", "ddbVortexBurst01", sentence, {
       onSave: "full",
       targetOverride: _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "sphere", size: radius }),
-      activationOverride: { type: "special", value: null, condition: "Centered on the vortex, after the pull" },
+      activationOverride: specialActivation("Centered on the vortex, after the pull"),
     });
     if (!extra) return [];
     extra.overrides = { ...extra.overrides, noeffect: false };

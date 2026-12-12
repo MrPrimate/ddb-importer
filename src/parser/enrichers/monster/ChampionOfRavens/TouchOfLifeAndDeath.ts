@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { actionActivation, activityConsumption, itemUsesTarget, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The Champion either heals or harms the creature it touches, on the same use. The parser's save
@@ -24,13 +25,9 @@ export default class TouchOfLifeAndDeath extends _MonsterFeatureSupport {
       healingPart: this.damage(formula, "healing"),
       // either choice spends the touch's use
       generateConsumption: true,
-      consumptionOverride: {
-        spellSlot: false,
-        scaling: { allowed: false, max: "" },
-        targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }],
-      },
-      activationOverride: { type: "action", value: 1, condition: "" },
-      rangeOverride: { value: "5", units: "ft" },
+      consumptionOverride: activityConsumption({ targets: [itemUsesTarget()], spellSlot: false }),
+      activationOverride: actionActivation(),
+      rangeOverride: rangePatch({ units: "ft", value: "5" }),
     });
     // `extra` clears consumption targets, which the heal keeps
     return [{ ...heal, overrides: { noeffect: true } }];

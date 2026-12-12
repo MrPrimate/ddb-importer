@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacerData, regionTrigger } from "../../data/RegionBuilders";
+import { activityCheck, durationPatch } from "../../data/ActivityShapes";
 
 const CHECK = "Foundation Check";
 
@@ -20,7 +21,7 @@ export default class LayTheFoundation extends DDBEnricherData {
     return regionPlacerData("Lay the Foundation", {
       template: { type: "square", size: "20", count: "1" },
       range: "5",
-      duration: { value: "1", units: "hour" },
+      duration: durationPatch({ units: "hour", value: "1" }),
       // the recharge the parser linked to the item's uses stays
       consume: true,
       behaviors: [
@@ -43,7 +44,7 @@ export default class LayTheFoundation extends DDBEnricherData {
       build: {
         ...trigger.build,
         generateCheck: true,
-        checkOverride: { ability: "str", associated: ["ath"], dc: { calculation: "", formula: "19" } },
+        checkOverride: activityCheck({ ability: "str", associated: "ath", dc: "19" }),
       },
     }];
   }

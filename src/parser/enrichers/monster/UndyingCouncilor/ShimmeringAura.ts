@@ -1,4 +1,5 @@
 import TurnStartAuraSave from "../Generic/TurnStartAuraSave";
+import { activityActivation, attributeTarget } from "../../data/ActivityShapes";
 
 /**
  * "Shimmering Aura (Costs 2 Actions). ... Until the end of the councilor's next turn, it sheds
@@ -28,12 +29,12 @@ export default class ShimmeringAura extends TurnStartAuraSave {
       ...placer,
       build: {
         ...placer.build,
-        activationOverride: { type: "legendary", value: cost, condition: "" },
+        activationOverride: activityActivation({ type: "legendary", value: cost }),
       },
       overrides: {
         ...placer.overrides,
         additionalConsumptionTargets: [
-          { type: "attribute", target: "resources.legact.value", value: `${cost}`, scaling: { mode: "", formula: "" } },
+          attributeTarget("resources.legact.value", `${cost}`),
         ],
       },
     }));

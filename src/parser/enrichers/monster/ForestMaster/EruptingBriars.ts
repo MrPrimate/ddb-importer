@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The wall asks for the same DC 15 Dexterity save twice: once where it erupts (the parsed primary)
@@ -16,7 +17,7 @@ export default class EruptingBriars extends _MonsterFeatureSupport {
     const sentence = this.enterSentence;
     if (!sentence) return [];
     const enter = this.saveExtra("Enter the Briars", "ddbEnterBriars01", sentence, {
-      activationOverride: { type: "special", value: null, condition: sentence },
+      activationOverride: specialActivation(sentence),
     });
     return enter ? [enter] : [];
   }

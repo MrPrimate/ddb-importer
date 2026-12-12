@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The yochlol teleports up to 30 feet, then each creature within 5 feet of the space it arrives in
@@ -10,7 +11,7 @@ export default class ToxicEscape extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        range: { units: "self", value: null, special: "" },
+        range: rangePatch({ units: "self", value: null, special: "" }),
         target: _MonsterFeatureSupport.targetWith({ type: "creature" }, { type: "radius", size: "5" }),
       },
     };

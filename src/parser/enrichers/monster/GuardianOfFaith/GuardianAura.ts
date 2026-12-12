@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
+import { activitySave, damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 const AURA_SAVE_ID = "ddbGuardianAuraS";
 
@@ -28,21 +29,18 @@ export default class GuardianAura extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "20",
       data: {
-        save: {
+        save: activitySave({
           ability: ["dex"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "20",
               type: "radiant",
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -68,11 +66,9 @@ export default class GuardianAura extends DDBEnricherData {
     return {
       data: {
         system: {
-          uses: {
-            spent: 0,
+          uses: limitedUses({
             max: "60",
-            recovery: [],
-          },
+          }),
         },
       },
     };

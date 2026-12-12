@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * A hit whose damage type follows the monster's form: the 2014 yochlol's "Hit: 5 (1d6 + 2)
@@ -32,10 +33,10 @@ export default class FormDamageType extends _MonsterFeatureSupport {
     if (!form) return null;
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: this.damageTokens(this.text.slice(form.end)).map((token) => token.part),
-        },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * The save deals nothing itself: a creature that fails it is struck by the implement the juggernaut
@@ -27,8 +28,8 @@ export default class DeadlyShaping extends _MonsterFeatureSupport {
     const extra = this.extra(name, id, "damage", {
       generateDamage: true,
       damageParts: this.damageTokens(text).slice(0, 1).map((token) => token.part),
-      activationOverride: { type: "special", value: null, condition: "The target fails the saving throw" },
-      rangeOverride: { value: "60", units: "ft" },
+      activationOverride: specialActivation("The target fails the saving throw"),
+      rangeOverride: rangePatch({ units: "ft", value: "60" }),
       ...build,
     });
     extra.overrides = { noConsumeTargets: true };
@@ -47,11 +48,10 @@ export default class DeadlyShaping extends _MonsterFeatureSupport {
           this.extra("Shrapnel Wound", "ddbShrapnelWnd01", "damage", {
             generateDamage: true,
             damageParts: [this.damage(wound.formula, wound.type, { recurring: true })],
-            activationOverride: {
+            activationOverride: activityActivation({
               type: "turnStart",
-              value: null,
               condition: "At the start of each of the wounded creature's turns, until it regains hit points or a creature stanches the wound (DC 15 Wisdom (Medicine) check as an action).",
-            },
+            }),
           }),
         ]
         : []),

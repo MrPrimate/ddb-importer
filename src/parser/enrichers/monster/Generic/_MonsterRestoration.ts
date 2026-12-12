@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityRoll, descriptionPatch } from "../../data/ActivityShapes";
 
 /** Source-derived return timing for restoration traits; revival and body placement remain manual. */
 export default abstract class _MonsterRestoration extends _MonsterFeatureSupport {
@@ -13,8 +14,8 @@ export default abstract class _MonsterRestoration extends _MonsterFeatureSupport
         targetSelf: true,
         noConsumeTargets: true,
         data: {
-          roll: { formula: delay?.[1] ?? "", name: `${unit} to Return`, visible: true, prompt: false },
-          description: { value: `<p>${this.text}</p>` },
+          roll: activityRoll({ formula: delay?.[1] ?? "", name: `${unit} to Return` }),
+          description: descriptionPatch({ value: `<p>${this.text}</p>` }),
         },
       };
     }

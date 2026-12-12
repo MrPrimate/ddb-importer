@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { linkMonsterSummons, monsterSummon } from "../_MonsterSummons";
+import { durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const EARTH_REINFORCEMENTS = [{ name: "Earth Spark", count: "5", ddbId: 4485830 }];
 
@@ -18,8 +19,8 @@ export default class ConvocationOfIron extends DDBEnricherData {
       targetType: "ally",
       activationCondition: "The force of iron or another Elemental within 30 feet; ends if concentration is broken",
       data: {
-        range: { override: true, value: "30", units: "ft" },
-        duration: { override: true, value: "1", units: "minute" },
+        range: rangePatch({ units: "ft", value: "30", override: true }),
+        duration: durationPatch({ units: "minute", value: "1", override: true }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { specialActivation } from "../../data/ActivityShapes";
 
 /**
  * A rider on a hit, used after the hit lands (special activation): the extra damage lands with
@@ -36,7 +37,7 @@ export default class BrambleShot extends _MonsterFeatureSupport {
         generateDamage: true,
         damageParts,
         allowCritical: true,
-        activationOverride: { type: "special", value: null, condition: BrambleShot.TRIGGER },
+        activationOverride: specialActivation(BrambleShot.TRIGGER),
       }),
     ];
   }

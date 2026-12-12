@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /**
  * A mark that gives the marker Advantage on its attacks against the target ("The inquisitive has
@@ -58,7 +59,7 @@ export default class MarkedTarget extends _MonsterFeatureSupport {
       targetType: "creature",
       targetCount: "1",
       noTemplate: true,
-      ...(range ? { rangeOverride: { units: "ft", value: range } } : {}),
+      ...(range ? { rangeOverride: rangePatch({ units: "ft", value: range }) } : {}),
     };
   }
 

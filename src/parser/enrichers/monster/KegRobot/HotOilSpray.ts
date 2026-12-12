@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * "On a failed save, a creature takes 7 (1d8 + 3) fire damage and falls prone": the spray's own
@@ -15,7 +16,7 @@ export default class HotOilSpray extends _MonsterFeatureSupport {
   override get activity(): IDDBActivityData | null {
     const hit = this.hit;
     if (!hit) return null;
-    return { data: { damage: { onSave: "half", parts: [hit] } } };
+    return { data: { damage: damagePatch({ onSave: "half", parts: [hit] }) } };
   }
 
   override get effects(): IDDBEffectHint[] {

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation } from "../../data/ActivityShapes";
 
 /**
  * "she can banish that creature to a frigid extradimensional prison for 1 minute. While there, the
@@ -50,11 +51,14 @@ export default class BanishingRebuke extends _MonsterFeatureSupport {
       this.extra("Prison Cold", "ddbBanishRebukeC", "damage", {
         generateDamage: true,
         damageParts: this.damageTokens(cold).map((token) => token.part),
-        activationOverride: { type: "turnStart", value: null, condition: cold },
+        activationOverride: activityActivation({ type: "turnStart", condition: cold }),
       }),
     ];
     const save = this.saveExtra("Escape", "ddbBanishRebukeE", escape, {
-      activationOverride: { type: "turnEnd", value: null, condition: "At the end of each of the banished creature's turns. On a success, remove the prison." },
+      activationOverride: activityActivation({
+        type: "turnEnd",
+        condition: "At the end of each of the banished creature's turns. On a success, remove the prison.",
+      }),
     });
     if (save) activities.push(save);
     return activities;

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { damagePatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The target's failed save deals the first Psychic damage to it, and the echoes deal the second to
@@ -13,7 +14,7 @@ export default class SufferingEchoes extends _MonsterFeatureSupport {
     return {
       removeDamageParts: true,
       damageParts: [target.part],
-      data: { damage: { onSave: "none" } } as Partial<I5eActivity>,
+      data: { damage: damagePatch({ onSave: "none" }) },
     };
   }
 
@@ -24,10 +25,17 @@ export default class SufferingEchoes extends _MonsterFeatureSupport {
       this.extra("Echoes", "ddbSufferingEcho", "damage", {
         generateDamage: true,
         damageParts: [echoes.part],
-        activationOverride: { type: "special", value: null, condition: "The target fails the saving throw: up to three other creatures within 30 feet of it" },
-        targetOverride: { affects: { type: "creature", count: "3", choice: true }, template: { type: "" } },
+        activationOverride: specialActivation(
+          "The target fails the saving throw: up to three other creatures within 30 feet of it",
+        ),
+        targetOverride: targetPatch({
+          type: "creature",
+          count: "3",
+          choice: true,
+          template: templatePatch({ type: "" }),
+        }),
         // the 30 feet run from the first target, not from the speaker
-        rangeOverride: { units: "spec", special: "Within 30 feet of the target" },
+        rangeOverride: rangePatch({ units: "spec", special: "Within 30 feet of the target" }),
       }),
     ];
   }

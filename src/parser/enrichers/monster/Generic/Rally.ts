@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 export default class Rally extends _MonsterFeatureSupport {
   get applies(): boolean {
@@ -11,7 +12,7 @@ export default class Rally extends _MonsterFeatureSupport {
 
   override get activity(): IDDBActivityData | null {
     if (!this.applies) return null;
-    return { name: "Rally", data: { description: { value: `<p>${this.text}</p>` } } };
+    return { name: "Rally", data: { description: descriptionPatch({ value: `<p>${this.text}</p>` }) } };
   }
 
   override get effects(): IDDBEffectHint[] {

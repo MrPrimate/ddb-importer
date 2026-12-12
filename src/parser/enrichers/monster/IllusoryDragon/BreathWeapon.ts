@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * The importer-built Illusory Dragon summon. The caster's bonus action moves the
@@ -17,30 +18,17 @@ export default class BreathWeapon extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        range: {
-          units: "self",
-        },
-        target: {
+        range: rangePatch({ units: "self" }),
+        target: targetPatch({
+          type: "creature",
+          template: templatePatch({ count: "1", contiguous: false, type: "cone", size: "60", units: "ft" }),
           override: true,
-          affects: {
-            type: "creature",
-          },
-          template: {
-            count: "1",
-            contiguous: false,
-            type: "cone",
-            size: "60",
-            units: "ft",
-          },
-        },
-        save: {
+        }),
+        save: activitySave({
           ability: ["int"],
-          dc: {
-            calculation: "spellcasting",
-            formula: "",
-          },
-        },
-        damage: {
+          calculation: "spellcasting",
+        }),
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -50,7 +38,7 @@ export default class BreathWeapon extends DDBEnricherData {
               scalingMode: "none",
             }),
           ],
-        },
+        }),
       },
     };
   }

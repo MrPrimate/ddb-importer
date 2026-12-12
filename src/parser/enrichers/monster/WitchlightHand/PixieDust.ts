@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { rangePatch } from "../../data/ActivityShapes";
 
 /** The hand or another creature within 5 feet gains a 30 ft flying speed for 1 minute. */
 export default class PixieDust extends _MonsterFeatureSupport {
@@ -7,7 +8,7 @@ export default class PixieDust extends _MonsterFeatureSupport {
     return {
       targetType: "creature",
       targetCount: "1",
-      data: { range: { units: "ft", value: "5", special: "" } },
+      data: { range: rangePatch({ units: "ft", value: "5", special: "" }) },
     };
   }
 

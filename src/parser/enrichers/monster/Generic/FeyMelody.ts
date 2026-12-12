@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Both songs use the same save and area; only the frightening song deals damage. */
 export default class FeyMelody extends _MonsterFeatureSupport {
@@ -12,7 +13,7 @@ export default class FeyMelody extends _MonsterFeatureSupport {
 
   override get activity(): IDDBActivityData | null {
     return this.songs
-      ? { name: "Charming Melody", removeDamageParts: true, data: { damage: { includeBase: false } } }
+      ? { name: "Charming Melody", removeDamageParts: true, data: { damage: damagePatch({ includeBase: false }) } }
       : null;
   }
 
@@ -26,7 +27,7 @@ export default class FeyMelody extends _MonsterFeatureSupport {
           name: "Frightening Melody",
           removeDamageParts: true,
           damageParts: this.damageTokens(this.text.split("Frightening.")[1]).map((p) => p.part),
-          data: { damage: { includeBase: false } },
+          data: { damage: damagePatch({ includeBase: false }) },
         },
       },
     ];

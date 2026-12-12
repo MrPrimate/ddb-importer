@@ -1,4 +1,5 @@
 import OngoingDamage from "../Generic/OngoingDamage";
+import { targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * "A 15-foot-radius cloud of toxic crystalline spores extends out from the emissary ... must succeed
@@ -27,7 +28,12 @@ export default class CrystalSpores extends OngoingDamage {
         ? {
           rangeSelf: true,
           overrideTemplate: true,
-          data: { target: { template: { type: "radius", size: radius, units: "ft" }, affects: { type: "creature" } } },
+          data: {
+            target: targetPatch({
+              type: "creature",
+              template: templatePatch({ type: "radius", size: radius, units: "ft" }),
+            }),
+          },
         }
         : {}),
     };

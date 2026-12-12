@@ -3,6 +3,7 @@ import { DICTIONARY } from "../../../../config/_module";
 import { linkMonsterSummons, monsterSummon, monsterSummonData } from "../_MonsterSummons";
 import utils from "../../../../lib/Utils";
 import { monsterLinksToResidue, parseSummon } from "./_SummonText";
+import { activityRoll, rangePatch } from "../../data/ActivityShapes";
 
 type TSummon = NonNullable<ReturnType<typeof parseSummon>>;
 
@@ -102,7 +103,7 @@ export default class SummonCreatures extends DDBEnricherData {
         // the parser reads "within 60 feet of its summoner" as a 60-foot area to place
         noTemplate: true,
         activationCondition: `${summon.chance} percent chance of success`,
-        data: { roll: { prompt: false, visible: true, name: "Summoning Chance", formula: "1d100" } },
+        data: { roll: activityRoll({ formula: "1d100", name: "Summoning Chance" }) },
       };
     }
     if (this.isBeside) return {};
@@ -113,7 +114,7 @@ export default class SummonCreatures extends DDBEnricherData {
       ...(this.condition ? { activationCondition: this.condition } : {}),
       data: {
         ...monsterSummonData({ creatures: this.creatures, challenge: summon.challenge }),
-        ...(summon.range ? { range: { override: true, value: summon.range, units: "ft" } } : {}),
+        ...(summon.range ? { range: rangePatch({ units: "ft", value: summon.range, override: true }) } : {}),
         ...(summon.duration ? { duration: { override: true, ...summon.duration } } : {}),
       },
     };

@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import { activityActivation, activityRoll } from "../../data/ActivityShapes";
 
 /**
  * The 2014 stirge's hit attaches it, and from then on the target loses hit points at the start of
@@ -20,12 +21,11 @@ export default class BloodDrain extends _MonsterFeatureSupport {
     return [
       this.extra("Blood Loss", "ddbBloodLoss0001", "utility", {
         generateRoll: true,
-        rollOverride: { formula: loss, name: "Hit Point Loss", visible: true, prompt: false },
-        activationOverride: {
+        rollOverride: activityRoll({ formula: loss, name: "Hit Point Loss" }),
+        activationOverride: activityActivation({
           type: "turnStart",
-          value: null,
           condition: "Start of the stirge's turn, while attached. Subtract the roll from the target's current hit points (not temporary hit points; resistance does not apply).",
-        },
+        }),
       }),
     ];
   }

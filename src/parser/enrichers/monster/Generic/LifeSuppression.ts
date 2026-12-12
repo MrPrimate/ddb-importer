@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { descriptionPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** Source-guarded activities for Life Suppression. */
 export default class LifeSuppression extends _MonsterFeatureSupport {
@@ -10,8 +11,8 @@ export default class LifeSuppression extends _MonsterFeatureSupport {
         activationType: "special",
         noConsumeTargets: true,
         data: {
-          target: { template: { type: "radius", size: radius, units: "ft" } },
-          description: { value: `<p>${this.text}</p>` },
+          target: targetPatch({ template: templatePatch({ type: "radius", size: radius, units: "ft" }) }),
+          description: descriptionPatch({ value: `<p>${this.text}</p>` }),
         },
       };
     }
