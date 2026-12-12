@@ -612,9 +612,12 @@ export function teleportPatch({ override, units, value }: I5eActivityTeleport): 
  * Only the Active Effect duration fields given, for an effect hint's `data`, which is merged over the
  * effect last. Prefer the hint's `options.durationSeconds` and `options.expiry`: they set the whole
  * duration (seconds) and stop the description parser stamping its own. This is for what those cannot
- * say: clearing `value` while keeping the built expiry or units, a duration on a `noCreate` effect
- * (options do not reach a reused effect's duration), or a unit other than seconds.
+ * say: clearing `value` while keeping the built expiry, a duration on a `noCreate` effect
+ * (`durationSeconds` does not reach a reused effect, though `expiry` does), or a unit other than
+ * seconds. Foundry's `units` is not nullable (a null is cleaned back to "seconds"), so it takes no null.
  */
-export function effectDurationPatch(fields: IEffectDuration): IEffectDuration {
+export function effectDurationPatch(
+  fields: Omit<IEffectDuration, "units"> & { units?: TEffectDurationUnit },
+): IEffectDuration {
   return definedFields({ ...fields });
 }

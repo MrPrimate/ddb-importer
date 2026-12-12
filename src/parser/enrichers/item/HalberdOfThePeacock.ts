@@ -32,7 +32,6 @@ export default class HalberdOfThePeacock extends WeaponProperties {
       options: {
         transfer: false,
         expiry: "targetStart",
-        durationSeconds: 6,
         description: "Compelled to admire yourself in the mirror until the start of your next turn: you lose any remaining movement, actions, Bonus Actions and Reactions, and automatically fail Dexterity saving throws.",
       },
     }];

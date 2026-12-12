@@ -37,7 +37,7 @@ export default class MedzosCrossbow extends WeaponProperties {
 
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const options = (description: string) => ({ transfer: false, durationSeconds: 6, expiry: "sourceEnd" as const, description });
+    const options = (description: string) => ({ transfer: false, expiry: "sourceEnd" as const, description });
     return [
       {
         name: "Medzo's Crossbow: No Critical Dice",

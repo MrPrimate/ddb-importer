@@ -72,7 +72,6 @@ export default class HeavensEdge extends DDBEnricherData {
         statuses: ["Blinded"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Blinded until the start of the dagger wielder's next turn.",
         },

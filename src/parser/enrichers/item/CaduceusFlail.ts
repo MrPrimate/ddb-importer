@@ -78,7 +78,6 @@ export default class CaduceusFlail extends WeaponProperties {
         statuses: ["Blinded"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "An undead in the flail's bright light that failed your Channel Divinity's saving throw is Blinded until the end of your next turn.",
         },

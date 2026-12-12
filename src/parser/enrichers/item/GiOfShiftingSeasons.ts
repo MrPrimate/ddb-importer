@@ -93,7 +93,6 @@ export default class GiOfShiftingSeasons extends DDBEnricherData {
         changes: [helper.signedAddChange("-5", 20, "system.attributes.movement.speeds.walk")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Speed reduced by 5 feet (to a minimum of 15 feet) until the start of the monk's next turn.",
         },

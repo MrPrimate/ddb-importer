@@ -4,7 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
-import { actionActivation, activityDuration, activityRange, activitySave, activityTarget, activityTemplate, effectDurationPatch, enchantRestrictions, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRange, activitySave, activityTarget, activityTemplate, enchantRestrictions, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -404,10 +404,8 @@ export default class _GreaterMarkOf extends Generic {
       {
         options: {
           transfer: true,
-          durationSeconds: undefined,
-        },
-        data: {
-          duration: effectDurationPatch({ value: null, expiry: null }),
+          durationSeconds: null,
+          expiry: null,
         },
         changes: [
           DDBEnricherData.ChangeHelper.upgradeChange("6", 20, `system.scale.${id}.die.faces`),

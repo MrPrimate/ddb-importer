@@ -88,7 +88,6 @@ export default class VioletKingsPromise extends DDBEnricherData {
         activityMatch: VioletKingsPromise.CLEMENCY,
         options: {
           transfer: false,
-          durationSeconds: 12,
           expiry: "targetEnd",
           description: "Advantage on the next ability check or saving throw made before the end of its next turn.",
         },
@@ -102,7 +101,6 @@ export default class VioletKingsPromise extends DDBEnricherData {
         activityMatch: VioletKingsPromise.CONDEMN,
         options: {
           transfer: false,
-          durationSeconds: 12,
           expiry: "targetEnd",
           description: "Disadvantage on the next attack roll made before the end of its next turn.",
         },

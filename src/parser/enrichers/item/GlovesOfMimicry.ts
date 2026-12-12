@@ -76,7 +76,7 @@ export default class GlovesOfMimicry extends DDBEnricherData {
     const helper = DDBEnricherData.ChangeHelper;
     // dnd5e prompts the concentration save as the damage lands, so the effect must be there first
     const pinchDescription = "Disadvantage on the saving throw to maintain concentration against the pinch. Apply this effect before the pinch's damage.";
-    const pinchOptions: IDDBEffectOptions = { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: pinchDescription };
+    const pinchOptions: IDDBEffectOptions = { transfer: false, expiry: "sourceEnd", description: pinchDescription };
     const tauntDescription = "Disadvantage on attack rolls against creatures other than the glove's wearer until the start of the wearer's next turn.";
     return [
       {
@@ -85,7 +85,6 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         changes: [helper.unsignedAddChange("5", 20, "system.attributes.ac.bonus")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "+5 bonus to AC against the triggering attack. Remove this effect once that attack resolves.",
         },
@@ -113,13 +112,13 @@ export default class GlovesOfMimicry extends DDBEnricherData {
         activityMatch: GlovesOfMimicry.TAUNT,
         ac5eOnly: true,
         ac5eChanges: [helper.ac5eChange("opponentId && opponentId !== effectOriginTokenId", 20, "flags.automated-conditions-5e.attack.disadvantage")],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: tauntDescription },
+        options: { transfer: false, expiry: "sourceStart", description: tauntDescription },
       },
       {
         name: "Gloves of Mimicry: Taunted",
         activityMatch: GlovesOfMimicry.TAUNT,
         ac5eNever: true,
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: `${tauntDescription} Roll those attacks with Disadvantage by hand.` },
+        options: { transfer: false, expiry: "sourceStart", description: `${tauntDescription} Roll those attacks with Disadvantage by hand.` },
       },
     ];
   }

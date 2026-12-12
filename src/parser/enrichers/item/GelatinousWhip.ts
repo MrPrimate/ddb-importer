@@ -39,7 +39,6 @@ export default class GelatinousWhip extends WeaponProperties {
         options: {
           transfer: false,
           // held to the end of the wielder's next turn, so the mark is still there for the start-of-turn damage
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Marked with acidic residue: takes 1d4 acid damage at the start of the whip wielder's next turn, and the residue disappears (remove this effect after that damage).",
         },

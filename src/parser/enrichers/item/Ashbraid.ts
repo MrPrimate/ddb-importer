@@ -46,7 +46,6 @@ export default class Ashbraid extends WeaponProperties {
         changes: [DDBEnricherData.ChangeHelper.damageVulnerabilityChange("fire")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Vulnerability to Fire damage until the start of the attacker's next turn. A creature with Resistance to Fire loses it instead: dnd5e applies both, so its Fire damage lands at full.",
         },

@@ -41,18 +41,18 @@ export default class ChromaticObsidianGreataxe extends WeaponProperties {
         ...base,
         name: "Chromatic Burst: Cold",
         changes: [helper.movementMultiplierChange("0.5", 50)],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: "Speed halved until the end of the greataxe wielder's next turn (the cold die rolled a 6)." },
+        options: { transfer: false, expiry: "sourceEnd", description: "Speed halved until the end of the greataxe wielder's next turn (the cold die rolled a 6)." },
       },
       {
         ...base,
         name: "Chromatic Burst: Fire",
-        options: { transfer: false, durationSeconds: 6, expiry: "targetEnd", description: "Takes an extra 6 fire damage at the end of its next turn (the fire die rolled a 6)." },
+        options: { transfer: false, expiry: "targetEnd", description: "Takes an extra 6 fire damage at the end of its next turn (the fire die rolled a 6)." },
       },
       {
         ...base,
         name: "Chromatic Burst: Lightning",
         midiChanges: [helper.midiNoReactionsChange()],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: "Can't take reactions until the end of the greataxe wielder's next turn (the lightning die rolled a 6)." },
+        options: { transfer: false, expiry: "sourceEnd", description: "Can't take reactions until the end of the greataxe wielder's next turn (the lightning die rolled a 6)." },
       },
       {
         ...base,
@@ -61,7 +61,7 @@ export default class ChromaticObsidianGreataxe extends WeaponProperties {
         midiChanges: [helper.signedAddChange("1", 20, "flags.midi-qol.grants.advantage.attack.all")],
         // DAE ends it on the first attack, as AC5e's usesCount does
         daeSpecialDurations: ["isAttacked"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: "The next attack roll made against it before the end of the greataxe wielder's next turn has Advantage (the radiant die rolled a 6)." },
+        options: { transfer: false, expiry: "sourceEnd", description: "The next attack roll made against it before the end of the greataxe wielder's next turn has Advantage (the radiant die rolled a 6)." },
       },
     ];
   }

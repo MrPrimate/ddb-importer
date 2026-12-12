@@ -39,7 +39,7 @@ export default class GauntletsOfDeliverance extends DDBEnricherData {
   }
 
   override get effects(): IDDBEffectHint[] {
-    const options: IDDBEffectOptions = { transfer: false, durationSeconds: 6, expiry: "sourceEnd" };
+    const options: IDDBEffectOptions = { transfer: false, expiry: "sourceEnd" };
     const stored = (condition: string, statuses: string[], description: string): IDDBEffectHint => ({
       name: `Stored Condition: ${condition}`,
       activityMatch: GauntletsOfDeliverance.RELEASE,

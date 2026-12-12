@@ -56,7 +56,6 @@ export default class HushedRing extends DDBEnricherData {
         statuses: ["Silenced"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetStart",
           description: "Unable to speak or to produce the verbal components of a spell until the start of your next turn.",
         },

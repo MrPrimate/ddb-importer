@@ -53,7 +53,6 @@ export default class MaceOfThePumpkinKing extends WeaponProperties {
         statuses: ["Frightened"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Frightened of the mace's wielder until the start of the wielder's next turn.",
         },

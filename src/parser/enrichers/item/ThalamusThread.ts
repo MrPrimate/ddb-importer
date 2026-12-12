@@ -39,7 +39,6 @@ export default class ThalamusThread extends DDBEnricherData {
       statuses: ["Stunned"],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceEnd",
         description: "Stunned until the end of the archer's next turn.",
       },

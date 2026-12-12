@@ -45,7 +45,6 @@ export default class JoCatianRebuker extends DDBEnricherData {
       ac5eChanges: [helper.ac5eChange(`once; ability.${ability.value}; name=Rebuked`, 20, "flags.automated-conditions-5e.save.disadvantage")],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "targetEnd",
         description: `Disadvantage on your next ${utils.capitalize(ability.long)} saving throw before the end of your next turn. Remove this effect after that save.`,
       },

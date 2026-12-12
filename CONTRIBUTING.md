@@ -364,9 +364,13 @@ Two activity settings have their own hint fields instead of a `data` entry:
 
 An effect hint's duration is an Active Effect duration, not an activity block.
 Set it with the hint's options: `options: { durationSeconds: 6, expiry: "turnStart" }`.
-`durationSeconds` sets the value in seconds, and it stops the description parser from stamping a duration of its own.
+A positive `durationSeconds` sets the value in seconds, with a `turnStart` expiry unless `expiry` is given, and it stops the description parser from stamping a duration of its own.
+A source or target turn expiry (`sourceStart`, `sourceEnd`, `targetStart`, `targetEnd`) or a rest expiry (`shortRest`, `longRest`) carries no counted duration, since dnd5e nulls the value for those: give `expiry` alone (`options: { expiry: "sourceStart" }`), and `expiryHygiene.test.ts` fails on a `durationSeconds` beside one.
+For an effect built with no duration, use `options: { durationSeconds: null, expiry: null }`: `durationSeconds: null` clears the counted duration, and `expiry` (even null) stops the parser adding a turn-edge expiry from the description.
+That only shapes the effect as built: when an activity applies an effect with neither a value nor an expiry, dnd5e fills in the activity's own duration.
+An applied effect that must stay open-ended also needs an open-ended activity duration, such as `durationPatch({ units: "spec", value: "" })` on Wild Surge's enchantment.
 For what the options cannot express, use `data: { duration: effectDurationPatch({ ... }) }`, also from `ActivityShapes.ts`.
-That covers clearing the value while keeping the built expiry (`effectDurationPatch({ value: null, expiry: null })`), a duration on a `noCreate` effect (the options do not reach a reused effect's duration), and a unit other than seconds.
+That covers clearing the value while keeping the built expiry (`effectDurationPatch({ value: null })`), a duration on a `noCreate` effect (`options.durationSeconds` does not reach a reused effect, though `options.expiry` does), and a unit other than seconds.
 
 Bracer of Flying Daggers, at `src/parser/enrichers/item/BracerOfFlyingDaggers.ts` (trimmed):
 

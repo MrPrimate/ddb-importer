@@ -68,7 +68,6 @@ export default class GreenKnightsVow extends DDBEnricherData {
         statuses: ["coverHalf"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "A large spectral shield follows the creature, giving it half cover until the end of the bracers' wearer's next turn.",
         },

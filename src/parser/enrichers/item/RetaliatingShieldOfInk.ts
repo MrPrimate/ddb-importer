@@ -62,7 +62,6 @@ export default class RetaliatingShieldOfInk extends DDBEnricherData {
       statuses: ["Blinded"],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "targetStart",
         description: "Blinded by sprayed ink until the start of your next turn.",
       },

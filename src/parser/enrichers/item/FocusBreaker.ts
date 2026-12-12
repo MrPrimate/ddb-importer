@@ -38,7 +38,6 @@ export default class FocusBreaker extends WeaponProperties {
         options: {
           transfer: false,
           // the save the hit forces comes at once; bounded so a rider on a creature not concentrating lapses
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Disadvantage on the saving throw to maintain concentration against the maul's hit.",
         },
@@ -50,7 +49,6 @@ export default class FocusBreaker extends WeaponProperties {
         changes: [DDBEnricherData.ChangeHelper.concentrationRollModeChange(-1)],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Disadvantage on the saving throw to maintain concentration against the maul's hit. Remove this effect once that save is made.",
         },

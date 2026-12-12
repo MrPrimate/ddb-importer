@@ -54,7 +54,6 @@ export default class ReapAndSew extends WeaponProperties {
         activityMatch: ReapAndSew.TETHER,
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetEnd",
           description: "Tethered to a point on the ground within 5 feet. Trying to move more than 10 feet from it before the end of your next turn needs a DC 15 Strength saving throw.",
         },
@@ -65,7 +64,6 @@ export default class ReapAndSew extends WeaponProperties {
         changes: [DDBEnricherData.ChangeHelper.movementMultiplierChange(0)],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetStart",
           description: "Speed 0 until the start of your next turn.",
         },

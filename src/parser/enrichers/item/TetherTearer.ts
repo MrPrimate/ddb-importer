@@ -30,7 +30,6 @@ export default class TetherTearer extends WeaponProperties {
       activityMatch: TetherTearer.STRIKE,
       options: {
         transfer: false,
-        durationSeconds: 12,
         expiry: "targetEnd",
         description: "Can't benefit from the Incorporeal Movement trait until the end of its next turn.",
       },

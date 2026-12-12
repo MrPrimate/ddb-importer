@@ -41,7 +41,6 @@ export default class BrutalMacuahuitl extends WeaponProperties {
         changes: [DDBEnricherData.ChangeHelper.damageImmunityChange("healing")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Can't regain hit points. When the mark ends, it takes 1d8 necrotic damage.",
         },

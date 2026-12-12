@@ -62,7 +62,7 @@ export default class StrangeModifications extends DDBEnricherData {
         ],
         activityMatch: "Strange Modification: Ferocity",
         data: {
-          duration: effectDurationPatch({ value: null, units: null }),
+          duration: effectDurationPatch({ value: null }),
         },
       },
     ];

@@ -51,7 +51,6 @@ export default class StonebaneWeapon extends WeaponProperties {
         activityMatch: StonebaneWeapon.STRIKE,
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Can't regain Hit Points until the start of the wielder's next turn.",
         },

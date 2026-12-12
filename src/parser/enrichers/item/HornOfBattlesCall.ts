@@ -46,7 +46,6 @@ export default class HornOfBattlesCall extends DDBEnricherData {
       changes: [DDBEnricherData.ChangeHelper.advantageAttackChange("mwak")],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceStart",
         description: "Advantage on melee weapon attacks until the start of the horn blower's next turn. The Frightened condition ends on you.",
       },

@@ -36,7 +36,7 @@ export default class ParalyzingBolt extends DDBEnricherData {
       name: "Paralyzing Bolt: Paralyzed",
       activityMatch: "Paralyzing Venom",
       statuses: ["Paralyzed"],
-      options: { transfer: false, durationSeconds: 12, expiry: "sourceEnd" },
+      options: { transfer: false, expiry: "sourceEnd" },
     }];
   }
 

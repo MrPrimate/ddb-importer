@@ -141,7 +141,7 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
         name: "Dwarven Boozehound's Backpack: Poisoned",
         activityMatch: DwarvenBoozehoundsBackpack.DOUSE,
         statuses: ["Poisoned"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Poisoned until the start of the ale blaster's next turn." },
+        options: { transfer: false, expiry: "sourceStart", description: "Poisoned until the start of the ale blaster's next turn." },
       },
       {
         name: "Dwarven Boozehound's Backpack: Elixir",

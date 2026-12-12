@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityCheck, activitySave, damagePatch, effectDurationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityCheck, activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalSmite extends DDBEnricherData {
 
@@ -129,8 +129,9 @@ export default class ElementalSmite extends DDBEnricherData {
         name: "Dao's Crush: Grappled",
         statuses: ["grappled", "restrained"],
         activityMatch: "Dao's Crush",
-        data: {
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
+        options: {
+          durationSeconds: null,
+          expiry: null,
         },
       },
       {

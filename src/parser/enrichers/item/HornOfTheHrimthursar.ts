@@ -29,7 +29,7 @@ export default class HornOfTheHrimthursar extends DDBEnricherData {
       name: "Freezing Wind: Incapacitated",
       activityMatch: HornOfTheHrimthursar.BLAST,
       statuses: ["Incapacitated"],
-      options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Incapacitated by the Horn of the Hrimthursar's freezing wind until the start of the horn blower's next turn." },
+      options: { transfer: false, expiry: "sourceStart", description: "Incapacitated by the Horn of the Hrimthursar's freezing wind until the start of the horn blower's next turn." },
     }];
   }
 

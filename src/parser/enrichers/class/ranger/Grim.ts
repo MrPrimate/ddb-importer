@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { effectDurationPatch, summonBonuses, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
+import { summonBonuses, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class Grim extends DDBEnricherData {
 
@@ -76,6 +76,8 @@ export default class Grim extends DDBEnricherData {
         options: {
           transfer: false,
           disabled: false,
+          durationSeconds: null,
+          expiry: null,
         },
         changes: [
           DDBEnricherData.ChangeHelper.damageResistanceChange("bludgeoning"),
@@ -92,7 +94,6 @@ export default class Grim extends DDBEnricherData {
               },
             },
           },
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
     ];

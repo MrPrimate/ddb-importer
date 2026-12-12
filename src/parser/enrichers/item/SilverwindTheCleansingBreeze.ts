@@ -59,13 +59,13 @@ export default class SilverwindTheCleansingBreeze extends DDBEnricherData {
         name: "Silverwind: Restrained",
         activityMatch: "Con Save",
         statuses: ["Restrained"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: "Magically restrained until the end of the wielder's next turn." },
+        options: { transfer: false, expiry: "sourceEnd", description: "Magically restrained until the end of the wielder's next turn." },
       },
       {
         name: "Silverwind: Petrified",
         activityMatch: "Con Save",
         statuses: ["Petrified"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description: "A fiend is petrified until the end of the wielder's next turn instead." },
+        options: { transfer: false, expiry: "sourceEnd", description: "A fiend is petrified until the end of the wielder's next turn instead." },
       },
     ];
   }

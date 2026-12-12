@@ -79,7 +79,6 @@ export default class HourAndMinute extends DDBEnricherData {
         ],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Slowed as by the slow spell until the end of the wielder's next turn: -2 to AC and Dexterity saving throws, half speed, no reactions, and only an action or a bonus action on its turn, with at most one attack.",
         },
@@ -96,7 +95,6 @@ export default class HourAndMinute extends DDBEnricherData {
         ],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Hasted until the start of your next turn: +2 AC, doubled speed, Advantage on Dexterity saving throws and one extra limited action. No lethargy when it ends.",
         },

@@ -62,7 +62,6 @@ export default class SignetRingsOfTheFeyCourt extends DDBEnricherData {
         ac5eChanges: [helper.ac5eChange("isSpell || isMagical", 20, "flags.automated-conditions-5e.save.advantage")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Advantage on saving throws against spells and other magical effects until the start of your next turn, including the triggering one.",
         },
@@ -73,7 +72,6 @@ export default class SignetRingsOfTheFeyCourt extends DDBEnricherData {
         changes: [helper.damageResistanceChange(type)],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart" as const,
           description: `Resistance to ${type.charAt(0).toUpperCase()}${type.slice(1)} damage until the start of your next turn, including the triggering damage.`,
         },

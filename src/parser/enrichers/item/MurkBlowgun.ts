@@ -55,7 +55,6 @@ export default class MurkBlowgun extends WeaponProperties {
         },
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetEnd",
           description: "Poisoned, and incapacitated while poisoned in this way, until the end of its next turn. Remove this whole effect if the poison ends early. Immunity to the Poisoned condition granted by another effect is not detected: remove Murk Venom by hand then.",
         },

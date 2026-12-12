@@ -50,7 +50,6 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
         ac5eChanges: [helper.ac5eChange("usesCount=1; effectOriginTokenId !== tokenId", 20, "flags.automated-conditions-5e.grants.attack.advantage")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           // no midi grant: midi has no attacker filter, so the archer's own attacks would take it
           description: "The next attack roll made against it by a creature other than the archer has Advantage; without Automated Conditions 5e, roll it with Advantage by hand and remove this effect after that roll.",
@@ -64,7 +63,6 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
         ac5eChanges: [helper.ac5eChange("usesCount=1; 1", 20, "flags.automated-conditions-5e.attack.disadvantage")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Its next attack roll has Disadvantage.",
         },
@@ -76,7 +74,6 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
         changes: [helper.disadvantageAttackChange()],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Its next attack roll has Disadvantage; remove this effect after that roll.",
         },

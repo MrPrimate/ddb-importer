@@ -33,7 +33,6 @@ export default class SpiderbiteDaggers extends WeaponProperties {
       statuses: ["Poisoned"],
       options: {
         transfer: false,
-        durationSeconds: 12,
         expiry: "targetEnd",
         description: "Poisoned until the end of your next turn by the daggers' venom.",
       },

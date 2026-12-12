@@ -1,5 +1,4 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { effectDurationPatch } from "../data/ActivityShapes";
 
 export default class Slasher extends DDBEnricherData {
 
@@ -70,15 +69,12 @@ export default class Slasher extends DDBEnricherData {
         midiOnly: true,
         options: {
           transfer: true,
-          durationSeconds: undefined,
+          durationSeconds: null,
           expiry: null,
         },
         damageBonusMacroChanges: [
           { macroType: "feat", macroName: "slasher.js", document: this.data },
         ],
-        data: {
-          duration: effectDurationPatch({ value: null }),
-        },
       },
     ];
   }

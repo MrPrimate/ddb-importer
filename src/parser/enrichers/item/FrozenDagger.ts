@@ -40,13 +40,13 @@ export default class FrozenDagger extends WeaponProperties {
         name: "Frozen Dagger: Frozen",
         activityMatch: FrozenDagger.FROZEN,
         statuses: ["Paralyzed"],
-        options: { transfer: false, expiry: "targetEnd", durationSeconds: 6, description: "Paralyzed until the end of your next turn." },
+        options: { transfer: false, expiry: "targetEnd", description: "Paralyzed until the end of your next turn." },
       },
       {
         name: "Frozen Dagger: Chilled",
         activityMatch: FrozenDagger.CHILLED,
         changes: [DDBEnricherData.ChangeHelper.movementMultiplierChange(0.5)],
-        options: { transfer: false, expiry: "targetEnd", durationSeconds: 6, description: "Your Speed is halved until the end of your next turn." },
+        options: { transfer: false, expiry: "targetEnd", description: "Your Speed is halved until the end of your next turn." },
       },
     ];
   }

@@ -41,7 +41,6 @@ export default class HadiyasHandyQuill extends DDBEnricherData {
         statuses: ["Blinded"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetEnd",
           description: "Blinded by ink until the end of your next turn. A creature can use its action to clear the ink away.",
         },

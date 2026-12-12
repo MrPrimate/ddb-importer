@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
-import { activitySave, damagePatch, durationPatch, effectDurationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const GAUNT_SAVE = "Macabre Modification: Gaunt Save";
 
@@ -173,8 +173,11 @@ export default class MacabreModifications extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 20, "system.attributes.movement.speeds.climb"),
         ],
         activityMatch: "Macabre Modification: Gaunt",
-        data: {
-          duration: effectDurationPatch({ value: null, units: null }),
+        // the modification lasts while the companion does; without a declared expiry the
+        // description parser takes Gaunt Save's "until the start of its next turn" for it
+        options: {
+          durationSeconds: null,
+          expiry: null,
         },
       },
       {
@@ -183,6 +186,10 @@ export default class MacabreModifications extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.upgradeChange("@attributes.movement.speeds.walk", 20, "system.attributes.movement.speeds.swim"),
         ],
         activityMatch: "Macabre Modification: Moist",
+        options: {
+          durationSeconds: null,
+          expiry: null,
+        },
       },
       {
         name: "Macabre Modification: Gaunt Save",
@@ -192,9 +199,6 @@ export default class MacabreModifications extends DDBEnricherData {
           expiry: "targetStart",
         },
         activityMatch: GAUNT_SAVE,
-        data: {
-          duration: effectDurationPatch({ value: null, units: null }),
-        },
       },
     ];
   }

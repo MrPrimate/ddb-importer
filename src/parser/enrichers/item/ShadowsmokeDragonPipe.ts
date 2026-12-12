@@ -53,7 +53,6 @@ export default class ShadowsmokeDragonPipe extends DDBEnricherData {
         daeSpecialDurations: ["1Attack", "1Spell", "DamageDealt"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetStart",
           description: vanish,
         },

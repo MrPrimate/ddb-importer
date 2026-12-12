@@ -63,7 +63,7 @@ export default class ChronomancersEyepiece extends DDBEnricherData {
         name: "Chronomancer's Eyepiece: Slowed Future",
         activityMatch: ChronomancersEyepiece.FUTURE,
         changes: [DDBEnricherData.ChangeHelper.movementMultiplierChange("0.5", 50)],
-        options: { transfer: false, durationSeconds: 12, expiry: "targetEnd", description: "After moving with the eyepiece's Future, its speed is halved until the end of its next turn." },
+        options: { transfer: false, expiry: "targetEnd", description: "After moving with the eyepiece's Future, its speed is halved until the end of its next turn." },
       },
     ];
   }

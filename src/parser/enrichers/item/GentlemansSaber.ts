@@ -39,7 +39,7 @@ export default class GentlemansSaber extends WeaponProperties {
 
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const options: IDDBEffectOptions = { transfer: false, durationSeconds: 6, expiry: "sourceStart" };
+    const options: IDDBEffectOptions = { transfer: false, expiry: "sourceStart" };
     return [1, 2, 3, 4, 5, 6].flatMap((bonus) => {
       const name = `Spectral Barrier (+${bonus})`;
       const description = `A domed, spectral barrier grants a +${bonus} bonus to AC against ranged attacks until the start of your next turn, including against the triggering attack.`;

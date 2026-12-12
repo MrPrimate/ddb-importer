@@ -21,7 +21,6 @@ export default class GlaiveOfTheRevenantKing extends DDBEnricherData {
         changes: [...lose("dr"), ...lose("di")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceEnd",
           description: "Loses any resistance or immunity to cold and fire damage until the end of the glaive wielder's next turn.",
         },

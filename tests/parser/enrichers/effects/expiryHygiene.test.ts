@@ -38,13 +38,13 @@ const files = collectFiles(enricherRoot).filter((file) =>
   !file.includes(`${path.sep}mixins${path.sep}`) && !file.includes(`${path.sep}data${path.sep}`),
 );
 
-// A pseudo expiry (source*/target*) cannot carry a counted duration: dnd5e nulls duration.value
-// in preCreate, and EffectGenerator.applyNativeExpiry matches that at build time. The
+// A pseudo expiry (source*/target*) or a rest expiry cannot carry a counted duration: dnd5e nulls
+// duration.value in preCreate, and EffectGenerator.applyNativeExpiry matches that at build time. The
 // durationSeconds/durationRounds/durationTurns that used to sit beside these hints existed to
 // make DAE and midi-QOL hold the effect long enough for their own expiry pass, and are now dead
 // weight that misrepresents the effect's real lifetime in the source.
-const PSEUDO_EXPIRY = /expiry: "(?:source|target)(?:Start|End)"/;
-const COUNTED_DURATION = /durationSeconds: \d/;
+const PSEUDO_EXPIRY = /expiry: "(?:(?:source|target)(?:Start|End)|(?:short|long)Rest)"/;
+const COUNTED_DURATION = /durationSeconds:\s*[1-9]/;
 
 // Generated effects carry elapsed seconds or a native expiry, never dnd5e's combat units:
 // rounds and turns count round changes and initiative slots rather than the creature's own
@@ -93,17 +93,22 @@ describe("enricher effect expiry hygiene", () => {
     expect(offenders, `use options: { expiry } instead of the "${token}" DAE token`).toEqual([]);
   });
 
-  it("pairs no counted duration with a pseudo expiry", () => {
+  it("pairs no literal counted duration with a literal pseudo or rest expiry", () => {
     const offenders: string[] = [];
     for (const { relative, content } of enricherSources) {
-      // each `options: { ... }` block, matched non-greedily so blocks stay separate
-      for (const block of content.match(/options: \{[^{}]*\}/gs) ?? []) {
+      // every innermost object literal, so shared `const options = { ... }` objects and option
+      // factories are checked as well as inline `options: { ... }` blocks; template
+      // interpolations are blanked first, as their braces would split a block in two. Computed
+      // values (a spread, a getDuration() result) are out of reach of a source scan; the runtime
+      // still nulls their value.
+      const source = content.replace(/\$\{[^{}]*\}/g, "");
+      for (const block of source.match(/\{[^{}]*\}/gs) ?? []) {
         if (PSEUDO_EXPIRY.test(block) && COUNTED_DURATION.test(block)) {
           offenders.push(`${relative}: ${block.replace(/\s+/g, " ")}`);
         }
       }
     }
-    expect(offenders, "a pseudo expiry nulls duration.value - drop the counted duration").toEqual([]);
+    expect(offenders, "a pseudo or rest expiry nulls duration.value - drop the counted duration").toEqual([]);
   });
 
   it("requests no rounds or turns duration on any effect hint", () => {

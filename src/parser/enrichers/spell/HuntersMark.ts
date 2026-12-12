@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, effectDurationPatch } from "../data/ActivityShapes";
+import { activationPatch } from "../data/ActivityShapes";
 
 export default class HuntersMark extends DDBEnricherData {
 
@@ -97,10 +97,8 @@ export default class HuntersMark extends DDBEnricherData {
         options: {
           transfer: true,
           // the midi automation effect runs until the macro clears it
+          durationSeconds: null,
           expiry: null,
-        },
-        data: {
-          duration: effectDurationPatch({ value: null, units: "seconds" }),
         },
       },
     ];

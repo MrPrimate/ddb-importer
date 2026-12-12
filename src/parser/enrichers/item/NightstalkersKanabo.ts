@@ -45,7 +45,6 @@ export default class NightstalkersKanabo extends WeaponProperties {
       },
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceEnd",
         description: "Magically asleep until the end of the wielder's next turn. It ends if you take damage or someone takes an action to shake you awake.",
       },

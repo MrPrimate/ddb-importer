@@ -59,7 +59,6 @@ export default class HedonicMotivator extends DDBEnricherData {
         ],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Add 1d4 + 2 to one ability check, attack roll or saving throw before the start of the whip wielder's next turn. Delete the effect once you use it.",
         },

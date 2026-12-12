@@ -34,7 +34,7 @@ export default class AciurgistsBlade extends WeaponProperties {
 
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const options = (description: string) => ({ transfer: false, durationSeconds: 6, expiry: "sourceStart" as const, description });
+    const options = (description: string) => ({ transfer: false, expiry: "sourceStart" as const, description });
     return [
       {
         name: "Aciurgist's Smite: Faltering",

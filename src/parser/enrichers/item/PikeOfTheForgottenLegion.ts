@@ -72,7 +72,6 @@ export default class PikeOfTheForgottenLegion extends WeaponProperties {
       },
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceStart",
         description: "Haunted by a spectral warrior: Disadvantage on attack rolls against the pike's wielder until the start of their next turn.",
       },

@@ -26,7 +26,7 @@ export default class BellRingingGreatclub extends DDBEnricherData {
       name: "Ringing Blow: Stunned",
       activityMatch: BellRingingGreatclub.BLOW,
       statuses: ["Stunned"],
-      options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Stunned by the Bell-Ringing Greatclub until the start of the wielder's next turn." },
+      options: { transfer: false, expiry: "sourceStart", description: "Stunned by the Bell-Ringing Greatclub until the start of the wielder's next turn." },
     }];
   }
 

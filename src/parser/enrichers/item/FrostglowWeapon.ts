@@ -53,14 +53,14 @@ export default class FrostglowWeapon extends DDBEnricherData {
         name: "Frostglow: Chilled (Speed 0)",
         activityMatch: FrostglowWeapon.LIGHT,
         onSave: true,
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Speed 0 until the start of the frostglow wielder's next turn, on a failed or successful save." },
+        options: { transfer: false, expiry: "sourceStart", description: "Speed 0 until the start of the frostglow wielder's next turn, on a failed or successful save." },
         changes: [helper.movementMultiplierChange("0")],
       },
       {
         name: "Frostglow: Paralyzed (Failed Saves Only)",
         activityMatch: FrostglowWeapon.LIGHT,
         statuses: ["paralyzed"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Paralyzed until the start of the frostglow wielder's next turn. Apply only to the creatures that failed the save." },
+        options: { transfer: false, expiry: "sourceStart", description: "Paralyzed until the start of the frostglow wielder's next turn. Apply only to the creatures that failed the save." },
       },
     ];
   }

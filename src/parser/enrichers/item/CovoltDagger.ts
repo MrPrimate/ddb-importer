@@ -27,7 +27,7 @@ export default class CovoltDagger extends WeaponProperties {
         name: "Covolt Dagger: Shocked",
         activityMatch: CovoltDagger.CRIT,
         midiChanges: [DDBEnricherData.ChangeHelper.midiNoReactionsChange()],
-        options: { transfer: false, durationSeconds: 6, expiry: "targetStart", description: "Can't take reactions until the start of its next turn." },
+        options: { transfer: false, expiry: "targetStart", description: "Can't take reactions until the start of its next turn." },
       },
     ];
   }

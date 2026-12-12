@@ -40,7 +40,6 @@ export default class RadiantDefender extends WeaponProperties {
       changes: [DDBEnricherData.ChangeHelper.unsignedAddChange("2", 20, "system.attributes.ac.bonus")],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceStart",
         description: "+2 bonus to AC from the guarded maul until the start of your next turn. Lost once you make a Retaliating Strike.",
       },

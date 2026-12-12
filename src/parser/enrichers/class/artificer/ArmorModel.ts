@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, attackPatch, damagePatch, durationPatch, effectDurationPatch, equipmentRestrictions, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, damagePatch, durationPatch, equipmentRestrictions, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -568,6 +568,10 @@ export default class ArmorModel extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.overrideChange("", 20, "system.strength"),
           DDBEnricherData.ChangeHelper.addChange("foc", 20, "system.properties"),
         ],
+        options: {
+          durationSeconds: null,
+          expiry: null,
+        },
         data: {
           flags: {
             ddbimporter: {
@@ -576,7 +580,6 @@ export default class ArmorModel extends DDBEnricherData {
                 : ["ddbThunderGauntl", "ddbDefensivField", "ddbPullCreature1"],
             },
           },
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
       {
@@ -604,6 +607,8 @@ export default class ArmorModel extends DDBEnricherData {
         options: {
           // disabled: true,
           transfer: true,
+          durationSeconds: null,
+          expiry: null,
         },
         changes: [
           DDBEnricherData.ChangeHelper.addChange("5", 20, "system.attributes.movement.speeds.walk"),
@@ -629,7 +634,6 @@ export default class ArmorModel extends DDBEnricherData {
         ],
         data: {
           _id: "ddbInfiltratorEf",
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
       {
@@ -641,8 +645,11 @@ export default class ArmorModel extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.overrideChange("", 20, "system.strength"),
           DDBEnricherData.ChangeHelper.addChange("foc", 20, "system.properties"),
         ],
+        options: {
+          durationSeconds: null,
+          expiry: null,
+        },
         data: {
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
           flags: {
             ddbimporter: {
               activityRiders: this.is2014
@@ -681,6 +688,10 @@ export default class ArmorModel extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.overrideChange("", 20, "system.strength"),
           DDBEnricherData.ChangeHelper.addChange("foc", 20, "system.properties"),
         ],
+        options: {
+          durationSeconds: null,
+          expiry: null,
+        },
         data: {
           flags: {
             ddbimporter: {
@@ -688,7 +699,6 @@ export default class ArmorModel extends DDBEnricherData {
               // effectRiders: ["ddbGiantStatue03", "ddbGiantStatue04"],
             },
           },
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
         },
       },
       {

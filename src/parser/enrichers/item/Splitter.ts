@@ -52,13 +52,13 @@ export default class Splitter extends WeaponProperties {
           name: "Splitter: Sapped",
           activityMatch: Splitter.SAP,
           changes: [DDBEnricherData.ChangeHelper.movementBonusChange("-10")],
-          options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Your Speed is reduced by 10 feet until the start of the wielder's next turn." },
+          options: { transfer: false, expiry: "sourceStart", description: "Your Speed is reduced by 10 feet until the start of the wielder's next turn." },
         },
         {
           name: "Splitter: Invigorated",
           activityMatch: Splitter.SAP,
           changes: [DDBEnricherData.ChangeHelper.movementBonusChange("10")],
-          options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Your Speed increases by 10 feet until the start of your next turn." },
+          options: { transfer: false, expiry: "sourceStart", description: "Your Speed increases by 10 feet until the start of your next turn." },
         },
       ];
     }

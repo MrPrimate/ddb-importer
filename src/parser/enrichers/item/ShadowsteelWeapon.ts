@@ -54,7 +54,7 @@ export default class ShadowsteelWeapon extends WeaponProperties {
         name: `${activity}: Stunned`,
         activityMatch: activity,
         statuses: ["Stunned"],
-        options: { transfer: false, durationSeconds: 12, expiry: "targetEnd" as const },
+        options: { transfer: false, expiry: "targetEnd" as const },
       })),
       {
         name: "Shadowsteel: Armor Breaker",

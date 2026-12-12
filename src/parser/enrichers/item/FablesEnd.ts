@@ -33,7 +33,6 @@ export default class FablesEnd extends WeaponProperties {
         options: {
           transfer: false,
           expiry: "targetEnd",
-          durationSeconds: 6,
           description: "Banished to a harmless demiplane until the end of its next turn, when it reappears in the space it left or the nearest unoccupied space.",
         },
       },

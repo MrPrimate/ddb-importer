@@ -67,7 +67,7 @@ export default class FistsOfTheGuidingStar extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     const helper = DDBEnricherData.ChangeHelper;
     const description = "Advantage on the next attack roll it makes before the end of the monk's next turn. If that attack hits, the monk rolls the extra radiant damage from the wraps.";
-    const options: IDDBEffectOptions = { transfer: false, durationSeconds: 6, expiry: "sourceEnd", description };
+    const options: IDDBEffectOptions = { transfer: false, expiry: "sourceEnd", description };
     return [
       {
         name: "Guided by Starlight",

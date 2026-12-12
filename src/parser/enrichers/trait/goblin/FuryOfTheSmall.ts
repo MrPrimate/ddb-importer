@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, effectDurationPatch } from "../../data/ActivityShapes";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class FuryOfTheSmall extends DDBEnricherData {
 
@@ -65,12 +65,11 @@ export default class FuryOfTheSmall extends DDBEnricherData {
         midiOnly: true,
         options: {
           transfer: true,
+          durationSeconds: null,
+          expiry: null,
         },
         name: "Fury of the Small (Automation)",
         midiOptionalChanges,
-        data: {
-          duration: effectDurationPatch({ value: null, expiry: null }),
-        },
       },
     ];
   }

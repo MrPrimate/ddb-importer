@@ -48,7 +48,6 @@ export default class PlaguebaneMask extends DDBEnricherData {
         }],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetEnd",
           description: "Speed halved until the end of your next turn. No effect on a creature immune to the Poisoned condition.",
         },

@@ -30,7 +30,6 @@ export default class ViperKhopesh extends DDBEnricherData {
         },
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Poisoned until the start of the khopesh wielder's next turn, and incapacitated while poisoned in this way. Remove this whole effect if the poison ends early. Immunity to the Poisoned condition granted by another effect is not detected: remove this effect by hand then.",
         },

@@ -44,7 +44,7 @@ export default class RingOfTheTempestJarl extends JarlpactRing {
         name: "Storm Strike: Blinded",
         activityMatch: RingOfTheTempestJarl.STRIKE,
         statuses: ["Blinded"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Blinded by the Storm Strike until the start of the ring wearer's next turn." },
+        options: { transfer: false, expiry: "sourceStart", description: "Blinded by the Storm Strike until the start of the ring wearer's next turn." },
       },
     ];
   }

@@ -72,7 +72,6 @@ export default class GolemSapper extends DDBEnricherData {
         statuses: ["Stunned"],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Stunned by the Golem Sapper until the start of its user's next turn, when it repeats the saving throw.",
         },

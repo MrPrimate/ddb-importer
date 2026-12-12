@@ -43,7 +43,7 @@ export default class Stormhook extends WeaponProperties {
       name: "Stormhook: Grounded",
       activityMatch: Stormhook.HOOK,
       changes: [DDBEnricherData.ChangeHelper.overrideChange("0", 30, "system.attributes.movement.speeds.fly")],
-      options: { transfer: false, durationSeconds: 6, expiry: "targetStart", description: "Fly Speed 0 until the start of this creature's next turn." },
+      options: { transfer: false, expiry: "targetStart", description: "Fly Speed 0 until the start of this creature's next turn." },
     }];
   }
 

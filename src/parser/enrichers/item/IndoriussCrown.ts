@@ -96,7 +96,7 @@ export default class IndoriussCrown extends DDBEnricherData {
         name: `Indorius's Crown: ${IndoriussCrown.STARE}`,
         activityMatch: IndoriussCrown.STARE,
         statuses: ["Frightened"],
-        options: { transfer: false, durationSeconds: 12, expiry: "targetEnd" },
+        options: { transfer: false, expiry: "targetEnd" },
       },
       {
         name: "Master Curse: Dread of Solitude",

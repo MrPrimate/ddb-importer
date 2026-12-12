@@ -113,7 +113,7 @@ export default class Bomboozler extends DDBEnricherData {
       name: `Biomantic: ${status} (${roll})`,
       activityMatch: Bomboozler.TABLE,
       statuses: [status],
-      options: { transfer: false, durationSeconds: 6, expiry: "sourceEnd" },
+      options: { transfer: false, expiry: "sourceEnd" },
     });
     return [
       minute("No Healing (1)", "The creature can't regain hit points."),

@@ -55,7 +55,6 @@ export default class NullChalk extends DDBEnricherData {
       changes: [DDBEnricherData.ChangeHelper.movementMultiplierChange(0)],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "targetStart",
         description: "Failed to cross the line: Speed 0 until the start of your next turn.",
       },

@@ -34,7 +34,6 @@ export default class ClubOfDancing extends WeaponProperties {
         changes: DDBEnricherData.ChangeHelper.speedCapChanges(0),
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Speed 0 until the start of the club wielder's next turn, and it spends its action on its next turn dancing in place.",
         },

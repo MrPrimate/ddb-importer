@@ -40,7 +40,7 @@ export default abstract class GrimHollowStunningWeapon extends DDBEnricherData {
       name: `${this.stunName}: Stunned`,
       activityMatch: this.stunName,
       statuses: ["Stunned"],
-      options: { transfer: false, durationSeconds: 12, expiry: "targetEnd" },
+      options: { transfer: false, expiry: "targetEnd" },
     }];
   }
 

@@ -1,5 +1,4 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { effectDurationPatch } from "../../data/ActivityShapes";
 
 export default class VigilantBlessing extends DDBEnricherData {
 
@@ -20,8 +19,9 @@ export default class VigilantBlessing extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.customChange("1", 30, "flags.dnd5e.initiativeAdv"),
         ],
         daeSpecialDurations: ["Initiative"],
-        data: {
-          duration: effectDurationPatch({ value: null, expiry: null, expired: null }),
+        options: {
+          durationSeconds: null,
+          expiry: null,
         },
       },
     ];

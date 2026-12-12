@@ -18,7 +18,6 @@ export default class MageMashers extends DDBEnricherData {
   override get effects(): IDDBEffectHint[] {
     const options = {
       transfer: false,
-      durationSeconds: 6,
       expiry: "sourceEnd" as const,
     };
     return [

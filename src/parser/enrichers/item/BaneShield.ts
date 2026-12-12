@@ -33,7 +33,6 @@ export default class BaneShield extends DDBEnricherData {
     const helper = DDBEnricherData.ChangeHelper;
     const options = {
       transfer: false,
-      durationSeconds: 12,
       expiry: "targetEnd" as const,
     };
     return [

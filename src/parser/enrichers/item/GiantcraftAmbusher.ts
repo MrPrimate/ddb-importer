@@ -52,7 +52,6 @@ export default class GiantcraftAmbusher extends WeaponProperties {
         ],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "The axe is three times its normal size: it has the reach property and deals an extra 2d12 slashing damage to any target it hits. Its size doesn't impose Disadvantage on your attack rolls.",
         },

@@ -50,7 +50,6 @@ export default class StarmetalShardSpear extends DDBEnricherData {
       changes: [DDBEnricherData.ChangeHelper.multiplyChange("0.5", 30, "system.attributes.movement.multiplier")],
       options: {
         transfer: false,
-        durationSeconds: 6,
         expiry: "sourceEnd",
         description: "All 3 shards were embedded in you when they were recalled: your speed is halved until the end of the spear wielder's next turn.",
       },

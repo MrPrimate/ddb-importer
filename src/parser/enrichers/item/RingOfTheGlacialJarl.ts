@@ -45,7 +45,6 @@ export default class RingOfTheGlacialJarl extends JarlpactRing {
         ac5eChanges: [helper.ac5eChange("optin; effectOriginTokenId !== tokenId; name=War Cry; description=You are an ally of the ring's wearer and can see or hear them", 20, "flags.automated-conditions-5e.grants.attack.advantage")],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "sourceStart",
           description: "Allies of the ring's wearer who can see or hear them have Advantage on attack rolls against this creature until the start of the wearer's next turn.",
         },

@@ -12,7 +12,7 @@ export default class BloodvenomBlade extends DDBEnricherData {
         name: "Bloodvenom Blade: Poisoned",
         activityTypesMatch: [DDBEnricherData.ACTIVITY_TYPES.ATTACK],
         statuses: ["Poisoned"],
-        options: { transfer: false, durationSeconds: 6, expiry: "sourceStart", description: "Poisoned by the Bloodvenom Blade until the start of the wielder's next turn." },
+        options: { transfer: false, expiry: "sourceStart", description: "Poisoned by the Bloodvenom Blade until the start of the wielder's next turn." },
       },
     ];
   }

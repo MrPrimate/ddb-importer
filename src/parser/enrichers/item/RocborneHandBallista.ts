@@ -48,7 +48,6 @@ export default class RocborneHandBallista extends WeaponProperties {
         changes: [DDBEnricherData.ChangeHelper.movementMultiplierChange(0)],
         options: {
           transfer: false,
-          durationSeconds: 6,
           expiry: "targetStart",
           description: "Speed 0, and you can't make Opportunity Attacks, until the start of your next turn.",
         },

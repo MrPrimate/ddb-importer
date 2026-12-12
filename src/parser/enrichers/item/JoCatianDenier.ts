@@ -31,7 +31,7 @@ export default class JoCatianDenier extends WeaponProperties {
 
   get saves(): IDenierSave[] {
     const helper = DDBEnricherData.ChangeHelper;
-    const untilItsNextTurnEnds: IDDBEffectOptions = { transfer: false, durationSeconds: 6, expiry: "targetEnd" };
+    const untilItsNextTurnEnds: IDDBEffectOptions = { transfer: false, expiry: "targetEnd" };
     return [
       {
         ability: "str",
