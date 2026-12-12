@@ -1207,6 +1207,9 @@ describe("DDBMonsterFeature.prototype.getUses from the title", () => {
     ["Overdrive (Recharges after Finishing a Short or Long Rest)", "sr"],
     ["Frenzy (Recharges after a Long or Short Rest)", "sr"],
     ["Armor of Spiders (Mythic Trait; Recharges after a Short or Long Rest)", "sr"],
+    ["Test Spores (recharges on a short or long rest)", "sr"],
+    ["Test Ambush (Recharges on a Short Rest)", "sr"],
+    ["Test Flight (Recharges on a Long Rest)", "lr"],
   ])("reads one use with its rest recovery from '%s'", (name, period) => {
     const uses = titled(name).getUses(true);
     expect(uses.max).toBe("1");

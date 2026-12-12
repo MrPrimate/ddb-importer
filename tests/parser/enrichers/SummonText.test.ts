@@ -57,6 +57,11 @@ describe("names with no residue", () => {
       .toEqual(["1 Stone Elemental"]);
   });
 
+  it("never take the 'and' after an initiative count", () => {
+    expect(names("A Test Hound appears in an unoccupied space within 30 feet of the lord, acting after the lord on Initiative count 20 and under the lord's direct control."))
+      .toEqual(["1 Test Hound"]);
+  });
+
   it("take a stand-in named by the same statistics", () => {
     expect(names("The elder magically animates one or two shrubs it can see within 30 feet of it. These shrubs have the same statistics as a bramble giant, except they can't speak. The shrub remains animate for 1 day or until it dies; or until the elder takes a bonus action to turn it back into an inanimate shrub."))
       .toEqual(["<=2 Bramble Giant"]);

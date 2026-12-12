@@ -67,7 +67,7 @@ const CR_TYPES: Record<string, TCreatureTypes> = {
 
 // words that follow a count without being a creature: "one of the following", "1 minute", "a
 // Short or Long Rest" from the feature's own title, "an unoccupied space"
-const NOT_A_CREATURE = /^(?:of\b|minute|hour|round|day|turn|action|bonus|creature|target|point|space|time|use|feet|foot|mile|percent|additional|other|more|or\b|size|type|kind|short\b|long\b|magical\b|unoccupied|summoned|called|dead\b|corpse|ally\b|mount\b|number|total|result|d\d)/i;
+const NOT_A_CREATURE = /^(?:of\b|and\b|minute|hour|round|day|turn|action|bonus|creature|target|point|space|time|use|feet|foot|mile|percent|additional|other|more|or\b|size|type|kind|short\b|long\b|magical\b|unoccupied|summoned|called|dead\b|corpse|ally\b|mount\b|number|total|result|d\d)/i;
 
 // a noun after one of these belongs to the sentence, not to the list: "the spirit of a Thayan
 // assassin", "by an infernal contract", "in an unoccupied space"

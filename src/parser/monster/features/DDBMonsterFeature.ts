@@ -97,10 +97,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   // assigned by #generateSpellcastingData() before spell activity generation reads it
   spellCastingData!: IMonsterSpellcastingData;
 
-  /** "Recharges after a Short or Long Rest", the singular 2024 "Recharge after" and a short-rest-only form. */
-  // "Recharges after a Short or Long Rest", "Recharge after Short or Long Rest", "Recharges after
-  // Finishing a Short or Long Rest", "Recharges after a Long or Short Rest"
-  static RECHARGES_AFTER_REST = /Recharges? after (?:finishing )?(?:a )?(Short or Long|Long or Short|Long|Short) Rest/i;
+  /**
+   * "Recharges after a Short or Long Rest", the singular 2024 "Recharge after", a short-rest-only
+   * form, and the third-party "recharges on a short or long rest". Also "Recharge after Short or Long
+   * Rest", "Recharges after Finishing a Short or Long Rest" and "Recharges after a Long or Short Rest".
+   */
+  static RECHARGES_AFTER_REST = /Recharges? (?:after|on) (?:finishing )?(?:a )?(Short or Long|Long or Short|Long|Short) Rest/i;
 
   // any other "Recharges after ..." ("the Conjurer Casts a Conjuration Spell of 1st Level or Higher",
   // "9 Days"): one use the GM restores, with no rest or roll to recover it
@@ -109,13 +111,13 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
   #generateAdjustedName() {
     this.originalName = `${this.name}`;
     if (!this.stripName) return;
-    const regex = /(.*)\s*\((:?costs? \d actions|Recharges? after a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d ?- ?\d|Recharge \d)\)/i;
+    const regex = /(.*)\s*\((:?costs? \d actions|Recharges? (?:after|on) a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d ?- ?\d|Recharge \d)\)/i;
     const nameMatch = this.name.replace(/[–\u2014−]/g, "-").match(regex);
     if (nameMatch) {
       this.data.name = nameMatch[1].trim();
       this.nameSplit = nameMatch[2];
     } else {
-      const regex2 = /(.*)\s*\((.*); (:?costs \d actions|Recharges? after a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d-\d|Recharge \d)\)/i;
+      const regex2 = /(.*)\s*\((.*); (:?costs \d actions|Recharges? (?:after|on) a (Short or Long|Long|Short) Rest|(?!Spell;|Psionics;).*\d\/day|recharge \d-\d|Recharge \d)\)/i;
       const nameMatch2 = this.name.replace(/[–\u2014−]/g, "-").match(regex2);
       if (nameMatch2) {
         this.data.name = `${nameMatch2[1].trim()} (${nameMatch2[2].trim()})`;
@@ -2078,12 +2080,12 @@ ${this.data.system.description.value}
   }
 
   /**
-   * "(3/Day)", "(1/day)", "(2/Short Rest)" and "(Recharges after a Short or Long Rest)" in the title
+   * "(3/Day)", "(1/day)", "(2/Short Rest)" and "(Recharges after a Short or Long Rest)" (or "on a") in the title
    * are the feature's uses when the text names none. Written to the action data as well, because the
    * special-with-no-uses activity gate reads that, not the item.
    */
   #applyTitleUses() {
-    if (!(/\/day|\d\/(?:(?:short|long)(?: or long)? )?rest\b|recharges? after/i).test(`${this.name} ${this.fullName} ${this.titleHTML ?? ""}`)) return;
+    if (!(/\/day|\d\/(?:(?:short|long)(?: or long)? )?rest\b|recharges? (?:after|on)\b/i).test(`${this.name} ${this.fullName} ${this.titleHTML ?? ""}`)) return;
     this.actionData.uses = this.getUses(true);
     this.data.system.uses = this.actionData.uses;
   }
