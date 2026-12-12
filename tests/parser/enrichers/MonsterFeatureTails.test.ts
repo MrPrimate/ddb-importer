@@ -123,6 +123,9 @@ import ImpalingSpear from "../../../src/parser/enrichers/monster/VladeskaDrakov/
 import AversionToWind from "../../../src/parser/enrichers/monster/SmokeElemental/AversionToWind";
 import WardingBond from "../../../src/parser/enrichers/monster/AngelOfObsession/WardingBond";
 import IcePiercingForm from "../../../src/parser/enrichers/monster/IceElemental/PiercingForm";
+import CullingAura from "../../../src/parser/enrichers/monster/DeadThreeScion/CullingAura";
+import DeathlyGrasp from "../../../src/parser/enrichers/monster/ValindraShadowmantle/DeathlyGrasp";
+import WerewyvernStinger from "../../../src/parser/enrichers/monster/Werewyvern/Stinger";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2348,6 +2351,32 @@ describe("D&D Beyond Drops monster enrichers", () => {
     expect(e.effects).toMatchObject([
       { name: "Warding Bond: Ward", ac5eNever: true, options: { expiry: null }, changes: [{ key: "save", value: "2" }] },
       { name: "Warding Bond: Ward", ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.save.bonus", value: "bonus=2; checkDistance(tokenId, effectOriginTokenId) <= 15" }] },
+    ]);
+  });
+});
+
+describe("Forgotten Realms: Adventures in Faerûn monster enrichers", () => {
+  it("rolls an owner-turn-end aura save at the end of the monster's turn", () => {
+    const e = feature(CullingAura, "Culling Aura", "The test husk hums. Wisdom Saving Throw: DC 9, each Bloodied creature in a 20-foot Emanation originating from the test husk at the end of the test husk's turn. Failure: 2 (1d4) Psychic damage.");
+    expect(e.activity).toMatchObject({ activationType: "turnEnd", data: { target: { affects: { type: "creature" } } } });
+    expect(feature(CullingAura, "Culling Aura", "Each creature in a 20-foot Emanation takes 5 Necrotic damage.").activity).toBeNull();
+  });
+
+  it("rolls a staged save's later damage from a cost-free repeat save", () => {
+    const e = feature(DeathlyGrasp, "Deathly Grasp", "Strength Saving Throw: DC 11, every creature the test kelp can reach. First Failure: 13 (2d12) Force damage, and the kelp wraps the target, which is Restrained; it saves again after each of its turns, escaping on a success. Subsequent Failures: 10 (3d6) Necrotic damage as the kelp feeds.");
+    expect(e.activity).toMatchObject({ primaryOnly: true, data: { damage: { parts: [{ number: 2, denomination: 12, types: ["force"] }] } } });
+    const [repeat] = e.additionalActivities;
+    expect(repeat.init).toMatchObject({ name: "Repeat Save", type: "save" });
+    expect(repeat.build).toMatchObject({ generateSave: true, activationOverride: { type: "special" }, onSave: "none", damageParts: [{ number: 3, denomination: 6, types: ["necrotic"] }] });
+    expect(repeat.overrides).toMatchObject({ noConsumeTargets: true });
+  });
+
+  it("links a hit's Poisoned to the attack and the curse to the save", () => {
+    const e = feature(WerewyvernStinger, "Stinger", "Hit: 4 (1d8) Cold damage; the target has the Poisoned condition until the start of the werewyvern's next turn. A test save follows for an elf. Failure: The target is cursed.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([
+      { name: "Status: Poisoned", statuses: ["Poisoned"], activityTypesMatch: ["attack"], options: { expiry: "sourceStart" } },
+      { name: "Status: Cursed", statuses: ["Cursed"], activityTypesMatch: ["save"] },
     ]);
   });
 });

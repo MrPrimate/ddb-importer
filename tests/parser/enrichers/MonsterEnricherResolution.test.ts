@@ -150,6 +150,12 @@ describe("monster enricher resolution", () => {
     ["Possessive Aura", "Turn Start Aura Save"],
     ["Transformation", "Transforms Into"],
     ["Twisted Reflection", "Up To Targets"],
+    ["Eldritch Jaunt", "Teleport"],
+    ["Misty Burst", "Teleport"],
+    ["Rust's Grip", "Staged Save"],
+    ["Unearth Ruins", "Placed Zone"],
+    ["Blood-Soaked Resolve", "Bloodied Fury"],
+    ["Rolling Mass", "Ignores Difficult Terrain"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

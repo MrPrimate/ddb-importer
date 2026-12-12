@@ -1040,6 +1040,13 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     // D&D Beyond Drops
     "Transformation": "Transforms Into",
     "Twisted Reflection": "Up To Targets",
+    // Forgotten Realms: Adventures in Faerûn
+    "Eldritch Jaunt": "Teleport",
+    "Misty Burst": "Teleport",
+    "Rust's Grip": "Staged Save",
+    "Unearth Ruins": "Placed Zone",
+    "Blood-Soaked Resolve": "Bloodied Fury",
+    "Rolling Mass": "Ignores Difficult Terrain",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

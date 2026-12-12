@@ -177,6 +177,19 @@ describe("generics", () => {
     expect(JSON.parse(effect.changes[0].conditions)).toEqual([{ k: "statuses.bloodied", o: "gte", v: 1 }]);
   });
 
+  it("Bloodied Fury gives only the save advantage a save-only text names", () => {
+    const e = feature(MonsterEnrichers.Generic.BloodiedFury, "Blood-Soaked Resolve",
+      "While Bloodied, the test zealot has Advantage on saving throws.");
+    const [effect] = e.effects;
+    expect(effect.changes.map((change: any) => change.key)).toEqual(["save"]);
+  });
+
+  it("Bloodied Fury builds nothing for a text naming neither attack rolls nor saving throws", () => {
+    const e = feature(MonsterEnrichers.Generic.BloodiedFury, "Bloodied Fury",
+      "While Bloodied, the test beast has Advantage on Strength checks.");
+    expect(e.effects).toEqual([]);
+  });
+
   it("Bloodied Fury scopes a melee-only advantage", () => {
     const e = feature(MonsterEnrichers.Generic.BloodiedFury, "Bloodied Fury",
       "The test beast has Advantage on melee attack rolls while it is Bloodied.");

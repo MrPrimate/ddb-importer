@@ -4,7 +4,8 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 /**
  * A trait whose first sentence says the creature "ignores difficult terrain" (Freedom of Movement,
  * Unhindered), "ignores nonmagical difficult terrain", that its "movement is unaffected by
- * Difficult Terrain" or that it "is unaffected by difficult terrain" (Unfettered Steps) is a
+ * Difficult Terrain", that it "is unaffected by difficult terrain" (Unfettered Steps) or that it
+ * "doesn't need to expend extra movement to move through Difficult Terrain" (Rolling Mass) is a
  * transfer effect on dnd5e's ignored terrain set. A condition in that sentence ("While in contact
  * with water, ...") or a named terrain kind ("difficult terrain created by dirt or sand") keeps it
  * text, as does the "magical effects can't reduce its speed" protection, which an always-on
@@ -14,7 +15,7 @@ export default class IgnoresDifficultTerrain extends _MonsterFeatureSupport {
 
   get ignored(): "all" | "nonmagical" | null {
     const sentence = this.text.split(/(?<=[.!?])\s+/)[0] ?? "";
-    const match = (/^(?:The |the )?[\w' -]+? (?:ignores|(?:movement )?is unaffected by) (non-?magical )?difficult terrain(?=[,.]|$| and\b)/i).exec(sentence);
+    const match = (/^(?:The |the )?[\w' -]+? (?:ignores|(?:movement )?is unaffected by|doesn['’]t need to (?:expend|spend) extra movement to move through) (non-?magical )?difficult terrain(?=[,.]|$| and\b)/i).exec(sentence);
     // a condition anywhere in the sentence ("While in contact with water, ...", "..., but only in
     // water") narrows it
     if (!match || (/\b(?:while|if|when|unless|only|except)\b/i).test(sentence)) return null;
