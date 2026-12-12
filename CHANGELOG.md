@@ -1,5 +1,37 @@
 # Next Up
 
+# 7.7.0
+
+## New
+
+- **D&D Beyond dice:** roll your D&D Beyond dice sets in Dice So Nice, with their own models, materials, animations, particles and sounds, or in Polyhedron, with their models and materials. Pick and download sets from the new Dice tab in the muncher; they are stored in your Data folder (`ddb-dice/`). Downloading is available to GOD tier Patreon supporters while dice are in the trial ALPHA period. (They will be coming more broadly to Undying tier as a holiday treat).
+- **2024 species lineages:** the 2024 Elf, Gnome and Tiefling each import as a single species, with the lineage picked on the lineage trait. Dragonborn and Goliath hold their ancestry choice on the Draconic and Giant Ancestry traits, using the official names. After a species munch, the old per-lineage documents are deprecated or deleted.
+- **Items cast spells from their descriptions:** when DDB doesn't list the spells an item casts, they are now read from the item's description, including their costs and limits. A new character import option keeps the "(Legacy)" suffix on item spell casts.
+- **Transforming items:** items that turn into weapons, tools or other forms (e.g. Rod of Mercurial Form, Warrior's Passkey, Manifold Tool) change form through an enchantment.
+- **Item summons:** many more figurines and other items summon their creatures from the SRD stat blocks.
+- **Weapon coatings:** Basic Poison and Arcane Oil coat a weapon or ammunition.
+- **Consumables:** magical meals, used-up charged wondrous items and thrown wondrous items import as consumables that are used up.
+- **Companion benefits:** benefits from familiar, companion and summon features (e.g. ranger companions, the Steel Defender, Undead Thralls) are applied to the summoned creature.
+- **2014 classes in the 2024 munch:** 2014-only classes such as the Blood Hunter appear in the 2024 class munch list, marked "(2014)".
+- **Partner content:** large item and monster passes over partner and third-party books, including The Griffon's Saddlebag, Obojima, Humblewood, Dungeons of Drakkenheim, Lairs of Etharis, Grim Hollow, Book of Ebon Tides, Heliana's Guide and the Northlands Worldbook.
+
+## Improvements
+
+- Much better reading of monster text: summons, recharges and per-rest uses, auras, ongoing and miss damage, casts, light and condition riders.
+- Better parsing of item text: saves and their half/none outcomes, durations, areas, ranges and charges.
+- Attunement items hide their magic activities until attuned.
+- More AC5e and midi-qol support on items and features, including midi-qol's No Reactions handling on dnd5e 6.1.
+- dnd5e 6.1 compatibility fixes, e.g. 2014 subclass identification and use counts on follow-up rolls.
+
+## Bug Fixes
+
+- Foundry 14.371: duplicate item ids on character imports, and duplicate roll table ids on native adventure imports.
+- Equipment sync no longer re-adds, deletes, renames or orphans copies of a character's items.
+- Dynamic sync now updates XP correctly.
+- Party item pulls handle items whose type has changed.
+- Spells saved by earlier imports with an item's charges or at-will casting are migrated.
+- Fixes to a large number of feature, spell, item and monster enrichers.
+
 # 7.6.4
 
 ## New
