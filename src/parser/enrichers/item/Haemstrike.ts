@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty, weaponRange } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, activityRoll, activityTemplate, feetRange, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityRoll, activityTemplate, feetRange, selfRange, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * Haemstrike (Heliana's Guide to Monster Hunting: Part 1), every weapon record. DDB's magic bonus
@@ -17,7 +17,7 @@ export default class Haemstrike extends WeaponProperties {
 
   static ROAR = "Dragon's Roar";
 
-  static ATTUNED = { visibility: { requireAttunement: true } } as Partial<I5eActivity>;
+  static ATTUNED = { visibility: visibilityPatch({ requireAttunement: true }) } as Partial<I5eActivity>;
 
   tier<T>(values: { uncommon: T; rare: T; "very rare": T }): T {
     return rarityValue(this.recordName, values);

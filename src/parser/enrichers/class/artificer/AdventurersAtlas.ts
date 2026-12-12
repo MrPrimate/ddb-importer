@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, castSpellPatch, durationPatch, enchantRestrictions, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, castSpellPatch, classLevelVisibility, durationPatch, enchantRestrictions, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -114,13 +114,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
               types: ["healing"],
             }),
             consumption: activityConsumption({ scaling: "20" }),
-            visibility: {
-              identifier: this.classIdentifier("Artificer"),
-              level: {
-                min: 15,
-                max: null,
-              },
-            },
+            visibility: classLevelVisibility(this.classIdentifier("Artificer"), 15),
           },
         },
       },
@@ -145,13 +139,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
           addSpellUuid: "Find the Path",
           data: {
             sort: 4,
-            visibility: {
-              identifier: this.classIdentifier("Artificer"),
-              level: {
-                min: 15,
-                max: null,
-              },
-            },
+            visibility: classLevelVisibility(this.classIdentifier("Artificer"), 15),
             spell: castSpellPatch({ spellbook: true }),
             uses: limitedUses({
               max: "1",

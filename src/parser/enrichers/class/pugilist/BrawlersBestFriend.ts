@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, limitedUses, rangePatch, specialActivation, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
+import { classLevelVisibility, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch, usesPatch, visibilityPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Brawler's Best Friend (Dog & Hound). Coordinated Attack (level 6) lets the hound deal Force damage
@@ -46,9 +46,7 @@ export default class BrawlersBestFriend extends DDBEnricherData {
           ability: "con",
           disposition: true,
         },
-        visibility: {
-          identifier: this.classIdentifier("Pugilist"),
-        },
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Pugilist") }),
       },
     };
   }
@@ -74,10 +72,7 @@ export default class BrawlersBestFriend extends DDBEnricherData {
         noConsumeTargets: true,
         noTemplate: true,
         data: {
-          visibility: {
-            identifier: this.classIdentifier("Pugilist"),
-            level: { min: 6, max: null },
-          },
+          visibility: classLevelVisibility(this.classIdentifier("Pugilist"), 6),
           restrictions: weaponRestrictions({ allowMagical: true }),
         },
       },

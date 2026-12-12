@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRange, attackPatch, damagePatch, selfEnchant, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, attackPatch, damagePatch, selfEnchant, specialDuration, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * Vyra's Broken Path (The Griffon's Saddlebag: Book Two): a cloak giving Advantage on Stealth checks
@@ -42,7 +42,7 @@ export default class VyrasBrokenPath extends DDBEnricherData {
         attack: attackPatch({ type: "", classification: "weapon" }),
         damage: damagePatch({ includeBase: true, parts: [] }),
         // a level range of 1 to 0 hides the attack at every level while the item is a cloak
-        visibility: { level: { min: 1, max: 0 } },
+        visibility: visibilityPatch({ minLevel: 1, maxLevel: 0 }),
       } as Partial<I5eActivity>,
     };
   }

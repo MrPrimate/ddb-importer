@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activityActivation, activitySave, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, classLevelVisibility, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -58,7 +58,7 @@ export default class WardingTrick extends DDBEnricherData<DDBClassFeatureEnriche
           targetType: "creature",
           targetCount: 1,
           noTemplate: true,
-          data: { damage: damagePatch({ onSave: "none" }), visibility: { identifier: this.classIdentifier("Bard"), level: { min: 6, max: null } } },
+          data: { damage: damagePatch({ onSave: "none" }), visibility: classLevelVisibility(this.classIdentifier("Bard"), 6) },
         },
       },
     ];

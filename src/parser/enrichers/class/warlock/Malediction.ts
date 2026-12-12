@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, castSpellPatch, durationPatch, specialActivation } from "../../data/ActivityShapes";
+import { activityActivation, castSpellPatch, classLevelVisibility, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 interface IMaledictionCurse {
   label: string;
@@ -196,10 +196,7 @@ export default class Malediction extends DDBEnricherData {
             // dnd5e 6.0 keeps a cast spell's concentration under a duration override
             properties: ["concentration"],
           }),
-          visibility: {
-            identifier: this.classIdentifier("Warlock"),
-            level: { min: 6, max: null },
-          },
+          visibility: classLevelVisibility(this.classIdentifier("Warlock"), 6),
         },
       },
     };

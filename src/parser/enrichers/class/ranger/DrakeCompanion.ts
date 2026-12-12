@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, limitedUses, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, limitedUses, spellSlotTarget, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 /**
  * Drake Companion (Drakewarden). The later Drakewarden benefits that are the drake's ride on the
@@ -38,9 +38,7 @@ export default class DrakeCompanion extends DDBEnricherData {
           override: true,
         }),
         // the effects' level gates count ranger levels
-        visibility: {
-          identifier: this.classIdentifier("Ranger"),
-        },
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Ranger") }),
         bonuses: {
           // the summoned form's Draconic Essence, resolved when the drake is summoned
           attackDamage: `@scale.${this.subclassIdentifier("Drakewarden")}.drake-companion[@summon.flags.ddbimporter.summons.subType]`,

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch, specialActivation, targetPatch, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * The caster attacks with their own weapon, so the spell carries the extra thunder damage on a hit
@@ -62,7 +62,7 @@ export default class BoomingBlade extends DDBEnricherData {
             damage: damagePatch({ critical: true }),
             // no extra damage before 5th level; dnd5e reads a cantrip's visibility level from the
             // character level (details.level)
-            visibility: { level: { min: 5, max: null } },
+            visibility: visibilityPatch({ minLevel: 5, maxLevel: null }),
           },
         },
       },

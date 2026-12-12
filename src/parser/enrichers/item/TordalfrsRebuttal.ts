@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
 import { hasNickname, itemProperty, setThrownAttackMode, thrownDamageAttack, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { activityTemplate, damagePatch, feetRange, limitedUses } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, feetRange, limitedUses, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * Tordalfr's Rebuttal, a javelin that grows with the wielder's character level. DDB ships one
@@ -72,7 +72,7 @@ export default class TordalfrsRebuttal extends DDBEnricherData {
       ...activity,
       overrides: {
         ...activity.overrides,
-        data: foundry.utils.mergeObject(activity.overrides?.data ?? {}, { visibility: { level: { min: level, max: null } } }, { inplace: false }),
+        data: foundry.utils.mergeObject(activity.overrides?.data ?? {}, { visibility: visibilityPatch({ minLevel: level, maxLevel: null }) }, { inplace: false }),
       },
     };
   }

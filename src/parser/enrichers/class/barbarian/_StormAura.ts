@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch, templatePatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default abstract class _StormAura extends DDBEnricherData {
 
@@ -27,9 +27,7 @@ export default abstract class _StormAura extends DDBEnricherData {
         overrides: {
           data: {
             sort: 0,
-            visibility: {
-              identifier: this.classIdentifier("Barbarian"),
-            },
+            visibility: visibilityPatch({ identifier: this.classIdentifier("Barbarian") }),
             duration: this.is2014
               ? { units: "minute", value: "1" }
               : { units: "minute", value: "10" },

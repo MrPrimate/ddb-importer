@@ -370,6 +370,19 @@ global {
   }
 
   /**
+   * The visibility fields a `visibilityPatch()` writes: the activity shows only from `minLevel` to
+   * `maxLevel` (null for no limit) in the `identifier` class (character level without one), and only
+   * once the item is attuned or identified. `requireMagic` is the activity hint field, not this.
+   */
+  interface IActivityVisibilityShape {
+    identifier?: string;
+    minLevel?: number | null;
+    maxLevel?: number | null;
+    requireAttunement?: boolean;
+    requireIdentification?: boolean;
+  }
+
+  /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.
    */

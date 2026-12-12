@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
-import { bonusActivation, durationPatch, instantDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
+import { bonusActivation, durationPatch, instantDuration, selfEnchant, visibilityPatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Dazzling Weapon (Eberron: Forge of the Artificer), one record per weapon: +1 (DDB's modifiers) and
@@ -66,7 +66,7 @@ export default class DazzlingWeapon extends DDBEnricherData {
           enchant: selfEnchant(),
           restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you extinguish it as a Bonus Action" }),
-          visibility: { requireIdentification: true },
+          visibility: visibilityPatch({ requireIdentification: true }),
         },
       }, { activationOverride: bonusActivation() }),
     ];

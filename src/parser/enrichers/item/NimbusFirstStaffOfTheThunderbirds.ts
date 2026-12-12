@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemCastSpellName, itemFeature, itemProperty, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { attackPatch, bonusActivation, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, classLevelVisibility, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, specialRange, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * Nimbus, First Staff of the Thunderbirds (The Griffon's Saddlebag: Book Two), an artifact: a +1 magic
@@ -83,7 +83,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
         damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, bonus: "@mod + @item.magicalBonus", types: ["bludgeoning"] })] }),
         range: feetRange("30"),
         duration: instantDuration(),
-        ...(level ? { visibility: { level } } : {}),
+        ...(level ? { visibility: visibilityPatch({ minLevel: level.min, maxLevel: level.max }) } : {}),
       } as Partial<I5eActivity>,
       targetType: "creature",
       targetCount: "1",
@@ -109,7 +109,7 @@ export default class NimbusFirstStaffOfTheThunderbirds extends SRDSummonItem {
       foundry.utils.mergeObject(summon.overrides as object, {
         noConsumeTargets: true,
         addActivityConsume: true,
-        data: { uses: limitedUses({ max: "1" }), visibility: { identifier: "ranger", level: { min: 20, max: null } } },
+        data: { uses: limitedUses({ max: "1" }), visibility: classLevelVisibility("ranger", 20) },
       });
       return summon;
     });

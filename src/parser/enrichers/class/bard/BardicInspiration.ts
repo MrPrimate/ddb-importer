@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityRoll } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, classLevelVisibility } from "../../data/ActivityShapes";
 
 export default class BardicInspiration extends DDBEnricherData {
 
@@ -52,7 +52,7 @@ export default class BardicInspiration extends DDBEnricherData {
           itemConsumeValue: "min(0, @item.uses.value - 2)",
           targetType: "self",
           data: {
-            visibility: { identifier: this.classIdentifier("Bard"), level: { min: 18, max: null } },
+            visibility: classLevelVisibility(this.classIdentifier("Bard"), 18),
           },
         },
       },

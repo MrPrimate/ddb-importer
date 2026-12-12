@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, consumptionPatch, durationPatch, enchantRestrictions, limitedUses, rangePatch, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, classLevelVisibility, consumptionPatch, durationPatch, enchantRestrictions, limitedUses, rangePatch, specialActivation, spellSlotTarget, targetPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -20,8 +20,8 @@ export default class SteelDefender extends DDBEnricherData {
   static ARMOR_CLASS_ID = "steelDefImpAC015";
 
   // the summon and the enchantment gate their effects on artificer levels, not character levels
-  get artificerVisibility(): Partial<I5eActivityVisibility> {
-    return { identifier: this.classIdentifier("Artificer") };
+  get artificerVisibility(): I5eActivityVisibility {
+    return visibilityPatch({ identifier: this.classIdentifier("Artificer") });
   }
 
   override get activity(): IDDBActivityData {
@@ -110,10 +110,7 @@ export default class SteelDefender extends DDBEnricherData {
         noConsumeTargets: true,
         noTemplate: true,
         data: {
-          visibility: {
-            ...this.artificerVisibility,
-            level: { min: 15, max: null },
-          },
+          visibility: classLevelVisibility(this.classIdentifier("Artificer"), 15),
           restrictions: enchantRestrictions({ allowMagical: true }),
         },
       },

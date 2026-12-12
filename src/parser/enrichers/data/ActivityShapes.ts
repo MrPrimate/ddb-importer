@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack, damage, enchant and cast spell. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell and visibility. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -471,4 +471,26 @@ export function castSpellPatch({
     spellbook,
     uuid,
   });
+}
+
+/**
+ * Only the visibility fields given, for a block merged over the parsed visibility in
+ * `overrides.data` (a patch only: the parser and the `requireMagic` hint set `requireMagic` before
+ * the merge, and a whole block would overwrite it). `minLevel` / `maxLevel` nest as `level`.
+ */
+export function visibilityPatch({
+  identifier, minLevel, maxLevel, requireAttunement, requireIdentification,
+}: IActivityVisibilityShape): I5eActivityVisibility {
+  const level = definedFields({ min: minLevel, max: maxLevel });
+  return definedFields({
+    identifier,
+    level: Object.keys(level).length ? level : undefined,
+    requireAttunement,
+    requireIdentification,
+  });
+}
+
+/** Shown from level `min` (null for no lower limit) to `max` (no limit by default) of the `identifier` class. */
+export function classLevelVisibility(identifier: string, min: number | null, max: number | null = null): I5eActivityVisibility {
+  return visibilityPatch({ identifier, minLevel: min, maxLevel: max });
 }

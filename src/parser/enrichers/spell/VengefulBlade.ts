@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, visibilityPatch } from "../data/ActivityShapes";
 
 /**
  * The caster attacks with their own weapon, so the spell carries what happens on a hit: Dark Aura
@@ -65,7 +65,7 @@ export default class VengefulBlade extends DDBEnricherData {
             sort: 2,
             // no extra damage before 5th level; dnd5e reads a cantrip's visibility level from the
             // character level
-            visibility: { level: { min: 5, max: null } },
+            visibility: visibilityPatch({ minLevel: 5, maxLevel: null }),
           },
         },
       },

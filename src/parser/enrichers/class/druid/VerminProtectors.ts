@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityDuration, activitySave, activityTarget, activityTemplate, bonusActivation, durationPatch, itemUsesTarget, limitedUses, rangePatch, selfRange, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityDuration, activitySave, activityTarget, activityTemplate, bonusActivation, durationPatch, itemUsesTarget, limitedUses, rangePatch, selfRange, specialActivation, targetPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 /**
  * Vermin Protectors (Circle of Vermin, D&D Beyond Drops December 2026). A Bonus Action manifests a
@@ -33,9 +33,7 @@ export default class VerminProtectors extends DDBEnricherData {
       targetSelf: true,
       data: {
         // the Swarm Defense effect's level gate counts druid levels, not character levels
-        visibility: {
-          identifier: this.classIdentifier("Druid"),
-        },
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),
         duration: activityDuration({ units: "minute", value: "10" }),
         range: selfRange(),
         target: activityTarget({

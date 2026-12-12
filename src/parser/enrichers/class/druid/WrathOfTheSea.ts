@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, targetPatch, templatePatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheSea extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,9 +13,7 @@ export default class WrathOfTheSea extends DDBEnricherData {
       activationType: "bonus",
       data: {
         // relevantLevel for the Stormborn effect gate counts druid levels, not character level
-        visibility: {
-          identifier: this.classIdentifier("Druid"),
-        },
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),
         target: targetPatch({
           template: templatePatch({ type: "radius", size: `@scale.${this.subclassIdentifier("Circle of the Sea")}.wrath-range`, units: "ft" }),
         }),

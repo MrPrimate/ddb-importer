@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activityActivation, activitySave, attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, classLevelVisibility, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -55,7 +55,7 @@ export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnrich
           targetType: "creature",
           targetCount: 1,
           noTemplate: true,
-          data: { visibility: { identifier: this.classIdentifier("Bard"), level: { min: 14, max: null } } },
+          data: { visibility: classLevelVisibility(this.classIdentifier("Bard"), 14) },
         },
       },
     ];

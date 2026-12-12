@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch, rangePatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch, visibilityPatch } from "../data/ActivityShapes";
 
 export default class GreenFlameBlade extends DDBEnricherData {
 
@@ -62,7 +62,7 @@ export default class GreenFlameBlade extends DDBEnricherData {
             damage: damagePatch({ critical: true }),
             // no extra damage before 5th level; dnd5e reads a cantrip's visibility level from the
             // character level (details.level)
-            visibility: { level: { min: 5, max: null } },
+            visibility: visibilityPatch({ minLevel: 5, maxLevel: null }),
           },
         },
       },

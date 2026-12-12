@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
+import { activityConsumption, classLevelVisibility, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -135,10 +135,7 @@ export default class PrimalCompanion extends DDBEnricherData {
         noTemplate: true,
         data: {
           // the profiles' level gates count ranger levels; nothing to enchant before Exceptional Training
-          visibility: {
-            identifier: this.classIdentifier("Ranger"),
-            level: { min: 7, max: null },
-          },
+          visibility: classLevelVisibility(this.classIdentifier("Ranger"), 7),
           restrictions: weaponRestrictions({ allowMagical: true }),
         },
       },

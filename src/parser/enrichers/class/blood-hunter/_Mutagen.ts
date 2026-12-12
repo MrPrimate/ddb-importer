@@ -1,7 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 interface IMutagenLevel {
   min: number | null;
@@ -78,9 +78,7 @@ export default class _Mutagen extends _BloodHunter {
       data: {
         // without an identifier the effect level bands below resolve against character
         // level rather than blood hunter level
-        visibility: {
-          identifier: this.classIdentifier("Blood Hunter"),
-        },
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Blood Hunter") }),
         duration: durationPatch({ units: "inst", value: "" }),
       },
     };

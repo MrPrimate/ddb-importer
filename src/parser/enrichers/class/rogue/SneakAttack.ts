@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { classLevelVisibility, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class SneakAttack extends DDBEnricherData {
 
@@ -90,7 +90,7 @@ export default class SneakAttack extends DDBEnricherData {
           addItemConsume: true,
           addConsumptionScalingMax: `@scale.${rogue}.sneak-attack.number`,
           data: {
-            visibility: { identifier: rogue, level: { min: level, max: null } },
+            visibility: classLevelVisibility(rogue, level),
           },
         },
       },

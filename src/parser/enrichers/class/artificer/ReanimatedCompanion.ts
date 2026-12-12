@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, classLevelVisibility, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class ReanimatedCompanion extends DDBEnricherData {
 
@@ -29,13 +29,7 @@ export default class ReanimatedCompanion extends DDBEnricherData {
           "hp": `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
           "attackDamage": "@abilities.int.mod",
         },
-        visibility: {
-          identifier: this.classIdentifier("Artificer"),
-          level: {
-            min: null,
-            max: 8,
-          },
-        },
+        visibility: classLevelVisibility(this.classIdentifier("Artificer"), null, 8),
       },
     };
   }
@@ -53,13 +47,7 @@ export default class ReanimatedCompanion extends DDBEnricherData {
               "saveDamage": "2d4",
             },
             creatureSizes: ["med", "lg"],
-            visibility: {
-              identifier: this.classIdentifier("Artificer"),
-              level: {
-                min: 9,
-                max: null,
-              },
-            },
+            visibility: classLevelVisibility(this.classIdentifier("Artificer"), 9),
           },
         },
       },

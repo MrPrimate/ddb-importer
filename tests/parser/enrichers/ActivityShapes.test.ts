@@ -4,6 +4,8 @@ import {
   activationPatch,
   attackPatch,
   damagePatch,
+  classLevelVisibility,
+  visibilityPatch,
   castSpell,
   castSpellPatch,
   activityEnchant,
@@ -423,6 +425,19 @@ describe("ActivityShapes cast spell", () => {
   it("copies the default properties list", () => {
     castSpell().properties!.push("concentration");
     expect(castSpell().properties).toEqual(["vocal", "somatic", "material"]);
+  });
+});
+
+describe("ActivityShapes visibility", () => {
+  it("visibilityPatch writes only the fields given, the level fields nested", () => {
+    expect(visibilityPatch({ identifier: "ranger" })).toEqual({ identifier: "ranger" });
+    expect(visibilityPatch({ minLevel: 5, maxLevel: null })).toEqual({ level: { min: 5, max: null } });
+    expect(visibilityPatch({ requireAttunement: true })).toEqual({ requireAttunement: true });
+  });
+
+  it("classLevelVisibility gates on a class level range, with no upper limit by default", () => {
+    expect(classLevelVisibility("bard", 10)).toEqual({ identifier: "bard", level: { min: 10, max: null } });
+    expect(classLevelVisibility("artificer", null, 8)).toEqual({ identifier: "artificer", level: { min: null, max: 8 } });
   });
 });
 

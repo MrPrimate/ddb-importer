@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget } from "../../data/ActivityShapes";
+import { classLevelVisibility, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for Illrigger features: the Baleful Interdict seal pool, the Invoke Hell use,
@@ -49,10 +49,7 @@ export default class _Illrigger extends DDBEnricherData {
    */
   static boonVisibility(min: number): { visibility: I5eActivityVisibility } {
     return {
-      visibility: {
-        identifier: "illrigger",
-        level: { min, max: null },
-      },
+      visibility: classLevelVisibility("illrigger", min),
     };
   }
 

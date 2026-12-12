@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, instantDuration, itemUsesTarget } from "../data/ActivityShapes";
+import { actionActivation, classLevelVisibility, instantDuration, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Chi-Balancing Tea (The Griffon's Saddlebag: Book Two), a potion: drinking it cures short-term
@@ -28,7 +28,7 @@ export default class ChiBalancingTea extends DDBEnricherData {
         data: {
           duration: instantDuration(),
           // a visibility identifier alone hides nothing without a minimum level
-          visibility: { identifier: DDBEnricherData.classIdentifier("Monk"), level: { min: 2, max: null } },
+          visibility: classLevelVisibility(DDBEnricherData.classIdentifier("Monk"), 2),
         },
       }, {
         activationOverride: actionActivation("Drink the tea: cures short-term madness, ends Charmed and Frightened, and you regain 1d4 + 1 expended focus (ki) points"),

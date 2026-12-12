@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch } from "../../data/ActivityShapes";
+import { classLevelVisibility, damagePatch } from "../../data/ActivityShapes";
 
 /** Rocborne: once per turn, a weapon hit deals an extra 1d4 of the weapon's type, 1d8 from Ranger level 11. */
 export default class GuidingWind extends DDBEnricherData {
@@ -13,7 +13,7 @@ export default class GuidingWind extends DDBEnricherData {
       activationCondition: "Once on each of your turns, you hit with a weapon attack",
       data: {
         damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: die })] }),
-        visibility: { identifier: this.classIdentifier("Ranger"), level },
+        visibility: classLevelVisibility(this.classIdentifier("Ranger"), level.min, level.max),
       },
     };
   }

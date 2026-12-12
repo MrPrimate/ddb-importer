@@ -1,7 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import DDBDataUtils from "../../../lib/DDBDataUtils";
-import { castSpellPatch, itemUsesTarget } from "../../data/ActivityShapes";
+import { castSpellPatch, classLevelVisibility, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for Warlord (KibblesTasty) features: the Leadership Dice pool, its die size (DDB's
@@ -89,10 +89,7 @@ export default class _Warlord extends DDBEnricherData {
   /** Activity visibility from a warlord level, for options gated on the per-turn limit. */
   static levelVisibility(min: number): { visibility: I5eActivityVisibility } {
     return {
-      visibility: {
-        identifier: "warlord",
-        level: { min, max: null },
-      },
+      visibility: classLevelVisibility("warlord", min),
     };
   }
 

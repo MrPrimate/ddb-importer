@@ -1,13 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import {
-  activitySave,
-  attackPatch,
-  durationPatch,
-  rangePatch,
-  selfEnchant,
-  specialActivation,
-  targetPatch,
-} from "../../data/ActivityShapes";
+import { activitySave, attackPatch, durationPatch, rangePatch, selfEnchant, specialActivation, targetPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class ElementalAttunement extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -25,7 +17,7 @@ export default class ElementalAttunement extends DDBEnricherData {
         activationCondition: "Start of turn",
         data: {
           enchant: selfEnchant(),
-          visibility: { identifier: this.classIdentifier("Monk") },
+          visibility: visibilityPatch({ identifier: this.classIdentifier("Monk") }),
         },
       };
   }
