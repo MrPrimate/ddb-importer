@@ -1955,6 +1955,7 @@ describe("DDBDescriptions monster magic wordings", () => {
     ["The warden's attacks with its Ember Pike are magical.", ["ember pike"]],
     ["The warden's breath fills the room, and its area is magical darkness.", []],
     ["The warden's weapon attacks are magical, and its blade is magical.", ["weapon", "blade"]],
+    ["The test knight's weapon attacks are imbued with pale star fire and magical.", ["weapon"]],
   ])("reads the attacks a trait makes magical: %s", (text, scopes) => {
     expect(DDBDescriptions.magicalAttackScopes(text)).toEqual(scopes);
   });

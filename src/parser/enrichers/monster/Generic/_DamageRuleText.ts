@@ -29,7 +29,11 @@ const UNSUPPORTED = /\bagainst (?!damage\b)|\bif the target\b|\bcan(?:not|'t) re
 export function parseDamageRules(html: string, damageTypes: string[]): IDamageRuleClause[] {
   const text = stripBlock(html);
   const clauses: IDamageRuleClause[] = [];
-  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+  for (const written of text.split(/(?<=[.!?])\s+/)) {
+    // "Creatures with resistance to cold damage don't have resistance to the cold damage dealt by
+    // the void dragon" is the void dragon's cold damage ignoring resistance
+    const losesResistance = (/^Creatures with resistance to [^.]*?\b(?:don['’]t|do not) have resistance to (?:the )?([^.]*?\bdamage (?:dealt by|from) [^.]+?)\.?$/i).exec(written);
+    const sentence = losesResistance ? `${losesResistance[1]} ignores resistance.` : written;
     if (!(/\bignores?\b/i).test(sentence) || UNSUPPORTED.test(sentence)) continue;
     const ignoring = sentence.slice(sentence.search(/\bignores?\b/i));
     const rules: TDamageApplicationRule[] = [];

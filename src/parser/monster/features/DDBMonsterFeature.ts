@@ -747,14 +747,18 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     });
   }
 
-  /** "regains hit points equal to that amount", "regains a number of hit points equal to half the necrotic damage dealt" */
-  static DAMAGE_DEALT_HEAL = /\b(?:re)?gains? (?:a number of )?hit points equal to (?:half |twice )?(?:(?:the|that) (?:amount of |total )?)?(?:(?:\w+ )?damage|amount|number|total)\b/i;
+  /**
+   * "regains hit points equal to that amount", "regains a number of hit points equal to half the
+   * necrotic damage dealt", "regains hp equal to that amount" (Tome of Beasts writes "hp")
+   */
+  static DAMAGE_DEALT_HEAL = /\b(?:re)?gains? (?:a number of )?(?:hit points|hp) equal to (?:half |twice )?(?:(?:the|that) (?:amount of |total )?)?(?:(?:\w+ )?damage|amount|number|total)\b/i;
 
   /**
-   * "gains temporary hit points equal to the damage dealt", "equal to half that necrotic damage":
-   * damage the monster deals, not damage it absorbs ("instead gains ... equal to half the damage").
+   * "gains temporary hit points equal to the damage dealt", "equal to half that necrotic damage",
+   * "gains temporary hp equal to the single highest amount of psychic damage dealt": damage the
+   * monster deals, not damage it absorbs ("instead gains ... equal to half the damage").
    */
-  static DAMAGE_DEALT_TEMP_HP = /\bgains? (?:a number of )?temporary hit points equal to (?:half (?:of )?|twice )?(?:that (?:\w+ )?damage|the (?:total |extra )?(?:\w+ )?damage (?:dealt|done|taken))\b/i;
+  static DAMAGE_DEALT_TEMP_HP = /\bgains? (?:a number of )?temporary (?:hit points|hp) equal to (?:half (?:of )?|twice )?(?:that (?:\w+ )?damage|the (?:total |extra |single highest amount of )?(?:\w+ )?damage (?:dealt|done|taken))\b/i;
 
   /**
    * A 2024 outcome label leading a sentence ("Failure or Success: ", "Hit: "), with the doubled
@@ -762,16 +766,23 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
    */
   static OUTCOME_LABEL = /^\s*(?:(?:Failure|Success)\s+or\s+(?:Failure|Success)|Hit\s+or\s+Miss|Failure|Success|Hit|Miss):\s*/i;
 
-  /** "hit point maximum is reduced by an amount equal to the necrotic damage taken" */
-  // "The target's Hit Points maximum decreases" (Yithian's Sup) misspells it
-  static HP_MAX_REDUCTION = /\bhit points? maximum (?:is )?(?:reduced|decreases) by an amount equal to (?:half )?(?:the |that )(?:\w+ )?damage\b/i;
+  /**
+   * "hit point maximum is reduced by an amount equal to the necrotic damage taken", and Tome of
+   * Beasts' "its hp maximum is (also) reduced by that amount", "by half the amount of acid damage
+   * dealt", "by the total necrotic damage dealt"
+   */
+  // "The target's Hit Points maximum decreases" (Yithian's Sup) misspells it, and the eater of dust's
+  // Maw-Arm drops the article ("reduced by amount equal to")
+  static HP_MAX_REDUCTION = /\b(?:hit points?|hp) maximum (?:is )?(?:also )?(?:reduced|decreases) by (?:(?:an )?amount equal to (?:half )?(?:the |that )(?:\w+ )?damage|that amount|(?:half )?the (?:amount of |total )(?:\w+ )?damage)\b/i;
 
   /**
    * A drain whose size is the damage just rolled ("the target's hit point maximum is reduced by an
    * amount equal to the necrotic damage taken, and the vampire regains hit points equal to that
    * amount") cannot be passed from one roll to the next, so each part is its own activity rolling
    * 0, with the amount entered as the situational bonus: a "maximum" damage roll lowers the
-   * target's hit point maximum, and a self heal restores the monster.
+   * target's hit point maximum, and a self heal restores the monster. Neither is a midi-qol
+   * "other activity": a 0 roll after every hit does nothing, and a second candidate would stop
+   * midi picking the attack's own save.
    */
   #queueDamageDealtDrains() {
     if (!this.enricher.addAutoAdditionalActivities || this.enricher.type) return;
@@ -786,6 +797,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
       custom: { enabled: true, formula: "0" },
     });
     const special = (condition: string) => ({ type: "special", value: null, condition }) as I5eActivityActivation;
+    const notOther = (): Partial<I5eActivity> => ({ midiProperties: { otherActivityCompatible: false } });
 
     const reduction = extraTypes.has("damage") ? undefined : sentences.find((part) => DDBMonsterFeature.HP_MAX_REDUCTION.test(part));
     // dnd5e clears a reduced maximum on a long rest; "lasts until the target finishes a short or
@@ -794,6 +806,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // ("Success: Half damage only.", "On a successful save, the target takes half damage.")
     const following = reduction ? sentences.slice(sentences.indexOf(reduction) + 1) : [];
     const lasts = following.slice(0, 3).find((part) => (/\b(?:the|this)(?: hit point maximum)? reduction lasts\b/i).test(part));
+    // "Its hp maximum is also reduced by that amount." names the damage in the sentence before it
+    const reductionMatch = reduction ? DDBMonsterFeature.HP_MAX_REDUCTION.exec(reduction) : null;
+    const antecedent = reduction && reductionMatch && (/\bthat amount\b/i).test(reductionMatch[0])
+      && !(/\bdamage\b/i).test(reduction.slice(0, reductionMatch.index))
+      ? sentences[sentences.indexOf(reduction) - 1]
+      : undefined;
     if (reduction && !Object.values(this.data.system.activities ?? {}).some((activity) =>
       "damage" in activity && (activity.damage?.parts ?? []).some((part) => [...(part.types ?? [])].includes("maximum")))) {
       this.additionalActivities.push({
@@ -805,7 +823,8 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
           damageParts: [zeroPart("maximum")],
           includeBaseDamage: false,
           generateConsumption: false,
-          activationOverride: special(`${reduction.trim()}${lasts ? ` ${lasts.trim()}` : ""} (enter the reduction as the situational bonus)`),
+          activationOverride: special(`${antecedent ? `${antecedent.trim()} ` : ""}${reduction.trim()}${lasts ? ` ${lasts.trim()}` : ""} (enter the reduction as the situational bonus)`),
+          data: notOther(),
         },
       });
     }
@@ -830,6 +849,7 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
           activationOverride: special(`${sentence.trim()} (enter the ${amount} as the situational bonus)`),
           targetOverride: this.#selfTarget,
           rangeOverride: { value: null, units: "self", special: "" },
+          data: notOther(),
         },
       } as IAdditionalActivityOutline);
     };

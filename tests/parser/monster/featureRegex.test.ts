@@ -1426,6 +1426,7 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "the gloomcat regains hit points equal to the amount of necrotic damage dealt.",
     "the leechling regains hit points equal to the total damage dealt to all targets.",
     "the drinker regains hit points equal to the damage the creature takes.",
+    "and the test leech regains hp equal to that amount.",
   ])("reads a heal sized by the damage: %s", (text) => {
     expect(DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(text)).toBe(true);
   });
@@ -1434,6 +1435,8 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "the priest regains hit points equal to 1d10 + its level.",
     "the ward regains a number of hit points equal to twice the level of the spell.",
     "the husk regains hit points equal to any even result.",
+    "the test mound regains hp equal to twice its challenge rating.",
+    "the test serpent loses hp equal to that amount instead.",
     "the brawler gains temporary hit points equal to the damage dealt.",
   ])("leaves a heal with its own size alone: %s", (text) => {
     expect(DDBMonsterFeature.DAMAGE_DEALT_HEAL.test(text)).toBe(false);
@@ -1444,12 +1447,22 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "the target's Hit Point maximum decreases by an amount equal to the damage taken.",
     "its hit point maximum reduced by an amount equal to half the damage taken.",
     "Its Hit Points maximum decreases by an amount equal to half the force damage taken.",
+    "or its hp maximum is reduced by an amount equal to the damage taken.",
+    "or its hp maximum is reduced by amount equal to the necrotic damage taken.",
+    "take 3 (1d6) acid damage, and its hp maximum is reduced by that amount.",
+    "the target's hp maximum is also reduced by that amount.",
+    "or its hp maximum is reduced by half the amount of acid damage dealt by the attack.",
+    "its hp maximum is reduced by the total necrotic damage dealt.",
   ])("reads a hit point maximum reduction sized by the damage: %s", (text) => {
     expect(DDBMonsterFeature.HP_MAX_REDUCTION.test(text)).toBe(true);
   });
 
-  it("leaves a fixed hit point maximum reduction alone", () => {
-    expect(DDBMonsterFeature.HP_MAX_REDUCTION.test("The target's hit point maximum is reduced by 5 (1d10).")).toBe(false);
+  it.each([
+    "The target's hit point maximum is reduced by 5 (1d10).",
+    "On a failure, the creature's hp maximum is reduced by 5 (1d10).",
+    "its hp maximum decreases by 3 (1d6) for every 24 hours that elapse.",
+  ])("leaves a fixed hit point maximum reduction alone: %s", (text) => {
+    expect(DDBMonsterFeature.HP_MAX_REDUCTION.test(text)).toBe(false);
   });
 
   it.each([
@@ -1458,6 +1471,7 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "the knight gains temporary hit points equal to the extra damage dealt.",
     "the shade gains Temporary Hit Points equal to half the damage taken.",
     "the tree gains temporary hit points equal to half the damage done.",
+    "The test singer then gains temporary hp equal to the single highest amount of psychic damage dealt.",
   ])("reads temporary hit points sized by the damage dealt: %s", (text) => {
     expect(DDBMonsterFeature.DAMAGE_DEALT_TEMP_HP.test(text)).toBe(true);
   });
@@ -1468,6 +1482,7 @@ describe("DDBMonsterFeature damage-dealt drains", () => {
     "the fox gains temporary hit points equal to its proficiency bonus.",
     "the haunt gains temporary hit points equal to 5 times the number of unconscious creatures.",
     "the brawler regains hit points equal to the damage dealt.",
+    "the test rat gains temporary hp equal to the target's remaining hp.",
   ])("leaves other temporary hit point sizes alone: %s", (text) => {
     expect(DDBMonsterFeature.DAMAGE_DEALT_TEMP_HP.test(text)).toBe(false);
   });

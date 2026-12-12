@@ -2588,7 +2588,8 @@ export default class DDBDescriptions {
     for (const sentence of text.split(/(?<=[.!?])\s+/)) {
       if ((/^\s*(?:while|if|when|as long as)\b/i).test(sentence)) continue;
       if ((/\buntil\b|\bfor (?:\d+|one|a|an) (?:rounds?|minutes?|hours?)\b/i).test(sentence)) continue;
-      const regex = new RegExp(`(?:[’'](?:s\\b)?|\\b(?:its|his|her|their)\\b)\\s+((?:[\\w-]+ ){0,3}?)(?:attacks|strikes) are (?:considered |treated as )?${quality}\\b`, "gi");
+      // "weapon attacks are imbued with blue fey fire and magical" (Tome of Beasts monoliths)
+      const regex = new RegExp(`(?:[’'](?:s\\b)?|\\b(?:its|his|her|their)\\b)\\s+((?:[\\w-]+ ){0,3}?)(?:attacks|strikes) are (?:considered |treated as |imbued with [\\w ]+? and )?${quality}\\b`, "gi");
       for (const match of sentence.matchAll(regex)) {
         const owner = sentence.slice(0, match.index).trim().split(/\s+/).pop() ?? "";
         if ((/^(?:targets?|creatures?|ally|allies|enem(?:y|ies)|foes?)$/i).test(owner)) continue;

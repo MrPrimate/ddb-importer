@@ -4,6 +4,8 @@ import SystemHelpers from "../../../../src/lib/SystemHelpers";
 import { parseDamageRules } from "../../../../src/parser/enrichers/monster/Generic/_DamageRuleText";
 import DDBEnricherData from "../../../../src/parser/enrichers/data/DDBEnricherData";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../../_fixtures/ddb/stubs";
+import { makeEnricherData } from "../../../_fixtures/ddb/factories";
+import IgnoreDamageResistance from "../../../../src/parser/enrichers/monster/Generic/IgnoreDamageResistance";
 
 const DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "necrotic", "piercing", "poison", "slashing", "thunder"];
 
@@ -152,9 +154,26 @@ describe("parseDamageRules", () => {
       .toMatchObject({ types: ["slashing"], rules: ["resistance", "immunity"], scope: "self" });
   });
 
+  it("reads resistance the creature's damage takes away as ignoring it", () => {
+    expect(parseDamageRules("Creatures with resistance to cold damage don't have resistance to the cold damage dealt by the test drake. A creature with immunity to cold damage is still immune to the test drake's cold damage.", DAMAGE_TYPES)).toEqual([
+      { types: ["cold"], rules: ["resistance"], scope: "standing", spellsOnly: false, weaponAttacksOnly: false },
+    ]);
+  });
+
   it("skips target-gated and self-protection wording", () => {
     expect(parseDamageRules("The florivore's attacks against floral dragons and plants ignore damage resistances.", DAMAGE_TYPES)).toEqual([]);
     expect(parseDamageRules("This damage ignores resistance, and it cannot reduce the swarm to 0 hit points.", DAMAGE_TYPES)).toEqual([]);
+  });
+});
+
+describe("IgnoreDamageResistance", () => {
+  it("gives a dragon whose cold damage takes resistance away a standing cold resistance bypass", () => {
+    setDnd5e61Features(true);
+    const text = "Creatures with resistance to cold damage don't have resistance to the cold damage dealt by the test drake. A creature with immunity to cold damage is still immune to the test drake's cold damage.";
+    const enricher = makeEnricherData(IgnoreDamageResistance, { name: "Chill of the Void", actions: null, ddbParser: { strippedHtml: text } });
+    const [effect] = enricher.effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.changes).toEqual(ChangeHelper.ignoreResistanceChanges("cold"));
   });
 });
 
