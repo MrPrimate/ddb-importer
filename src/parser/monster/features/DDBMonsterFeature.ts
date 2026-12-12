@@ -1054,12 +1054,12 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
 
 
   /**
-   * The recharge range from the feature's title, "(Recharge 5–6; Requires at Least Two Heads)"
-   * carrying a note after it, or from the start of its text, where some third-party blocks print
-   * it after the bold title: "<strong>Ashen Breath.</strong> (Recharge 5-6). The ...".
+   * The recharge range from the feature's title, "(Recharge 5–6; Requires at Least Two Heads)" or
+   * "(Recharge 5–6, True Form Only)" carrying a note after it, or from the start of its text, where
+   * some third-party blocks print it after the bold title: "<strong>Ashen Breath.</strong> (Recharge 5-6). The ...".
    */
   static matchRecharge(fullName: string, text: string): RegExpMatchArray | null {
-    return fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)[);]/)
+    return fullName.toLowerCase().match(/(?:\(|; )recharge ([0-9–\u2014−-]+)[);,]/)
       ?? text.trim().toLowerCase().match(/^\(recharge ([0-9–\u2014−-]+)\)/);
   }
 

@@ -1169,6 +1169,7 @@ describe("DDBMonsterFeature.matchRecharge", () => {
   it("reads the recharge from the title", () => {
     expect(DDBMonsterFeature.matchRecharge("Test Breath (Recharge 5–6).", "The test drake exhales.")?.[1]).toBe("5–6");
     expect(DDBMonsterFeature.matchRecharge("Test Bite (Recharge 6; Requires Two Heads)", "")?.[1]).toBe("6");
+    expect(DDBMonsterFeature.matchRecharge("Test Breaths (Recharge 5–6, Dragon Form Only)", "")?.[1]).toBe("5–6");
   });
 
   it("reads a recharge printed at the start of the text, after the bold title", () => {
