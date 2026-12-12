@@ -15,8 +15,9 @@ export default class ChosenDamageType extends _MonsterFeatureSupport {
     const listed = (/\b\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\) damage of a type (?:of [^:.]+?'s choosing|determined by [^:.]+?):\s*([^.]+)\./i).exec(this.text);
     // "7 (2d6) fire damage or radiant damage (her choice)", "49 (14d6) radiant or necrotic damage (his
     // choice)", "13 (3d8) cold damage or fire damage (the champion's choice)", and the trait naming the
-    // dice alone: "an extra 3d8 cold damage or fire damage (included in the attack), the champion's choice"
-    const either = (/\b(?:\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\)|(\d+d\d+(?:\s*[+-]\s*\d+)?)) (\w+)(?: damage)? or (\w+) damage(?: to \w+)?(?: \(included in the attack\),)? \(?(?:his|her|its|their|the [\w -]+?['’]s) choice\b/i).exec(this.text);
+    // dice alone: "an extra 3d8 cold damage or fire damage (included in the attack), the champion's
+    // choice", or twice: "an extra 2d8 necrotic damage or 2d8 radiant damage (included in the attack)"
+    const either = (/\b(?:\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\)|(\d+d\d+(?:\s*[+-]\s*\d+)?)) (\w+)(?: damage)? or (?:\d+d\d+(?:\s*[+-]\s*\d+)? )?(\w+) damage(?: to \w+)?(?: \(included in the attack\),)? \(?(?:his|her|its|their|the [\w -]+?['’]s) choice\b/i).exec(this.text);
     // "21 (6d6) acid, cold, fire, lightning, or poison damage (Windfall's choice)"
     const series = (/\b\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\) ((?:\w+, )+or \w+) damage \([^)]*\bchoice\)/i).exec(this.text);
     const formula = listed?.[1] ?? either?.[1] ?? either?.[2] ?? series?.[1];
@@ -36,7 +37,7 @@ export default class ChosenDamageType extends _MonsterFeatureSupport {
     const part = this.chosenPart;
     if (!part) return null;
     // extra damage riding a weapon hit doubles on a critical hit like the hit's own dice
-    const hitRider = (/\bwhen (?:he|she|it|they) hits\b[^.]*\bweapon attack\b|\bhits with (?:any|a) weapon\b|\battacks each deal an extra\b|^(?:Melee|Ranged)(?: or Ranged)? Weapon Attack:/i).test(this.text);
+    const hitRider = (/\bwhen (?:he|she|it|they) hits\b[^.]*\bweapon attack\b|\bhits with (?:any|a) weapon\b|\bhits with an? [\w ]+? attack\b|\battacks each deal an extra\b|^(?:Melee|Ranged)(?: or Ranged)? Weapon Attack:/i).test(this.text);
     // a trait whose die "(included in the attack)" is already in each attack's damage is a reference roll
     const included = (/\(included in the attack\)/i).test(this.text);
     return {

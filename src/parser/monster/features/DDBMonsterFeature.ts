@@ -1062,8 +1062,15 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
     // it); a toggle with no save keeps its turn-start utility
     const turnStartChoiceSave = (/at the start of (?:each of )?(?:its|his|her) turns?, [^.]{0,40}?\bchooses?\b/).test(lowerText)
       && (/\bsaving throw\b/).test(lowerText);
+    // "While in a forest, the vine lord regains 10 hp at the start of its turn" heals or harms only
+    // in a place, so it is a special activation rather than every turn's ("While in combat" is not a
+    // place, and a reminder the parser builds no roll for, such as "loses 1d6 hit points", keeps its
+    // turn start)
+    const turnSentence = lowerText.split(/(?<=[.!?])\s+/).find((sentence) => (/at the start of (?:each of )?(?:its|his|her) turns?/).test(sentence)) ?? "";
+    const placeGated = (/^while (?:it is )?in\b(?! combat\b)/).test(turnSentence)
+      && (DDBMonsterDamage.REGAIN_EXPRESSION.test(turnSentence) || (/\btakes? \d+(?: \([^)]*\))? \w+ damage\b/).test(turnSentence));
     if (this.type === "special" && startOfTurn && !turnStartChoiceSave) {
-      action = "turnStart";
+      action = placeGated ? "special" : "turnStart";
     }
     if (this.type === "lair") action = "lair";
     else if (this.type === "mythic") action = "mythic";
@@ -2625,9 +2632,17 @@ ${this.data.system.description.value}
       target.affects!.type = "self";
       return target;
     }
+    // an area the option names itself up to its heal, ahead of the intro's target: "Each tosculi
+    // within 60 feet of the hive queen (including the hive queen) regains 10 (3d6) hp", "in a 30-foot
+    // cone. Each creature of Rain's choice in that area regains"; an area after it (Healing
+    // Radiance's blinding light) is not the heal's
+    const upToHeal = regain ? sentences.slice(0, sentences.indexOf(regain) + 1).join(" ") : text;
+    const ownTarget = this.getTarget({ text: upToHeal, mutateRange: false });
+    if (ownTarget.template?.type) return ownTarget;
     const introTarget = this.getTarget({ text: option.intro, mutateRange: false });
     if (introTarget.affects?.type && introTarget.affects.type !== "self") return introTarget;
-    if ((/\b(?:target|creature)\b/i).test(subject)) {
+    // "one slain zmey headling the zmey can see within 120 feet of it regains 10 hp"
+    if ((/\b(?:target|creature)\b/i).test(subject) || (/^one\b/i).test(subject)) {
       target.affects!.type = "creature";
       target.affects!.count = "1";
     } else {
@@ -2811,11 +2826,28 @@ ${this.data.system.description.value}
     // Healing that rides on a save or attack is part of that use, which the primary activity has
     // already spent. Where the feature only heals there is no primary, and the heal spends it.
     const ridesOnPrimary = Object.keys(this.data.system.activities ?? {}).length > 0;
+    // a flat heal is the parser's custom formula or an enricher's bonus, read alike so a heal of 5 is
+    // told from one of 10
+    const roll = (part: Partial<I5eDamagePart>) => {
+      const types = [...(part.types ?? [])].join();
+      if (part.number) return `${part.number}d${part.denomination ?? ""}${String(part.bonus ?? "").replace(/[\s+]/g, "")}:${types}`;
+      const flat = part.custom?.enabled ? part.custom.formula : part.bonus;
+      return `${String(flat ?? "").replace(/[\s+]/g, "")}:${types}`;
+    };
+    // an enricher's own heal of the same roll (Valkyries' Mercy) is its reading of the text
+    const enricherHeals = new Set((this.enricher.additionalActivities ?? [])
+      .filter((extra) => extra.init?.type === "heal")
+      .map((extra) => extra.build?.healingPart)
+      .map((healing) => (healing && "part" in healing ? healing.part : healing))
+      .filter((part): part is I5eDamagePart => !!part)
+      .map((part) => roll(part)));
     const option = this.actionData.healingParts.length > 0 ? this.#healOption : null;
     const optionText = option ? utils.stripHtml(option.heal.section) : "";
     const optionPart = option ? DDBMonsterDamage.regainPart(optionText) ?? DDBMonsterDamage.tempHpPart(optionText) : null;
+    if (optionPart && enricherHeals.has(roll(optionPart))) return;
     if (option && optionPart) {
       // a healing option is its own choice, so it spends the feature's use like any other option
+      const target = this.#healOptionTarget(option);
       this.additionalActivities.push({
         name: DDBActivityFactoryMixin.multiSaveActivityName(option.heal.rawLabel) || "Heal",
         type: "heal",
@@ -2825,7 +2857,9 @@ ${this.data.system.description.value}
           includeBaseDamage: false,
           generateHealing: true,
           healingPart: optionPart,
-          targetOverride: this.#healOptionTarget(option),
+          targetOverride: target,
+          // an area around the monster ("Each tosculi within 60 feet of the hive queen") is centred on it
+          ...(target.template?.type === "radius" ? { rangeOverride: { value: null, units: "self", special: "" } } : {}),
         },
       } as IAdditionalActivityOutline);
       return;
@@ -2835,10 +2869,9 @@ ${this.data.system.description.value}
     const chosen = selfTarget ? null : this.#healChosenCreature;
     // a heal already built for the same roll (an enricher's "Temporary Hit Points", a lair
     // option's) is not built twice
-    const roll = (part: Partial<I5eDamagePart>) => `${part.number ?? ""}d${part.denomination ?? ""}${part.bonus ?? ""}:${[...(part.types ?? [])].join()}`;
-    const built = new Set(Object.values(this.data.system.activities ?? {})
+    const built = new Set([...enricherHeals, ...Object.values(this.data.system.activities ?? {})
       .filter((activity) => activity.type === "heal")
-      .map((activity) => ("healing" in activity && activity.healing ? roll(activity.healing) : "")));
+      .map((activity) => ("healing" in activity && activity.healing ? roll(activity.healing) : ""))]);
     for (const part of this.actionData.healingParts) {
       if (built.has(roll(part.part))) continue;
       const data = {
@@ -2946,6 +2979,12 @@ ${this.data.system.description.value}
     const before = regain
       ? sentence.split(/\bregains?\b/i)[0]
       : DDBMonsterDamage.beforeTempHp(sentence);
+    // "The gilded devil magically consumes ... It regains 5 hp": a sentence opening on the pronoun
+    // carries on from one opening on the monster
+    const previous = sentences[sentences.indexOf(sentence) - 1];
+    if ((/^\s*(?:it|he|she)\s*$/i).test(before) && previous) {
+      return this.#subjectIsMonster(previous.trim().split(/\s+/).slice(0, 3).join(" "));
+    }
     return this.#subjectIsMonster(before);
   }
 
@@ -3015,7 +3054,10 @@ ${this.data.system.description.value}
     // nothing between "and" and "regains", so the clause before names the subject at its start
     const shared = !subject && pieces.length > 0;
     if (shared) subject = pieces.pop() ?? "";
-    if (!subject || (/\bor\b/).test(subject)) return false;
+    // a shared subject is a whole clause ("it automatically succeeds on any saving throws required by
+    // the spell or effect and regains"), so only its head can name two creatures
+    const head2 = shared ? subject.split(/\s+/).slice(0, 2).join(" ") : subject;
+    if (!subject || (/\bor\b/).test(head2)) return false;
     const stop = new Set(["the", "of", "and", "young", "adult", "ancient", "elder", "greater", "lesser", "giant", "swarm"]);
     const words = (this.ddbMonster.name ?? "").toLowerCase().split(/[\s,()'’-]+/)
       .filter((word) => word.length > 3 && !stop.has(word));

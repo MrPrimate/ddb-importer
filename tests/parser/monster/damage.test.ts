@@ -113,6 +113,12 @@ describe("DDBMonsterDamage.REGAIN_EXPRESSION", () => {
     expect(match![3]).toBe("2d6");
   });
 
+  it("reads hit points written as \"hp\", with or without the roll's average", () => {
+    expect(DDBMonsterDamage.regainPart("The test troll regains 10 hp at the start of its turn.")?.custom?.formula?.replace(/[\s+]/g, "")).toBe("10");
+    expect(DDBMonsterDamage.regainPart("The target magically regains 7 2d6 hp.")).toMatchObject({ number: 2, denomination: 6 });
+    expect("The test troll regains 10 hpx".match(DDBMonsterDamage.REGAIN_EXPRESSION)).toBeNull();
+  });
+
   it("does not match non-healing text", () => {
     const match = "deals 10 fire damage".match(DDBMonsterDamage.REGAIN_EXPRESSION);
     expect(match).toBeNull();

@@ -81,7 +81,8 @@ export class DDBMonsterDamage {
    */
   static LEADING_TURN_BOUNDARY = /(?:^\s*|,\s*(?:and |then )?)at the (?<point>start|end) of each of\b[^.]*$/i;
 
-  static REGAIN_EXPRESSION = new RegExp(/(regains|regaining|regain)\s+?(?:([0-9]+)(?![0-9]*d))?(?: *\(?([0-9]*d[0-9]+(?:\s*[-+]\s*[0-9]+)??)\)?)?\s+hit\s+points/i);
+  // Tome of Beasts writes "regains 10 hp at the start of its turn"
+  static REGAIN_EXPRESSION = new RegExp(/(regains|regaining|regain)\s+?(?:([0-9]+)(?![0-9]*d))?(?: *\(?([0-9]*d[0-9]+(?:\s*[-+]\s*[0-9]+)??)\)?)?\s+(?:hit\s+points|hp\b)/i);
   hit: string;
   splitSaves: boolean;
   templateType: string;

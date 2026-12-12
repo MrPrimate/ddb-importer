@@ -253,6 +253,18 @@ describe("DDBMonsterFeature.prototype.getActionType", () => {
     expect(regrow.getActionType()).toBe("turnStart");
   });
 
+  it("makes a heal or damage at turn start that only happens in a place a special activation", () => {
+    const forest = makeFeatureMock({ type: "special", strippedHtml: "While in a forest, the test vine regains 10 hp at the start of its turn if it has at least 1 hp." });
+    expect(forest.getActionType()).toBe("special");
+    const sun = makeFeatureMock({ type: "special", strippedHtml: "While in sunlight, the test count takes 20 radiant damage at the start of his turn." });
+    expect(sun.getActionType()).toBe("special");
+    const combat = makeFeatureMock({ type: "special", strippedHtml: "While in combat, at the start of each of its turns, the test rat regains 5 hit points." });
+    expect(combat.getActionType()).toBe("turnStart");
+    // hit points lost are not a roll the parser builds, so the reminder keeps its turn start
+    const reminder = makeFeatureMock({ type: "special", strippedHtml: "While in an area of extreme heat, the test golem loses 1d6 hit points at the start of each of its turns." });
+    expect(reminder.getActionType()).toBe("turnStart");
+  });
+
   it("starts a trait's turn on his or her turn as on its turn", () => {
     const his = makeFeatureMock({ type: "special", strippedHtml: "The test knight regains 5 hit points at the start of his turn." });
     expect(his.getActionType()).toBe("turnStart");
