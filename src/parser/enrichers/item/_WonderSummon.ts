@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { findWonder, wonderKey } from "../../companions/types/_wonders";
-import { rangePatch } from "../data/ActivityShapes";
+import { rangePatch, summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * Heroes of Faerun Mechanical Wonders: winding one with its key for a minute wakes it as a creature
@@ -51,8 +51,8 @@ export default abstract class _WonderSummon extends DDBEnricherData {
       profileKeys: [{ count: "1", name: wonderKey(wonder.name) }],
       summons: {
         // the wonder is an ally to you and your allies
-        match: { proficiency: false, attacks: false, saves: false, disposition: true },
-        bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses(),
       },
     };
   }

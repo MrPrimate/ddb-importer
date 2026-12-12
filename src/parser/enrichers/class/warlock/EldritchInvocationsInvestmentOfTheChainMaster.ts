@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { activityActivation, durationPatch, rangePatch, specialActivation, targetPatch, weaponRestrictions } from "../../data/ActivityShapes";
+import { activityActivation, activitySummon, durationPatch, rangePatch, specialActivation, summonMatch, summonProfile, targetPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Investment of the Chain Master changes the familiar Find Familiar calls: it gains a flying or a
@@ -89,17 +89,11 @@ export default class EldritchInvocationsInvestmentOfTheChainMaster extends Gener
       overrides: {
         noTemplate: true,
         data: {
-          summon: {
-            mode: "cr",
-            prompt: true,
-          },
-          match: {
-            saves: true,
-            disposition: true,
-          },
+          summon: activitySummon({ mode: "cr" }),
+          match: summonMatch({ disposition: true, saves: true }),
           creatureTypes: ["celestial", "fey", "fiend"],
           profiles: [
-            { name: "CR 0 Beast", count: "1", cr: "0", types: ["beast"] },
+            summonProfile({ count: "1", cr: "0", name: "CR 0 Beast", types: ["beast"] }),
           ],
         },
       },

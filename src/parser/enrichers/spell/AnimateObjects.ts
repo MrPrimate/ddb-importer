@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { summonMatch } from "../data/ActivityShapes";
 
 /**
  * 2024 animates a number of objects equal to the spellcasting modifier from one stat block, built
@@ -49,7 +50,7 @@ export default class AnimateObjects extends DDBEnricherData {
           { count: `floor(${objects} / 8)`, name: "AnimateObjectHuge2014" },
         ],
         // the table's attack bonuses are fixed, so nothing is matched to the caster
-        summons: { ...summons, match: { proficiency: false, attacks: false, saves: false, disposition: true } },
+        summons: { ...summons, match: summonMatch({ disposition: true }) },
       };
     }
     const spellMod = `@attributes.spell.mod`;

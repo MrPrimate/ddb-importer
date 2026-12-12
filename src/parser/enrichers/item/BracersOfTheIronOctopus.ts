@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
+import { summonBonuses } from "../data/ActivityShapes";
 
 /**
  * Bracers of the Iron Octopus (The Griffon's Saddlebag: Book Two): +5 to ability checks and saving
@@ -12,7 +13,7 @@ export default class BracersOfTheIronOctopus extends SRDSummonItem {
 
   override get summons(): IDDBSummonsData {
     const summons = super.summons;
-    return { ...summons, bonuses: { ...summons.bonuses, ac: "2" } };
+    return { ...summons, bonuses: summonBonuses({ ...summons.bonuses, ac: "2" }) };
   }
 
   override get activity(): IDDBActivityData | null {

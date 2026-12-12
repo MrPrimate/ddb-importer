@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { activitySummon, durationPatch, rangePatch, summonMatch, summonProfile, targetPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
 
@@ -30,19 +30,14 @@ export default class ManeuverCallOfTheBeastLord extends DDBEnricherData {
         range: rangePatch({ units: "ft", value: "60" }),
         duration: durationPatch({ units: "minute", value: "10", concentration: true }),
         profiles: [
-          {
+          summonProfile({
             count: "1",
             cr: `@classes.${this.classIdentifier("Barbarian")}.levels`,
             types: ["beast"],
-          },
+          }),
         ],
-        summon: {
-          prompt: true,
-          mode: "cr",
-        },
-        match: {
-          disposition: true,
-        },
+        summon: activitySummon({ mode: "cr" }),
+        match: summonMatch({ disposition: true }),
         target: targetPatch({
           type: "space",
           count: "1",

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemHeal, itemProperty, itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, activitySummon, feetRange, instantDuration, specialRange, summonBonuses, summonMatch, summonProfile } from "../data/ActivityShapes";
 
 /**
  * Monster Tamer's Sword (The Griffon's Saddlebag: Book Two): one record per sword, and DDB's root.
@@ -30,10 +30,10 @@ export default class MonsterTamersSword extends WeaponProperties {
         activationType: "action",
         activationCondition: "Speak the command phrase while holding the sword: the captured creature appears friendly to you and your companions, rolls its own initiative and obeys your verbal commands (no action required). It returns after 1 minute if you are within 100 feet of it, and stops being friendly if it can't return, if you release control of it as a bonus action, or if you or an ally damages it",
         data: {
-          summon: { mode: "", prompt: true },
-          profiles: [{ name: "", count: "1" }],
-          match: { proficiency: false, attacks: false, saves: false, disposition: true },
-          bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+          summon: activitySummon(),
+          profiles: [summonProfile({ count: "1", name: "" })],
+          match: summonMatch({ disposition: true }),
+          bonuses: summonBonuses(),
           range: feetRange("10"),
           duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,

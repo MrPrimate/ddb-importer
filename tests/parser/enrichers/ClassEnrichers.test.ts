@@ -3509,7 +3509,9 @@ describe("druid Vermin Companions", () => {
     }
     // a Friendly swarm, so Underfoot's enemy filter spares the druid's allies
     for (const name of ["Swarm Familiar (Wild Shape)", "Swarm Familiar (Spell Slot)"]) {
-      expect(byName[name].overrides.data.match).toEqual({ disposition: true });
+      expect(byName[name].overrides.data.match).toEqual({
+        ability: "", attacks: false, disposition: true, proficiency: false, saves: false,
+      });
     }
     expect(byName["Biting Menace"].build.damageParts[0]).toMatchObject({ number: 1, denomination: 10, types: ["piercing"] });
     expect(byName["Biting Menace (Vile Bites)"].build.damageParts[0].types).toEqual(["piercing", "necrotic"]);

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { hasItemSource, itemProperty, removeItemCasts } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, selfRange, summonBonuses } from "../data/ActivityShapes";
 
 /**
  * Horn of the Wild Hunt. The Griffon's Saddlebag: Book Two horn (3 charges, 1d3 back at dawn, DDB's)
@@ -25,7 +25,7 @@ export default class HornOfTheWildHunt extends SRDSummonItem {
 
   override get summons(): IDDBSummonsData {
     const summons = super.summons;
-    return { ...summons, bonuses: { ...summons.bonuses, hp: "-5" } };
+    return { ...summons, bonuses: summonBonuses({ ...summons.bonuses, hp: "-5" }) };
   }
 
   override get activity(): IDDBActivityData | null {

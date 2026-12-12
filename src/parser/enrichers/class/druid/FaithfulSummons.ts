@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySummon, durationPatch, rangePatch, summonProfile } from "../../data/ActivityShapes";
 
 export default class FaithfulSummons extends DDBEnricherData {
 
@@ -15,18 +15,15 @@ export default class FaithfulSummons extends DDBEnricherData {
       data: {
         duration: durationPatch({ units: "hour", value: "1" }),
         profiles: [
-          {
-            "count": "4",
-            "cr": "2",
-            "types": [
+          summonProfile({
+            count: "4",
+            cr: "2",
+            types: [
               "beast",
             ],
-          },
+          }),
         ],
-        summon: {
-          "prompt": true,
-          "mode": "cr",
-        },
+        summon: activitySummon({ mode: "cr" }),
         range: rangePatch({ units: "ft", value: "20" }),
         target: {
           affects: {

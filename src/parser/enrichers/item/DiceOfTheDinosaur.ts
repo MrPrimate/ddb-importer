@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityRange, activityRoll, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityRange, activityRoll, activitySummon, instantDuration, specialDuration, summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * Dice of the Dinosaur (Dr Dhrolin's Dictionary of Dinosaurs): the first roll each day summons the
@@ -42,11 +42,11 @@ export default class DiceOfTheDinosaur extends DDBEnricherData {
         noConsumeTargets: false,
         addItemConsume: true,
         data: {
-          summon: { mode: "", prompt: true },
+          summon: activitySummon(),
           profiles: DiceOfTheDinosaur.FACES.map((name) => ({ name, count: "1" })),
           // hostile to the roller, so it keeps its own disposition
-          match: { proficiency: false, attacks: false, saves: false, disposition: false },
-          bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+          match: summonMatch(),
+          bonuses: summonBonuses(),
           range: activityRange({ units: "mi", value: "1" }),
           duration: specialDuration("Until slain, or the next dawn"),
         } as Partial<I5eActivity>,

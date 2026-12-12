@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell and visibility. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell, visibility and summon. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -493,4 +493,53 @@ export function visibilityPatch({
 /** Shown from level `min` (null for no lower limit) to `max` (no limit by default) of the `identifier` class. */
 export function classLevelVisibility(identifier: string, min: number | null, max: number | null = null): I5eActivityVisibility {
   return visibilityPatch({ identifier, minLevel: min, maxLevel: max });
+}
+
+/** A summon activity's `summon` block (the parser never builds one, so it lands over dnd5e's defaults). */
+export function activitySummon({ mode = "", prompt = true }: IActivitySummonShape = {}): I5eActivitiesSummon {
+  return { mode, prompt };
+}
+
+/**
+ * A summon activity's whole `match` block: which of the summoner's values the creature uses (its
+ * proficiency, attack bonus, save DC, disposition, and `ability` for its attacks), off by default.
+ */
+export function summonMatch({
+  ability = "", attacks = false, disposition = false, proficiency = false, saves = false,
+}: I5eSummonsMatch = {}): I5eSummonsMatch {
+  return { ability, attacks, disposition, proficiency, saves };
+}
+
+/** A summon activity's whole `bonuses` block: formulas added to the creature, blank by default. */
+export function summonBonuses({
+  ac = "", hd = "", hp = "", attackDamage = "", saveDamage = "", healing = "",
+}: I5eSummonsBonuses = {}): I5eSummonsBonuses {
+  return { ac, attackDamage, hd, healing, hp, saveDamage };
+}
+
+/**
+ * Only the summon bonuses given, for a block merged over one already built: an activity with
+ * `duplicate: true` copies the finished activity, whose bonuses can include ones the companion
+ * parser added (such as its Hit Dice count), so a whole block there would reset them.
+ */
+export function summonBonusesPatch(fields: I5eSummonsBonuses): I5eSummonsBonuses {
+  return definedFields({ ...fields });
+}
+
+/**
+ * One summon profile, with only the fields given (dnd5e generates its `_id` and fills the rest);
+ * `minLevel` / `maxLevel` nest as `level`. `types` is kept as given.
+ */
+export function summonProfile({
+  count, cr, minLevel, maxLevel, name, types, uuid,
+}: ISummonProfileShape): I5eSummonProfile {
+  const level = definedFields({ min: minLevel, max: maxLevel });
+  return definedFields({
+    count,
+    cr,
+    level: Object.keys(level).length ? level : undefined,
+    name,
+    types,
+    uuid,
+  });
 }

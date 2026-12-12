@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySummon, summonMatch, summonProfile } from "../data/ActivityShapes";
 
 export default class TruePolymorph extends DDBEnricherData {
 
@@ -21,15 +22,10 @@ export default class TruePolymorph extends DDBEnricherData {
     overrides: {
       noTemplate: true,
       data: {
-        summon: {
-          mode: "cr",
-          prompt: true,
-        },
-        match: {
-          disposition: true,
-        },
+        summon: activitySummon({ mode: "cr" }),
+        match: summonMatch({ disposition: true }),
         profiles: [
-          { name: "", count: "1", cr: "9" },
+          summonProfile({ count: "1", cr: "9", name: "" }),
         ],
       },
     },

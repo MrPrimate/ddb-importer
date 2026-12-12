@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySummon, summonProfile } from "../data/ActivityShapes";
 
 /**
  * The 2014 spell brings a celestial, elemental or fiend of the patron's choosing. The dnd5e SRD
@@ -18,12 +19,9 @@ export default class PlanarAlly extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
       noTemplate: true,
       data: {
-        summon: {
-          mode: "cr",
-          prompt: true,
-        },
+        summon: activitySummon({ mode: "cr" }),
         profiles: [
-          { name: "Planar Ally", count: "", cr: "30", types: ["celestial", "elemental", "fiend"] },
+          summonProfile({ count: "", cr: "30", name: "Planar Ally", types: ["celestial", "elemental", "fiend"] }),
         ],
       },
     };

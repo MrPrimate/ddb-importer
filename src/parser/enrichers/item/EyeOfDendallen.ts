@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activitySave, damagePatch, limitedUses, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, activitySave, damagePatch, limitedUses, permanentDuration, summonBonuses } from "../data/ActivityShapes";
 
 /**
  * Eye of Dendallen (The Griffon's Saddlebag: Book One): attuning forces a DC 20 Wisdom save (Attunement
@@ -42,7 +42,7 @@ export default class EyeOfDendallen extends SRDSummonItem {
   override get summons(): IDDBSummonsData {
     const summons = super.summons;
     // a spider has 1 Hit Point; the eye has 5
-    return { ...summons, bonuses: { ...summons.bonuses, hp: "4" } };
+    return { ...summons, bonuses: summonBonuses({ ...summons.bonuses, hp: "4" }) };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

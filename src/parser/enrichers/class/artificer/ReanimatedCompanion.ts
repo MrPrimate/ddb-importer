@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, classLevelVisibility, itemUsesTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, classLevelVisibility, itemUsesTarget, limitedUses, spellSlotTarget, summonBonuses, summonBonusesPatch } from "../../data/ActivityShapes";
 
 export default class ReanimatedCompanion extends DDBEnricherData {
 
@@ -24,11 +24,11 @@ export default class ReanimatedCompanion extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        bonuses: {
-          "ac": "@abilities.int.mod",
-          "hp": `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
-          "attackDamage": "@abilities.int.mod",
-        },
+        bonuses: summonBonuses({
+          ac: "@abilities.int.mod",
+          hp: `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
+          attackDamage: "@abilities.int.mod",
+        }),
         visibility: classLevelVisibility(this.classIdentifier("Artificer"), null, 8),
       },
     };
@@ -40,12 +40,13 @@ export default class ReanimatedCompanion extends DDBEnricherData {
         duplicate: true,
         overrides: {
           data: {
-            bonuses: {
-              "ac": "@abilities.int.mod",
-              "hp": `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
-              "attackDamage": "@abilities.int.mod",
-              "saveDamage": "2d4",
-            },
+            // merged over the copied activity, which already holds the companion's Hit Dice bonus
+            bonuses: summonBonusesPatch({
+              ac: "@abilities.int.mod",
+              hp: `@classes.${this.classIdentifier("Artificer")}.levels * 5`,
+              attackDamage: "@abilities.int.mod",
+              saveDamage: "2d4",
+            }),
             creatureSizes: ["med", "lg"],
             visibility: classLevelVisibility(this.classIdentifier("Artificer"), 9),
           },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { summonMatch } from "../data/ActivityShapes";
 
 export default class GuardianOfFaith extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -21,9 +22,7 @@ export default class GuardianOfFaith extends DDBEnricherData {
         ? [{ count: 1, name: "GuardianOfFaith2014" }]
         : [{ count: 1, name: "GuardianOfFaith2024" }],
       summons: {
-        match: {
-          saves: true,
-        },
+        match: summonMatch({ saves: true }),
       },
     };
   }

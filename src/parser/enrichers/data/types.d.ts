@@ -382,6 +382,27 @@ global {
     requireIdentification?: boolean;
   }
 
+  /** A summon activity's `summon` block: `mode` "" summons the profiles by actor, "cr" by challenge rating; `prompt` asks before placing. */
+  interface IActivitySummonShape {
+    mode?: "" | "cr" | string;
+    prompt?: boolean;
+  }
+
+  /**
+   * One summon profile: `count` creatures of `uuid` (by actor) or of `cr` / `types` (by challenge
+   * rating), offered from `minLevel` to `maxLevel` (class level with a visibility identifier,
+   * character level otherwise).
+   */
+  interface ISummonProfileShape {
+    count?: string;
+    cr?: string;
+    minLevel?: number | null;
+    maxLevel?: number | null;
+    name?: string;
+    types?: TCreatureTypes[];
+    uuid?: string;
+  }
+
   /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.

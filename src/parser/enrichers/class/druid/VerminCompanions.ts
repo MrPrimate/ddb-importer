@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activityConsumption, activitySave, durationPatch, enchantRestrictions, rangePatch, selfRange, specialActivation, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, activitySave, durationPatch, enchantRestrictions, rangePatch, selfRange, specialActivation, spellSlotTarget, summonMatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -142,7 +142,7 @@ export default class VerminCompanions extends DDBEnricherData {
         data: {
           creatureTypes: ["fey"],
           // the familiar is Friendly; Underfoot's enemy filter is relative to the swarm's disposition
-          match: { disposition: true },
+          match: summonMatch({ disposition: true }),
           bonuses: this.swarmBonuses,
           visibility: this.druidVisibility,
         },

@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch, visibilityPatch } from "../../data/ActivityShapes";
+import { summonBonuses, usesPatch, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class Grim extends DDBEnricherData {
 
@@ -28,9 +28,9 @@ export default class Grim extends DDBEnricherData {
       data: {
         // the effects' level gates count ranger levels, not character levels
         visibility: visibilityPatch({ identifier: this.classIdentifier("Ranger") }),
-        bonuses: {
+        bonuses: summonBonuses({
           attackDamage: `@abilities.wis.mod + @scale.${this.subclassIdentifier("Grim Harbinger")}.grim-damage[necrotic]`,
-        },
+        }),
         "match": {
           "proficiency": true,
           "attacks": true,

@@ -6,6 +6,11 @@ import {
   damagePatch,
   classLevelVisibility,
   visibilityPatch,
+  activitySummon,
+  summonBonuses,
+  summonBonusesPatch,
+  summonMatch,
+  summonProfile,
   castSpell,
   castSpellPatch,
   activityEnchant,
@@ -438,6 +443,33 @@ describe("ActivityShapes visibility", () => {
   it("classLevelVisibility gates on a class level range, with no upper limit by default", () => {
     expect(classLevelVisibility("bard", 10)).toEqual({ identifier: "bard", level: { min: 10, max: null } });
     expect(classLevelVisibility("artificer", null, 8)).toEqual({ identifier: "artificer", level: { min: null, max: 8 } });
+  });
+});
+
+describe("ActivityShapes summon", () => {
+  it("activitySummon fills dnd5e's defaults", () => {
+    expect(activitySummon()).toEqual({ mode: "", prompt: true });
+    expect(activitySummon({ mode: "cr", prompt: false })).toEqual({ mode: "cr", prompt: false });
+  });
+
+  it("summonMatch and summonBonuses fill every field", () => {
+    expect(summonMatch({ proficiency: true })).toEqual({
+      ability: "", attacks: false, disposition: false, proficiency: true, saves: false,
+    });
+    expect(summonBonuses({ hp: "5 * @item.level" })).toEqual({
+      ac: "", attackDamage: "", hd: "", healing: "", hp: "5 * @item.level", saveDamage: "",
+    });
+  });
+
+  it("summonBonusesPatch writes only the bonuses given", () => {
+    expect(summonBonusesPatch({ ac: "2", saveDamage: undefined })).toEqual({ ac: "2" });
+  });
+
+  it("summonProfile writes the fields given, the level fields nested", () => {
+    expect(summonProfile({ uuid: "Compendium.x.y.Actor.z", count: "2" }))
+      .toEqual({ uuid: "Compendium.x.y.Actor.z", count: "2" });
+    expect(summonProfile({ name: "Beast", cr: "1", minLevel: 3, types: ["beast"] }))
+      .toEqual({ name: "Beast", cr: "1", level: { min: 3 }, types: ["beast"] });
   });
 });
 

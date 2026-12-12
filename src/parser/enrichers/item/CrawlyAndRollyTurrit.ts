@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemHeal } from "./_ItemActivities";
-import { activityDuration, feetRange, instantDuration, limitedUses, touchRange } from "../data/ActivityShapes";
+import { activityDuration, activitySummon, feetRange, instantDuration, limitedUses, summonBonuses, summonMatch, summonProfile, touchRange } from "../data/ActivityShapes";
 
 /**
  * Crawly & Rolly Turrit (Heliana's Guide to Monster Hunting: Part 2): Deploy (an action, once per dawn)
@@ -41,10 +41,10 @@ export default class CrawlyAndRollyTurrit extends DDBEnricherData {
       addActivityConsume: true,
       data: {
         uses: limitedUses({ max: "1", period: "dawn" }),
-        summon: { mode: "", prompt: true },
-        profiles: [{ name: this.crawly ? "Crawly Turrit" : "Rolly Turrit", count: "1" }],
-        match: { proficiency: false, attacks: false, saves: false, disposition: true },
-        bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+        summon: activitySummon(),
+        profiles: [summonProfile({ count: "1", name: this.crawly ? "Crawly Turrit" : "Rolly Turrit" })],
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses(),
         // the 100 feet is the mental control's reach; the turret is set down beside you
         range: feetRange("5"),
         duration: activityDuration({ units: "minute", value: "10" }),

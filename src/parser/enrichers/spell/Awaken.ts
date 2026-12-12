@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
+import { summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * Awakening a plant creates an Awakened Shrub or Awakened Tree under both rulesets, so the spell
@@ -31,20 +32,11 @@ export default class Awaken extends DDBEnricherData {
         { count: "1", name: srdCreatureKey("Awakened Tree", this.is2014) },
       ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
+        match: summonMatch({
           // dnd5e 6.0's own switch: the creature takes the caster's token disposition
           disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        }),
+        bonuses: summonBonuses(),
       },
     };
   }

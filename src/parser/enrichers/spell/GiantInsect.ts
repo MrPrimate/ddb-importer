@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
+import { summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * The 2014 spell turns up to ten centipedes, three spiders, five wasps or one scorpion into their
@@ -33,20 +34,11 @@ export default class GiantInsect extends DDBEnricherData {
         { count: "1", name: srdCreatureKey("Giant Scorpion", true) },
       ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
+        match: summonMatch({
           // dnd5e 6.0's own switch: the creature takes the caster's token disposition
           disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        }),
+        bonuses: summonBonuses(),
       },
     };
   }

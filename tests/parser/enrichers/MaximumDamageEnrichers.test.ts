@@ -116,7 +116,15 @@ describe("items that use a recent roll", () => {
 
 describe("items that maximise damage automatically with AC5e", () => {
   const plant = "opponentActor.creatureType.includes('plant')";
-  const WEAPON_RECORDS = new Set(["FesterwoodLogger"]);
+  // a weapon built by hand keeps its properties only on a weapon record; Siege Staff reads its sources
+  // to tell Exploring Eberron's root record from the other printing
+  const PARSER_OPTIONS: Record<string, any> = {
+    FesterwoodLogger: { parsingType: "weapon" },
+    SiegeStaff: { ddbDefinition: { sources: [] } },
+  };
+  // the maximise rule only: Foresight also carries an AC5e first-attack Advantage effect
+  const maximiseEffects = (item: any) => item.effects.filter((effect: any) => effect.ac5eOnly
+    && effect.ac5eChanges.some((change: any) => change.key === "flags.automated-conditions-5e.damage.modifier"));
 
   it.each([
     ["SwordOfSharpness", ItemEnrichers.SwordOfSharpness, `modifier=maximize; addTo=base; optin; ${SELF}`, { title: "Maximum Damage Against an Object", thisItem: true }],
@@ -131,16 +139,15 @@ describe("items that maximise damage automatically with AC5e", () => {
     ["OlStumpy", ItemEnrichers.OlStumpy, `modifier=maximize; addTo=poison; ${SELF} && opponentActor.creatureType.includes('fey')`,
       { title: "Maximum Poison Damage", thisItem: true, damageTypes: ["poison"] }],
     ["RadiantWarPick", ItemEnrichers.RadiantWarPick,
-      `modifier=maximize; addTo=radiant; ${SELF} && (opponentActor.creatureType.includes('shapechanger') || opponentActor.creatureType.includes('undead'))`,
+      `modifier=maximize; addTo=radiant; ${SELF} && (opponentActor.creatureType.join(',').includes('shapechanger') || opponentActor.creatureType.includes('undead'))`,
       { title: "Maximum Radiant Damage", thisItem: true, damageTypes: ["radiant"] }],
     ["CryptKeeperGlaive", ItemEnrichers.CryptKeeperGlaive, `modifier=maximize; addTo=all; oncePerTurn; isTurn && ${SELF} && opponentActor.statuses.prone`,
       { title: "Six Feet Under", thisItem: true }],
     ["DemonomiconOfIggwilv", ItemEnrichers.DemonomiconOfIggwilv, "modifier=maximize; addTo=all; isSpell && opponentActor.creatureType.includes('fiend')",
       { title: "Fiendish Scourging", sources: [{ type: "spell" }] }],
   ])("%s pairs the AC5e rule with the macro", (name, Enricher, rule, parameters) => {
-    // a weapon built by hand keeps its properties only on a weapon record
-    const item = build(Enricher as TEnricher, WEAPON_RECORDS.has(name) ? { ddbParser: { parsingType: "weapon" } } : {});
-    const effects = item.effects.filter((effect: any) => effect.ac5eOnly);
+    const item = build(Enricher as TEnricher, PARSER_OPTIONS[name] ? { ddbParser: PARSER_OPTIONS[name] } : {});
+    const effects = maximiseEffects(item);
     expect(effects).toHaveLength(1);
     expect(effects[0].options.transfer).toBe(true);
     expect(effects[0].ac5eChanges.map((change: any) => change.value)).toEqual([rule]);
@@ -168,7 +175,7 @@ describe("items that maximise damage automatically with AC5e", () => {
   });
 
   it("keeps Siege Staff's own activities", () => {
-    const names = build(ItemEnrichers.SiegeStaff).additionalActivities.map((a: any) => a.init.name);
+    const names = build(ItemEnrichers.SiegeStaff, { ddbParser: PARSER_OPTIONS.SiegeStaff }).additionalActivities.map((a: any) => a.init.name);
     expect(names).toEqual(["Battering Strike Damage", "Fire Pot Damage", "Trebuchet", "Calculate Maximum Damage"]);
   });
 });

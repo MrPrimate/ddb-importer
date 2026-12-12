@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { summonBonuses, summonMatch, targetPatch } from "../data/ActivityShapes";
 
 export default class CreateUndead extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -32,18 +32,8 @@ export default class CreateUndead extends DDBEnricherData {
           { count: "2", name: "UndeadMummy2024", level: { "min": 9 } },
         ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        match: summonMatch(),
+        bonuses: summonBonuses(),
       },
       data: {
         target: targetPatch({

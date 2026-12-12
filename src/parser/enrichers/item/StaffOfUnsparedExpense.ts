@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemCheck } from "./_ItemActivities";
 import { staffSpellBonusEffect } from "./_SpellcastingStaff";
-import { permanentDuration, specialRange } from "../data/ActivityShapes";
+import { activitySummon, permanentDuration, specialRange, summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Unspared Expense (Dr Dhrolin's Dictionary of Dinosaurs): DDB's +3 quarterstaff and its
@@ -31,11 +31,11 @@ export default class StaffOfUnsparedExpense extends DDBEnricherData {
         activationCondition: "The staff is destroyed: a Tyrannosaurus rex of the DM's choice of age appears, hostile, and pursues the party",
         overrideActivation: true,
         data: {
-          summon: { mode: "", prompt: true },
+          summon: activitySummon(),
           profiles: ["Young Tyrannosaurus Rex", "Adult Tyrannosaurus Rex", "Ancient Tyrannosaurus Rex"].map((name) => ({ name, count: "1" })),
           // hostile to the party, so it keeps its own disposition
-          match: { proficiency: false, attacks: false, saves: false, disposition: false },
-          bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+          match: summonMatch(),
+          bonuses: summonBonuses(),
           range: specialRange("Approaching the party"),
           duration: permanentDuration(),
         } as Partial<I5eActivity>,

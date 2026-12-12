@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { TITANS, titanKey } from "../../companions/types/_titans";
-import { activityRoll, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRoll, specialActivation, summonBonuses, summonMatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Reading the scroll spends it and calls the titan the DM picks or rolls on its table. The titans
@@ -49,8 +49,8 @@ export default class ScrollOfTitanSummoning extends DDBEnricherData {
       profileKeys: TITANS.map((titan) => ({ count: "1", name: titanKey(titan.name) })),
       summons: {
         // the titan is Hostile toward all other creatures: it keeps its own disposition
-        match: { proficiency: false, attacks: false, saves: false, disposition: false },
-        bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+        match: summonMatch(),
+        bonuses: summonBonuses(),
       },
       data: {
         range,

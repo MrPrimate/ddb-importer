@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { summonBonuses } from "../data/ActivityShapes";
 
 export default class SummonElemental extends DDBEnricherData {
 
@@ -21,9 +22,7 @@ export default class SummonElemental extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        bonuses: {
-          attackDamage: "@item.level",
-        },
+        bonuses: summonBonuses({ attackDamage: "@item.level" }),
       },
     };
   }

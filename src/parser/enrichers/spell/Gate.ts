@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySummon, durationPatch, summonProfile, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Gate: the portal can be vertical or horizontal and 5 or 20 feet across; each is its own template.
@@ -24,12 +24,9 @@ export default class Gate extends DDBEnricherData {
     overrides: {
       noTemplate: true,
       data: {
-        summon: {
-          mode: "cr",
-          prompt: true,
-        },
+        summon: activitySummon({ mode: "cr" }),
         profiles: [
-          { name: "", count: "1" },
+          summonProfile({ count: "1", name: "" }),
         ],
       },
     },

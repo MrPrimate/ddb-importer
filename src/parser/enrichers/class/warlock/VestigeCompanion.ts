@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityUsesTarget, limitedUses } from "../../data/ActivityShapes";
+import { activityUsesTarget, limitedUses, summonBonuses } from "../../data/ActivityShapes";
 
 /**
  * Vestige Patron (AU 2024). A companion feature (companions.ts): the primary activity is the
@@ -25,10 +25,7 @@ export default class VestigeCompanion extends DDBEnricherData {
         creatureSizes: ["sm"],
         // the summoner's Charisma modifier on Vestige's Strike and on Healing Touch (the Celestial
         // form's Divine Power)
-        bonuses: {
-          attackDamage: "@abilities.cha.mod",
-          healing: "@abilities.cha.mod",
-        },
+        bonuses: summonBonuses({ attackDamage: "@abilities.cha.mod", healing: "@abilities.cha.mod" }),
       },
     };
   }

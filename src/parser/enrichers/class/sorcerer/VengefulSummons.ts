@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { vengefulServantKey, vengefulServantsFor } from "../../../companions/types/_vengefulServants";
-import { durationPatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, summonBonuses, summonMatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Wretched Bloodline: spend 5 Sorcery Points to summon a servant of the curse-givers for 10
@@ -34,18 +34,8 @@ export default class VengefulSummons extends DDBEnricherData {
       itemConsumeValue: "5",
       profileKeys: vengefulServantsFor(this.ddbParser).map((servant) => ({ count: "1", name: vengefulServantKey(servant.name, rules) })),
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        match: summonMatch(),
+        bonuses: summonBonuses(),
       },
       data: {
         range: rangePatch({ units: "ft", value: "60", override: true }),

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDescriptions from "../../lib/DDBDescriptions";
 import * as DDBTemplateStrings from "../../lib/DDBTemplateStrings";
-import { activityActivation, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySummon, enchantRestrictions, specialActivation, summonBonuses, summonMatch, summonProfile, targetPatch } from "../data/ActivityShapes";
 
 /**
  * How a familiar summon is paid for:
@@ -79,19 +79,12 @@ export default class _FamiliarFeat extends DDBEnricherData {
 
   static familiarSummonData(): Record<string, any> {
     return {
-      summon: {
-        mode: "cr",
-        prompt: true,
-      },
-      match: {
-        disposition: true,
-      },
-      bonuses: {
-        hp: _FamiliarFeat.FORTIFIED_HP,
-      },
+      summon: activitySummon({ mode: "cr" }),
+      match: summonMatch({ disposition: true }),
+      bonuses: summonBonuses({ hp: _FamiliarFeat.FORTIFIED_HP }),
       creatureTypes: ["celestial", "fey", "fiend"],
       profiles: [
-        { name: "CR 0 Beast", count: "1", cr: "0", types: ["beast"] },
+        summonProfile({ count: "1", cr: "0", name: "CR 0 Beast", types: ["beast"] }),
       ],
     };
   }

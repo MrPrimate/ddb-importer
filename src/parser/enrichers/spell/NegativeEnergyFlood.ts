@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch, specialActivation } from "../data/ActivityShapes";
+import { damagePatch, specialActivation, summonMatch } from "../data/ActivityShapes";
 
 /**
  * 2014: 5d12 necrotic or 5d12 temp HP for Undead; AU 2024: 3d10 + 25 necrotic or 3d10 temp HP.
@@ -80,12 +80,7 @@ export default class NegativeEnergyFlood extends DDBEnricherData {
           removeSpellSlotConsume: true,
           profileKeys: [{ count: 1, name: this.is2014 ? "AnimatedZombie2014" : "AnimatedZombie2024" }],
           summons: {
-            match: {
-              proficiency: false,
-              attacks: false,
-              saves: false,
-              disposition: false,
-            },
+            match: summonMatch(),
           },
         },
       },

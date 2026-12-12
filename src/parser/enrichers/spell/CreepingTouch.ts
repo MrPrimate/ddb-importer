@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { specialActivation } from "../data/ActivityShapes";
+import { specialActivation, summonMatch } from "../data/ActivityShapes";
 
 /**
  * The caster's hand detaches and becomes a Spider, summoned as a "Creeping Hand" actor built from
@@ -30,12 +30,7 @@ export default class CreepingTouch extends DDBEnricherData {
         { count: "1", name: `CreepingHand${this.is2014 ? "2014" : "2024"}` },
       ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-          disposition: true,
-        },
+        match: summonMatch({ disposition: true }),
       },
     };
   }

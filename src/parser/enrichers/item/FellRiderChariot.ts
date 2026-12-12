@@ -1,5 +1,6 @@
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
+import { summonBonuses } from "../data/ActivityShapes";
 
 /**
  * Fell-Rider Chariot (The Griffon's Saddlebag: Book Two): fire resistance while you're in it (DDB's effect,
@@ -13,7 +14,7 @@ export default class FellRiderChariot extends SRDSummonItem {
 
   override get summons(): IDDBSummonsData {
     const summons = super.summons;
-    return { ...summons, bonuses: { ...summons.bonuses, ac: "1" } };
+    return { ...summons, bonuses: summonBonuses({ ...summons.bonuses, ac: "1" }) };
   }
 
   // DDB applies the fire resistance whenever the chariot is equipped; the text gives it only while you're in it

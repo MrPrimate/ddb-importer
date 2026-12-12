@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, template, roll, save, check, attack, damage, uses, consumption, enchant, restrictions, cast spell or visibility block as an object literal.
+Do not write an activation, duration, range, target, template, roll, save, check, attack, damage, uses, consumption, enchant, restrictions, cast spell, visibility or summon block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -335,6 +335,7 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | restrictions | `weaponRestrictions({ allowMagical: true })`, `weaponRestrictions({ categories: ["natural"] })`, `equipmentRestrictions({ categories: ["shield"] })`, `enchantRestrictions({ type: "spell", allowMagical: true })` (always the whole block: the parser never builds one) |
 | cast spell | `castSpellPatch({ spellbook: false })`, `castSpellPatch({ level: 3, challengeSave: "15", challengeOverride: true })` in `data`; `castSpell({ uuid, level: 2, properties: [] })` for `build.spellOverride`, which replaces the block (left-out fields get dnd5e's defaults: all three components, shown in the spellbook) |
 | visibility | `classLevelVisibility(this.classIdentifier("Bard"), 10)` (from Bard level 10), `visibilityPatch({ identifier, minLevel, maxLevel, requireAttunement, requireIdentification })` (a patch only: `requireMagic` is the `requireMagic` hint field, set before `data` is merged) |
+| summon | `activitySummon({ mode: "cr" })`, `summonMatch({ proficiency: true, attacks: true })`, `summonBonuses({ hp: "5 * @item.level" })` (whole blocks, every left-out field at dnd5e's default); `summonBonusesPatch({ ac: "2" })` in an activity with `duplicate: true`, which copies the finished activity and would otherwise lose bonuses the companion parser added (such as its Hit Dice); `summonProfile({ uuid, count: "2", minLevel: 5 })` (only the fields given) |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
 | consumption | `activityConsumption({ targets: [itemUsesTarget()], scaling: "9" })` (scaling `true` for no maximum), `consumptionPatch({ ... })` |
 | consumption target | `itemUsesTarget("1", "feat:sorcery-points")`, `activityUsesTarget()`, `spellSlotTarget("1", "1", { scalingMode: "level" })`, `hitDiceTarget("largest")`, `attributeTarget("spells.pact.value")`, `materialTarget("arrow")`, `consumeTarget({ type, target, value })` |

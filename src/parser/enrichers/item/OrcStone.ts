@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, feetRange } from "../data/ActivityShapes";
+import { activityDuration, activitySummon, feetRange, summonBonuses, summonMatch, summonProfile } from "../data/ActivityShapes";
 
 /**
  * Orc Stone (Icewind Dale: Rime of the Frostmaiden): an action summons the spirit of an orc warrior
@@ -23,11 +23,11 @@ export default class OrcStone extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        summon: { mode: "", prompt: true },
-        profiles: [{ name: "", count: "1" }],
+        summon: activitySummon(),
+        profiles: [summonProfile({ count: "1", name: "" })],
         // the spirit obeys the user, so it takes their token disposition
-        match: { proficiency: false, attacks: false, saves: false, disposition: true },
-        bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses(),
         range: feetRange("30"),
         duration: activityDuration({ units: "minute", value: "10" }),
       },

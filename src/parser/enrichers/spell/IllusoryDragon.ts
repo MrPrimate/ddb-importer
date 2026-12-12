@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, durationPatch, rangePatch, spellcastingCheck, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, durationPatch, rangePatch, spellcastingCheck, summonMatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Casting summons the importer-built Illusory Dragon actor (see the IllusoryDragon
@@ -38,11 +38,7 @@ export default class IllusoryDragon extends DDBEnricherData {
         { count: 1, name: this.is2014 ? "IllusoryDragon2014" : "IllusoryDragon2024" },
       ],
       summons: {
-        match: {
-          proficiency: true,
-          attacks: false,
-          saves: true,
-        },
+        match: summonMatch({ proficiency: true, saves: true }),
       },
       data: {
         creatureSizes: ["huge"],

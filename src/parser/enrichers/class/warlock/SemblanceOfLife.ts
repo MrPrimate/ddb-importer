@@ -1,6 +1,6 @@
 import { CompendiumHelper, logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, durationPatch, limitedUses } from "../../data/ActivityShapes";
+import { actionActivation, activitySummon, durationPatch, limitedUses, summonBonuses, summonMatch } from "../../data/ActivityShapes";
 
 interface ISpiritForm {
   /** Activity id, fixed so re-imports keep the same activities. */
@@ -45,7 +45,7 @@ export default class SemblanceOfLife extends DDBEnricherData {
         name: "Celestial Spirit",
         spell: "Summon Celestial",
         spellId: 2619108,
-        bonuses: { ac: level, hp: `10 * (${level} - 5)`, attackDamage: level },
+        bonuses: summonBonuses({ ac: level, hp: `10 * (${level} - 5)`, attackDamage: level }),
         saves: false,
       },
       {
@@ -53,7 +53,7 @@ export default class SemblanceOfLife extends DDBEnricherData {
         name: "Fiendish Spirit",
         spell: "Summon Fiend",
         spellId: 2619117,
-        bonuses: { ac: level, hp: `15 * (${level} - 6)`, attackDamage: level, saveDamage: level },
+        bonuses: summonBonuses({ ac: level, hp: `15 * (${level} - 6)`, attackDamage: level, saveDamage: level }),
         saves: true,
       },
       {
@@ -61,7 +61,7 @@ export default class SemblanceOfLife extends DDBEnricherData {
         name: "Undead Spirit",
         spell: "Summon Undead",
         spellId: 2619119,
-        bonuses: { ac: level, hp: `10 * (${level} - 3)`, attackDamage: level },
+        bonuses: summonBonuses({ ac: level, hp: `10 * (${level} - 3)`, attackDamage: level }),
         saves: true,
       },
     ];
@@ -98,13 +98,8 @@ export default class SemblanceOfLife extends DDBEnricherData {
         addItemConsume: true,
         noTemplate: true,
         data: {
-          summon: { mode: "", prompt: false },
-          match: {
-            attacks: true,
-            proficiency: true,
-            saves: form.saves,
-            disposition: true,
-          },
+          summon: activitySummon({ prompt: false }),
+          match: summonMatch({ attacks: true, disposition: true, proficiency: true, saves: form.saves }),
           bonuses: form.bonuses,
           profiles: [],
         },

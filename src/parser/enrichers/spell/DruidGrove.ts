@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
+import { summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * The cast can animate up to four trees as grove guardians with the awakened tree's statistics,
@@ -29,19 +30,8 @@ export default class DruidGrove extends DDBEnricherData {
         { count: "4", name: srdCreatureKey("Awakened Tree", this.is2014) },
       ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-          disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses(),
       },
     };
   }

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { itemFeature, itemUses } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { feetRange, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { feetRange, permanentDuration, specialRange, summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * Felinobelix (Heliana's Guide to Monster Hunting: Part 2): 3 charges (Legendary 6), all back at
@@ -56,8 +56,8 @@ export default class Felinobelix extends DDBEnricherData {
       profileKeys: Felinobelix.DEVILS.map(([creature, min, max]) => ({ count: "1", name: srdCreatureKey(creature, false), level: { min, max } })),
       summons: {
         // the devil is hostile, so it keeps its own token disposition
-        match: { proficiency: false, attacks: false, saves: false, disposition: false },
-        bonuses: { ac: "", hp: "", attackDamage: "", saveDamage: "", healing: "" },
+        match: summonMatch(),
+        bonuses: summonBonuses(),
       },
       data: {
         range: specialRange("Near you, at the GM's discretion"),

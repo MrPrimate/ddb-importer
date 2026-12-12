@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, spellSlotTarget, summonBonuses, summonMatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannon extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -31,18 +31,13 @@ export default class EldritchCannon extends DDBEnricherData {
           { count: 1, name: "EldritchCannon2024" },
         ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: true,
-          saves: true,
-        },
-        bonuses: {
-          ac: "",
+        match: summonMatch({ attacks: true, saves: true }),
+        bonuses: summonBonuses({
           hp: `@classes.${this.classIdentifier("Artificer")}.levels*5`,
           attackDamage: `@scale.${this.subclassIdentifier("Artillerist")}.eldritch-cannon`,
           saveDamage: `@scale.${this.subclassIdentifier("Artillerist")}.eldritch-cannon`,
           healing: this.is2014 ? "@abilities.int.mod" : `@scale.${this.subclassIdentifier("Artillerist")}.healing-dice + @abilities.int.mod`,
-        },
+        }),
       },
       data: {
         _id: "summonEldriComp1",

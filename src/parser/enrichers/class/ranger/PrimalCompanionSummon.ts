@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { limitedUses, summonBonuses, summonMatch } from "../../data/ActivityShapes";
 
 export default class PrimalCompanionSummon extends DDBEnricherData {
 
@@ -17,17 +17,13 @@ export default class PrimalCompanionSummon extends DDBEnricherData {
           period: "lr",
           override: true,
         }),
-        bonuses: {
+        bonuses: summonBonuses({
           ac: "@abilities.wis.mod",
           hd: `@classes.${this.classIdentifier("Ranger")}.levels`,
           hp: `@classes.${this.classIdentifier("Ranger")}.levels * 5`,
           attackDamage: "@abilities.wis.mod",
-        },
-        match: {
-          proficiency: true,
-          attacks: true,
-          saves: false,
-        },
+        }),
+        match: summonMatch({ attacks: true, proficiency: true }),
       },
     };
   }

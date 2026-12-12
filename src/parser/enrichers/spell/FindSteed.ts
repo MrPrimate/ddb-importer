@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
+import { summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * The 2014 spell calls one of five ordinary mounts as a celestial, fey or fiend, the shape the
@@ -34,20 +35,11 @@ export default class FindSteed extends DDBEnricherData {
         { count: "1", name: srdCreatureKey("Mastiff", true) },
       ],
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
+        match: summonMatch({
           // dnd5e 6.0's own switch: the creature takes the caster's token disposition
           disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        }),
+        bonuses: summonBonuses(),
       },
       data: {
         creatureTypes: ["celestial", "fey", "fiend"],

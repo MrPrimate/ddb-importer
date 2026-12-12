@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
+import { summonBonuses, summonMatch } from "../data/ActivityShapes";
 
 /**
  * As the 2014 Find Steed: the mount is one of the six named stat blocks (the Peryton from the
@@ -28,19 +29,8 @@ export default class FindGreaterSteed extends DDBEnricherData {
       profileKeys: ["Griffon", "Pegasus", "Peryton", "Dire Wolf", "Rhinoceros", "Saber-Toothed Tiger"]
         .map((creature) => ({ count: "1", name: srdCreatureKey(creature, true) })),
       summons: {
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-          disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: "",
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses(),
       },
       data: {
         creatureTypes: ["celestial", "fey", "fiend"],

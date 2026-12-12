@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, classLevelVisibility, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
+import { activityConsumption, classLevelVisibility, durationPatch, rangePatch, specialActivation, spellSlotTarget, summonMatch, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -56,11 +56,7 @@ export default class PrimalCompanion extends DDBEnricherData {
               "bonuses": {
                 "attackDamage": "@prof",
               },
-              match: {
-                proficiency: true,
-                attacks: true,
-                saves: true,
-              },
+              match: summonMatch({ attacks: true, proficiency: true, saves: true }),
             },
           },
         },

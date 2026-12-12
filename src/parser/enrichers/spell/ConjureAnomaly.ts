@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySummon, summonProfile } from "../data/ActivityShapes";
 
 /**
  * An aberration of challenge rating 5 or lower (the GM's choice), plus 1 per slot level above 5th,
@@ -17,12 +18,9 @@ export default class ConjureAnomaly extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
       noTemplate: true,
       data: {
-        summon: {
-          mode: "cr",
-          prompt: true,
-        },
+        summon: activitySummon({ mode: "cr" }),
         profiles: [
-          { name: "Aberration", count: "1", cr: "@item.level", types: ["aberration"] },
+          summonProfile({ count: "1", cr: "@item.level", name: "Aberration", types: ["aberration"] }),
         ],
       },
     };

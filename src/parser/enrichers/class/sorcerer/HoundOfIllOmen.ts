@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { summonBonuses } from "../../data/ActivityShapes";
 
 export default class HoundOfIllOmen extends DDBEnricherData {
 
@@ -19,9 +20,7 @@ export default class HoundOfIllOmen extends DDBEnricherData {
       noTemplate: true,
       profileKeys: [{ count: 1, name: "HoundOfIllOmen" }],
       summons: {
-        bonuses: {
-          hp: `floor(@classes.${this.classIdentifier("Sorcerer")}.levels / 2)`,
-        },
+        bonuses: summonBonuses({ hp: `floor(@classes.${this.classIdentifier("Sorcerer")}.levels / 2)` }),
       },
       data: {
         creatureSizes: ["med"],

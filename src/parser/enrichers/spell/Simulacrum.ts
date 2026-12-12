@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activitySummon, summonBonuses, summonMatch, summonProfile } from "../data/ActivityShapes";
 
 /**
  * The duplicate copies a creature the table already has, so the summon carries one blank profile
@@ -24,27 +25,13 @@ export default class Simulacrum extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.SUMMON,
       noTemplate: true,
       data: {
-        summon: {
-          mode: "",
-          prompt: true,
-        },
+        summon: activitySummon(),
         // a single entry is applied without asking: the copy's type becomes construct
         creatureTypes: ["construct"],
-        match: {
-          proficiency: false,
-          attacks: false,
-          saves: false,
-          disposition: true,
-        },
-        bonuses: {
-          ac: "",
-          hp: Simulacrum.HALF_HP,
-          attackDamage: "",
-          saveDamage: "",
-          healing: "",
-        },
+        match: summonMatch({ disposition: true }),
+        bonuses: summonBonuses({ hp: Simulacrum.HALF_HP }),
         profiles: [
-          { name: "", count: "1" },
+          summonProfile({ count: "1", name: "" }),
         ],
       },
     };

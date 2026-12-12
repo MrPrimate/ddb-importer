@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
 import { findSRDItemSummon, srdCreatureKey } from "../../companions/types/SRDItemSummonTable";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { actionActivation, activityActivation, activityRange, durationPatch, rangePatch, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityRange, activitySummon, durationPatch, rangePatch, specialRange, summonBonuses, summonMatch, summonProfile, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Magic items that put a creature or an object on the map: figurines, bags of tricks, horns,
@@ -35,21 +35,12 @@ export default class SRDSummonItem extends DDBEnricherData {
 
   get summons(): IDDBSummonsData {
     return {
-      match: {
-        proficiency: false,
-        attacks: false,
-        saves: false,
+      match: summonMatch({
         // the called creature is friendly to the user: it takes their token disposition, unless
         // the item says it is not under their control
         disposition: !this.entry?.uncontrolled,
-      },
-      bonuses: {
-        ac: "",
-        hp: "",
-        attackDamage: "",
-        saveDamage: "",
-        healing: "",
-      },
+      }),
+      bonuses: summonBonuses(),
     };
   }
 
@@ -93,7 +84,7 @@ export default class SRDSummonItem extends DDBEnricherData {
       data: {
         // the summons settings reach the activity only with profile keys, so a blank profile takes
         // them here: the creature dropped in still takes the user's disposition
-        ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }], ...this.summons } : {}),
+        ...(entry.blankProfile ? { summon: activitySummon(), profiles: [summonProfile({ count: "1", name: "" })], ...this.summons } : {}),
         ...(entry.duration ? { duration: entry.duration } : {}),
         // how far away the creature appears ("within 20 feet of you")
         ...(entry.range ? { range: activityRange({ units: entry.range.units, value: String(entry.range.value) }) } : {}),
@@ -225,7 +216,7 @@ export default class SRDSummonItem extends DDBEnricherData {
           noTemplate: true,
           ...(entry.blankProfile ? {} : { profileKeys: this.profileKeys, summons: this.summons }),
           data: {
-            ...(entry.blankProfile ? { summon: { mode: "", prompt: true }, profiles: [{ name: "", count: "1" }] } : {}),
+            ...(entry.blankProfile ? { summon: activitySummon(), profiles: [summonProfile({ count: "1", name: "" })] } : {}),
             ...(entry.duration ? { duration: entry.duration } : {}),
             // without override dnd5e takes a weapon's own reach as the activity range
             ...(entry.range ? { range: rangePatch({ units: entry.range.units, value: String(entry.range.value), override: true }) } : {}),
