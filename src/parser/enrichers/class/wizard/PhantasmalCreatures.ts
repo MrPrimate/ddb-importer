@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Illusionist (2024) level 6: Summon Beast and Summon Fey are always prepared and each can be
@@ -29,9 +30,7 @@ export default class PhantasmalCreatures extends DDBEnricherData {
       addActivityConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
         uses: this.spellUses(spellName),
       },
     };

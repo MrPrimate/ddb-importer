@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activationPatch } from "../../data/ActivityShapes";
+import { activationPatch, castSpellPatch } from "../../data/ActivityShapes";
 
 export default class CircleOfMortality extends DDBEnricherData {
 
@@ -15,9 +15,7 @@ export default class CircleOfMortality extends DDBEnricherData {
         activation: activationPatch({
           override: true,
         }),
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

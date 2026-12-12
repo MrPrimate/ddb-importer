@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
+import { castSpellPatch, consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class UndyingServitude extends DDBEnricherData {
 
@@ -11,9 +11,7 @@ export default class UndyingServitude extends DDBEnricherData {
     return {
       addSpellUuid: "Animate Dead",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
         consumption: consumptionPatch({ targets: [itemUsesTarget()] }),
       },
     };

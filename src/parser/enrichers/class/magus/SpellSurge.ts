@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Magus level 18. Once per Long Rest the chosen level 6 surge spell is cast without a slot, and
@@ -56,9 +57,7 @@ export default class SpellSurge extends DDBEnricherData {
           addItemConsume: true,
           noSpellslot: true,
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

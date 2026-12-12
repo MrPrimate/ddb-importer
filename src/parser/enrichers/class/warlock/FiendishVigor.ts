@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { castSpellPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * The 2024 invocation grants the highest number on False Life's dice (2d4 + 4), so it is a flat
@@ -19,9 +19,7 @@ export default class FiendishVigor extends DDBEnricherData {
         addSpellUuid: "False Life",
         addItemConsume: false,
         data: {
-          spell: {
-            spellbook: true,
-          },
+          spell: castSpellPatch({ spellbook: true }),
         },
       };
     }

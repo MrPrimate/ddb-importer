@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Warlock (2024) level 9: Contact Other Plane is always prepared and can be cast once per Long
@@ -19,9 +20,7 @@ export default class ContactPatron extends DDBEnricherData {
       noSpellslot: true,
       activationCondition: "You automatically succeed on the spell's saving throw when contacting your patron",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activationPatch } from "../data/ActivityShapes";
+import { activationPatch, castSpellPatch } from "../data/ActivityShapes";
 
 export default class SpellfireSpark extends DDBEnricherData {
 
@@ -27,9 +27,7 @@ export default class SpellfireSpark extends DDBEnricherData {
           noConsumeTargets: true,
           addSpellUuid: "Sacred Flame",
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },
@@ -47,9 +45,7 @@ export default class SpellfireSpark extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Sacred Flame",
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
             activation: activationPatch({
               type: "bonus",
               override: true,

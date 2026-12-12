@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class EmptyBody extends DDBEnricherData<DDBClassFeatureEnricher> {
   override get activity(): IDDBActivityData {
@@ -41,10 +42,7 @@ export default class EmptyBody extends DDBEnricherData<DDBClassFeatureEnricher> 
           itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
           itemConsumeValue: 8,
           data: {
-            spell: {
-              properties: [DDBEnricherData.SPELL_PROPERTIES.MATERIAL],
-              spellbook: true,
-            },
+            spell: castSpellPatch({ properties: [DDBEnricherData.SPELL_PROPERTIES.MATERIAL], spellbook: true }),
           },
         },
       },

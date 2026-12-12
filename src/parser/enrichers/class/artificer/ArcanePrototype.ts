@@ -2,7 +2,7 @@ import { logger, CompendiumHelper } from "../../../../lib/_module";
 import { DDBBasicActivity } from "../../../activities/_module";
 import SystemHelpers from "../../../../lib/SystemHelpers";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
+import { castSpell, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 interface IPrototypeSelection {
   slotFeatureId: number;
@@ -164,13 +164,7 @@ export default class ArcanePrototype extends DDBEnricherData {
     spellUuid: string;
     imbuedLevel: number;
   }): Promise<void> {
-    const spellOverride: I5eActivitySpell = {
-      uuid: spellUuid,
-      properties: ["vocal", "somatic"],
-      level: imbuedLevel,
-      challenge: { attack: undefined, save: undefined, override: false },
-      spellbook: false,
-    };
+    const spellOverride = castSpell({ uuid: spellUuid, properties: ["vocal", "somatic"], level: imbuedLevel, spellbook: false });
 
     await DDBBasicActivity.createActivity(
       {

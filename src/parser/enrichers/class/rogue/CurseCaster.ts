@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Misfortune Bringer rogue level 13: a Magic action spending 3 Jinx Points to cast Bestow Curse.
@@ -21,9 +22,7 @@ export default class CurseCaster extends DDBEnricherData {
       itemConsumeTargetName: "Jinx Points",
       itemConsumeValue: "3",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

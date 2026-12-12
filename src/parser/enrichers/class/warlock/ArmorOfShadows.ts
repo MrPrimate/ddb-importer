@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class ArmorOfShadows extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class ArmorOfShadows extends DDBEnricherData {
       addSpellUuid: "Mage Armor",
       addItemConsume: false,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

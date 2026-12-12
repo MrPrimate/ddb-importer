@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfEnchant, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget, weaponRestrictions } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, castSpell, creatureTarget, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfEnchant, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget, weaponRestrictions } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -478,19 +478,16 @@ export function itemCast(
     charges?: number; dc?: number; attack?: number; perPeriod?: TLimitedUsePeriod; level?: number;
   } = {},
 ): IDDBAdditionalActivity {
-  const challenge = dc !== undefined || attack !== undefined
-    ? { save: dc !== undefined ? `${dc}` : undefined, attack: attack !== undefined ? `${attack}` : undefined, override: true }
-    : { save: undefined, attack: undefined, override: false };
   return {
     init: { name: spell, type: DDBEnricherData.ACTIVITY_TYPES.CAST, id: itemCastId(spell) },
     build: {
       generateSpell: true,
-      spellOverride: {
-        properties: ["vocal", "somatic", "material"],
-        level: level ?? null,
-        challenge,
-        spellbook: true,
-      },
+      spellOverride: castSpell({
+        level,
+        challengeAttack: attack !== undefined ? `${attack}` : undefined,
+        challengeSave: dc !== undefined ? `${dc}` : undefined,
+        challengeOverride: dc !== undefined || attack !== undefined,
+      }),
       generateConsumption: false,
       generateActivation: false,
       generateTarget: false,

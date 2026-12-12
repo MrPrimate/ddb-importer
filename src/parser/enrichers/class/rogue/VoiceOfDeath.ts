@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { castSpellPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class VoiceOfDeath extends DDBEnricherData {
 
@@ -12,9 +12,7 @@ export default class VoiceOfDeath extends DDBEnricherData {
       addSpellUuid: "Speak with Dead",
       addItemConsume: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

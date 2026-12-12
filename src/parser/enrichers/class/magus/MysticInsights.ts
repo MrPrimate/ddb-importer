@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Arcane Order level 3. Eldritch Eye casts Detect Magic or Identify as a Bonus Action, Intelligence
@@ -17,9 +18,7 @@ export default class MysticInsights extends DDBEnricherData {
       activationType: "bonus",
       overrideActivation: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

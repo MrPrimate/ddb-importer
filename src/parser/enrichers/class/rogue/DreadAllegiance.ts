@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { castSpellPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class DreadAllegiance extends DDBEnricherData {
 
@@ -66,9 +66,7 @@ export default class DreadAllegiance extends DDBEnricherData {
           noConsumeTargets: true,
           addSpellUuid: "Minor Illusion",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },
@@ -85,9 +83,7 @@ export default class DreadAllegiance extends DDBEnricherData {
           noConsumeTargets: true,
           addSpellUuid: "Blade Ward",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },
@@ -104,9 +100,7 @@ export default class DreadAllegiance extends DDBEnricherData {
           noConsumeTargets: true,
           addSpellUuid: "Chill Touch",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },

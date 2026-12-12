@@ -1,5 +1,5 @@
 import _Warlord from "./_Warlord";
-import { activityTarget } from "../../data/ActivityShapes";
+import { activityTarget, castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Noble's Presence level 18. Once per Long Rest, cast Command without a spell slot or Leadership
@@ -18,11 +18,7 @@ export default class GrandDecree extends _Warlord {
       addItemConsume: true,
       overrideTarget: true,
       data: {
-        spell: {
-          spellbook: true,
-          ability: "cha",
-          level: 1,
-        },
+        spell: castSpellPatch({ ability: "cha", level: 1, spellbook: true }),
         target: activityTarget({
           type: "creature",
           choice: true,

@@ -1,6 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { enchantRestrictions } from "../../data/ActivityShapes";
+import { castSpellPatch, enchantRestrictions } from "../../data/ActivityShapes";
 
 
 /**
@@ -72,10 +72,10 @@ export default abstract class _MasteredSpells extends DDBEnricherData {
       addSpellUuid: spell.name,
       noSpellslot: true,
       data: {
-        spell: {
+        spell: castSpellPatch({
           spellbook: true,
-          ...(spell.level !== null ? { level: spell.level } : {}),
-        },
+          level: spell.level ?? undefined,
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _Illrigger from "./_Illrigger";
-import { bonusActivation, durationPatch } from "../../data/ActivityShapes";
+import { bonusActivation, castSpellPatch, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * The Shadowmaster's two Invoke Hell options. Both spend the shared Invoke Hell use. Master of
@@ -30,9 +30,7 @@ export default class InvokeHellShadowmaster extends _Illrigger {
           noSpellslot: true,
           activationType: "action",
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

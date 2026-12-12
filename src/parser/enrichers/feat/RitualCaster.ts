@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { castSpell, limitedUses } from "../data/ActivityShapes";
 
 export default class RitualCaster extends DDBEnricherData {
 
@@ -54,17 +54,7 @@ export default class RitualCaster extends DDBEnricherData {
           generateUses: false,
           generateSpell: true,
           generateActivation: true,
-          spellOverride: {
-            ability,
-            uuid: undefined,
-            properties: [],
-            challenge: {
-              attack: undefined,
-              save: undefined,
-              override: false,
-            },
-            spellbook: this.is2024,
-          },
+          spellOverride: castSpell({ ability, properties: [], spellbook: this.is2024 }),
         },
         overrides: {
           addSpellUuid: name,

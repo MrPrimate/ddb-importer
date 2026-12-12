@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class Channeler extends DDBEnricherData {
 
@@ -10,9 +11,7 @@ export default class Channeler extends DDBEnricherData {
     return {
       addSpellUuid: "Guidance",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

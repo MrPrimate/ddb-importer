@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the Ancestral Guardian (XGtE) level 10: cast Augury or Clairvoyance without a spell slot
@@ -17,11 +18,7 @@ export default class ConsultTheSpirits extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-          ability: "wis",
-          properties: ["material"],
-        },
+        spell: castSpellPatch({ ability: "wis", properties: ["material"], spellbook: true }),
       },
     };
   }

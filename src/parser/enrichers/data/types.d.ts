@@ -352,6 +352,24 @@ global {
   type TEnchantRestrictionsShorthandShape = Omit<IEnchantRestrictionsShape, "type">;
 
   /**
+   * A cast activity's `spell` block: the spell's `uuid`, the casting `ability` ("" uses the actor's
+   * spellcasting ability), the `level` it is cast at, the components it needs (`properties`), and
+   * whether it shows in the spellbook. `challengeAttack` / `challengeSave` are dnd5e's
+   * `challenge.attack` / `challenge.save` (a fixed attack bonus and save DC), used only when
+   * `challengeOverride` is set.
+   */
+  interface IActivitySpellShape {
+    uuid?: string;
+    ability?: string;
+    level?: number | null;
+    properties?: I5eActivityCastSpellProperties[];
+    spellbook?: boolean;
+    challengeAttack?: string;
+    challengeSave?: string;
+    challengeOverride?: boolean;
+  }
+
+  /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.
    */

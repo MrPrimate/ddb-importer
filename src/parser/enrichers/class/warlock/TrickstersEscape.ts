@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
+import { castSpellPatch, consumptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class TrickstersEscape extends DDBEnricherData {
 
@@ -11,9 +11,7 @@ export default class TrickstersEscape extends DDBEnricherData {
     return {
       addSpellUuid: "Freedom of Movement",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
         consumption: consumptionPatch({ targets: [itemUsesTarget()] }),
       },
     };

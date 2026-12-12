@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, specialActivation } from "../../data/ActivityShapes";
+import { castSpellPatch, limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 10. Two separate once-per-long-rest limits: the free Polymorph cast
@@ -21,9 +21,7 @@ export default class ShapeShifter extends DDBEnricherData {
       noConsumeTargets: true,
       addActivityConsume: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
         uses: limitedUses({ max: "1", period: "lr" }),
       },
     };

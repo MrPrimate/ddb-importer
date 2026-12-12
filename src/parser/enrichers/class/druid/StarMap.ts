@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Circle of the Stars level 3 (TCoE level 2): while holding the map Guidance and Guiding Bolt are
@@ -29,9 +30,7 @@ export default class StarMap extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }
@@ -52,9 +51,7 @@ export default class StarMap extends DDBEnricherData {
           noSpellslot: true,
           noConsumeTargets: true,
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityRoll, specialActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, castSpellPatch, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 3: Alter Self is always prepared and can be cast once per Long Rest
@@ -35,9 +35,7 @@ export default class WondrousAlteration extends DDBEnricherData {
       noSpellslot: true,
       activationType: "action",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

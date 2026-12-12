@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack, damage and enchant. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage, enchant and cast spell. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -437,4 +437,38 @@ export function weaponRestrictions(fields: TEnchantRestrictionsShorthandShape = 
 /** Restrictions to equipment items, optionally of some categories ("heavy", "shield"). */
 export function equipmentRestrictions(fields: TEnchantRestrictionsShorthandShape = {}): I5eActivityRestrictions {
   return enchantRestrictions({ ...fields, type: "equipment" });
+}
+
+/**
+ * A cast activity's whole `spell` block, for `build.spellOverride` (which replaces the block): dnd5e's
+ * defaults for the fields left out (all three components, shown in the spellbook, the spell's own
+ * level, no fixed attack bonus or save DC). The uuid and ability are written only when given.
+ */
+export function castSpell({
+  uuid, ability, level = null, properties = ["vocal", "somatic", "material"], spellbook = true,
+  challengeAttack, challengeSave, challengeOverride = false,
+}: IActivitySpellShape = {}): I5eActivitySpell {
+  return definedFields({
+    ability,
+    challenge: { attack: challengeAttack, save: challengeSave, override: challengeOverride },
+    level,
+    properties: [...properties],
+    spellbook,
+    uuid,
+  });
+}
+
+/** Only the cast spell fields given, for a `spell` block merged over the parsed one in `overrides.data`. */
+export function castSpellPatch({
+  uuid, ability, level, properties, spellbook, challengeAttack, challengeSave, challengeOverride,
+}: IActivitySpellShape): I5eActivitySpell {
+  const challenge = definedFields({ attack: challengeAttack, save: challengeSave, override: challengeOverride });
+  return definedFields({
+    ability,
+    challenge: Object.keys(challenge).length ? challenge as I5eActivitySpell["challenge"] : undefined,
+    level,
+    properties,
+    spellbook,
+    uuid,
+  });
 }

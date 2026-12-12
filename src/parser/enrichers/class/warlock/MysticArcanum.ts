@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type SpellListFactory from "../../../spells/SpellListFactory";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Warlock levels 11/13/15/17: one chosen level 6-9 spell that can be cast once per Long Rest
@@ -68,9 +69,7 @@ export default class MysticArcanum extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

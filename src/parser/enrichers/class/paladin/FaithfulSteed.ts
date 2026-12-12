@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Paladin (2024) level 5: Find Steed is always prepared and can be cast once per Long Rest without
@@ -17,9 +18,7 @@ export default class FaithfulSteed extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

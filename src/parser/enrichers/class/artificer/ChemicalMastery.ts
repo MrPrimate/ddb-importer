@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Alchemist (2024) level 15. Alchemical Eruption (the DDB action) and the resistance/immunity
@@ -34,10 +35,7 @@ export default class ChemicalMastery extends DDBEnricherData {
           noSpellslot: true,
           activationCondition: "You must use Alchemist's Supplies as the Spellcasting Focus",
           data: {
-            spell: {
-              spellbook: true,
-              properties: ["material"],
-            },
+            spell: castSpellPatch({ properties: ["material"], spellbook: true }),
           },
         },
       },

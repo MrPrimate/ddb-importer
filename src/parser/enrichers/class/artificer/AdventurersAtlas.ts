@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, durationPatch, enchantRestrictions, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, castSpellPatch, durationPatch, enchantRestrictions, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -152,9 +152,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
                 max: null,
               },
             },
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
             uses: limitedUses({
               max: "1",
               period: "lr",
@@ -248,9 +246,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
           noConsumeTargets: true,
           addSpellUuid: "Find the Path",
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
             uses: limitedUses({
               max: "1",
               period: "lr",

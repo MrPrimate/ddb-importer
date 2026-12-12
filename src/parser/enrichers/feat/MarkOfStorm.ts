@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { castSpellPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dragonmark. Gust of Wind becomes castable once per long rest from the mark
@@ -37,9 +37,7 @@ export default class MarkOfStorm extends DDBEnricherData {
                 max: null,
               },
             },
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

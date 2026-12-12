@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemCast, itemCastSpellName, itemUses, setItemCastCharges, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, activationPatch, activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activationPatch, activityDuration, castSpellPatch } from "../data/ActivityShapes";
 
 /**
  * Masque Charm (Strixhaven: A Curriculum of Chaos): disguise self as an action (DC 13 to discern the
@@ -52,7 +52,7 @@ export default class MasqueCharm extends DDBEnricherData {
         condition: "DC 13 to discern the disguise; the charm becomes nonmagical when it ends; removing the charm ends it",
       }),
       // cast from the charm's labelled activity, not a second identical spellbook entry
-      spell: { spellbook: false },
+      spell: castSpellPatch({ spellbook: false }),
     }) as I5eActivity;
   }
 

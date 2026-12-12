@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, castSpellPatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * The Magus Class. A charge casts Misty Step; each chosen creature within 5 feet of the space
@@ -21,9 +21,7 @@ export default class PickledPixieHeart extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

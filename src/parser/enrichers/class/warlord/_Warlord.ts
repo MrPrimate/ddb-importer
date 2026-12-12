@@ -1,7 +1,7 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import DDBDataUtils from "../../../lib/DDBDataUtils";
-import { itemUsesTarget } from "../../data/ActivityShapes";
+import { castSpellPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 /**
  * Shared helpers for Warlord (KibblesTasty) features: the Leadership Dice pool, its die size (DDB's
@@ -155,12 +155,12 @@ export default class _Warlord extends DDBEnricherData {
       noSpellslot: true,
       ...(dice > 0 ? _Warlord.spendDice({ value: dice }) : {}),
       data: {
-        spell: {
+        spell: castSpellPatch({
           spellbook: true,
           ability,
           level,
-          ...(noMaterial ? { properties: ["material"] } : {}),
-        },
+          properties: noMaterial ? ["material"] : undefined,
+        }),
         ...(dice > 0 && !overLimit ? _Warlord.levelVisibility(_Warlord.limitLevel(dice)) : {}),
       },
     };

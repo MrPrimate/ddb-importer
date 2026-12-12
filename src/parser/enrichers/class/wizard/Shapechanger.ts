@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * School of Transmutation (2014) level 10: Polymorph can be cast once per Short or Long Rest
@@ -21,9 +22,7 @@ export default class Shapechanger extends DDBEnricherData {
       overrideTarget: true,
       activationCondition: "You can target only yourself and transform into a Beast whose Challenge Rating is 1 or lower",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

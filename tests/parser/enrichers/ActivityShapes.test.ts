@@ -4,6 +4,8 @@ import {
   activationPatch,
   attackPatch,
   damagePatch,
+  castSpell,
+  castSpellPatch,
   activityEnchant,
   enchantRestrictions,
   equipmentRestrictions,
@@ -395,6 +397,32 @@ describe("ActivityShapes enchant", () => {
     const categories = ["simpleM"];
     weaponRestrictions({ categories }).categories!.push("martialM");
     expect(categories).toEqual(["simpleM"]);
+  });
+});
+
+describe("ActivityShapes cast spell", () => {
+  it("castSpell fills dnd5e's defaults, writing the uuid and ability only when given", () => {
+    expect(castSpell()).toEqual({
+      challenge: { attack: undefined, save: undefined, override: false },
+      level: null,
+      properties: ["vocal", "somatic", "material"],
+      spellbook: true,
+    });
+    expect(castSpell({ uuid: "Compendium.x.y.Item.z", ability: "int", level: 3, properties: [], spellbook: false }))
+      .toMatchObject({ uuid: "Compendium.x.y.Item.z", ability: "int", level: 3, properties: [], spellbook: false });
+    expect(castSpell({ challengeSave: "15", challengeOverride: true }).challenge)
+      .toEqual({ attack: undefined, save: "15", override: true });
+  });
+
+  it("castSpellPatch writes only the fields given, the challenge fields nested", () => {
+    expect(castSpellPatch({ spellbook: false })).toEqual({ spellbook: false });
+    expect(castSpellPatch({ level: 3, challengeSave: "15", challengeOverride: true }))
+      .toEqual({ level: 3, challenge: { save: "15", override: true } });
+  });
+
+  it("copies the default properties list", () => {
+    castSpell().properties!.push("concentration");
+    expect(castSpell().properties).toEqual(["vocal", "somatic", "material"]);
   });
 });
 

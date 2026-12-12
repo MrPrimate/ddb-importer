@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class EldritchSight extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class EldritchSight extends DDBEnricherData {
       addSpellUuid: "Detect Magic",
       addItemConsume: false,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

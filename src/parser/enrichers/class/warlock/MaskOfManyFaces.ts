@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class MaskOfManyFaces extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class MaskOfManyFaces extends DDBEnricherData {
       addSpellUuid: "Disguise Self",
       addItemConsume: false,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

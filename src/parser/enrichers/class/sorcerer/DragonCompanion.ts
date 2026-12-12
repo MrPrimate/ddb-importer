@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { castSpellPatch, durationPatch } from "../../data/ActivityShapes";
 
 /**
  * Draconic Sorcery (2024) level 18: Summon Dragon can be cast without a Material component, and
@@ -19,10 +19,7 @@ export default class DragonCompanion extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-          properties: ["material"],
-        },
+        spell: castSpellPatch({ properties: ["material"], spellbook: true }),
       },
     };
   }
@@ -44,11 +41,11 @@ export default class DragonCompanion extends DDBEnricherData {
           noSpellslot: true,
           data: {
             duration: durationPatch({ units: "minute", value: "1", concentration: false, override: true }),
-            spell: {
+            spell: castSpellPatch({
               spellbook: false,
               // dnd5e 6.0 keeps a cast spell's concentration under a duration override
               properties: ["material", "concentration"],
-            },
+            }),
           },
         },
       },

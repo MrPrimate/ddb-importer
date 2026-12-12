@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Cartographer (2024) level 3. Portal Jump (the DDB action) keeps its default; Illuminated
@@ -33,9 +34,7 @@ export default class MappingMagic extends DDBEnricherData {
           addItemConsume: true,
           noSpellslot: true,
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

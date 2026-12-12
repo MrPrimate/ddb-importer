@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { castSpellPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Dragonmark Spellcasting: one extra slot of half the character's level (rounded up, at most 5th),
@@ -84,11 +84,11 @@ export default class PotentDragonmark extends DDBEnricherData {
         addItemConsume: true,
         addSpellUuid: spell.name,
         data: {
-          spell: {
+          spell: castSpellPatch({
             level,
             // the spells are already in the spellbook as prepared, the copies would only repeat them
             spellbook: false,
-          },
+          }),
         },
       },
     }));

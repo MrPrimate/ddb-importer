@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 export default class WalkerInDreams extends DDBEnricherData {
 
@@ -17,9 +18,7 @@ export default class WalkerInDreams extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Dream",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },
@@ -36,9 +35,7 @@ export default class WalkerInDreams extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Scrying",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },
@@ -55,9 +52,7 @@ export default class WalkerInDreams extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Teleportation Circle",
           data: {
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },

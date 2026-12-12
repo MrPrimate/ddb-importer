@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Cartographer (2024) level 15: Unerring Path lets a map holder cast Find the Path without a spell
@@ -20,10 +21,7 @@ export default class SuperiorAtlas extends DDBEnricherData {
       noSpellslot: true,
       activationCondition: "You must be one of the map holders for your Adventurer's Atlas",
       data: {
-        spell: {
-          spellbook: true,
-          properties: ["vocal", "somatic", "material"],
-        },
+        spell: castSpellPatch({ properties: ["vocal", "somatic", "material"], spellbook: true }),
       },
     };
   }

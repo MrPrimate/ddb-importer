@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, castSpellPatch, itemUsesTarget, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class MantleOfMajesty extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -37,9 +37,7 @@ export default class MantleOfMajesty extends DDBEnricherData {
           activationType: "bonus",
           data: {
             // the mantle holds the concentration: a duration override would make dnd5e add it to Command
-            spell: {
-              spellbook: false,
-            },
+            spell: castSpellPatch({ spellbook: false }),
           },
         },
       },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, activitySave, itemUsesTarget, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, castSpellPatch, itemUsesTarget, specialActivation, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Shadow Court level 7. Mirror Image is always prepared (FEATURE_SPELLS_FORCE_PREPARED keeps a
@@ -22,9 +22,7 @@ export default class BrokenMirrorJutsu extends DDBEnricherData {
       activationType: "bonus",
       overrideActivation: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { enchantRestrictions, specialActivation } from "../../data/ActivityShapes";
+import { castSpellPatch, enchantRestrictions, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Necromancer (AU 2024) level 6: Animate Dead is always prepared and can be cast once per Long
@@ -112,9 +112,7 @@ export default class UndeadThralls extends DDBEnricherData {
       addItemConsume: true,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

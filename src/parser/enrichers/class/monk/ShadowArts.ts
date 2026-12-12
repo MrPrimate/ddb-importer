@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * 2024: spend 1 Focus Point to cast Darkness (plus a darkvision transfer effect and Minor
@@ -26,10 +27,7 @@ export default class ShadowArts extends DDBEnricherData<DDBClassFeatureEnricher>
       itemConsumeValue: this.is2014 ? 2 : 1,
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-          properties: [],
-        },
+        spell: castSpellPatch({ properties: [], spellbook: true }),
       },
     };
   }

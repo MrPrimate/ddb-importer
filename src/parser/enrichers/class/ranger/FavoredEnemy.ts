@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * The DDB data turns this into a direct damage activity spending a charge,
@@ -27,9 +28,7 @@ export default class FavoredEnemy extends DDBEnricherData {
           addItemConsume: true,
           addSpellUuid: "Hunter's Mark",
           data: {
-            spell: {
-              spellbook: true,
-            },
+            spell: castSpellPatch({ spellbook: true }),
           },
         },
       },

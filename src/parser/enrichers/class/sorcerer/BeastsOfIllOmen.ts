@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activationPatch } from "../../data/ActivityShapes";
+import { activationPatch, castSpellPatch } from "../../data/ActivityShapes";
 
 export default class BeastsOfIllOmen extends DDBEnricherData {
 
@@ -18,10 +18,7 @@ export default class BeastsOfIllOmen extends DDBEnricherData {
         activation: activationPatch({
           override: true,
         }),
-        spell: {
-          spellbook: true,
-          properties: ["material"],
-        },
+        spell: castSpellPatch({ properties: ["material"], spellbook: true }),
       },
     };
   }
@@ -37,10 +34,7 @@ export default class BeastsOfIllOmen extends DDBEnricherData {
               value: 1,
               override: true,
             }),
-            spell: {
-              spellbook: true,
-              properties: ["concentration", "material"],
-            },
+            spell: castSpellPatch({ properties: ["concentration", "material"], spellbook: true }),
           },
         },
       },

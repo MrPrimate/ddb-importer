@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Sidereal Cabal level 20. Selenite Spell Surge spends the Spell Surge use on First Speech or True
@@ -15,9 +16,7 @@ export default class Starfinder extends DDBEnricherData {
       itemConsumeTargetName: "Spell Surge",
       noSpellslot: true,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, attributeTarget, itemUsesTarget } from "../../data/ActivityShapes";
+import { activityConsumption, attributeTarget, castSpellPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class SculptorOfFlesh extends DDBEnricherData {
 
@@ -11,9 +11,7 @@ export default class SculptorOfFlesh extends DDBEnricherData {
     return {
       addSpellUuid: "Polymorph",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
         consumption: activityConsumption({
           targets: [itemUsesTarget(), attributeTarget("spells.pact.value")],
           scaling: "9",

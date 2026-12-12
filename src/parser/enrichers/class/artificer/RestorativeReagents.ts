@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { castSpellPatch } from "../../data/ActivityShapes";
 
 /**
  * Alchemist (2024) level 9: Lesser Restoration can be cast without a spell slot or preparation,
@@ -19,9 +20,7 @@ export default class RestorativeReagents extends DDBEnricherData {
       noSpellslot: true,
       activationCondition: "You must use Alchemist's Supplies as the Spellcasting Focus",
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption } from "../../data/ActivityShapes";
+import { activityConsumption, castSpellPatch } from "../../data/ActivityShapes";
 
 export default class RefinedReanimation extends DDBEnricherData {
 
@@ -13,9 +13,7 @@ export default class RefinedReanimation extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: 1,
       data: {
-        spell: {
-          spellbook: true,
-        },
+        spell: castSpellPatch({ spellbook: true }),
       },
     };
   }
