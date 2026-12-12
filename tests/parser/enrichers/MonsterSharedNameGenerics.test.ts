@@ -21,6 +21,7 @@ import FelineAgility from "../../../src/parser/enrichers/monster/Generic/FelineA
 import GrappleConditions from "../../../src/parser/enrichers/monster/Generic/GrappleConditions";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
 import RisesUnderControl from "../../../src/parser/enrichers/monster/Generic/RisesUnderControl";
+import TransformsInto from "../../../src/parser/enrichers/monster/Generic/TransformsInto";
 import BurningRider from "../../../src/parser/enrichers/monster/Generic/BurningRider";
 import SummonCreatures from "../../../src/parser/enrichers/monster/Generic/SummonCreatures";
 import SunlightSensitivity from "../../../src/parser/enrichers/monster/Generic/SunlightSensitivity";
@@ -399,6 +400,26 @@ describe("StatusRider Corrupting Touch", () => {
     expect(slimed.effects.map((effect) => [effect.name, effect.statuses])).toEqual([["Corrupting Touch: Slimed", ["Poisoned"]]]);
     const plain = feature(StatusRider, "Corrupting Touch", "Hit: 7 (1d8 + 3) Necrotic damage.", { isAttack: true });
     expect(plain.effects).toEqual([]);
+  });
+});
+
+describe("TransformsInto", () => {
+  it("summons the creature a slain target transforms into, and not the monster's own shape change", () => {
+    const text = "Constitution Saving Throw: DC 12, one creature within 5 feet that has 0 Hit Points. Failure: The target dies. One hour later, the target transforms into a Test Slime Drone, unless it is restored to life first.";
+    expect(TransformsInto.matches(text)).toBe(true);
+    expect(TransformsInto.matches("The test naga transforms into a Medium snake or back into its true form.")).toBe(false);
+    const e = feature(TransformsInto, "Transformation", text);
+    const [extra] = e.additionalActivities;
+    expect(extra.init).toMatchObject({ name: "Become Test Slime Drone", type: "summon" });
+    expect(extra.build?.activationOverride?.condition).toBe("Failure: The target dies. One hour later, the target transforms into a Test Slime Drone, unless it is restored to life first.");
+    expect((extra.overrides?.data as Partial<I5eSummonActivity>).profiles).toMatchObject([{ name: "Test Slime Drone", count: "1" }]);
+  });
+
+  it("keeps a linked creature's DDB id", () => {
+    const text = "Failure: The target dies. One hour later, the target transforms into a Test Slime Drone.";
+    const html = text.replace("Test Slime Drone", `<a href="https://www.dndbeyond.com/monsters/321-test-slime-drone">Test Slime Drone</a>`);
+    const e = feature(TransformsInto, "Transformation", text, { html });
+    expect(e.rise).toMatchObject({ name: "Test Slime Drone", ddbId: 321 });
   });
 });
 

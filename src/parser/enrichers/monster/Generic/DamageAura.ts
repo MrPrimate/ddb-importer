@@ -5,10 +5,10 @@ import { regionPlacer } from "../../data/RegionBuilders";
 /** The owner turn controls the aura; touching the owner is a separate damage trigger. */
 export default class DamageAura extends _MonsterFeatureSupport {
   get aura(): { radius: string; edge: string; parts: I5eDamagePart[] } | null {
-    const sentence = this.text.split(/[.!]/).find((s) => (/At the (start|end) of each of .+?'s turns/i).test(s));
+    const sentence = this.text.split(/[.!]/).find((s) => (/At the (start|end) of each of (?:.+?'s|its) turns/i).test(s));
     if (!sentence) return null;
     const radius = sentence.match(/(\d+)-foot Emanation/i) ?? sentence.match(/within (\d+) feet of/i);
-    const edge = sentence.match(/At the (start|end) of each of .+?'s turns/i);
+    const edge = sentence.match(/At the (start|end) of each of (?:.+?'s|its) turns/i);
     // Contact damage is a separate trigger, even when it uses the same dice as the aura.
     const parts = this.damageTokens(sentence).map((p) => p.part);
     return radius && edge && parts.length ? { radius: radius[1], edge: edge[1].toLowerCase(), parts } : null;

@@ -120,6 +120,9 @@ import WildMagicSurge from "../../../src/parser/enrichers/monster/Hazlik/WildMag
 import DisruptingBurst from "../../../src/parser/enrichers/monster/BrainInAJar/DisruptingBurst";
 import ToxinWave from "../../../src/parser/enrichers/monster/IvanaBoritsi/ToxinWave";
 import ImpalingSpear from "../../../src/parser/enrichers/monster/VladeskaDrakov/ImpalingSpear";
+import AversionToWind from "../../../src/parser/enrichers/monster/SmokeElemental/AversionToWind";
+import WardingBond from "../../../src/parser/enrichers/monster/AngelOfObsession/WardingBond";
+import IcePiercingForm from "../../../src/parser/enrichers/monster/IceElemental/PiercingForm";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -216,6 +219,11 @@ describe("monster aura variants", () => {
     expect(e.additionalActivities.find((a) => a.init?.name === "Place Aura")?.build?.targetOverride?.template?.size).toBe(radius);
     expect(e.effects).toEqual([]);
   });
+  it("reads an aura printed on 'each of its turns'", () => {
+    const e = feature(DamageAura, "Test Spikes", "At the start of each of its turns, the test golem deals 3 (1d6) Piercing damage to any creature within 5 feet of it.");
+    expect(e.activity).toMatchObject({ activationType: "turnStart", damageParts: [{ number: 1, denomination: 6, types: ["piercing"] }] });
+  });
+
   it("does not apply owner-turn behavior to a target-turn variant", () => {
     const e = feature(DamageAura, "Fire Aura", "A creature starting its turn nearby takes 7 (2d6) Fire damage.");
     expect(e.type).toBeNull();
@@ -2316,5 +2324,30 @@ describe("Ravenloft: The Horrors Within monster enrichers", () => {
     expect(ConditionSaveDisadvantage.matches("It has Disadvantage on saving throws to end the Charmed condition.")).toBe(false);
     const e = feature(ConditionSaveDisadvantage as never, "Weak Will", text) as unknown as ConditionSaveDisadvantage;
     expect(e.effects).toMatchObject([{ ac5eChanges: [{ key: "flags.automated-conditions-5e.save.disadvantage", value: "riderStatuses.frightened" }] }]);
+  });
+});
+
+describe("D&D Beyond Drops monster enrichers", () => {
+  it("ends a self-inflicted Incapacitated at the end of the monster's own turn", async () => {
+    const e = feature(AversionToWind, "Aversion to Wind", "If the test cloud starts its turn within a strong wind, it makes a DC 10 Constitution saving throw. On a failed save, the test cloud has the Incapacitated condition until the end of its turn.");
+    e.document = { system: { activities: {} }, effects: [{ name: "Status: Incapacitated", statuses: ["incapacitated"], duration: {} }] };
+    await e.cleanup();
+    expect(e.document.effects[0].duration).toMatchObject({ expiry: "turnEnd" });
+    expect(e.activity).toMatchObject({ targetType: "self", data: { range: { units: "self" }, target: { affects: { type: "self" } } } });
+  });
+
+  it("tells the GM when the elemental's fire aversion switches its aura off", () => {
+    const e = feature(IcePiercingForm, "Piercing Form", "At the start of each of its turns, the test elemental deals 5 (1d10) Piercing damage to any creature within 5 feet of it.");
+    expect(e.activity).toMatchObject({ name: "Aura Damage", activationType: "turnStart" });
+    expect(e.activity?.activationCondition).toMatch(/Skip it on the elemental's next turn after it takes Fire damage/);
+  });
+
+  it("gives a chosen ward its saving throw bonus", () => {
+    const e = feature(WardingBond, "Warding Bond", "The test guardian can choose one creature it can see within 20 feet to become its ward. While the guardian is within 15 feet of this ward, the ward gains a +2 bonus to saving throws.");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", rangeValue: 20 });
+    expect(e.effects).toMatchObject([
+      { name: "Warding Bond: Ward", ac5eNever: true, options: { expiry: null }, changes: [{ key: "save", value: "2" }] },
+      { name: "Warding Bond: Ward", ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.save.bonus", value: "bonus=2; checkDistance(tokenId, effectOriginTokenId) <= 15" }] },
+    ]);
   });
 });

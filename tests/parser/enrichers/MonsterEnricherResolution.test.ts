@@ -148,6 +148,8 @@ describe("monster enricher resolution", () => {
     ["Brand", "Teleport"],
     ["Impossible Geometry", "Placed Zone"],
     ["Possessive Aura", "Turn Start Aura Save"],
+    ["Transformation", "Transforms Into"],
+    ["Twisted Reflection", "Up To Targets"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

@@ -1037,6 +1037,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Brand": "Teleport",
     "Impossible Geometry": "Placed Zone",
     "Possessive Aura": "Turn Start Aura Save",
+    // D&D Beyond Drops
+    "Transformation": "Transforms Into",
+    "Twisted Reflection": "Up To Targets",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1216,6 +1219,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Consume Life": MonsterEnrichers.Generic.ConsumeLife,
     "Grapple Conditions": MonsterEnrichers.Generic.GrappleConditions,
     "Damage Aura": MonsterEnrichers.Generic.DamageAura,
+    "Transforms Into": MonsterEnrichers.Generic.TransformsInto,
     "Damage Reduction": MonsterEnrichers.Generic.DamageReduction,
     "Observer Check": MonsterEnrichers.Generic.ObserverCheck,
     "Staged Save": MonsterEnrichers.Generic.StagedSave,

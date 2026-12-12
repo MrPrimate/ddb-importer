@@ -171,6 +171,7 @@ export { default as Teleport } from "./Teleport";
 export { default as TemporalStrike } from "./TemporalStrike";
 export { default as ThreeHeads } from "./ThreeHeads";
 export { default as Throw } from "./Throw";
+export { default as TransformsInto } from "./TransformsInto";
 export { default as TreeStride } from "./TreeStride";
 export { default as TurnResistance } from "./TurnResistance";
 export { default as TurnStartAuraSave } from "./TurnStartAuraSave";
