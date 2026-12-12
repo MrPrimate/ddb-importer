@@ -62,6 +62,8 @@ export default class TurnStartAuraSave extends DDBEnricherData {
       "Wing Bind": { requires: /other than a Fiend/i, filter: { excludeTypes: ["fiend"] } },
       // hag: "Any Humanoid that starts its turn within 60 feet"
       "Confounding Ugliness": { requires: /Any Humanoid that starts/i, filter: { types: ["humanoid"] } },
+      // corpse walkers: "A humanoid that starts its turn within 30 feet of and able to see"
+      "Cursed Gaze": { requires: /A humanoid that starts/i, filter: { types: ["humanoid"] } },
       // priest of Osybus: "Any non-Undead creature..."
       "Boon of Dread": { requires: /non-Undead/i, filter: { excludeTypes: ["undead"] } },
       // nightmare shepherd, nihileth, Ygorl: "that isn't undead or a construct"
@@ -207,8 +209,9 @@ export default class TurnStartAuraSave extends DDBEnricherData {
         // "enters that area": the aura following its monster onto a creature does not count
         enterOn: "movement",
         activityName,
-        // "unless the pit fiend is incapacitated", "while it doesn't have the Incapacitated condition"
-        skipOriginStatuses: (/\bunless (?!(?:the|that|a) (?:target|creature)\b)[^.!]*\bincapacitated\b|\bwhile (?:it|they) (?:doesn['’]t|does not|don['’]t|do not) have the Incapacitated condition\b/i).test(this.traitText)
+        // "unless the pit fiend is incapacitated", "while it doesn't have the Incapacitated condition",
+        // "provided the corpse walker isn't incapacitated"
+        skipOriginStatuses: (/\bunless (?!(?:the|that|a) (?:target|creature)\b)[^.!]*\bincapacitated\b|\bwhile (?:it|they) (?:doesn['’]t|does not|don['’]t|do not) have the Incapacitated condition\b|\bprovided (?:that )?(?!(?:the|that|a) (?:target|creature)\b)[^.!,]*\b(?:isn['’]t|is not) incapacitated\b/i).test(this.traitText)
           ? ["incapacitated"]
           : undefined,
         ...this.behaviorFilters,

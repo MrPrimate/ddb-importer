@@ -127,6 +127,17 @@ import IcePiercingForm from "../../../src/parser/enrichers/monster/IceElemental/
 import CullingAura from "../../../src/parser/enrichers/monster/DeadThreeScion/CullingAura";
 import DeathlyGrasp from "../../../src/parser/enrichers/monster/ValindraShadowmantle/DeathlyGrasp";
 import WerewyvernStinger from "../../../src/parser/enrichers/monster/Werewyvern/Stinger";
+import SilenceTheLiving from "../../../src/parser/enrichers/monster/ScreamThief/SilenceTheLiving";
+import WebWhip from "../../../src/parser/enrichers/monster/Skinweaver/WebWhip";
+import BlazingRadiance from "../../../src/parser/enrichers/monster/AngelOfEmpyreus/BlazingRadiance";
+import CorpsejawBite from "../../../src/parser/enrichers/monster/Corpsejaw/Bite";
+import Instinctive from "../../../src/parser/enrichers/monster/GnollBrute/Instinctive";
+import BoneArmor from "../../../src/parser/enrichers/monster/BoneTrader/BoneArmor";
+import BloodyInspiration from "../../../src/parser/enrichers/monster/Bloodbonded/BloodyInspiration";
+import UnrelentingCharge from "../../../src/parser/enrichers/monster/EmpyreanBrazenBull/UnrelentingCharge";
+import AccursedDeath from "../../../src/parser/enrichers/monster/YoungBlightscaleDragon/AccursedDeath";
+import TemptingCall from "../../../src/parser/enrichers/monster/LesserAvariceSeraph/TemptingCall";
+import AnnihilationField from "../../../src/parser/enrichers/monster/Caprathorn/AnnihilationField";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2413,5 +2424,101 @@ describe("Forgotten Realms: Adventures in Faerûn monster enrichers", () => {
       { name: "Status: Poisoned", statuses: ["Poisoned"], activityTypesMatch: ["attack"], options: { expiry: "sourceStart" } },
       { name: "Status: Cursed", statuses: ["Cursed"], activityTypesMatch: ["save"] },
     ]);
+  });
+});
+
+describe("Lairs of Etharis monster enrichers", () => {
+  const plain = <T>(Enricher: new (options: ConstructorParameters<typeof DamageAura>[0]) => T, name: string, text = "") =>
+    makeEnricherData(Enricher, { name, actions: null, ddbParser: { strippedHtml: text, actionData: { damageParts: [] } } });
+
+  it("makes the unread 'DC13' save a Wisdom save for half damage", () => {
+    const e = plain(SilenceTheLiving, "Silence the Living");
+    expect(e.type).toBe("save");
+    expect(e.activity).toMatchObject({ data: { save: { ability: ["wis"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "half" }, target: { affects: { type: "creature", count: "1" } } } });
+  });
+
+  it("makes the unread doubled 'Attack:' a +4 ranged weapon attack", () => {
+    const e = plain(WebWhip, "Web Whip");
+    expect(e.type).toBe("attack");
+    expect(e.activity).toMatchObject({ data: { attack: { bonus: "4", flat: true, type: { value: "ranged", classification: "weapon" } }, target: { affects: { type: "creatureOrObject", count: "1" } } } });
+  });
+
+  it("adds the fire dice the unparenthesised total hides beside the radiant dice", () => {
+    expect(plain(BlazingRadiance, "Blazing Radiance").activity).toMatchObject({
+      data: { damage: { onSave: "half", parts: [{ number: 10, denomination: 6, types: ["fire"] }, { number: 10, denomination: 6, types: ["radiant"] }] } },
+    });
+  });
+
+  it("puts the 19-20 critical range on the bite alone", () => {
+    expect(plain(CorpsejawBite, "Bite").activity).toMatchObject({ data: { attack: { critical: { threshold: 19 } } } });
+  });
+
+  it("adds native initiative Advantage beside the condition save Advantage", () => {
+    const e = plain(Instinctive, "Instinctive", "When the bell rings, the test gnoll has advantage on initiative rolls and saving throws against being blinded or deafened.");
+    const effects = e.effects;
+    expect(effects).toHaveLength(2);
+    expect(effects[0]).toMatchObject({ ac5eOnly: true });
+    expect(JSON.stringify(effects[0].ac5eChanges)).toContain("riderStatuses.blinded");
+    expect(effects[1]).toMatchObject({ name: "Instinctive: Initiative", options: { transfer: true } });
+    expect(effects[1].changes?.map((change) => change.key)).toEqual(["system.attributes.init.roll.mode"]);
+  });
+
+  it("makes the bone armor a ten-minute Bonus Action self effect", () => {
+    const e = plain(BoneArmor, "Bone Armor (1/Day)");
+    expect(e.activity).toMatchObject({ activationType: "bonus", targetSelf: true, data: { duration: { value: "10", units: "minute" } } });
+    expect(e.effects[0]).toMatchObject({ name: "Bone Armor", options: { durationSeconds: 600 } });
+    expect(e.effects[0].changes?.map((change) => change.key)).toEqual(["system.abilities.wis.save.roll.mode", "system.skills.itm.roll.mode"]);
+  });
+
+  it("gives an ally the 'temporary hp' and the reckless rage effect", () => {
+    const e = plain(BloodyInspiration, "Bloody Inspiration", "As a bonus action, the test chief inspires an ally. These followers gain 5 temporary hp and resistance.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({ name: "Temporary Hit Points", data: { healing: { bonus: "5", types: ["temphp"] }, duration: { value: "1", units: "minute" }, target: { affects: { type: "ally", count: "1" } } } });
+    expect(e.effects[0]).toMatchObject({ activityMatch: "Temporary Hit Points", options: { durationSeconds: 60 } });
+    expect(e.effects[0].changes?.map((change) => change.key)).toEqual(["system.traits.dr.value", "system.traits.dr.value", "system.traits.dr.value", "system.traits.dv.value", "attack"]);
+    expect(JSON.stringify(e.effects[0].ac5eChanges)).toContain("grants.attack.advantage");
+    const none = plain(BloodyInspiration, "Bloody Inspiration", "The test chief inspires an ally.");
+    expect(none.activity).toBeNull();
+    expect(none.effects).toEqual([]);
+  });
+
+  it("adds the Prone the misprinted save drops to the charge's Special save", () => {
+    const e = makeEnricherData(UnrelentingCharge, {
+      name: "Unrelenting Charge",
+      actions: null,
+      ddbParser: { strippedHtml: "If the test ox moves at least 20 feet straight toward a creature and then hits it with a horn attack on the same turn, that target must make a DC 9 Strength save.", actionData: { damageParts: [] }, isSave: true },
+    });
+    expect(e.activity).toMatchObject({ activationType: "special" });
+    expect(e.effects).toEqual([{ name: "Status: Prone", statuses: ["Prone"] }]);
+  });
+
+  it("clears the curse's damage from the death save", () => {
+    const e = plain(AccursedDeath, "Accursed Death");
+    expect(e.activity).toMatchObject({ primaryOnly: true, data: { damage: { parts: [] } } });
+    const [curse, reduction] = e.additionalActivities;
+    expect(curse.init).toEqual({ name: "Curse Damage", id: "ddbCurseDamage01", type: "damage" });
+    expect(curse.build).toMatchObject({ generateDamage: true, damageParts: [{ number: 3, denomination: 6, types: ["necrotic"] }], activationOverride: { type: "special" } });
+    expect(reduction.init).toEqual({ name: "Hit Point Maximum Reduction", id: "ddbCurseMaxHp001", type: "damage" });
+    expect(reduction.build).toMatchObject({ damageParts: [{ types: ["maximum"], custom: { enabled: true, formula: "0" } }] });
+    expect(e.additionalActivities.map((extra) => extra.init?.id?.length)).toEqual([16, 16]);
+    expect(curse.overrides).toMatchObject({ noeffect: false });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([
+      { name: "Status: Poisoned", statuses: ["Poisoned"], activityTypesMatch: ["save"] },
+      { name: "Accursed Death: Cursed", activityMatch: "Curse Damage" },
+    ]);
+    expect(e.effects[1].changes?.map((change) => change.key)).toEqual(["system.traits.di.value"]);
+  });
+
+  it("moves the repeat failures' damage off the first save", () => {
+    const e = plain(TemptingCall, "Tempting Call");
+    expect(e.activity).toMatchObject({ primaryOnly: true, data: { damage: { parts: [] }, range: { units: "ft", value: 30 }, target: { affects: { type: "creature", count: "1" } } } });
+    const [repeat] = e.additionalActivities;
+    expect(repeat.init).toEqual({ name: "Repeat Failure Damage", id: "ddbTemptRepeat01", type: "damage" });
+    expect(repeat.build).toMatchObject({ damageParts: [{ number: 2, denomination: 8, types: ["psychic"] }], activationOverride: { type: "special" } });
+  });
+
+  it("halves the misprinted save's damage on a success", () => {
+    expect(plain(AnnihilationField, "Annihilation Field").activity).toEqual({ data: { damage: { onSave: "half" } } });
   });
 });

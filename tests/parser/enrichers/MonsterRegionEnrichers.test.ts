@@ -101,6 +101,7 @@ describe("monster Generic TurnStartAuraSave", () => {
     "Any creature hostile to Testra that starts its turn within 20 feet of her must make a DC 18 Wisdom saving throw, unless Testra is incapacitated.",
     "While it doesn't have the Incapacitated condition, any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw.",
     "While it doesn’t have the Incapacitated condition, any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw.",
+    "Any creature that starts its turn within 20 feet of the test idol must make a DC 18 Wisdom saving throw, provided the test idol isn't incapacitated.",
   ])("skips the aura while its source is incapacitated: %s", (text) => {
     expect(auraMacro(trait(TurnStartAuraSave, "Fear Aura", text)).config.args.skipOriginStatuses).toEqual(["incapacitated"]);
   });
@@ -108,6 +109,8 @@ describe("monster Generic TurnStartAuraSave", () => {
   it("does not read a target's incapacitation as the source's", () => {
     const text = "Any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw, unless the creature is incapacitated.";
     expect(auraMacro(trait(TurnStartAuraSave, "Fear Aura", text)).config.args.skipOriginStatuses).toBeUndefined();
+    const provided = "Any creature that starts its turn within 20 feet of the test fiend must make a DC 18 Wisdom saving throw, provided the creature isn't incapacitated.";
+    expect(auraMacro(trait(TurnStartAuraSave, "Fear Aura", provided)).config.args.skipOriginStatuses).toBeUndefined();
   });
 
   it("also fires on entry when the trait says so", () => {
@@ -210,6 +213,7 @@ describe("monster Generic TurnStartAuraSave", () => {
     ["Drone", "Constitution Saving Throw: DC 12, each creature that starts its turn within 30 feet of the chasme (demons automatically succeed on this save).", { excludeTypes: ["fiend"] }],
     ["Aberrant Form", "Any non-Aberration creature that starts its turn within 5 feet of the zealot must save.", { excludeTypes: ["aberration"] }],
     ["Confounding Ugliness", "Any Humanoid that starts its turn within 60 feet of the hag must save.", { types: ["humanoid"] }],
+    ["Cursed Gaze", "A humanoid that starts its turn within 15 feet of the test statue must save.", { types: ["humanoid"] }],
   ])("carries the type exemption the %s text states", (name, text, filters) => {
     const e = trait(TurnStartAuraSave, name, text);
     expect(auraMacro(e).config).toMatchObject(filters);

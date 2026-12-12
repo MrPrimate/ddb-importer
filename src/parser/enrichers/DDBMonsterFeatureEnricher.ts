@@ -1052,6 +1052,17 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Freezing Counterspell": "Cast Failed Save",
     "Defile": "Cast Failed Save",
     "Sticky Ball": "Adhesive",
+    "Fiery Body": "Heated Body",
+    "Soulfire Nimbus": "Damage Aura",
+    "Slayer's Advantage": "Ambusher",
+    "Slippery Serpent": "Condition Save Advantage",
+    "Otherworldly Calm": "Condition Save Advantage",
+    "Night Children": "Summon Creatures",
+    "Summon Fiend": "Summon Creatures",
+    "Nether Step": "Teleport",
+    "Fey Fade": "Teleport",
+    "Cursed Gaze": "Turn Start Aura Save",
+    "Maddening Voices": "Turn Start Aura Save",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

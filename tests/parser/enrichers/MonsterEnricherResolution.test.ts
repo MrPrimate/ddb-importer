@@ -161,6 +161,17 @@ describe("monster enricher resolution", () => {
     ["Freezing Counterspell", "Cast Failed Save"],
     ["Defile", "Cast Failed Save"],
     ["Sticky Ball", "Adhesive"],
+    ["Fiery Body", "Heated Body"],
+    ["Soulfire Nimbus", "Damage Aura"],
+    ["Slayer's Advantage", "Ambusher"],
+    ["Slippery Serpent", "Condition Save Advantage"],
+    ["Otherworldly Calm", "Condition Save Advantage"],
+    ["Night Children", "Summon Creatures"],
+    ["Summon Fiend", "Summon Creatures"],
+    ["Nether Step", "Teleport"],
+    ["Fey Fade", "Teleport"],
+    ["Cursed Gaze", "Turn Start Aura Save"],
+    ["Maddening Voices", "Turn Start Aura Save"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
