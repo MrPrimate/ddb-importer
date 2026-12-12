@@ -145,6 +145,12 @@ import Misdirection from "../../../src/parser/enrichers/monster/QueenOfThieves/M
 import SpectralVision from "../../../src/parser/enrichers/monster/CyclopeanDreg/SpectralVision";
 import SummonShadows from "../../../src/parser/enrichers/monster/Executioner/SummonShadows";
 import PsychicWail from "../../../src/parser/enrichers/monster/WarpWitch/PsychicWail";
+import ArdeasVigor from "../../../src/parser/enrichers/monster/LumaClericOfArdea/ArdeasVigor";
+import CallAvalanche from "../../../src/parser/enrichers/monster/MountainLion/CallAvalanche";
+import MagmaThrow from "../../../src/parser/enrichers/monster/AspectOfFire/MagmaThrow";
+import FuelForTheFire from "../../../src/parser/enrichers/monster/AspectOfFire/FuelForTheFire";
+import Caustic from "../../../src/parser/enrichers/monster/CausticSlime/Caustic";
+import AshCover from "../../../src/parser/enrichers/monster/Ashsnake/AshCover";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2605,5 +2611,56 @@ describe("Dungeons of Drakkenheim monster enrichers", () => {
     expect(e.type).toBe("summon");
     expect(e.activity).toMatchObject({ data: { range: { override: true, value: "60", units: "ft" }, duration: { override: true, value: "1", units: "minute" } } });
     expect(e.creatures).toEqual([{ name: "Shadow", count: "6", label: "Shadow (up to 6)" }]);
+  });
+});
+
+describe("Humblewood monster enrichers", () => {
+  const plain = <T>(Enricher: new (options: ConstructorParameters<typeof DamageAura>[0]) => T, name: string, text = "") =>
+    makeEnricherData(Enricher, { name, actions: null, ddbParser: { strippedHtml: text, actionData: { damageParts: [] } } });
+
+  it("reads the plural 'gain' temporary hit points for four creatures, and the turn-start renewal", () => {
+    const e = plain(ArdeasVigor, "Ardea's Vigor", "The test priest and up to 3 allies within 30 feet gain 5 (2d4) temporary hit points. For one minute, anyone under this effect gains 5 temporary hit points at the start of each of their turns.");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({
+      name: "Temporary Hit Points",
+      data: { healing: { number: 2, denomination: 4, types: ["temphp"] }, target: { affects: { type: "creature", count: "4" } } },
+    });
+    const [renewal] = e.additionalActivities;
+    expect(renewal.init).toEqual({ name: "Renewed Vigor", id: "ddbArdeaVigor001", type: "heal" });
+    expect(renewal.init?.id).toHaveLength(16);
+    expect(renewal.build).toMatchObject({ generateHealing: true, healingPart: { types: ["temphp"] }, activationOverride: { type: "special" } });
+    expect(plain(ArdeasVigor, "Ardea's Vigor", "The test priest gain 5 (2d4) temporary hit points.").additionalActivities).toEqual([]);
+  });
+
+  it("places the rockslide and the magma as 15-foot spheres", () => {
+    for (const e of [plain(CallAvalanche, "Call Avalanche"), plain(MagmaThrow, "Magma Throw")]) {
+      expect(e.activity).toMatchObject({ data: { target: { affects: { type: "creature", count: "" }, template: { type: "sphere", size: "15", units: "ft" } } } });
+    }
+    expect(plain(CallAvalanche, "Call Avalanche").activity).toMatchObject({ activationCondition: "In mountainous terrain" });
+  });
+
+  it("makes the burning plant life a 1d4 self heal, not damage", () => {
+    const e = plain(FuelForTheFire, "Fuel for the Fire");
+    expect(e.type).toBe("heal");
+    expect(e.activity).toMatchObject({
+      activationType: "special",
+      data: { healing: { number: 1, denomination: 4, types: ["healing"] }, range: { units: "self" }, target: { affects: { type: "self" } } },
+    });
+  });
+
+  it("deals 1d4 acid to the one creature that fails the slime's save", () => {
+    expect(plain(Caustic, "Caustic").activity).toMatchObject({
+      noTemplate: true,
+      data: { damage: { onSave: "none", parts: [{ number: 1, denomination: 4, types: ["acid"] }] }, target: { affects: { type: "creature", count: "1" } } },
+    });
+  });
+
+  it("makes the ash burrow a disabled Stealth and AC toggle", () => {
+    const [effect] = plain(AshCover, "Ash Cover").effects;
+    expect(effect.options).toMatchObject({ transfer: true, disabled: true });
+    expect(effect.changes?.map((change) => [change.key, change.value])).toEqual([
+      ["system.skills.ste.roll.mode", effect.changes?.[0].value],
+      ["system.attributes.ac.bonus", "4"],
+    ]);
   });
 });
