@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityDuration, activityTarget, activityTemplate, selfRange } from "../../data/ActivityShapes";
 
 /**
  * An aura the monster switches on that "fills a 10-foot-radius sphere centered on itself", "moves
@@ -33,13 +34,9 @@ export default abstract class _ActivatedAllyAura extends _MonsterFeatureSupport 
     return {
       targetType: "ally",
       data: {
-        duration: { override: true, value: this.minutes ?? "1", units: "minute" },
-        range: { override: true, value: "", units: "self" },
-        target: {
-          override: true,
-          affects: { type: "ally" },
-          template: { count: "1", contiguous: false, type: "radius", size: radius, units: "ft" },
-        },
+        duration: activityDuration({ units: "minute", value: this.minutes ?? "1" }),
+        range: selfRange(),
+        target: activityTarget({ type: "ally", template: activityTemplate({ count: "1", type: "radius", size: radius, units: "ft" }) }),
         behaviors: [_MonsterFeatureSupport.BehaviorHelper.applyEffect({ effects: this.key })],
       },
     };

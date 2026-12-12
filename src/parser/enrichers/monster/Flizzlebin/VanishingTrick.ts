@@ -1,4 +1,5 @@
 import Invisibility from "../Generic/Invisibility";
+import { activityDuration } from "../../data/ActivityShapes";
 
 /**
  * The Invisibility generic with the trick's "has the Invisible condition for 10 minutes" as the
@@ -18,7 +19,7 @@ export default class VanishingTrick extends Invisibility {
     if (!minutes) return super.activity;
     return {
       ...super.activity,
-      data: { duration: { override: true, value: minutes, units: "minute" } },
+      data: { duration: activityDuration({ units: "minute", value: minutes }) },
     };
   }
 

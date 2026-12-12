@@ -1,4 +1,5 @@
 import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
+import { activityTarget, activityTemplate, selfRange } from "../../data/ActivityShapes";
 
 /**
  * "Any non-gibberling that is within 30 feet of the gibberling and doesn't have the deafened
@@ -32,12 +33,8 @@ export default class ConcentrationDisadvantageAura extends _MonsterFeatureSuppor
       targetType: "enemy",
       noConsumeTargets: true,
       data: {
-        range: { override: true, value: "", units: "self" },
-        target: {
-          override: true,
-          affects: { type: "enemy" },
-          template: { count: "1", contiguous: false, type: "radius", size: radius, units: "ft" },
-        },
+        range: selfRange(),
+        target: activityTarget({ type: "enemy", template: activityTemplate({ count: "1", type: "radius", size: radius, units: "ft" }) }),
         behaviors: [_MonsterFeatureSupport.BehaviorHelper.applyEffect({ effects: this.key })],
       },
     };
