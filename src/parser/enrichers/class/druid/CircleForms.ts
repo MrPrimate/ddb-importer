@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityTransform, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class CircleForms extends DDBEnricherData {
 
@@ -30,49 +31,36 @@ export default class CircleForms extends DDBEnricherData {
         },
         img: "systems/dnd5e/icons/svg/abilities/intelligence.svg",
         // the wildshape preset supplies the Moon druid's 13 + Wisdom minimum AC and temp HP
-        transform: {
-          customize: false,
-          identifier: this.classIdentifier("Druid"),
-          preset: "wildshape",
-          mode: "cr",
-        },
+        transform: activityTransform({ preset: "wildshape" }),
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),
         profiles: [
-          {
+          transformProfile({
             cr: this.circleCR("1/4"),
+            minLevel: 2,
+            maxLevel: 3,
+            movement: ["fly"],
             name: "Circle Form",
-            uuid: undefined,
             sizes: [],
             types: ["beast"],
-            movement: ["fly"],
-            level: {
-              min: 2,
-              max: 3,
-            },
-          },
-          {
+          }),
+          transformProfile({
             cr: this.circleCR("1/2"),
-            name: "Circle Form",
-            uuid: undefined,
-            sizes: [],
-            types: ["beast"],
+            minLevel: 4,
+            maxLevel: 7,
             movement: ["fly"],
-            level: {
-              min: 4,
-              max: 7,
-            },
-          },
-          {
-            cr: this.circleCR("1"),
             name: "Circle Form",
-            uuid: undefined,
             sizes: [],
             types: ["beast"],
+          }),
+          transformProfile({
+            cr: this.circleCR("1"),
+            minLevel: 8,
+            maxLevel: null,
             movement: [],
-            level: {
-              min: 8,
-              max: null,
-            },
-          },
+            name: "Circle Form",
+            sizes: [],
+            types: ["beast"],
+          }),
         ],
       },
     };

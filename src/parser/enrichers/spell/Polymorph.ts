@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTransform, transformProfile } from "../data/ActivityShapes";
 
 export default class Polymorph extends DDBEnricherData {
 
@@ -19,17 +20,13 @@ export default class Polymorph extends DDBEnricherData {
           removeSpellSlotConsume: true,
           name: "Transform",
           data: {
-            transform: {
-              "customize": false,
-              "mode": "cr",
-              "preset": "polymorph",
-            },
+            transform: activityTransform({ preset: "polymorph" }),
             profiles: [
-              {
-                "types": [
+              transformProfile({
+                types: [
                   "beast",
                 ],
-              },
+              }),
             ],
           },
         },

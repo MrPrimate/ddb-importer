@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityTransform, durationPatch, rangePatch, targetPatch, transformSettings } from "../data/ActivityShapes";
 
 /**
  * The companion factory builds the Brute, Flyer and Stalker stat blocks and the summon activity.
@@ -56,12 +56,8 @@ export default class BattleFamiliar extends DDBEnricherData {
                 castLevelRider: BattleFamiliar.RIDER_EFFECT_NAME,
               },
             },
-            transform: {
-              customize: true,
-              mode: "",
-              preset: "polymorph",
-            },
-            settings: {
+            transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+            settings: transformSettings({
               effects: ["origin", "otherOrigin", "spell"],
               keep: ["bio", "type", "hp"],
               // the stat blocks give 5 extra Hit Points per spell level above 2nd and add the spell
@@ -70,7 +66,7 @@ export default class BattleFamiliar extends DDBEnricherData {
               minimumAC: `@source.attributes.ac.value + @${BattleFamiliar.LEVEL_FLAG}`,
               preset: "polymorph",
               transformTokens: true,
-            },
+            }),
             profiles: [],
           },
         },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialDuration } from "../data/ActivityShapes";
+import { activityTransform, specialDuration, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * A worn item that turns you into one beast as an action (Book of Ebon Tides: the bearskin and
@@ -49,23 +49,18 @@ export default abstract class BeastFormItem extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: specialDuration("Until you return to your normal form"),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
-          effects: this.keptEffects,
-          keep: this.keep,
-          transformTokens: true,
-          preset: "",
-        },
-        profiles: [{
-          _id: foundry.utils.randomID(),
-          name: `${this.beast}#${this.beastId}`,
-          uuid: "",
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({ effects: this.keptEffects, keep: this.keep, preset: "", transformTokens: true }),
+        profiles: [transformProfile({
           cr: "",
-          level: { min: null, max: null },
+          minLevel: null,
+          maxLevel: null,
+          movement: [],
+          name: `${this.beast}#${this.beastId}`,
           sizes: [],
           types: [],
-          movement: [],
-        }],
+          uuid: "",
+        })],
       },
     };
   }

@@ -1,7 +1,7 @@
 import { CompendiumHelper, logger } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { activityTransform, instantDuration, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Harkon's Bite (Van Richten's Guide to Ravenloft, and the 2024 Ravenloft: Horrors Within record):
@@ -82,18 +82,18 @@ export default class HarkonsBite extends DDBEnricherData {
       requireMagic: false,
       data: {
         duration: instantDuration(),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
-          preset: "",
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["origin", "otherOrigin", "background", "class", "feat", "equipment", "spell"],
           keep: [],
           merge: [],
           other: [],
           spellLists: [],
-          transformTokens: true,
-          minimumAC: "",
           tempFormula: "",
-        },
+          minimumAC: "",
+          preset: "",
+          transformTokens: true,
+        }),
         profiles: [],
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Cloak of Therianthropy (Grim Hollow Campaign Guide): Advantage on Strength (Athletics) checks
@@ -29,14 +29,14 @@ export default class CloakOfTherianthropy extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: activityDuration({ units: "hour", value: "1", concentration: false }),
-        transform: { customize: true, mode: "", preset: "polymorph" },
-        settings: {
+        transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+        settings: transformSettings({
           effects: ["origin", "otherOrigin", "spell"],
           keep: ["bio", "type", "hp"],
           tempFormula: "@source.attributes.hp.max",
           preset: "polymorph",
           transformTokens: true,
-        },
+        }),
         profiles: CloakOfTherianthropy.FORMS.map((name) => ({
           _id: foundry.utils.randomID(),
           name,

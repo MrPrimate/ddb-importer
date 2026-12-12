@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { actionActivation, activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Ferguson's Talons (The Pugilist Class): DDB's +2, Darkvision 60 feet and 9 charges. Feline Form is
@@ -19,24 +19,24 @@ export default class FergusonsTalons extends DDBEnricherData {
       itemActivity("Feline Form", DDBEnricherData.ACTIVITY_TYPES.TRANSFORM, {
         data: {
           duration: activityDuration({ units: "hour", value: "1", concentration: true }),
-          transform: { customize: true, mode: "", preset: "polymorph" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["bio", "type", "hp"],
             tempFormula: "@source.attributes.hp.max",
             preset: "polymorph",
             transformTokens: true,
-          },
-          profiles: [{
-            _id: foundry.utils.randomID(),
-            name: FergusonsTalons.CAT,
-            uuid: "",
+          }),
+          profiles: [transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: FergusonsTalons.CAT,
             sizes: [],
             types: [],
-            movement: [],
-          }],
+            uuid: "",
+          })],
         } as Partial<I5eActivity>,
       }, {
         activationOverride: actionActivation("While holding the weapon, cast Polymorph from it targeting only yourself: the only form you can take is a Cat"),

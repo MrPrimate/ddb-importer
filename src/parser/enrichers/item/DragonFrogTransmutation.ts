@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Dragon Frog Transmutation (Obojima: Tales from the Tall Grass): drinking turns you into an Elder
@@ -31,28 +31,28 @@ export default class DragonFrogTransmutation extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
-          preset: "",
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["otherOrigin", "origin", "spell"],
           keep: ["hp"],
           merge: [],
           other: [],
           spellLists: [],
-          transformTokens: true,
-          minimumAC: "",
           tempFormula: "@source.attributes.hp.max",
-        },
-        profiles: [{
-          _id: foundry.utils.randomID(),
-          name: DragonFrogTransmutation.ELDER_DRAGON_FROG,
-          uuid: "",
+          minimumAC: "",
+          preset: "",
+          transformTokens: true,
+        }),
+        profiles: [transformProfile({
           cr: "",
-          level: { min: null, max: null },
+          minLevel: null,
+          maxLevel: null,
+          movement: [],
+          name: DragonFrogTransmutation.ELDER_DRAGON_FROG,
           sizes: [],
           types: [],
-          movement: [],
-        }],
+          uuid: "",
+        })],
       },
     };
   }

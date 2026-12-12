@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 export default class Shapechange extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,13 +11,9 @@ export default class Shapechange extends DDBEnricherData {
       targetType: "self",
       name: "Cast",
       data: {
-        transform: {
-          "customize": true,
-          "mode": "cr",
-          "preset": "polymorph",
-        },
-        settings: {
-          "effects": this.is2014
+        transform: activityTransform({ customize: true, preset: "polymorph" }),
+        settings: transformSettings({
+          effects: this.is2014
             ? [
               "origin",
               "otherOrigin",
@@ -30,7 +27,7 @@ export default class Shapechange extends DDBEnricherData {
               "otherOrigin",
               "spell",
             ],
-          "keep": this.is2014
+          keep: this.is2014
             ? [
               "mental",
               "saves",
@@ -56,18 +53,18 @@ export default class Shapechange extends DDBEnricherData {
               "type",
               "hp",
             ],
-          "tempFormula": this.is2014 ? "" : "@source.attributes.hp.max",
-          "preset": "polymorph",
-          "merge": [],
-          "other": [],
-          "spellLists": [],
-          "transformTokens": true,
-          "minimumAC": "",
-        },
+          merge: [],
+          other: [],
+          spellLists: [],
+          tempFormula: this.is2014 ? "" : "@source.attributes.hp.max",
+          minimumAC: "",
+          preset: "polymorph",
+          transformTokens: true,
+        }),
         profiles: [
-          {
-            "cr": "max(@details.level, @details.cr)",
-            "types": [
+          transformProfile({
+            cr: "max(@details.level, @details.cr)",
+            types: [
               "aberration",
               "beast",
               "celestial",
@@ -81,7 +78,7 @@ export default class Shapechange extends DDBEnricherData {
               "ooze",
               "plant",
             ],
-          },
+          }),
         ],
       },
     };
@@ -99,9 +96,7 @@ export default class Shapechange extends DDBEnricherData {
           data: {
             // a later change of form must not begin concentration again, ending the spell's
             duration: this.followUpDuration,
-            settings: {
-              tempFormula: "",
-            },
+            settings: transformSettings({ tempFormula: "" }),
           },
         },
       },

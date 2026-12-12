@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityTransform, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
 
 /**
  * 2014 Circle of the Moon: spending two Wild Shape uses at once turns the druid into an air, earth,
@@ -36,24 +37,17 @@ export default class ElementalWildShape extends DDBEnricherData {
           units: "hour",
         },
         img: "systems/dnd5e/icons/svg/abilities/intelligence.svg",
-        transform: {
-          customize: false,
-          identifier: this.classIdentifier("Druid"),
-          preset: "wildshape",
-          mode: "",
-        },
+        transform: activityTransform({ mode: "", preset: "wildshape" }),
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),
         // "Name#ddbId" is read and cleaned by resolveTransformProfileUuids
-        profiles: Object.entries(ElementalWildShape.ELEMENTALS).map(([name, ddbId]) => ({
+        profiles: Object.entries(ElementalWildShape.ELEMENTALS).map(([name, ddbId]) => transformProfile({
           cr: "",
+          minLevel: 10,
+          maxLevel: null,
+          movement: [],
           name: `${name}#${ddbId}`,
-          uuid: undefined,
           sizes: [],
           types: [],
-          movement: [],
-          level: {
-            min: 10,
-            max: null,
-          },
         })),
       },
     };

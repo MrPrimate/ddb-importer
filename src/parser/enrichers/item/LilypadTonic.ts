@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemCasts } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Lilypad Tonic (The Crooked Moon Part One): drinking gives the effect of Polymorph without
@@ -29,28 +29,28 @@ export default class LilypadTonic extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         duration: activityDuration({ units: "hour", value: "1" }),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
-          preset: "",
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["otherOrigin", "origin", "spell"],
           keep: ["hp", "type"],
           merge: [],
           other: [],
           spellLists: [],
-          transformTokens: true,
-          minimumAC: "",
           tempFormula: "@source.attributes.hp.max",
-        },
-        profiles: [{
-          _id: foundry.utils.randomID(),
-          name: `Frog#${this.is2014 ? 16866 : 4775816}`,
-          uuid: "",
+          minimumAC: "",
+          preset: "",
+          transformTokens: true,
+        }),
+        profiles: [transformProfile({
           cr: "",
-          level: { min: null, max: null },
+          minLevel: null,
+          maxLevel: null,
+          movement: [],
+          name: `Frog#${this.is2014 ? 16866 : 4775816}`,
           sizes: [],
           types: [],
-          movement: [],
-        }],
+          uuid: "",
+        })],
       },
     };
   }

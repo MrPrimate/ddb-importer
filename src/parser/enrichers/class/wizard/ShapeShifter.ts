@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { castSpellPatch, limitedUses, specialActivation } from "../../data/ActivityShapes";
+import { activityTransform, castSpellPatch, limitedUses, specialActivation, transformProfile, transformSettings } from "../../data/ActivityShapes";
 
 /**
  * Transmuter (AU 2024) level 10. Two separate once-per-long-rest limits: the free Polymorph cast
@@ -45,20 +45,16 @@ export default class ShapeShifter extends DDBEnricherData {
           addItemConsume: true,
           noTemplate: true,
           data: {
-            transform: {
-              customize: true,
-              mode: "cr",
-              preset: "polymorph",
-            },
-            settings: {
+            transform: activityTransform({ customize: true, preset: "polymorph" }),
+            settings: transformSettings({
               effects: ["origin", "otherOrigin", "spell"],
               keep: ["mental", "saves", "skills", "gearProf", "languages", "feats", "spells", "type", "hp"],
               tempFormula: "@source.attributes.hp.max",
               preset: "polymorph",
               transformTokens: true,
-            },
+            }),
             profiles: [
-              { name: "Beast", cr: "", types: ["beast"], sizes: [], movement: [], level: { min: null, max: null } },
+              transformProfile({ cr: "", minLevel: null, maxLevel: null, movement: [], name: "Beast", sizes: [], types: ["beast"] }),
             ],
           },
         },

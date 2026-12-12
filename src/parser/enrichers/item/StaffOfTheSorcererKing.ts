@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, optinSaveAdvantage } from "./_ItemActivities";
-import { instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityTransform, instantDuration, permanentDuration, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Staff of the Sorcerer King (Grim Hollow Campaign Guide), which DDB types as ammunition: a +2 magic
@@ -59,23 +59,23 @@ export default class StaffOfTheSorcererKing extends DDBEnricherData {
         targetSelf: true,
         data: {
           duration: permanentDuration(),
-          transform: { customize: true, mode: "", preset: "" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin"],
             keep: ["bio"],
             preset: "",
             transformTokens: true,
-          },
-          profiles: [{
-            _id: foundry.utils.randomID(),
-            name: this.is2014 ? "Wight#17059" : "Wight#5195269",
-            uuid: "",
+          }),
+          profiles: [transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: this.is2014 ? "Wight#17059" : "Wight#5195269",
             sizes: [],
             types: [],
-            movement: [],
-          }],
+            uuid: "",
+          })],
         } as Partial<I5eActivity>,
       }),
     ];

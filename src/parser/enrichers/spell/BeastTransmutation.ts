@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityTransform, durationPatch, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * The Wisdom save applies a marker that ends with the concentration. The duration is
@@ -43,12 +43,8 @@ export default class BeastTransmutation extends DDBEnricherData {
           removeSpellSlotConsume: true,
           name: "Transform",
           data: {
-            transform: {
-              customize: true,
-              mode: "",
-              preset: "",
-            },
-            settings: {
+            transform: activityTransform({ customize: true, mode: "" }),
+            settings: transformSettings({
               effects: ["origin", "otherOrigin", "spell"],
               keep: ["mental", "bio"],
               merge: [],
@@ -58,16 +54,17 @@ export default class BeastTransmutation extends DDBEnricherData {
               minimumAC: "",
               preset: "",
               transformTokens: true,
-            },
+            }),
             profiles: [
-              {
-                name: this.is2014 ? BeastTransmutation.COMMONER_2014 : BeastTransmutation.COMMONER_2024,
+              transformProfile({
                 cr: "",
-                level: { min: null, max: null },
+                minLevel: null,
+                maxLevel: null,
+                movement: [],
+                name: this.is2014 ? BeastTransmutation.COMMONER_2014 : BeastTransmutation.COMMONER_2024,
                 sizes: [],
                 types: [],
-                movement: [],
-              },
+              }),
             ],
           },
         },

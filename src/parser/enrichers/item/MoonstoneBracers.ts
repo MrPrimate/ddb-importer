@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTransform, limitedUses, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Moonstone Bracers (The Griffon's Saddlebag: Book Two): immunity to the moonbeam spell's damage and
@@ -22,24 +22,24 @@ export default class MoonstoneBracers extends DDBEnricherData {
         data: {
           uses: limitedUses({ max: "1", period: "dusk" }),
           duration: activityDuration({ units: "hour", value: "1", concentration: true }),
-          transform: { customize: true, mode: "", preset: "polymorph" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["bio", "type", "hp", "mental"],
             tempFormula: "@source.attributes.hp.max",
             preset: "polymorph",
             transformTokens: true,
-          },
-          profiles: [{
-            _id: foundry.utils.randomID(),
-            name: MoonstoneBracers.WOLF,
-            uuid: "",
+          }),
+          profiles: [transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: MoonstoneBracers.WOLF,
             sizes: [],
             types: [],
-            movement: [],
-          }],
+            uuid: "",
+          })],
         } as Partial<I5eActivity>,
       }, {
         activationOverride: actionActivation("While wearing the bracers in dim light or darkness: cast polymorph on yourself, transforming into a wolf. You keep your Intelligence, Wisdom, and Charisma scores"),

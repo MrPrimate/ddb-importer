@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTransform, limitedUses, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Snow Wolf Cowl (Heliana's Guide to Monster Hunting: Part 1): once a dawn, polymorph on yourself
@@ -34,23 +34,23 @@ export default class SnowWolfCowl extends DDBEnricherData {
         data: {
           uses: limitedUses({ max: "1", period: "dawn" }),
           duration: activityDuration({ units: "hour", value: "1" }),
-          transform: { customize: true, mode: "", preset: "polymorph" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["bio"],
             preset: "polymorph",
             transformTokens: true,
-          },
-          profiles: [{
-            _id: foundry.utils.randomID(),
-            name: formName,
-            uuid: "",
+          }),
+          profiles: [transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: formName,
             sizes: [],
             types: [],
-            movement: [],
-          }],
+            uuid: "",
+          })],
         } as Partial<I5eActivity>,
       }, {
         activationOverride: actionActivation(`Polymorph on yourself without Concentration. In wolf form you speak Common, Giant and Winter Wolf, with ${stats}; end it early as a Bonus Action`),

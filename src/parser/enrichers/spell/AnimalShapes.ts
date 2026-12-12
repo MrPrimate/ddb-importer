@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { activityTransform, durationPatch, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 export default class AnimalShapes extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,18 +12,14 @@ export default class AnimalShapes extends DDBEnricherData {
       name: "Cast",
       data: {
         duration: durationPatch({ units: "hour", value: "24" }),
-        transform: {
-          "customize": true,
-          "mode": "cr",
-          "preset": "polymorph",
-        },
-        settings: {
-          "effects": [
+        transform: activityTransform({ customize: true, preset: "polymorph" }),
+        settings: transformSettings({
+          effects: [
             "origin",
             "otherOrigin",
             "spell",
           ],
-          "keep": this.is2014
+          keep: this.is2014
             ? [
               "mental",
               "type",
@@ -34,27 +30,27 @@ export default class AnimalShapes extends DDBEnricherData {
               "type",
               "hp",
             ],
-          "tempFormula": this.is2014 ? "" : "@source.attributes.hp.max",
-          "preset": "polymorph",
-          "merge": [],
-          "other": [],
-          "spellLists": [],
-          "transformTokens": true,
-          "minimumAC": "",
-        },
+          merge: [],
+          other: [],
+          spellLists: [],
+          tempFormula: this.is2014 ? "" : "@source.attributes.hp.max",
+          minimumAC: "",
+          preset: "polymorph",
+          transformTokens: true,
+        }),
         profiles: [
-          {
-            "cr": "4",
-            "sizes": [
+          transformProfile({
+            cr: "4",
+            sizes: [
               "tiny",
               "sm",
               "med",
               "lg",
             ],
-            "types": [
+            types: [
               "beast",
             ],
-          },
+          }),
         ],
       },
     };
@@ -72,9 +68,7 @@ export default class AnimalShapes extends DDBEnricherData {
           data: {
             // a later change of form must not begin concentration again, ending the spell's
             duration: this.followUpDuration,
-            settings: {
-              tempFormula: "",
-            },
+            settings: transformSettings({ tempFormula: "" }),
           },
         },
       },

@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityTransform, transformProfile, transformSettings } from "../../data/ActivityShapes";
 
 export default class FeralTransformation extends DDBEnricherData {
 
@@ -14,53 +15,37 @@ export default class FeralTransformation extends DDBEnricherData {
           noConsumeTargets: true,
           name: "Transform",
           data: {
-            transform: {
-              "customize": false,
-              "mode": "",
-              "preset": "polymorph",
-            },
-            settings: {
-              "effects": [
+            transform: activityTransform({ mode: "", preset: "polymorph" }),
+            settings: transformSettings({
+              effects: [
                 "origin",
                 "otherOrigin",
                 "spell",
               ],
-              "keep": [
+              keep: [
                 "mental",
                 "spells",
                 "type",
                 "hp",
               ],
-              "tempFormula": "@source.attributes.hp.max",
-              "preset": "polymorph",
-              "merge": [
+              merge: [
                 "saves",
                 "skills",
               ],
-              "transformTokens": true,
-            },
+              tempFormula: "@source.attributes.hp.max",
+              preset: "polymorph",
+              transformTokens: true,
+            }),
             profiles: this.is2014 || utils.getSetting<boolean>("adventure-policy-use2024-monsters")
               ? [
-                {
-                  "name": "Giant Spider#16895",
-                },
-                {
-                  "name": "Dire Wolf#16841",
-                },
-                {
-                  "name": "Giant Octopus#16888",
-                },
+                transformProfile({ name: "Giant Spider#16895" }),
+                transformProfile({ name: "Dire Wolf#16841" }),
+                transformProfile({ name: "Giant Octopus#16888" }),
               ]
               : [
-                {
-                  "name": "Giant Spider#4775821",
-                },
-                {
-                  "name": "Dire Wolf#4775812",
-                },
-                {
-                  "name": "Giant Octopus#5195023",
-                },
+                transformProfile({ name: "Giant Spider#4775821" }),
+                transformProfile({ name: "Dire Wolf#4775812" }),
+                transformProfile({ name: "Giant Octopus#5195023" }),
               ],
           },
         },

@@ -404,6 +404,28 @@ global {
   }
 
   /**
+   * A transform activity's `transform` block: `mode` "cr" picks a form by challenge rating, "" by
+   * the profiles' actors, "form" from the linked effects; `customize` uses the activity's own
+   * settings rather than the preset's. A class identifier goes in `visibility`, not here.
+   */
+  type IActivityTransformShape = Omit<I5eActivityTransform, "identifier">;
+
+  /**
+   * One transform profile: the actor `uuid` (or a "Name#ddbId" `name` the profile resolver reads),
+   * or the `cr`, `types`, `sizes` and `movement` limits, offered from `minLevel` to `maxLevel`.
+   */
+  interface ITransformProfileShape {
+    cr?: string;
+    minLevel?: number | null;
+    maxLevel?: number | null;
+    movement?: TMovementTypes[];
+    name?: string;
+    sizes?: TActorSizes[];
+    types?: TCreatureTypes[];
+    uuid?: string;
+  }
+
+  /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.
    */

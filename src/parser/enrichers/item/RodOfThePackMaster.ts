@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { actionActivation, activityDuration, feetRange, limitedUses, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTransform, feetRange, limitedUses, targetPatch, templatePatch, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Rod of the Pack Master (Grim Hollow Campaign Guide): once per dawn a Magic action casts Polymorph
@@ -34,14 +34,14 @@ export default class RodOfThePackMaster extends DDBEnricherData {
             template: templatePatch({ type: "" }),
             override: true,
           }),
-          transform: { customize: true, mode: "", preset: "polymorph" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "", preset: "polymorph" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["bio", "type", "hp", "mental"],
             tempFormula: "@source.attributes.hp.max",
             preset: "polymorph",
             transformTokens: true,
-          },
+          }),
           profiles: RodOfThePackMaster.FORMS.map((name) => ({
             _id: foundry.utils.randomID(),
             name,

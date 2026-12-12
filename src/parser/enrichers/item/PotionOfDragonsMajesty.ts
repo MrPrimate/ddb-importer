@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Potion of Dragon's Majesty (Fizban's Treasury of Dragons): drinking it transforms you for 1 hour
@@ -26,8 +26,8 @@ export default class PotionOfDragonsMajesty extends DDBEnricherData {
       data: {
         duration: activityDuration({ units: "hour", value: "1" }),
         // a CR-filtered profile with no form, so the Transform button opens dnd5e's picker on dragons
-        transform: { customize: true, mode: "cr", preset: "" },
-        settings: {
+        transform: activityTransform({ customize: true }),
+        settings: transformSettings({
           preset: "",
           // the dragon's statistics replace yours: only the effects polymorph keeps
           effects: ["origin", "otherOrigin", "spell"],
@@ -38,15 +38,16 @@ export default class PotionOfDragonsMajesty extends DDBEnricherData {
           transformTokens: true,
           minimumAC: "",
           tempFormula: "",
-        },
-        profiles: [{
-          name: "Adult Dragon",
+        }),
+        profiles: [transformProfile({
           cr: "17",
-          types: ["dragon"],
-          sizes: ["huge"],
+          minLevel: null,
+          maxLevel: null,
           movement: [],
-          level: { min: null, max: null },
-        }],
+          name: "Adult Dragon",
+          sizes: ["huge"],
+          types: ["dragon"],
+        })],
       },
     };
   }

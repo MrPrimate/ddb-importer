@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySummon, summonBonuses, summonMatch } from "../data/ActivityShapes";
+import { activityActivation, activitySummon, activityTransform, summonBonuses, summonMatch, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * The cast touches one Medium or smaller beast, plus one more per slot level above 4th, and is one
@@ -46,12 +46,8 @@ export default class MandysFeralFollower extends DDBEnricherData {
         sort: 1,
         range: MandysFeralFollower.TOUCH,
         target: MandysFeralFollower.TARGET,
-        transform: {
-          customize: true,
-          mode: "",
-          preset: "",
-        },
-        settings: {
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["origin", "otherOrigin", "spell"],
           keep: ["hp"],
           merge: [],
@@ -61,16 +57,17 @@ export default class MandysFeralFollower extends DDBEnricherData {
           minimumAC: "",
           preset: "",
           transformTokens: true,
-        },
+        }),
         profiles: [
-          {
-            name: MandysFeralFollower.COMMONER_2024,
+          transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: MandysFeralFollower.COMMONER_2024,
             sizes: [],
             types: [],
-            movement: [],
-          },
+          }),
         ],
       },
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityRoll, permanentDuration } from "../data/ActivityShapes";
+import { activityRoll, activityTransform, permanentDuration, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Crown of the Keppmir King (Grim Hollow Campaign Guide): Resistance to Cold damage, and your
@@ -32,23 +32,23 @@ export default class CrownOfTheKeppmirKing extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: permanentDuration(),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["origin", "otherOrigin"],
           keep: ["bio"],
           preset: "",
           transformTokens: true,
-        },
-        profiles: [{
-          _id: foundry.utils.randomID(),
-          name: "Keppmir",
-          uuid: "",
+        }),
+        profiles: [transformProfile({
           cr: "",
-          level: { min: null, max: null },
+          minLevel: null,
+          maxLevel: null,
+          movement: [],
+          name: "Keppmir",
           sizes: [],
           types: [],
-          movement: [],
-        }],
+          uuid: "",
+        })],
       } as Partial<I5eActivity>,
     };
   }

@@ -11,6 +11,9 @@ import {
   summonBonusesPatch,
   summonMatch,
   summonProfile,
+  activityTransform,
+  transformProfile,
+  transformSettings,
   castSpell,
   castSpellPatch,
   activityEnchant,
@@ -470,6 +473,26 @@ describe("ActivityShapes summon", () => {
       .toEqual({ uuid: "Compendium.x.y.Actor.z", count: "2" });
     expect(summonProfile({ name: "Beast", cr: "1", minLevel: 3, types: ["beast"] }))
       .toEqual({ name: "Beast", cr: "1", level: { min: 3 }, types: ["beast"] });
+  });
+});
+
+describe("ActivityShapes transform", () => {
+  it("activityTransform fills dnd5e's defaults", () => {
+    expect(activityTransform()).toEqual({ customize: false, formless: false, mode: "cr", preset: "" });
+    expect(activityTransform({ customize: true, mode: "", preset: "polymorph" }))
+      .toEqual({ customize: true, formless: false, mode: "", preset: "polymorph" });
+    expect(activityTransform({ mode: "form", formless: true })).toMatchObject({ mode: "form", formless: true });
+  });
+
+  it("transformSettings writes only the settings given", () => {
+    expect(transformSettings({ keep: ["hp"], tempFormula: undefined, transformTokens: true }))
+      .toEqual({ keep: ["hp"], transformTokens: true });
+  });
+
+  it("transformProfile writes the fields given, the level fields nested", () => {
+    expect(transformProfile({ name: "Crab#16833" })).toEqual({ name: "Crab#16833" });
+    expect(transformProfile({ cr: "1", minLevel: 8, maxLevel: null, movement: ["fly"], sizes: [], types: ["beast"] }))
+      .toEqual({ cr: "1", level: { min: 8, max: null }, movement: ["fly"], sizes: [], types: ["beast"] });
   });
 });
 

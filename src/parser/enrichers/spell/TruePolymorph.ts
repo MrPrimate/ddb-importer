@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySummon, summonMatch, summonProfile } from "../data/ActivityShapes";
+import { activitySummon, activityTransform, summonMatch, summonProfile, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 export default class TruePolymorph extends DDBEnricherData {
 
@@ -48,32 +48,28 @@ export default class TruePolymorph extends DDBEnricherData {
           removeSpellSlotConsume: true,
           name: "Transform",
           data: {
-            transform: {
-              "customize": !this.is2014,
-              "mode": "cr",
-              "preset": "polymorph",
-            },
-            settings: {
-              "effects": [
+            transform: activityTransform({ customize: !this.is2014, preset: "polymorph" }),
+            settings: transformSettings({
+              effects: [
                 "origin",
                 "otherOrigin",
                 "spell",
               ],
-              "keep": this.is2014 ? [] : ["hp"],
-              "tempFormula": "@source.attributes.hp.max",
-              "preset": "polymorph",
-              "merge": [],
-              "other": [],
-              "spellLists": [],
-              "transformTokens": true,
-              "minimumAC": "",
-            },
+              keep: this.is2014 ? [] : ["hp"],
+              merge: [],
+              other: [],
+              spellLists: [],
+              tempFormula: "@source.attributes.hp.max",
+              minimumAC: "",
+              preset: "polymorph",
+              transformTokens: true,
+            }),
             // any kind of creature; 2024 folds the challenge rating 9 object form into the transform
             profiles: this.is2014
-              ? [{ "types": [] }]
+              ? [transformProfile({ types: [] })]
               : [
-                { "name": "Creature into Creature", "types": [] },
-                { "name": "Object into Creature", "cr": "9", "types": [] },
+                transformProfile({ name: "Creature into Creature", types: [] }),
+                transformProfile({ cr: "9", name: "Object into Creature", types: [] }),
               ],
           },
         },

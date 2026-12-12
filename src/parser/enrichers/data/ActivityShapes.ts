@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell, visibility and summon. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell, visibility, summon and transform. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -539,6 +539,44 @@ export function summonProfile({
     cr,
     level: Object.keys(level).length ? level : undefined,
     name,
+    types,
+    uuid,
+  });
+}
+
+/**
+ * A transform activity's whole `transform` block, dnd5e's defaults filled: by challenge rating, no
+ * customised settings, no preset. `formless` only matters in "form" mode.
+ */
+export function activityTransform({
+  customize = false, formless = false, mode = "cr", preset = "",
+}: IActivityTransformShape = {}): I5eActivityTransform {
+  return { customize, formless, mode, preset };
+}
+
+/**
+ * Only the transformation settings given: dnd5e fills each field left out with its own default (the
+ * `default` entries of `CONFIG.DND5E.transformation`, not the preset's), and an activity with
+ * `duplicate: true` keeps the copied settings it does not name.
+ */
+export function transformSettings(fields: I5eActivitySettings): I5eActivitySettings {
+  return definedFields({ ...fields });
+}
+
+/**
+ * One transform profile, with only the fields given (dnd5e generates its `_id` and fills the rest);
+ * `minLevel` / `maxLevel` nest as `level`.
+ */
+export function transformProfile({
+  cr, minLevel, maxLevel, movement, name, sizes, types, uuid,
+}: ITransformProfileShape): I5eSummonProfile {
+  const level = definedFields({ min: minLevel, max: maxLevel });
+  return definedFields({
+    cr,
+    level: Object.keys(level).length ? level : undefined,
+    movement,
+    name,
+    sizes,
     types,
     uuid,
   });

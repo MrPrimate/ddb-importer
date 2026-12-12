@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Mosspot (Obojima: Tales from the Tall Grass): you polymorph into a mossling spirit, as the spell,
@@ -29,28 +29,28 @@ export default class Mosspot extends DDBEnricherData {
       itemConsumeValue: "1",
       data: {
         duration: activityDuration({ units: "hour", value: "1" }),
-        transform: { customize: true, mode: "", preset: "" },
-        settings: {
-          preset: "",
+        transform: activityTransform({ customize: true, mode: "" }),
+        settings: transformSettings({
           effects: ["otherOrigin", "origin", "spell"],
           keep: ["hp", "type"],
           merge: [],
           other: [],
           spellLists: [],
-          transformTokens: true,
-          minimumAC: "",
           tempFormula: "@source.attributes.hp.max",
-        },
-        profiles: [{
-          _id: foundry.utils.randomID(),
-          name: Mosspot.MOSSLINGS,
-          uuid: "",
+          minimumAC: "",
+          preset: "",
+          transformTokens: true,
+        }),
+        profiles: [transformProfile({
           cr: "",
-          level: { min: null, max: null },
+          minLevel: null,
+          maxLevel: null,
+          movement: [],
+          name: Mosspot.MOSSLINGS,
           sizes: [],
           types: [],
-          movement: [],
-        }],
+          uuid: "",
+        })],
       },
     };
   }

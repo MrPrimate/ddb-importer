@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, activityTransform, rangePatch, specialActivation, targetPatch, templatePatch, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * Evolunite Shard (Dr Dhrolin's Dictionary of Dinosaurs), filed by DDB as a trinket: touching a
@@ -44,8 +44,8 @@ export default class EvoluniteShard extends DDBEnricherData {
         noTemplate: true,
         data: {
           duration: activityDuration({ units: "hour", value: "1" }),
-          transform: { customize: true, mode: "", preset: "" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "" }),
+          settings: transformSettings({
             // the crab's statistics, Hit Points included, replace the creature's
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["bio"],
@@ -56,9 +56,9 @@ export default class EvoluniteShard extends DDBEnricherData {
             transformTokens: true,
             minimumAC: "",
             tempFormula: "",
-          },
+          }),
           // the text's 2 Hit Points are the 2014 Crab's, whichever ruleset the item is
-          profiles: [{ name: "Crab#16833" }],
+          profiles: [transformProfile({ name: "Crab#16833" })],
         } as Partial<I5eActivity>,
       },
     }];

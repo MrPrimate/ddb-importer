@@ -8,7 +8,7 @@ import SpellDataUtils from "../../spells/SpellDataUtils";
 import type DDBSummonsManager from "../../companions/DDBSummonsManager";
 import AdvancementBuilder from "../../advancements/AdvancementBuilder";
 import { AutoEffects, BehaviorHelper, ChangeHelper, SRDEffects } from "../effects/_module";
-import { activityActivation } from "./ActivityShapes";
+import { activityActivation, activityTransform } from "./ActivityShapes";
 
 export interface IDDBBasicDamage {
   number?: number | null;
@@ -734,7 +734,7 @@ export default abstract class DDBEnricherData<T extends TDDBEnricher = TDDBEnric
     return {
       profiles: [],
       settings: null,
-      transform: { mode: "form", formless, customize: false, preset: "" },
+      transform: activityTransform({ mode: "form", formless }),
     };
   }
 

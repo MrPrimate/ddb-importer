@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { activityTransform, transformProfile, visibilityPatch } from "../../data/ActivityShapes";
 
 export default class WildShape extends DDBEnricherData {
 
@@ -23,49 +24,36 @@ export default class WildShape extends DDBEnricherData {
           units: "hour",
         },
         img: "systems/dnd5e/icons/svg/abilities/intelligence.svg",
-        transform: {
-          customize: false,
-          identifier: this.classIdentifier("Druid"),
-          preset: "wildshape",
-          mode: "cr",
-        },
+        transform: activityTransform({ preset: "wildshape" }),
+        visibility: visibilityPatch({ identifier: this.classIdentifier("Druid") }),
         profiles: [
-          {
+          transformProfile({
             cr: this.moonCR("1/4"),
+            minLevel: 2,
+            maxLevel: 3,
+            movement: ["fly"],
             name: "Wildshape",
-            uuid: undefined,
             sizes: [],
             types: ["beast"],
-            movement: ["fly"],
-            level: {
-              min: 2,
-              max: 3,
-            },
-          },
-          {
+          }),
+          transformProfile({
             cr: this.moonCR("1/2"),
-            name: "Wildshape",
-            uuid: undefined,
-            sizes: [],
-            types: ["beast"],
+            minLevel: 4,
+            maxLevel: 7,
             movement: ["fly"],
-            level: {
-              min: 4,
-              max: 7,
-            },
-          },
-          {
-            cr: this.moonCR("1"),
             name: "Wildshape",
-            uuid: undefined,
             sizes: [],
             types: ["beast"],
+          }),
+          transformProfile({
+            cr: this.moonCR("1"),
+            minLevel: 8,
+            maxLevel: null,
             movement: [],
-            level: {
-              min: 8,
-              max: null,
-            },
-          },
+            name: "Wildshape",
+            sizes: [],
+            types: ["beast"],
+          }),
         ],
       },
     };

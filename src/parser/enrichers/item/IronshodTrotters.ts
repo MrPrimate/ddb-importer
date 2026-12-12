@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { actionActivation, activityDuration, limitedUses } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTransform, limitedUses, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 const RIDING_HORSE_2014 = "Riding Horse#16997";
 
@@ -23,22 +23,22 @@ export default class IronshodTrotters extends DDBEnricherData {
         data: {
           uses: limitedUses({ max: "1", period: "dawn" }),
           duration: activityDuration({ units: "hour", value: "8" }),
-          transform: { customize: true, mode: "", preset: "" },
-          settings: {
+          transform: activityTransform({ customize: true, mode: "" }),
+          settings: transformSettings({
             effects: ["origin", "otherOrigin", "spell"],
             keep: ["mental", "saves", "skills", "hp", "type", "bio"],
             transformTokens: true,
-          },
-          profiles: [{
-            _id: foundry.utils.randomID(),
-            name: this.is2014 ? RIDING_HORSE_2014 : RIDING_HORSE_2024,
-            uuid: "",
+          }),
+          profiles: [transformProfile({
             cr: "",
-            level: { min: null, max: null },
+            minLevel: null,
+            maxLevel: null,
+            movement: [],
+            name: this.is2014 ? RIDING_HORSE_2014 : RIDING_HORSE_2024,
             sizes: [],
             types: [],
-            movement: [],
-          }],
+            uuid: "",
+          })],
         } as Partial<I5eActivity>,
       }, {
         activationOverride: actionActivation("Click the boots together: bags you carry drape over you as saddlebags, and other gear melds into the form. It lasts 8 hours and ends early if you take damage, which you take in your normal form: revert by hand at either point"),
