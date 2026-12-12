@@ -221,6 +221,25 @@ import MindWrackingHowl from "../../../src/parser/enrichers/monster/Witchstalker
 import MournfulKeening from "../../../src/parser/enrichers/monster/SpecterOfNight/MournfulKeening";
 import ShiningStrike from "../../../src/parser/enrichers/monster/FaeriePathlighter/ShiningStrike";
 import CapriciousStep from "../../../src/parser/enrichers/monster/HighFaeNoble/CapriciousStep";
+import CallBlood from "../../../src/parser/enrichers/monster/HeraldOfBlood/CallBlood";
+import CarnivorousCompulsion from "../../../src/parser/enrichers/monster/Blemmyes/CarnivorousCompulsion";
+import CarrionBreath from "../../../src/parser/enrichers/monster/Gypsosphinx/CarrionBreath";
+import CelestialBlessing from "../../../src/parser/enrichers/monster/Einherjar/CelestialBlessing";
+import ChaosMutations from "../../../src/parser/enrichers/monster/RiftSwine/ChaosMutations";
+import ChieftainsCommand from "../../../src/parser/enrichers/monster/OgreCorruptedChieftain/ChieftainsCommand";
+import ChieftainsPresence from "../../../src/parser/enrichers/monster/KoboldChieftain/ChieftainsPresence";
+import ChillingTouch from "../../../src/parser/enrichers/monster/SwarmOfSluaghs/ChillingTouch";
+import CloakOfSwarms from "../../../src/parser/enrichers/monster/DemonLordAkyishigal/CloakOfSwarms";
+import Coalesce from "../../../src/parser/enrichers/monster/BonepowderGhoul/Coalesce";
+import CompellingVapors from "../../../src/parser/enrichers/monster/Oozasis/CompellingVapors";
+import ConstrictingLunge from "../../../src/parser/enrichers/monster/GlassGator/ConstrictingLunge";
+import ContagiousLightning from "../../../src/parser/enrichers/monster/AzzaGremlin/ContagiousLightning";
+import CountingCompulsion from "../../../src/parser/enrichers/monster/RubezahlDemon/CountingCompulsion";
+import CreateLuckyStone from "../../../src/parser/enrichers/monster/Nichny/CreateLuckyStone";
+import CallToTheFuture from "../../../src/parser/enrichers/monster/EonicDrifter/CallToTheFuture";
+import Absorption from "../../../src/parser/enrichers/monster/Generic/Absorption";
+import MonolithGreatsword from "../../../src/parser/enrichers/monster/MonolithChampion/Greatsword";
+import MonolithSlam from "../../../src/parser/enrichers/monster/MonolithChampion/Slam";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -1604,6 +1623,18 @@ describe("Glory of the Giants and Shattered Obelisk monster enrichers", () => {
     expect(feature(ChosenDamageType, "Storm Call", "Each creature takes 20 (4d8 + 2) cold damage.").activity).toBeNull();
   });
 
+  it("reads a pair chosen by the named monster, and a trait naming the dice alone", () => {
+    const hit = feature(ChosenDamageType, "Greatsword", "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 18 (4d6 + 4) slashing damage plus 13 (3d8) cold damage or fire damage (the test knight's choice).");
+    expect(hit.activity).toMatchObject({ allowCritical: true, damageParts: [{ number: 3, denomination: 8, types: ["cold", "fire"] }] });
+    const trait = feature(ChosenDamageType, "Coldfire Weapons", "When the test knight hits with any weapon, the weapon deals an extra 1d8 cold damage or fire damage (included in the attack), the test knight's choice.");
+    expect(trait.activity).toMatchObject({
+      allowCritical: true,
+      activationCondition: "Included in the weapon attacks' damage; for reference only.",
+      damageParts: [{ number: 1, denomination: 8, types: ["cold", "fire"] }],
+    });
+    expect(hit.activity).not.toHaveProperty("activationCondition");
+  });
+
   it("splits the chest cavity damage off the chosen-type breath", () => {
     const e = feature(ElementalBreath, "Elemental Breath (Recharge 5-6)", "In a 60-foot cone, creatures save (DC 18 Dexterity) against 27 (6d8) damage of a type of the colossus's choosing: acid or fire. Also, creatures inside the colossus's chest cavity take 13 (3d8) force damage.");
     expect(e.activity?.damageParts?.[0]).toMatchObject({ number: 6, types: ["acid", "fire"] });
@@ -2803,5 +2834,162 @@ describe("Tome of Beasts monster enrichers", () => {
     expect(e.creatures).toEqual([{ name: "Swarm of Rats", count: "1" }]);
     expect(e.activity).toMatchObject({ data: { duration: { override: true, value: "1", units: "minute" } } });
     expect(e.activity.data).not.toHaveProperty("range");
+  });
+
+  it("gives the herald temporary hit points entered as the situational bonus", () => {
+    const [extra] = plain(CallBlood, "Call Blood", "The test herald then gains temporary hit points;temporary hp equal to the single highest amount of necrotic damage dealt.").additionalActivities;
+    expect(extra.init).toEqual({ name: "Temporary Hit Points", id: "ddbCallBloodTmp1", type: "heal" });
+    expect(extra.build).toMatchObject({ healingPart: { types: ["temphp"], custom: { enabled: true, formula: "0" } }, targetOverride: { affects: { type: "self" } }, activationOverride: { type: "special" } });
+    expect(plain(CallBlood, "Call Blood", "The vampire regains hp equal to half the damage dealt.").additionalActivities).toEqual([]);
+  });
+
+  it("makes the conditional compulsion save a special activation", () => {
+    expect(plain(CarnivorousCompulsion, "Carnivorous Compulsion").activity).toMatchObject({ data: { activation: { type: "special" }, range: { units: "self" }, target: { affects: { type: "self" } } } });
+  });
+
+  it("adds death save Disadvantage to the breath's Poisoned", () => {
+    const e = plain(CarrionBreath, "Carrion Breath");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ statuses: ["Poisoned"], options: { durationSeconds: 60 }, changes: [ChangeHelper.disadvantageDeathSaveChange()] }]);
+  });
+
+  it("offers Odin's Strength to allies and Valkyries' Mercy as a heal on the same use", () => {
+    const e = plain(CelestialBlessing, "Celestial Blessing");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ name: "Odin's Strength", targetType: "ally", data: { range: { units: "ft", value: 60 } } });
+    const [mercy] = e.additionalActivities;
+    expect(mercy.init).toEqual({ name: "Valkyries' Mercy", id: "ddbValkyrieMercy", type: "heal" });
+    expect(mercy.build).toMatchObject({ healingPart: { number: 3, denomination: 8, types: ["healing"] }, consumptionOverride: { targets: [{ type: "itemUses", value: "1" }] }, targetOverride: { affects: { type: "ally", count: "1" } } });
+    expect(e.effects[0].changes).toEqual([
+      ChangeHelper.ruleBonusChange("damage", "1d8[radiant]", { conditions: [ChangeHelper.WEAPON_ATTACK_FILTER] }),
+      ChangeHelper.ruleBonusChange("attack", "1d6"),
+    ]);
+  });
+
+  it("rolls the mutation at turn start and builds each mutation from its own text", () => {
+    const e = plain(ChaosMutations, "Chaos Mutations", "At the start of each of its turns, the test boar mutates. Acid Boils. The next creature that hits the test boar with a melee attack takes 2 (1d4) acid damage. Acid Saliva. Its next melee hit deals an extra 2 (1d4) acid damage. Extra Eyes. It has advantage on the next attack roll it makes. Extra Hooves. The test boar's speed increases by 5 feet. Second Heart. The test boar gains 5 2d4 temporary hp. Toughened Hide. It has resistance to bludgeoning, piercing, or slashing damage.");
+    expect(e.activity).toMatchObject({ activationType: "turnStart", data: { roll: { formula: "1d6" }, midiProperties: { chooseEffects: true } } });
+    expect(e.additionalActivities.map((extra) => [extra.init?.name, extra.init?.id])).toEqual([
+      ["Second Heart", "ddbChaosSecHeart"], ["Acid Boils", "ddbChaosAcidBoil"], ["Acid Saliva", "ddbChaosAcidSali"],
+    ]);
+    expect(e.additionalActivities[0].build).toMatchObject({ healingPart: { number: 2, denomination: 4, types: ["temphp"] } });
+    expect(e.additionalActivities[1].build).toMatchObject({ damageParts: [{ number: 1, denomination: 4, types: ["acid"] }], rangeOverride: { units: "ft", value: 5 } });
+    expect(e.additionalActivities[1].build).toMatchObject({ allowCritical: false });
+    expect(e.additionalActivities[2].build).toMatchObject({ rangeOverride: { units: "spec" }, allowCritical: true });
+    expect(e.effects.map((effect) => effect.name)).toEqual([
+      "Chaos Mutations: Extra Eyes", "Chaos Mutations: Extra Hooves", "Chaos Mutations: Toughened Hide (Bludgeoning)",
+      "Chaos Mutations: Toughened Hide (Piercing)", "Chaos Mutations: Toughened Hide (Slashing)",
+    ]);
+    expect(e.effects[1].changes).toEqual([ChangeHelper.movementBonusChange("5")]);
+    expect(e.effects.every((effect) => effect.options?.expiry === "sourceStart")).toBe(true);
+  });
+
+  it("gives one Giant the next attack's Advantage and the next attack against it Disadvantage", () => {
+    const e = plain(ChieftainsCommand, "Chieftain's Command");
+    expect(e.activity).toMatchObject({ noTemplate: true, data: { range: { value: 30 }, target: { affects: { type: "creature", count: "1", special: "One Giant the chieftain can see" } } } });
+    expect(e.effects.map((effect) => [effect.name, effect.options?.expiry, effect.daeSpecialDurations])).toEqual([
+      ["Chieftain's Command: Advantage", "sourceStart", ["1Attack"]],
+      ["Chieftain's Command: Protected", "sourceStart", ["isAttacked"]],
+    ]);
+  });
+
+  it("makes the chieftain's presence a 30-foot ally emanation of charm and fear immunity", () => {
+    const e = plain(ChieftainsPresence, "Chieftain's Presence");
+    expect(e.activity).toMatchObject({ targetType: "ally", data: { range: { units: "self" }, target: { template: { type: "radius", size: "30" } }, behaviors: [{ type: "applyActiveEffect" }] } });
+    expect(e.effects[0]).toMatchObject({ standalone: true, changes: [ChangeHelper.conditionImmunityChange("charmed"), ChangeHelper.conditionImmunityChange("frightened")] });
+  });
+
+  it("blocks healing for a minute on the failed touch save", () => {
+    const [effect] = plain(ChillingTouch, "Chilling Touch", "A creature hit by the test haunt makes a DC 9 Constitution save, and on a failure it is unable to regain hp for 1 minute.").effects;
+    expect(effect).toMatchObject({ activityTypesMatch: ["save"], options: { durationSeconds: 60 }, changes: [ChangeHelper.damageImmunityChange("healing", 30)] });
+    expect(plain(ChillingTouch, "Chilling Touch", "Hit: 7 (2d6) cold damage.").effects).toEqual([]);
+  });
+
+  it("splits the cloud's unsaved piercing from the poison save", () => {
+    const e = plain(CloakOfSwarms, "Cloak of Swarms", "Each creature that starts its turn in the cloud takes 5 (2d4) piercing damage and must succeed on a DC 15 Constitution saving throw or take 3 (1d6) poison damage and become poisoned for 1 hour.");
+    expect(e.activity).toMatchObject({
+      noTemplate: true,
+      data: { activation: { type: "special" }, range: { value: 5 }, target: { affects: { type: "creature", count: "1" } }, damage: { onSave: "none", parts: [{ number: 1, denomination: 6, types: ["poison"] }] } },
+    });
+    expect(e.additionalActivities[0]).toMatchObject({ init: { name: "Swarm Damage", id: "ddbCloakSwarmDmg", type: "damage" }, build: { damageParts: [{ number: 2, denomination: 4, types: ["piercing"] }], rangeOverride: { units: "ft", value: 5 } } });
+    expect(e.effects[0]).toMatchObject({ options: { transfer: true, disabled: true }, changes: [ChangeHelper.disadvantageSkillChange("ste")] });
+    expect(plain(CloakOfSwarms, "Cloak of Swarms", "Each creature takes 3 (1d6) poison damage.").activity).toBeNull();
+  });
+
+  it("makes the form changes and the lunge's save special activations", () => {
+    expect(plain(Coalesce, "Coalesce").activity).toMatchObject({ data: { activation: { type: "special" }, target: { affects: { type: "self" } } } });
+    expect(plain(ConstrictingLunge, "Constricting Lunge").activity).toMatchObject({ data: { activation: { type: "special" } } });
+  });
+
+  it("offers tranquility or turmoil on the failed vapors save", () => {
+    const e = plain(CompellingVapors, "Compelling Vapors");
+    expect(e.activity).toEqual({ data: { midiProperties: { chooseEffects: true } } });
+    expect(e.effects.map((effect) => [effect.name, effect.statuses ?? [], effect.options?.durationSeconds])).toEqual([
+      ["Tranquility", ["Charmed"], 60], ["Turmoil", [], 60],
+    ]);
+  });
+
+  it("makes a creature attracting lightning easier to hit and worse at saving against lightning under AC5e", () => {
+    const [effect] = plain(ContagiousLightning, "Contagious Lightning").effects;
+    expect(effect).toMatchObject({ name: "Attract Lightning", options: { durationSeconds: 60 } });
+    expect(effect.ac5eChanges).toEqual([
+      ChangeHelper.ac5eChange("damageTypes.lightning", 20, "flags.automated-conditions-5e.grants.attack.advantage"),
+      ChangeHelper.ac5eChange("damageTypes.lightning", 20, "flags.automated-conditions-5e.save.disadvantage"),
+    ]);
+  });
+
+  it("rolls the monolith's extra die as cold or fire, and paralyzes on the fey court save", async () => {
+    const text = "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (2d6 + 2) slashing damage plus 4 (1d8) cold damage or fire damage (the test knight's choice). If the target is within a fey court or castle, the target must succeed on a DC 12 Charisma saving throw or become invisible, silent, and paralyzed for 1 minute.";
+    const sword = plain(MonolithGreatsword, "Greatsword", text);
+    expect(sword.activity?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 8, types: ["cold", "fire"] });
+    expect(sword.clearAutoEffects).toBe(true);
+    expect(sword.effects).toMatchObject([{ statuses: ["Invisible", "Paralyzed"], activityTypesMatch: ["save"], options: { durationSeconds: 60 } }]);
+    // the save names its location and stays off midi-qol's run-on-every-hit path
+    const built = feature(MonolithGreatsword, "Greatsword", text);
+    built.document.system.activities = { attack: { _id: "attack", type: "attack" }, save: { _id: "save", type: "save" } };
+    await built.cleanup();
+    expect(built.activities.find((a) => a.type === "save")).toMatchObject({
+      activation: { condition: "The target is within a fey court or castle" },
+      midiProperties: { otherActivityCompatible: false },
+    });
+    expect(built.activities.find((a) => a.type === "attack")?.midiProperties).toBeUndefined();
+    const slam = feature(MonolithSlam, "Slam", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (2d6) bludgeoning damage plus 4 (1d8) cold damage or fire damage (the test knight's choice). The target must succeed on a DC 12 Charisma saving throw or be pushed 5 feet.");
+    slam.document.system.activities = { save: { _id: "save", type: "save" } };
+    await slam.cleanup();
+    expect(slam.activities[0].activation).toBeUndefined();
+    expect(slam.activities[0].midiProperties).toBeUndefined();
+    expect(plain(MonolithSlam, "Slam", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (2d6) bludgeoning damage plus 4 (1d8) cold damage or fire damage (the test knight's choice).").effects).toEqual([]);
+  });
+
+  it("gives the counting demon Disadvantage on attacks and every ability check until its next turn ends", () => {
+    const e = plain(CountingCompulsion, "Counting Compulsion");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ data: { activation: { type: "special" }, target: { affects: { type: "self" } } } });
+    const [effect] = e.effects;
+    expect(effect.options).toMatchObject({ expiry: "targetEnd" });
+    expect(effect.changes).toHaveLength(7);
+    expect(effect.changes?.[0]).toEqual(ChangeHelper.disadvantageAttackChange());
+    expect(effect.midiChanges).toEqual([ChangeHelper.midiNoReactionsChange()]);
+  });
+
+  it("reads absorption written with \"hp\" or a named creature's pronoun", () => {
+    const hp = plain(Absorption, "Lightning Absorption", "Whenever the test tree is subjected to lightning damage, it takes no damage and instead regains a number of hp equal to the lightning damage dealt.");
+    expect(hp.effects).toMatchObject([{ name: "Absorption: lightning", midiChanges: [ChangeHelper.overrideChange("-1", 20, "system.traits.da.lightning")] }]);
+    const named = plain(Absorption, "Psychic Absorption", "Whenever the test duke is subjected to psychic damage, he takes no damage and instead regains hit points equal to half the psychic damage dealt.");
+    expect(named.effects).toMatchObject([{ midiChanges: [ChangeHelper.overrideChange("-0.5", 20, "system.traits.da.psychic")] }]);
+  });
+
+  it("gives the stone's bearer +1 to saving throws", () => {
+    expect(plain(CreateLuckyStone, "Create Lucky Stone").effects).toMatchObject([{ name: "Lucky Stone", changes: [ChangeHelper.ruleBonusChange("save", "1")] }]);
+  });
+
+  it("calls the future self as a utility and saves against Stunned when it is destroyed", () => {
+    const e = plain(CallToTheFuture, "Call to the Future", "The test drifter calls its future self. If the test drifter's future self is destroyed, the test drifter must succeed on a DC 11 Wisdom saving throw or be stunned until the end of its next turn.");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ data: { target: { affects: { type: "space", count: "1" } } } });
+    expect(e.clearAutoEffects).toBe(true);
+    const [save] = e.additionalActivities;
+    expect(save).toMatchObject({ init: { name: "Future Self Destroyed", id: "ddbFutureSelfSav", type: "save" }, build: { saveOverride: { ability: ["wis"], dc: { formula: "11" } }, targetOverride: { affects: { type: "self" } } }, overrides: { noeffect: false } });
+    expect(e.effects).toMatchObject([{ statuses: ["Stunned"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
   });
 });
