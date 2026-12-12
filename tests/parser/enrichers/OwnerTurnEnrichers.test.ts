@@ -1,6 +1,7 @@
 import { setMockSettings } from "../../_setup/foundryMocks";
 import DamageAura from "../../../src/parser/enrichers/monster/Generic/DamageAura";
 import SickeningVapors from "../../../src/parser/enrichers/monster/ManesVaporspawn/SickeningVapors";
+import BlisteringRadiance from "../../../src/parser/enrichers/monster/MalakbelDemon/BlisteringRadiance";
 import CrownOfHorns from "../../../src/parser/enrichers/class/warlock/CrownOfHorns";
 import RiptideCrossbow from "../../../src/parser/enrichers/item/RiptideCrossbow";
 import SandstormStaff from "../../../src/parser/enrichers/item/SandstormStaff";
@@ -35,6 +36,17 @@ describe("owner-turn region enrichers", () => {
     expect(cast.build?.durationOverride).toMatchObject({ units: "round", value: "1" });
     expect(eruption.overrides).toMatchObject({ noConsumeTargets: true, noTemplate: false });
     expect(eruption.build?.targetOverride?.template).toMatchObject({ type: "circle", size: "20" });
+  });
+
+  it("places a light-sized aura that burns at the start of the owner's turn", () => {
+    const e = makeEnricherData(BlisteringRadiance, { name: "Blistering Radiance", actions: null,
+      ddbParser: { strippedHtml: "The test demon sheds searing, bright light in a 20-foot radius and dim light for an additional 20 feet. At the start of each of the test demon's turns, each creature in the bright light takes 5 (2d4) radiant damage.", actionData: { damageParts: [] } } });
+    expect(e.activity).toMatchObject({ name: "Aura Damage", noTemplate: true, activationType: "turnStart" });
+    const placer = e.additionalActivities.find((a) => a.init?.name === "Place Aura")!;
+    expect(placer.build?.targetOverride?.template).toMatchObject({ type: "radius", size: "20" });
+    expect(placer.overrides?.data?.behaviors?.[0]).toMatchObject({ config: {
+      ownerTurn: true, events: ["tokenTurnStart"], excludeSelf: true, args: { activityName: "Aura Damage" },
+    } });
   });
 
   it("places Sickening Vapors without a cast-time save and links only its Incapacitated rider", () => {

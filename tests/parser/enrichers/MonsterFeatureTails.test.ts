@@ -163,6 +163,12 @@ import AnimatingWorms from "../../../src/parser/enrichers/monster/WormheartedSuf
 import ArcaneDoubling from "../../../src/parser/enrichers/monster/Doppelrat/ArcaneDoubling";
 import AlienPiping from "../../../src/parser/enrichers/monster/Selang/AlienPiping";
 import AntlerGlaive from "../../../src/parser/enrichers/monster/FarDarrig/AntlerGlaive";
+import BurstOfBreath from "../../../src/parser/enrichers/monster/Ashwalker/BurstOfBreath";
+import BattleFrenzy from "../../../src/parser/enrichers/monster/Einherjar/BattleFrenzy";
+import BredToTheSaddle from "../../../src/parser/enrichers/monster/Gerridae/BredToTheSaddle";
+import BlisteringRadiance from "../../../src/parser/enrichers/monster/MalakbelDemon/BlisteringRadiance";
+import BoilerWeakness from "../../../src/parser/enrichers/monster/SteamGolem/BoilerWeakness";
+import BreathStealingPresence from "../../../src/parser/enrichers/monster/UshabtiRoyalGuard/BreathStealingPresence";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2753,6 +2759,42 @@ describe("Tome of Beasts monster enrichers", () => {
 
   it("lets the glaive deal piercing or slashing base damage", () => {
     expect(plain(AntlerGlaive, "Antler Glaive").override).toEqual({ data: { "system.damage.base.types": ["piercing", "slashing"] } });
+  });
+
+  it("gives the breath burst the five Breath Born damage types", () => {
+    const e = plain(BurstOfBreath, "Burst of Breath", "A creature that hits the test husk takes 2 (1d4) damage of the type noted in its Breath Born trait.");
+    expect(e.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 1, denomination: 4, types: ["acid", "cold", "fire", "lightning", "poison"] }] });
+    expect(plain(BurstOfBreath, "Burst of Breath", "A creature that hits it takes 2 (1d4) fire damage.").activity).toBeNull();
+  });
+
+  it("gives Advantage on attacks below 30 hit points", () => {
+    const [effect] = plain(BattleFrenzy, "Battle Frenzy").effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.changes).toEqual([ChangeHelper.ruleAdvantageChange("attack", { conditions: [{ k: "attributes.hp.value", o: "lt", v: 30 }] })]);
+  });
+
+  it("makes the ridden immunities a disabled toggle", () => {
+    const [effect] = plain(BredToTheSaddle, "Bred to the Saddle").effects;
+    expect(effect.options).toMatchObject({ transfer: true, disabled: true });
+    expect(effect.changes).toEqual([ChangeHelper.conditionImmunityChange("charmed"), ChangeHelper.conditionImmunityChange("frightened")]);
+  });
+
+  it("burns creatures in the searing bright light at the start of its turn, and sheds that light", () => {
+    const e = plain(BlisteringRadiance, "Blistering Radiance", "The test demon sheds searing, bright light in a 20-foot radius and dim light for an additional 20 feet. At the start of each of the test demon's turns, each creature in the bright light takes 5 (2d4) radiant damage.");
+    expect(e.type).toBe("damage");
+    expect(e.aura).toMatchObject({ radius: "20", edge: "start", parts: [{ number: 2, denomination: 4, types: ["radiant"] }] });
+    const light = e.effects.find((effect) => effect.name === "Blistering Radiance");
+    expect(light?.options).toMatchObject({ transfer: true });
+    expect(Object.fromEntries((light?.changes ?? []).map((change) => [change.key, change.value]))).toMatchObject({ "token.light.bright": "20", "token.light.dim": "40" });
+    expect(plain(BlisteringRadiance, "Blistering Radiance", "The test demon glows.").aura).toBeNull();
+  });
+
+  it("makes the golem's boiler save its own, only when it starts its turn wet", () => {
+    expect(plain(BoilerWeakness, "Boiler Weakness").activity).toMatchObject({ targetSelf: true, rangeSelf: true, noTemplate: true, activationType: "special" });
+  });
+
+  it("centres the breath-stealing area on the ushabti with chosen targets", () => {
+    expect(plain(BreathStealingPresence, "Breath-Stealing Presence").activity).toEqual({ rangeSelf: true, targetChoice: true });
   });
 
   it("forms a Swarm of Rats for a minute", () => {
