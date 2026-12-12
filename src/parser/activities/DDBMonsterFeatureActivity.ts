@@ -229,11 +229,14 @@ export default class DDBMonsterFeatureActivity extends DDBBasicActivity {
         ? "ranged"
         : "melee";
 
+    // "The sword scores a critical hit on a roll of 19 or 20": the attack's own wider critical range
+    const threshold = (/\bscores? a critical hit on a roll of (\d+) or 20\b/i).exec(this.ddbParent.strippedHtml ?? "")?.[1];
+
     const attack: I5eActivityAttack = {
       ability: this.actionData.baseAbility ?? "",
       bonus: this.actionData.extraAttackBonus && `${this.actionData.extraAttackBonus}`.trim() !== "0" ? `${this.actionData.extraAttackBonus}` : "",
       critical: {
-        threshold: undefined,
+        threshold: threshold ? Number(threshold) : undefined,
       },
       flat: false, // almost never false for PC features
       type: {

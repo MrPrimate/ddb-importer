@@ -53,6 +53,29 @@ describe("DDBDescriptions object damage and per-save damage", () => {
     expect(parts.map((part) => `${part.number}d${part.denomination}`)).toEqual(["2d8"]);
   });
 
+  it.each([
+    ["Unattended objects in the cone take 13 (3d8) acid damage."],
+    ["Each structure and loose object in the area that isn't worn or carried takes 13 (3d8) acid damage plus 4 (1d8) force damage."],
+    ["During the charge, objects not worn or carried by a creature take 13 (3d8) acid damage."],
+  ])("ignores damage a sentence about objects says they take: %s", (objects) => {
+    const { parts } = DDBDescriptions.parseDamageParts(
+      `<p>Each creature in a 30-foot cone must make a DC 14 Dexterity saving throw, taking 9 (2d8) acid damage on a failed save. ${objects}</p>`,
+    );
+    expect(parts.map((part) => `${part.number}d${part.denomination}`)).toEqual(["2d8"]);
+  });
+
+  it.each([
+    ["If it ends its turn inside an object, it takes 5 (1d10) force damage."],
+    ["The animated object has a +4 bonus to hit and deals 5 (1d10) bludgeoning damage on a hit."],
+    ["Each creature and object in the area takes 5 (1d10) force damage."],
+    ["If the flung object hits a wall, the object and what it hits each take 5 (1d10) bludgeoning damage."],
+    ["The object and anything it lands on take 5 (1d10) bludgeoning damage."],
+    ["The object and whatever lies beneath it take 5 (1d10) bludgeoning damage."],
+  ])("keeps damage a creature takes from a sentence naming objects: %s", (text) => {
+    const { parts } = DDBDescriptions.parseDamageParts(`<p>${text}</p>`);
+    expect(parts.map((part) => `${part.number}d${part.denomination}`)).toEqual(["1d10"]);
+  });
+
   it("reads each save's damage from its own sentences, bounded by the paragraph", () => {
     const html = [
       "<p>Each creature must succeed on a DC 14 Wisdom saving throw or be frightened. A creature near the rubble must make a DC 14 Dexterity saving throw, taking 7 (2d6) bludgeoning damage on a failed save.</p>",

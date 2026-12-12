@@ -127,3 +127,23 @@ describe("monster attack type", () => {
     expect(attackType({ templateType: "feat", meleeAttack: true, rangedAttack: true })).toBe("ranged");
   });
 });
+
+describe("DDBMonsterFeatureActivity._generateAttack", () => {
+  function attack(strippedHtml: string): any {
+    const activity = Object.assign(Object.create(DDBMonsterFeatureActivity.prototype), {
+      data: {},
+      actionData: { baseAbility: "str", extraAttackBonus: 0 },
+      ddbParent: { spellAttack: false, name: "Test Blade", templateType: "weapon", meleeAttack: true, rangedAttack: false, strippedHtml },
+    });
+    activity._generateAttack();
+    return activity.data.attack;
+  }
+
+  it("reads the attack's own wider critical range", () => {
+    expect(attack("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage. This blade scores a critical hit on a roll of 18 or 20.").critical).toEqual({ threshold: 18 });
+  });
+
+  it("leaves the threshold to dnd5e when the text names none", () => {
+    expect(attack("Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3) slashing damage.").critical).toEqual({ threshold: undefined });
+  });
+});

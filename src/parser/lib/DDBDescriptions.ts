@@ -1031,15 +1031,25 @@ export default class DDBDescriptions {
    */
   /**
    * Whether a damage match is dealt to objects rather than creatures: "The shock wave deals 100
-   * thunder damage to all structures in contact with the ground". Such damage is scenery for the
-   * table, and read as a creature's damage it lands on whichever save or attack sits nearest.
+   * thunder damage to all structures in contact with the ground", or a sentence whose subject is
+   * the objects that take it ("Nonmagical objects in the area that aren't being worn or carried take
+   * 44 (8d10) acid damage", "During this move, mundane objects ... take 14 (4d6) damage"). Such
+   * damage is scenery for the table, and read as a creature's damage it lands on whichever save or
+   * attack sits nearest.
    * @param {RegExpMatchArray} match a damage expression match, with its input and index
-   * @returns {boolean} true when the words right after the match aim it at objects or structures
+   * @returns {boolean} true when the match is aimed at objects or structures
    */
   static damagesObjectsOnly(match: RegExpMatchArray): boolean {
     if (match.input === undefined || match.index === undefined) return false;
     const after = match.input.slice(match.index + match[0].length, match.index + match[0].length + 60);
-    return (/^\s*to (?:all |any |each |every |the |nonmagical |unattended |other )*(?:objects?|structures?|buildings?)\b/i).test(after);
+    if ((/^\s*to (?:all |any |each |every |the |nonmagical |unattended |other )*(?:objects?|structures?|buildings?)\b/i).test(after)) return true;
+    // the match starts at its prefix, which holds the verb ("takes 44 (8d10)"); "worn or carried by
+    // a creature" describes the objects, so it names no creature that takes the damage
+    const lead = `${match.input.slice(match.input.lastIndexOf(".", match.index) + 1, match.index)}${match.groups?.prefix ?? ""}`
+      .replace(/\bworn or carried by (?:a|any) creature\b/gi, "");
+    return (/^\s*(?:[^,]*,\s*)?(?:(?:all|any|each|every|the|nonmagical|mundane|unattended|other)\s+)*(?:objects?|structures?)\b[^.]*\btakes?\b/i).test(lead)
+      // "the object and what it strikes each take": whatever it strikes may be a creature
+      && !(/\b(?:creatures?|targets?)\b|\bwhat (?:it|they) (?:strikes?|hits?)\b|\band (?:anything|whatever)\b/i).test(lead);
   }
 
   static parseDamageParts(text: string, { parseDice = true } = {}): {
