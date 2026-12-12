@@ -260,6 +260,15 @@ import DisintegratingGaze from "../../../src/parser/enrichers/monster/StarSpawnO
 import AbsorbSpell from "../../../src/parser/enrichers/monster/QueenOfWitches/AbsorbSpell";
 import HealingTonic from "../../../src/parser/enrichers/monster/Millitaur/HealingTonic";
 import EncourageDreams from "../../../src/parser/enrichers/monster/Sandman/EncourageDreams";
+import ElementalLeaves from "../../../src/parser/enrichers/monster/DragonleafTree/ElementalLeaves";
+import ExplosiveFlask from "../../../src/parser/enrichers/monster/KoboldAlchemist/ExplosiveFlask";
+import ElectrifiedTendrils from "../../../src/parser/enrichers/monster/TuskedSkyfish/ElectrifiedTendrils";
+import EnchantedArrows from "../../../src/parser/enrichers/monster/Aridni/EnchantedArrows";
+import Enclose from "../../../src/parser/enrichers/monster/BerstucDemon/Enclose";
+import EnervatingBlast from "../../../src/parser/enrichers/monster/Planewatcher/EnervatingBlast";
+import EssenceOfRage from "../../../src/parser/enrichers/monster/Generic/EssenceOfRage";
+import EnchantedCage from "../../../src/parser/enrichers/monster/DerroFetalSavant/EnchantedCage";
+import EtherealLure from "../../../src/parser/enrichers/monster/AnglerWorm/EtherealLure";
 import { makeEnricherData } from "../../_fixtures/ddb/factories";
 import { installActivityConfigStubs, setDnd5e61Features } from "../../_fixtures/ddb/stubs";
 import type _MonsterFeatureSupport from "../../../src/parser/enrichers/monster/Generic/_MonsterFeatureSupport";
@@ -3157,5 +3166,88 @@ describe("Tome of Beasts monster enrichers", () => {
     await e.cleanup();
     expect(e.activities[0].activation).toEqual({ type: "action" });
     expect(e.activities[1]).toMatchObject({ activation: { type: "special" }, target: { affects: { type: "creature", count: "1" } } });
+  });
+
+  it("reads unbracketed dice of the type an earlier trait names", () => {
+    const leaves = plain(ElementalLeaves, "Elemental Leaves (Recharge 6)", "Each creature near the test tree takes 21 6d6 damage of the type noted in the Lineage trait.");
+    expect(leaves).toBeInstanceOf(BurstOfBreath);
+    expect(leaves.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 6, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison"] }] });
+    expect(plain(ElementalLeaves, "Elemental Leaves (Recharge 6)", "Each creature takes 21 (6d6) acid damage.").activity).toBeNull();
+    const flask = plain(ExplosiveFlask, "Explosive Flask (Recharge 5-6)", "A creature caught in the burst takes 10 3d6 damage of the type determined by Apothecary.");
+    expect(flask.activity).toMatchObject({ primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 3, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison"] }] });
+    expect(plain(ExplosiveFlask, "Explosive Flask", "A creature takes 14 (4d6) fire damage.").activity).toBeNull();
+  });
+
+  it("reads a type listed by the variant it depends on", () => {
+    const e = plain(ChosenDamageType, "Enchanted Weapons", "When the test rider hits with any weapon, the weapon deals an extra 2d8 damage of a type depending on the rider: cold (dusk rider), fire (noon rider), radiant (dawn rider).");
+    expect(e.activity).toMatchObject({ allowCritical: true, damageParts: [{ number: 2, denomination: 8, types: ["cold", "fire", "radiant"] }] });
+    expect(plain(ChosenDamageType, "Enchanted Weapons", "When the test rider hits with any weapon, the weapon deals an extra 2d8 cold damage.").activity).toBeNull();
+  });
+
+  it("splits the tendrils' touch damage from the damage beneath the hovering monster", () => {
+    const text = "A creature that touches the test eel or hits it with a melee attack while within 5 feet of it takes 3 (1d6) lightning damage. Any creature that starts its turn beneath the drifting test eel takes 3 (1d6) lightning damage.";
+    const e = plain(ElectrifiedTendrils, "Electrified Tendrils", text);
+    expect(e.activity).toMatchObject({ activationType: "special", primaryOnly: true, removeDamageParts: true, damageParts: [{ number: 1, denomination: 6, types: ["lightning"] }] });
+    expect(e.activity?.damageParts).toHaveLength(1);
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Beneath the Skyfish", id: "ddbTendrilsUnder", type: "damage" }, build: { damageParts: [{ number: 1, denomination: 6, types: ["lightning"] }], activationOverride: { type: "special" }, rangeOverride: { units: "ft", value: 15 } } }]);
+    expect(plain(ElectrifiedTendrils, "Electrified Tendrils", "The test fish glows.").additionalActivities).toEqual([]);
+  });
+
+  it("makes the enchanted arrow's save the next bow hit, with one effect per option", () => {
+    const e = plain(EnchantedArrows, "Enchanted Arrows");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.activity).toMatchObject({ name: "Enchanted Arrow Hit", primaryOnly: true, activationType: "special", data: { midiProperties: { chooseEffects: true } } });
+    expect(e.additionalActivities).toMatchObject([{ init: { name: "Enchant Arrow", id: "ddbEnchantArrow0", type: "utility" }, build: { activationOverride: { type: "bonus" }, targetOverride: { affects: { type: "self" } } } }]);
+    expect(e.effects.map((effect) => effect.name)).toEqual(["Enchanted Arrows: Confusion", "Enchanted Arrows: Fear", "Enchanted Arrows: Laughter", "Enchanted Arrows: Sleep"]);
+    expect(e.effects.every((effect) => effect.activityMatch === e.activity.name)).toBe(true);
+    expect(e.effects[0]).toMatchObject({ options: { expiry: "targetEnd" }, midiChanges: [ChangeHelper.midiNoReactionsChange()], ac5eChanges: [ChangeHelper.ac5eNoReactionsChange()] });
+    expect(e.effects[3]).toMatchObject({ statuses: ["Unconscious"], options: { durationSeconds: 60 } });
+  });
+
+  it("encloses a grappled creature, with its poison dice and the burst save as later rolls", () => {
+    const text = "The test demon encloses a creature grappled by it, and the grapple ends. While enclosed, the target is blinded and restrained, and it takes 21 (6d6) poison damage at the start of each of the test demon's turns. If the test demon takes 30 damage or more on a single turn from the enclosed creature, the test demon must succeed on a DC 15 Constitution saving throw at the end of that turn or expel the creature.";
+    const e = plain(Enclose, "Enclose", text);
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ name: "Enclose", removeDamageParts: true, noTemplate: true, data: { target: { affects: { type: "creature", count: "1" } }, range: { units: "touch" } } });
+    expect(e.additionalActivities).toMatchObject([
+      { init: { name: "Enclosed Damage", id: "ddbEncloseDamage", type: "damage" }, build: { damageParts: [{ number: 6, denomination: 6, types: ["poison"] }], activationOverride: { type: "special" } } },
+      { init: { name: "Growth Bursts", id: "ddbEncloseBursts", type: "save" }, build: { saveOverride: { ability: ["con"], dc: { formula: "15" } }, targetOverride: { affects: { type: "self" } }, rangeOverride: { units: "self" } } },
+    ]);
+    expect(e.effects).toMatchObject([{ name: "Enclosed", statuses: ["Blinded", "Restrained"], activityMatch: "Enclose" }]);
+  });
+
+  it("gives check Disadvantage on a blast hit and enrages on a failed save", () => {
+    const blast = plain(EnervatingBlast, "Enervating Blast", "Hit: 9 (2d6 + 2) cold damage, and the target has disadvantage on Strength and Dexterity checks until the end of its next turn.");
+    expect(blast.effects).toMatchObject([{ activityTypesMatch: ["attack"], options: { expiry: "targetEnd" }, changes: [ChangeHelper.disadvantageAbilityCheckChange("str"), ChangeHelper.disadvantageAbilityCheckChange("dex")] }]);
+    expect(plain(EnervatingBlast, "Enervating Blast", "Hit: 9 (2d6 + 2) cold damage.").effects).toEqual([]);
+    const rage = plain(EssenceOfRage, "Essence of Rage", "Hit: 7 (2d4 + 2) necrotic damage, and the target must succeed on a DC 11 Charisma saving throw or be enraged until the end of its next turn.");
+    expect(rage.effects).toMatchObject([{
+      name: "Enraged",
+      activityTypesMatch: ["save"],
+      options: { expiry: "targetEnd" },
+      changes: [ChangeHelper.ruleAdvantageChange("attack", { conditions: [ChangeHelper.MELEE_ATTACK_FILTER] })],
+      midiChanges: [ChangeHelper.customChange("1", 20, "flags.midi-qol.grants.advantage.attack.all")],
+      ac5eChanges: [ChangeHelper.ac5eChange("1", 20, "flags.automated-conditions-5e.grants.attack.advantage")],
+    }]);
+  });
+
+  it("makes the cage's save a special activation for the creature touching it, frightened to its next turn's end", () => {
+    const text = "Anyone who touches the cage or hits it with a melee weapon attack must succeed on a DC 12 Wisdom saving throw or take 4 (1d8) psychic damage and be frightened until the end of its next turn. The test cage crumbles after 1 hour in rain.";
+    const e = plain(EnchantedCage, "Enchanted Cage", text);
+    expect(e.activity).toMatchObject({ noTemplate: true, activationType: "special", data: { target: { affects: { type: "creature", count: "1" } }, range: { units: "spec" } } });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ statuses: ["Frightened"], activityTypesMatch: ["save"], options: { expiry: "targetEnd" } }]);
+    const other = plain(EnchantedCage, "Enchanted Cage", "The cage floats.");
+    expect(other.activity).toBeNull();
+    expect(other.clearAutoEffects).toBe(false);
+  });
+
+  it("ends the lure's charm at the start of the charmed creature's next turn", () => {
+    const e = plain(EtherealLure, "Ethereal Lure (Recharge 4-6)", "The light lasts until the start of the test worm's next turn. A creature that sees it must succeed on a DC 11 Wisdom saving throw or be charmed until the start of its next turn.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ name: "Charmed", statuses: ["Charmed"], activityTypesMatch: ["save"], options: { expiry: "targetStart" } }]);
+    const other = plain(EtherealLure, "Ethereal Lure", "The test worm glows.");
+    expect(other.clearAutoEffects).toBe(false);
+    expect(other.effects).toEqual([]);
   });
 });

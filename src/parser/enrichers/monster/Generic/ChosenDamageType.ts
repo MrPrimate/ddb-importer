@@ -12,7 +12,9 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 export default class ChosenDamageType extends _MonsterFeatureSupport {
 
   get chosenPart(): I5eDamagePart | null {
-    const listed = (/\b\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\) damage of a type (?:of [^:.]+?'s choosing|determined by [^:.]+?):\s*([^.]+)\./i).exec(this.text);
+    // or the trait naming the dice alone: "an extra 2d8 damage of a type depending on the horseman:
+    // cold (black night), fire (red sun), radiant (bright day)"
+    const listed = (/\b(?:\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\)|extra (\d+d\d+(?:\s*[+-]\s*\d+)?)) damage of a type (?:of [^:.]+?'s choosing|determined by [^:.]+?|depending on [^:.]+?):\s*([^.]+)\./i).exec(this.text);
     // "7 (2d6) fire damage or radiant damage (her choice)", "49 (14d6) radiant or necrotic damage (his
     // choice)", "13 (3d8) cold damage or fire damage (the champion's choice)", and the trait naming the
     // dice alone: "an extra 3d8 cold damage or fire damage (included in the attack), the champion's
@@ -20,8 +22,8 @@ export default class ChosenDamageType extends _MonsterFeatureSupport {
     const either = (/\b(?:\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\)|(\d+d\d+(?:\s*[+-]\s*\d+)?)) (\w+)(?: damage)? or (?:\d+d\d+(?:\s*[+-]\s*\d+)? )?(\w+) damage(?: to \w+)?(?: \(included in the attack\),)? \(?(?:his|her|its|their|the [\w -]+?['’]s) choice\b/i).exec(this.text);
     // "21 (6d6) acid, cold, fire, lightning, or poison damage (Windfall's choice)"
     const series = (/\b\d+ \((\d+d\d+(?:\s*[+-]\s*\d+)?)\) ((?:\w+, )+or \w+) damage \([^)]*\bchoice\)/i).exec(this.text);
-    const formula = listed?.[1] ?? either?.[1] ?? either?.[2] ?? series?.[1];
-    const named = listed ? listed[2] : either ? `${either[3]} ${either[4]}` : series?.[2] ?? "";
+    const formula = listed?.[1] ?? listed?.[2] ?? either?.[1] ?? either?.[2] ?? series?.[1];
+    const named = listed ? listed[3] : either ? `${either[3]} ${either[4]}` : series?.[2] ?? "";
     if (!formula) return null;
     // in the text's order, so the first type named is the roll's default
     const types = DDBEnricherData.allDamageTypes()

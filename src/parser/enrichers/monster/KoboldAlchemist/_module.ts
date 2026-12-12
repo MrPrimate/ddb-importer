@@ -3,4 +3,5 @@
 export { default as _ApothecaryDamage } from "./_ApothecaryDamage";
 export { default as AlchemicalBolt } from "./AlchemicalBolt";
 export { default as AlchemicalDagger } from "./AlchemicalDagger";
+export { default as ExplosiveFlask } from "./ExplosiveFlask";
 

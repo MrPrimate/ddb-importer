@@ -1077,6 +1077,9 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Divine Blessing": "Condition Save Advantage",
     "Divine Fists": "Chosen Damage Type",
     "Divine Weapons": "Chosen Damage Type",
+    "Enchanted Weapons": "Chosen Damage Type",
+    "Encourage Growth": "Placed Zone",
+    "Essence of Rage": "Essence of Rage",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1280,6 +1283,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Form Resistance": MonsterEnrichers.Generic.FormResistance,
     "Vulnerability Aura": MonsterEnrichers.Generic.VulnerabilityAura,
     "Chosen Damage Type": MonsterEnrichers.Generic.ChosenDamageType,
+    "Essence of Rage": MonsterEnrichers.Generic.EssenceOfRage,
     "Brutal Critical": MonsterEnrichers.Generic.BrutalCritical,
     "Cast Healing": MonsterEnrichers.Generic.CastHealing,
     "Concentration Advantage": MonsterEnrichers.Generic.ConcentrationAdvantage,

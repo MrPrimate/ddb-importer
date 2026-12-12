@@ -183,6 +183,9 @@ describe("monster enricher resolution", () => {
     ["Divine Blessing", "Condition Save Advantage"],
     ["Divine Fists", "Chosen Damage Type"],
     ["Divine Weapons", "Chosen Damage Type"],
+    ["Enchanted Weapons", "Chosen Damage Type"],
+    ["Encourage Growth", "Placed Zone"],
+    ["Essence of Rage", "Essence of Rage"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
