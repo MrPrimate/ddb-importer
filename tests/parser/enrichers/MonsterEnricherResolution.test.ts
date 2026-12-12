@@ -140,6 +140,14 @@ describe("monster enricher resolution", () => {
     ["Camouflage Generator", "Basic Actions"],
     ["Diabolic Ward", "Displacement"],
     ["Resilient Flesh", "Damage Reduction"],
+    ["Forbidden Knowledge", "Up To Targets"],
+    ["Forced Mutations", "Up To Targets"],
+    ["Inspiring Rally", "Up To Targets"],
+    ["Possess Dead", "Fortify"],
+    ["Barbed Spear (Humanoid or Hybrid Form Only)", "Infernal Wound"],
+    ["Brand", "Teleport"],
+    ["Impossible Geometry", "Placed Zone"],
+    ["Possessive Aura", "Turn Start Aura Save"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
@@ -206,6 +214,12 @@ describe("text-resolved generics", () => {
     expect(textHint("Elusive", "Elusive. No attack roll has advantage against the test spy unless it is incapacitated.")).toBe("Elusive");
     expect(textHint("Elusive", "Elusive. The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it.")).toBe("Elusive");
     expect(textHint("Elusive", "The test kender takes the Disengage or Hide action.", "bonus")).toBe("Basic Actions");
+  });
+
+  it("loads Condition Save Disadvantage by text for any feature name", () => {
+    const text = "Weak Will. The test blob has Disadvantage on saving throws to avoid or end the Charmed condition.";
+    expect(textHint("Weak Will", text)).toBe("Condition Save Disadvantage");
+    expect(resolve("Weak Will", text)).toBeInstanceOf(MonsterEnrichers.Generic.ConditionSaveDisadvantage);
   });
 
   it("loads Rolled Damage Type by text for any feature name", () => {

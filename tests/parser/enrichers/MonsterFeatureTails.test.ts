@@ -113,6 +113,17 @@ import BefuddlingRay from "../../../src/parser/enrichers/monster/NoggleWildMage/
 import SabotagingSwipe from "../../../src/parser/enrichers/monster/NoggleRansacker/SabotagingSwipe";
 import RolledDamageType from "../../../src/parser/enrichers/monster/Generic/RolledDamageType";
 import NedragaardKeep from "../../../src/parser/enrichers/monster/LordSothOfSithicusDMR/NedragaardKeep";
+import BolsterAllies from "../../../src/parser/enrichers/monster/EzDAvenir/BolsterAllies";
+import ShadowVeil from "../../../src/parser/enrichers/monster/SaidraDHonaire/ShadowVeil";
+import DeadlyContraption from "../../../src/parser/enrichers/monster/IvanDilisnya/DeadlyContraption";
+import WildMagicSurge from "../../../src/parser/enrichers/monster/Hazlik/WildMagicSurge";
+import DisruptingBurst from "../../../src/parser/enrichers/monster/BrainInAJar/DisruptingBurst";
+import ToxinWave from "../../../src/parser/enrichers/monster/IvanaBoritsi/ToxinWave";
+import ImpalingSpear from "../../../src/parser/enrichers/monster/VladeskaDrakov/ImpalingSpear";
+import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
+import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
+import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
+import ConditionSaveDisadvantage from "../../../src/parser/enrichers/monster/Generic/ConditionSaveDisadvantage";
 import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
 import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
 import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
@@ -457,6 +468,18 @@ describe("wounds, healing and shared-name buffs", () => {
     expect(loss.build?.activationOverride?.condition).toMatch(/adds another 1d10/);
     expect(stanch.build?.checkOverride?.associated).toEqual(["med"]);
     expect(e.effects[0].options?.durationSeconds).toBeNull();
+  });
+  it("reads a dire wound with its speed penalty on the tracker", () => {
+    const e = feature(
+      InfernalWound,
+      "Barbed Spear",
+      "Hit: 8 (1d8 + 4) Piercing damage and the target receives a dire wound if it doesn't have one. While the target is wounded, its speed is reduced by 15 feet, and it loses 4 (1d8) Hit Points at the start of each of its turns. The wound closes after 2 minutes, or after a creature succeeds on a DC 13 Wisdom (Medicine) check.",
+    );
+    const [loss] = e.additionalActivities;
+    expect(loss.init?.name).toBe("Dire Wound");
+    expect(loss.build?.damageParts?.[0]).toMatchObject({ number: 1, denomination: 8, types: [] });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects[0]).toMatchObject({ name: "Dire Wound", options: { durationSeconds: 120 }, changes: [{ key: "system.attributes.movement.bonus", value: "-15" }] });
   });
   it("leaves an ordinary glaive alone", () => {
     const e = feature(InfernalWound, "Glaive", "Hit: 8 (1d10 + 3) slashing damage.");
@@ -2186,5 +2209,112 @@ describe("Netheril's Fall, Book of Hungers, Lorwyn and Lamordia monster enricher
       { number: 1, denomination: 8, types: ["psychic"] },
     ]);
     expect(feature(NedragaardKeep, "Test Keep", "The border mists burn for 7 (2d6) Fire damage.").activity).toBeNull();
+  });
+});
+
+describe("Ravenloft: The Horrors Within monster enrichers", () => {
+  it("offers an ally's next-attack Advantage or the listed resistances, one chosen", () => {
+    const e = feature(BolsterAllies, "Bolster Allies", "The test captain chooses up to four allies within 30 feet. Each target that can hear her has her choice of (A) Advantage on the next attack roll it makes before the end of its next turn or (B) Resistance to Cold and Fire damage until the end of its next turn.");
+    expect(e.activity).toMatchObject({ targetType: "ally", targetCount: "4", rangeValue: 30, data: { midiProperties: { chooseEffects: true } } });
+    expect(e.effects).toMatchObject([
+      { name: "Bolster Allies: Advantage", options: { expiry: "targetEnd" }, daeSpecialDurations: ["1Attack"], changes: [{ key: "attack" }] },
+      { name: "Bolster Allies: Resistance", options: { expiry: "targetEnd" }, changes: [{ key: "system.traits.dr.value", value: "cold" }, { key: "system.traits.dr.value", value: "fire" }] },
+    ]);
+    for (const effect of e.effects) expect(effect.options?.description).toContain("apply the other effect to the rest by hand");
+  });
+
+  it("ends a legendary veil of invisibility at the start of the caster's own turn or on damage dealt", () => {
+    const e = makeEnricherData(ShadowVeil, {
+      name: "Shadow Veil",
+      actions: null,
+      ddbParser: { strippedHtml: "The test spy gives itself the Invisible condition until the start of its next turn. The condition ends early immediately after it deals damage." },
+    });
+    expect(e.effects.length).toBeGreaterThan(0);
+    for (const effect of e.effects) {
+      expect(effect.options?.expiry).toBe("sourceStart");
+      expect(effect.daeSpecialDurations).toEqual(["DamageDealt"]);
+      expect(effect.midiProperties).toBeUndefined();
+    }
+  });
+
+  it("moves an attached device's damage off the save", () => {
+    const e = feature(DeadlyContraption, "Deadly Contraption", "Dexterity Saving Throw: DC 13, one creature within 30 feet. Failure: 9 (2d8) Slashing damage. Failure or Success: A device attaches to the target until the start of the test tinker's next turn. If the target willingly moves 5 feet or more before then, the target takes 3 (1d6) Slashing damage.");
+    expect((e.activity?.data as { damage?: { parts?: unknown } } | undefined)?.damage?.parts).toMatchObject([{ number: 2, denomination: 8, types: ["slashing"] }]);
+    const [move] = e.additionalActivities;
+    expect(move.init).toEqual({ name: "Moves While Attached", type: "damage" });
+    expect((move.overrides?.data as { damage?: { parts?: unknown } } | undefined)?.damage?.parts).toMatchObject([{ number: 1, denomination: 6, types: ["slashing"] }]);
+    expect(move.overrides?.data?.range).toMatchObject({ units: "spec", override: true });
+  });
+
+  it("gives an implosion's nearby creatures their own damage roll and keeps the other surges", async () => {
+    const e = feature(WildMagicSurge, "Wild Magic Surge", "1: Eye Blight. Constitution Saving Throw: DC 15. Failure: The target has the Blinded condition.2: Implode. Dexterity Saving Throw: DC 15. Failure: The target takes 7 (2d6) Force damage. Failure or Success: Each creature within 5 feet of the target takes 7 (2d6) Force damage.");
+    expect(e.keepParsedActivities).toBe(true);
+    expect((e.additionalActivities[0].overrides?.data as { damage?: { parts?: unknown } } | undefined)?.damage?.parts).toMatchObject([{ number: 2, denomination: 6, types: ["force"] }]);
+    expect(e.additionalActivities[0].overrides?.data).toMatchObject({
+      range: { units: "spec", special: "Within 5 feet of Implode's target" },
+      target: { affects: { type: "creature", count: "" } },
+    });
+    e.document = { system: { activities: { a: { type: "save", name: "2: Implode", damage: { parts: [{ number: 2, denomination: 6 }, { number: 2, denomination: 6 }] } } } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.a.damage.parts).toHaveLength(1);
+  });
+
+  it("adds Concentration Disadvantage to a disrupting hit", () => {
+    const e = feature(DisruptingBurst, "Disrupting Burst", "Hit: 7 (2d6) Psychic damage. The target can't take Reactions until the end of its next turn, and it has Disadvantage on saving throws to maintain Concentration until the end of its next turn.");
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["attack"], options: { expiry: "targetEnd" }, changes: [{ key: "system.attributes.concentration.roll.mode" }] }]);
+  });
+
+  it("puts a poison's damage penalty on its Poisoned effect", () => {
+    const e = feature(ToxinWave, "Toxin Wave", "Failure: The target has the Poisoned condition until the end of its next turn. While Poisoned, the target subtracts 1d4 from its damage rolls.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{ statuses: ["Poisoned"], options: { expiry: "targetEnd" }, changes: [{ key: "damage", value: "-1d4" }] }]);
+  });
+
+  it("restrains an impaled target until it is freed", () => {
+    const e = feature(ImpalingSpear, "Impaling Spear", "Hit: 9 (1d10 + 4) Piercing damage, and the target is impaled. While impaled, the creature has the Restrained condition and takes 2 (1d4) Piercing damage at the start of each of its turns.");
+    expect(e.effects).toMatchObject([{ statuses: ["Restrained"], activityTypesMatch: ["attack"], options: { expiry: null, durationSeconds: null } }]);
+  });
+
+  it("moves an impaled creature's turn-start damage off the spear holder's turn", async () => {
+    const e = feature(ImpalingSpear, "Impaling Spear", "Hit: 9 (1d10 + 4) Piercing damage, and the target is impaled. While impaled, the creature has the Restrained condition and takes 2 (1d4) Piercing damage at the start of each of its turns.");
+    e.document = { system: { activities: { a: { type: "attack", activation: { type: "action" } }, b: { type: "damage", activation: { type: "turnStart" }, range: { value: 60, units: "ft" } } } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.a.activation.type).toBe("action");
+    expect(e.document.system.activities.b.activation).toMatchObject({ type: "special", condition: expect.stringContaining("impaled creature's turns") });
+    expect(e.document.system.activities.b.range).toMatchObject({ units: "spec", special: "The impaled creature" });
+  });
+
+  it("curses a spear's target", () => {
+    const e = feature(HauntersSpear, "Haunter's Spear", "Hit: 9 (2d8) Piercing damage. Additionally, the target is cursed by the nightmare if it isn't already.");
+    expect(e.effects).toMatchObject([{ statuses: ["Cursed"], activityTypesMatch: ["attack"] }]);
+  });
+
+  it("splits a shape-shift from the save when it reverts, with the save's minute", async () => {
+    const e = feature(MothersVisage, "Mother's Visage", "The test hag shape-shifts for 4 hours. When the hag reverts to her true form, each creature in a 20-foot Emanation is subjected to the following effect. Wisdom Saving Throw: DC 12. Failure: The target has the Frightened condition for 2 minutes.");
+    expect(e.activity).toMatchObject({ name: "Revert to True Form", activationType: "special", noConsumeTargets: true });
+    expect(e.additionalActivities[0]).toMatchObject({ init: { name: "Mother's Visage", type: "utility" }, overrides: { activationType: "bonus", addItemConsume: true } });
+    e.document = { system: { activities: {} }, effects: [{ statuses: ["frightened"], duration: { value: 14400, units: "seconds" } }] };
+    await e.cleanup();
+    expect(e.document.effects[0].duration).toMatchObject({ value: 120, units: "seconds" });
+  });
+
+  it("keeps a possession's Incapacitated until it ends, then stuns", () => {
+    const e = feature(MindSwap, "Mind Swap", "Failure: The target is possessed and has the Incapacitated condition. The possession lasts until the yithian leaves. When the possession ends, the test thing returns to its body. The target is Stunned for 2 minutes by the memories.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.additionalActivities[0].init).toEqual({ name: "Possession Ends", type: "utility" });
+    expect(e.effects).toMatchObject([
+      { statuses: ["Incapacitated"], activityTypesMatch: ["save"], options: { expiry: null, durationSeconds: null } },
+      { statuses: ["Stunned"], activityMatch: "Possession Ends", options: { durationSeconds: 120 } },
+    ]);
+  });
+
+  it("gives a holder's own saves against a condition Disadvantage", () => {
+    const text = "Weak Will. The test blob has Disadvantage on saving throws to avoid or end the Frightened condition.";
+    expect(ConditionSaveDisadvantage.matches(text)).toBe(true);
+    expect(ConditionSaveDisadvantage.matches("Creatures other than the test dragon have Disadvantage on saving throws to avoid or end the Frightened condition.")).toBe(false);
+    expect(ConditionSaveDisadvantage.matches("Hit: 5 (1d10) Psychic damage. The target has Disadvantage on saving throws to avoid or end the Frightened condition until the end of its next turn.")).toBe(false);
+    expect(ConditionSaveDisadvantage.matches("It has Disadvantage on saving throws to end the Charmed condition.")).toBe(false);
+    const e = feature(ConditionSaveDisadvantage as never, "Weak Will", text) as unknown as ConditionSaveDisadvantage;
+    expect(e.effects).toMatchObject([{ ac5eChanges: [{ key: "flags.automated-conditions-5e.save.disadvantage", value: "riderStatuses.frightened" }] }]);
   });
 });

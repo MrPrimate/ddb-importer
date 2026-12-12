@@ -53,8 +53,9 @@ export default class PlacedZone extends DDBEnricherData {
   static NOT_THE_MONSTER = /turn within \d+ feet of the (?:sphere|smeared|poisoned|target)/i;
 
   // an area the text ties to the monster rather than to where it stood: it says so, calls it an
-  // aura, or measures the trigger from the monster ("ends its turn within 30 feet of Zargon")
-  static MOVES_WITH = /\bmoves? with\b|remain(?:s|ing) centered on|\baround (?:itself|himself|herself|themselves|[A-Z])|\bfrom its skin\b|\baura\b|\bshrouds? (?:itself|himself|herself)\b|turn within \d+ feet of/;
+  // aura or an Emanation originating from the monster (2024 emanations move with their origin), or
+  // measures the trigger from the monster ("ends its turn within 30 feet of Zargon")
+  static MOVES_WITH = /\bmoves? with\b|\bEmanation originating from\b|remain(?:s|ing) centered on|\baround (?:itself|himself|herself|themselves|[A-Z])|\bfrom its skin\b|\baura\b|\bshrouds? (?:itself|himself|herself)\b|turn within \d+ feet of/;
 
   static MOVEMENT_DAMAGE = /for (?:every|each) (\d+) feet (?:it|they) (?:moves?|travels?)/i;
 

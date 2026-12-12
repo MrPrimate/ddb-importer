@@ -167,6 +167,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.SaveOnHit.matches(text)) return "Save On Hit";
     if (MonsterEnrichers.Generic.NextAttackDisadvantage.matches(this.name ?? "", text)) return "Next Attack Disadvantage";
     if (MonsterEnrichers.Generic.RolledDamageType.matches(text)) return "Rolled Damage Type";
+    if (MonsterEnrichers.Generic.ConditionSaveDisadvantage.matches(text)) return "Condition Save Disadvantage";
     return null;
   }
 
@@ -1027,6 +1028,15 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Camouflage Generator": "Basic Actions",
     "Diabolic Ward": "Displacement",
     "Resilient Flesh": "Damage Reduction",
+    // Ravenloft: The Horrors Within
+    "Forbidden Knowledge": "Up To Targets",
+    "Forced Mutations": "Up To Targets",
+    "Inspiring Rally": "Up To Targets",
+    "Possess Dead": "Fortify",
+    "Barbed Spear (Humanoid or Hybrid Form Only)": "Infernal Wound",
+    "Brand": "Teleport",
+    "Impossible Geometry": "Placed Zone",
+    "Possessive Aura": "Turn Start Aura Save",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1063,6 +1073,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Invisible in Water": MonsterEnrichers.Generic.InvisibleInWater,
     "Elusive": MonsterEnrichers.Generic.Elusive,
     "Rolled Damage Type": MonsterEnrichers.Generic.RolledDamageType,
+    "Condition Save Disadvantage": MonsterEnrichers.Generic.ConditionSaveDisadvantage,
     "Spell Turning": MonsterEnrichers.Generic.SpellTurning,
     "Mounted Adept": MonsterEnrichers.Generic.MountedAdept,
     "Shadow Sword": MonsterEnrichers.Generic.ShadowSword,

@@ -24,6 +24,11 @@ export default class _SaveAdvantageVsCondition extends DDBEnricherData {
     return [];
   }
 
+  /** a trait imposing Disadvantage on those saves instead (the Shoggoth's Susceptible to Charm) */
+  get saveDisadvantage(): boolean {
+    return false;
+  }
+
   /** what the advantage covers, for the effect description */
   get saveAdvantageLabel(): string {
     return this.saveAdvantageStatuses.join(", ");
@@ -43,7 +48,7 @@ export default class _SaveAdvantageVsCondition extends DDBEnricherData {
       {
         options: {
           transfer: true,
-          description: `Advantage on saving throws against: ${this.saveAdvantageLabel}.${this.saveAdvantageStatuses.length > 0 ? " Automated for the initial save only; repeat saves to end a condition are not detected." : ""}`,
+          description: `${this.saveDisadvantage ? "Disadvantage" : "Advantage"} on saving throws against: ${this.saveAdvantageLabel}.${this.saveAdvantageStatuses.length > 0 ? " Automated for the initial save only; repeat saves to end a condition are not detected." : ""}`,
         },
         name: this.name,
         ac5eOnly: true,
@@ -51,7 +56,7 @@ export default class _SaveAdvantageVsCondition extends DDBEnricherData {
           DDBEnricherData.ChangeHelper.ac5eChange(
             value,
             20,
-            "flags.automated-conditions-5e.save.advantage",
+            `flags.automated-conditions-5e.save.${this.saveDisadvantage ? "disadvantage" : "advantage"}`,
           ),
         ],
       },

@@ -10,6 +10,7 @@
  */
 import PlacedZone from "../../../src/parser/enrichers/monster/Generic/PlacedZone";
 import StormOfCrows from "../../../src/parser/enrichers/monster/AbhorrentOverlord/StormOfCrows";
+import ProtectiveSwarm from "../../../src/parser/enrichers/monster/Strigoi/ProtectiveSwarm";
 import SnareTrap from "../../../src/parser/enrichers/monster/BladeScout/SnareTrap";
 import LairActions from "../../../src/parser/enrichers/monster/Generic/LairActions";
 import { parseShape, parseTrigger, terrainTypes } from "../../../src/parser/enrichers/monster/Generic/_ZoneText";
@@ -186,6 +187,13 @@ describe("PlacedZone: follows the monster or stays put", () => {
     expect(macro(e).config.excludeSelf).toBe(true);
   });
 
+  it("leaves an Emanation originating from the monster following it", () => {
+    const e = zone("Test Swarm. Gnats fill a 10-foot Emanation originating from the test bat for 1 minute. A creature that ends its turn there must make a DC 12 Constitution saving throw.",
+      { template: { type: "radius", size: "10" } });
+    expect(e.activity.data.target).toBeUndefined();
+    expect(macro(e).config.excludeSelf).toBe(true);
+  });
+
   it("pins a burst's leftover terrain where the burst happened", () => {
     const e = zone("Test Blast (Recharge 6). Each creature within 15 feet of it must make a DC 16 Constitution saving throw. The area becomes difficult terrain for 1 minute.",
       { template: { type: "radius", size: "15" } });
@@ -310,5 +318,23 @@ describe("BladeScout SnareTrap", () => {
   it("gives the placing activity the trap's lifetime, so its area expires with it", () => {
     const e = trap("The test scout deploys a small spring trap on a solid surface within 5 feet of itself. The trap lasts for 2 minutes. Whenever an enemy enters a space within 15 feet of the trap or starts its turn there, it makes a DC 12 Dexterity saving throw or takes 7 (2d6) piercing damage.");
     expect(e.activity.data.duration).toEqual({ value: "2", units: "minute", special: "", override: true });
+  });
+});
+
+describe("PlacedZone: a swarm that reaches creatures as it moves", () => {
+  it("fires a following swarm's save whenever it reaches a creature, for its concentration minute", () => {
+    const text = "Test Swarm. Gnats fill a 10-foot Emanation originating from the test bat, which lasts for 1 minute or until its Concentration on it ends. Whenever the swarm enters a creature's space, or a creature ends its turn there, the creature makes a DC 12 Constitution saving throw (once per turn), taking 2 (1d4) poison damage on a failure.";
+    const e: any = makeEnricherData(ProtectiveSwarm as any, {
+      name: "Test Swarm",
+      actions: null,
+      data: { name: "Test Swarm" },
+      ddbParser: { strippedHtml: text, isSave: true, type: "bonus", actionData: { damageParts: [{}], healingParts: [], target: { template: { type: "radius", size: "10" } } } },
+    });
+    expect(e.activity.data?.duration).toMatchObject({ value: "1", units: "minute", concentration: true });
+    const macros = behaviors(e).filter((behavior: any) => behavior.type === "ddbMacro");
+    expect(macros).toHaveLength(1);
+    expect(macros[0].config).toMatchObject({ events: ["tokenEnter", "tokenTurnEnd"], oncePerTurn: true, enterOn: "any", excludeSelf: true });
+    const save = e.additionalActivities.find((activity: any) => activity.init?.name === "Ongoing Save");
+    expect(save.build.activationOverride.condition).toMatch(/^The swarm enters a creature's space/);
   });
 });
