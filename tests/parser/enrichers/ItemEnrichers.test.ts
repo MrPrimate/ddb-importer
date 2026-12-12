@@ -10111,7 +10111,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
     expect(fists.additionalActivities[0].overrides.data.damage.parts[0]).toMatchObject({ types: ["radiant"], custom: { enabled: true, formula: "@scale.monk.die + max(@abilities.wis.mod, 1)" } });
     const [withAc5e, without] = fists.effects;
     expect(withAc5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.attack.advantage", value: "usesCount=1; 1" });
-    expect(without).toMatchObject({ ac5eNever: true, changes: [{ key: "attack", type: "dnd5e.advantage", value: "1" }], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    expect(without).toMatchObject({ ac5eNever: true, changes: [{ key: "attack", type: "dnd5e.advantage", value: "1" }], options: { expiry: "sourceEnd" } });
   });
 
   it("casts the flamebreather's burning hands at DC 13 on the item's dawn use", async () => {
@@ -10140,7 +10140,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, F (2026-12-06)", () => {
     expect(shakenAc5e.ac5eChanges[0]).toMatchObject({ key: "flags.automated-conditions-5e.concentration.disadvantage", value: "usesCount=1; 1" });
     expect(shaken).toMatchObject({ ac5eNever: true, activityTypesMatch: ["attack"], changes: [{ key: "system.attributes.concentration.roll.mode", value: "-1" }] });
     // the save the hit forces comes at once, so the rider lapses with the wielder's turn
-    expect(shaken.options).toMatchObject({ durationSeconds: 6, expiry: "sourceEnd" });
+    expect(shaken.options).toMatchObject({ expiry: "sourceEnd" });
     expect(maul.additionalActivities[0]).toMatchObject({ init: { name: "Dispel Magic" }, build: { spellOverride: { level: 5 } } });
     const casts = await parsedCasts(ItemEnrichers.FocusBreaker, ["Dispel Magic"], { name: "Focus Breaker" });
     expect(casts["Dispel Magic"]).toMatchObject({ range: { units: "self" }, target: { template: { type: "radius", size: "60" } }, spell: { level: 5 } });
@@ -10219,7 +10219,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
     expect(gauntlets.activity).toMatchObject({ name: "Release the Stored Condition", activationType: "bonus" });
     expect(gauntlets.clearAutoStatusEffect).toBe(true);
     expect(gauntlets.effects.map((hint: any) => hint.statuses)).toEqual([["Blinded"], ["Deafened"], ["Poisoned"], []]);
-    expect(gauntlets.effects.every((hint: any) => hint.options.durationSeconds === 6 && hint.options.expiry === "sourceEnd")).toBe(true);
+    expect(gauntlets.effects.every((hint: any) => hint.options.durationSeconds === undefined && hint.options.expiry === "sourceEnd")).toBe(true);
   });
 
   it("keeps the eldritch gauntlets' ignore rules and adds the backlash and its hit point maximum loss", () => {
@@ -10237,7 +10237,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
     expect(whip.activity).toEqual({ noeffect: false });
     expect(whip.additionalActivities[0].build.damageParts[0]).toMatchObject({ number: 1, denomination: 4, types: ["acid"] });
     // held to the end of the wielder's next turn, so it is still there for the start-of-turn damage
-    expect(effect(whip, "Gelatinous Whip: Acidic Residue")).toMatchObject({ activityTypesMatch: ["attack"], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    expect(effect(whip, "Gelatinous Whip: Acidic Residue")).toMatchObject({ activityTypesMatch: ["attack"], options: { expiry: "sourceEnd" } });
     const data = { system: { range: { value: 10, reach: null } } };
     whip.override.func({ enricher: { data } });
     expect(data.system.range.reach).toBe(15);
@@ -10490,7 +10490,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, G (2026-12-06)", () => {
     expect(nullify.changes.map((change: any) => [change.key, change.value])).toEqual([
       ["system.traits.dr.value", "-cold"], ["system.traits.dr.value", "-fire"], ["system.traits.di.value", "-cold"], ["system.traits.di.value", "-fire"],
     ]);
-    expect(nullify.options).toMatchObject({ durationSeconds: 6, expiry: "sourceEnd" });
+    expect(nullify.options).toMatchObject({ expiry: "sourceEnd" });
   });
 
   it("cuts glass under concentration and checks Sleight of Hand to remove the shape", () => {
@@ -10635,7 +10635,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, H (2026-12-06)", () => {
   it("splatters the quill's ink to blind until the end of the target's next turn", () => {
     const quill = named(ItemEnrichers.HadiyasHandyQuill, "Hadiya's Handy Quill", "weapon");
     expect(names(quill)).toEqual(["Ink Splatter", "Change Ink Color", "Transform"]);
-    expect(effect(quill, "Ink Splatter: Blinded")).toMatchObject({ statuses: ["Blinded"], options: { transfer: false, durationSeconds: 6 } });
+    expect(effect(quill, "Ink Splatter: Blinded")).toMatchObject({ statuses: ["Blinded"], options: { transfer: false, expiry: "targetEnd" } });
   });
 
   it("attacks fiends and undead with the dagger's own range and banishes a fiend on a 20", () => {
@@ -12831,7 +12831,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, S part 2 (2026-12-07)", (
     expect(all.build.damageParts[0]).toMatchObject({ number: 3, denomination: 6 });
     expect([recall, all].map((activity: any) => activity.overrides.data.damage.critical.allow)).toEqual([false, false]);
     // the slowing effect only on the all-3 recall, or midi would apply it to every recall
-    expect(effect(spear, "Starmetal Shards: Slowed")).toMatchObject({ activityMatch: "Recall Shards: All 3", options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    expect(effect(spear, "Starmetal Shards: Slowed")).toMatchObject({ activityMatch: "Recall Shards: All 3", options: { expiry: "sourceEnd" } });
     const activities: Record<string, any> = {
       recall: { type: "damage", name: "Recall Shards" },
       all: { type: "damage", name: "Recall Shards: All 3" },
@@ -12954,7 +12954,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, T (2026-12-07)", () => {
     expect(thread.activity).toMatchObject({ name: "Psychic Charge", activationType: "special", data: { damage: { onSave: "full" }, range: { units: "spec" } } });
     expect(thread.activity.data.effectConditionText).toBe("![\"construct\", \"undead\"].includes(typeOrRace)");
     expect(thread.clearAutoEffects).toBe(true);
-    expect(effect(thread, "Thalamus Thread: Stunned")).toMatchObject({ statuses: ["Stunned"], options: { durationSeconds: 6, expiry: "sourceEnd" } });
+    expect(effect(thread, "Thalamus Thread: Stunned")).toMatchObject({ statuses: ["Stunned"], options: { expiry: "sourceEnd" } });
   });
 
   it("gives the saddlebag a bag of holding's capacity and the trousers their pockets'", async () => {

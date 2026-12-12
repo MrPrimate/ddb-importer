@@ -219,9 +219,13 @@ describe.skipIf(!fixturesPresent())("DDBItem rarity, base items and Net damage o
     const partTypes = (name: string) => (Object.values(docs.get(name)?.system.activities ?? {}) as any[])
       .flatMap((a) => a.damage?.parts ?? [])
       .map((part: any) => [...(part.types ?? [])].sort());
-    // "same as breath type": every dragon ancestry's breath damage type
-    expect(partTypes("Dragonkin Longsword +1")).toContainEqual(
-      ["acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"],
+    // "same as breath type": the DragonkinWeapon enricher replaces DDB's every-type extra damage with
+    // an Attune to Breath enchantment profile per breath type
+    const breaths = (docs.get("Dragonkin Longsword +1")?.effects ?? [])
+      .map((effect: any) => effect.name).filter((name: string) => name.endsWith(" Breath")).sort();
+    expect(breaths).toEqual(
+      ["Acid", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Poison", "Psychic", "Radiant", "Thunder"]
+        .map((type) => `${type} Breath`),
     );
     // "Fire, ice, radiant, or electrical damage (DM's choice)"
     expect(partTypes("Weapon of Unrealized Ambition (Longsword)")).toContainEqual(["cold", "fire", "lightning", "radiant"]);

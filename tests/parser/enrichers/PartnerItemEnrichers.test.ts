@@ -1737,7 +1737,7 @@ describe("small partner books item pass, tenth set (2026-12-07)", () => {
     const blade = gh(ItemEnrichers.ShadowsteelWeapon, "Shadowsteel Scimitar", "weapon");
     expect(names(blade)).toEqual(["Shadowsteel Agony", "Shadowsteel Backlash"]);
     expect(blade.additionalActivities.every((activity: any) => hintRequireMagic(activity))).toBe(true);
-    expect(effect(blade, "Shadowsteel Agony: Stunned").options).toMatchObject({ durationSeconds: 12, expiry: "targetEnd" });
+    expect(effect(blade, "Shadowsteel Agony: Stunned").options).toMatchObject({ expiry: "targetEnd" });
     expect(blade.additionalActivities[0].overrides.data.duration).toMatchObject({ units: "inst" });
     const breakers = blade.effects.filter((candidate: any) => candidate.name === "Shadowsteel: Armor Breaker");
     expect(breakers.map((candidate: any) => [Boolean(candidate.ac5eOnly), Boolean(candidate.options.disabled)])).toEqual([[true, false], [false, true]]);

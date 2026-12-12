@@ -536,7 +536,7 @@ describe("Greater Mark feats", () => {
     expect(enricher.useDefaultAdditionalActivities).toBe(true);
     expect(enricher.override).toBeNull();
     expect(enricher.effects).toEqual([expect.objectContaining({
-      options: { transfer: true, durationSeconds: undefined },
+      options: { transfer: true, durationSeconds: null, expiry: null },
       changes: [{ key: "system.scale.mark-warding.die.faces", type: "upgrade", value: "6", priority: 20 }],
     })]);
     expect(enricher.effects).toHaveLength(1);
