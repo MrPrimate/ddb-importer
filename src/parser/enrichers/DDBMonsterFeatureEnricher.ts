@@ -1065,6 +1065,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Maddening Voices": "Turn Start Aura Save",
     "Bravery": "Brave",
     "Piper at the Gate": "Summon Creatures",
+    "Ember Flame": "Illumination",
+    "Natural Light": "Illumination",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

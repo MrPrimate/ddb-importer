@@ -33,9 +33,11 @@ export default class Illumination extends DDBEnricherData {
     // The sphere is bright light, sheds dim light for an additional 30 feet, and moves with the faerie
     // The faerie sheds dim light in a 15-foot radius.
     // The weasel's eyes emit bright light out in a 20-foot radius and dim light for an additional 20 feet.
+    // The emberbat sheds bright light in a 5-foot-radius and dim light in another 5 feet beyond this.
+    // The aspect gives off bright light in a 60-foot radius and dim light for an additional 60 feet.
     // a radius the monster picks ("in a 5- to 20-foot radius", Variable Illumination) is lit at its
     // largest, and "dim light for an additional number of feet equal to the chosen radius" matches it
-    const basicRegex = /(?:sheds|emits?) bright light (?:out )?in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot radius and dim light (?:(?<additional>(?:for|in|to) (?:an additional|another))|in a) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
+    const basicRegex = /(?:sheds|emits?|gives off) bright light (?:out )?in a (?:\d+-\s?to )?(?<bright>\d+)-\s?foot[- ]radius and dim light (?:(?<additional>(?:for|in|to) (?:an additional|another))|in a) (?:(?<dim>\d+)-?\s?(?:foot radius|feet)|number of feet equal to the chosen radius)/i;
     const basicMatch = basicRegex.exec(this.ddbParser.strippedHtml ?? "");
 
     // The faerie sheds dim light in a 15-foot radius.

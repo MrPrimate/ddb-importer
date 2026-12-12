@@ -1093,6 +1093,16 @@ describe("Illumination with a radius the monster picks", () => {
       .toMatchObject({ "token.light.bright": "10", "token.light.dim": "20" });
   });
 
+  it("reads light the monster 'gives off'", () => {
+    expect(light("The test ember gives off bright light in a 20-foot radius and dim light for an additional 20 feet."))
+      .toMatchObject({ "token.light.bright": "20", "token.light.dim": "40" });
+  });
+
+  it("reads a hyphenated 'foot-radius' and dim light 'in another' distance", () => {
+    expect(light("The test bat sheds bright light in a 5-foot-radius and dim light in another 5 feet beyond this."))
+      .toMatchObject({ "token.light.bright": "5", "token.light.dim": "10" });
+  });
+
   it("reads dim light 'in a' radius as the whole radius", () => {
     expect(light("The test cinder sheds bright light in a 15-foot radius and dim light in a 35-foot radius."))
       .toMatchObject({ "token.light.bright": "15", "token.light.dim": "35" });

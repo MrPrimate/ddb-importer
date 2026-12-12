@@ -175,6 +175,8 @@ describe("monster enricher resolution", () => {
     ["Bravery", "Brave"],
     ["Piper at the Gate", "Summon Creatures"],
     ["Piper at the Gate (1/Round)", "Summon Creatures"],
+    ["Ember Flame", "Illumination"],
+    ["Natural Light", "Illumination"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
