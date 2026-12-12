@@ -1475,17 +1475,20 @@ export default class DDBDescriptions {
    * the end of its next turn", "its Speed is halved", "has its speed halved", "its speed is reduced
    * to 0". The subject must be the target's (a monster slowing itself names itself), and a sentence
    * about a success is skipped: "On a successful save, ... its speed isn't reduced", and a penalty
-   * that lands on a success as well needs an effect the failure does not gate. A sentence led by
-   * "Until the curse ends," or "While Grappled," ties the penalty to that condition. "Must succeed
-   * ... or have its speed reduced to 0" reads as "its speed is reduced to 0".
+   * that lands on a success as well needs an effect the failure does not gate. A repeat save's
+   * "ending the effect on a success" is no success sentence. A sentence led by "Until the curse
+   * ends," or "While Grappled," ties the penalty to that condition. "Must succeed ... or have its
+   * speed reduced to 0" reads as "its speed is reduced to 0". A penalty with no duration of its own
+   * takes a repeat save's automatic-success cap from the sentences after it.
    */
   static speedReduction(text: string): IDDBSpeedReduction | null {
     const plain = utils.nameString(text);
     const named = "(?:the target|the creature|each creature|that creature|a creature|the affected creature)['’]s";
     const regex = new RegExp(`(?<subject>${named}|\\bits|\\btheir) (?:walking )?speed (?:(?:decreases|is reduced|is lowered|(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed )reduced) by (?<feet>\\d+) (?:feet|ft)|(?:is |becomes |(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed ))(?<halved>halved)|(?:is reduced to|decreases to|becomes|drops to|is|(?<=\\b(?:has|have) (?:its|their) (?:walking )?speed )reduced to) (?<zero>0)\\b)`, "i");
-    for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
+    const sentences = plain.split(/(?<=[.!?])\s+/);
+    for (const [index, sentence] of sentences.entries()) {
       // a success's clause, and a second stage ("Second Failure: The creature's Speed is halved")
-      if ((/success|^(?:Second|Third) Failure:/i).test(sentence)) continue;
+      if ((/success|^(?:Second|Third) Failure:/i).test(sentence.replace(DDBDescriptions.#REPEAT_SAVE_END, ""))) continue;
       const match = regex.exec(sentence);
       if (!match?.groups) continue;
       const before = sentence.slice(0, match.index);
@@ -1499,7 +1502,8 @@ export default class DDBDescriptions {
       if (!new RegExp(named, "i").test(match.groups.subject)
         && !(/\b(?:target|creature|Failure:|fail(?:s|ed)?\b|saving throw)/i).test(before)) continue;
       const { feet, halved } = match.groups;
-      const duration = DDBDescriptions.getDuration(sentence, false);
+      const own = DDBDescriptions.getDuration(sentence, false);
+      const duration = own.seconds || own.expiry ? own : DDBDescriptions.#laterSaveCap(sentence, sentences.slice(index + 1)) ?? own;
       return {
         mode: feet ? "bonus" : "multiplier",
         value: feet ? `-${feet}` : halved ? "0.5" : "0",
@@ -1694,16 +1698,36 @@ export default class DDBDescriptions {
     }) ?? null;
   }
 
+  /** A repeat save's end ("ending the effect on itself on a success"), which is no success clause. */
+  static #REPEAT_SAVE_END = /,? ending the (?:effect|condition)(?: on (?:itself|themselves))? on a success\b/gi;
+
+  /**
+   * The cap a repeating save puts on a penalty from the sentences after it, up to the next save
+   * label or saving throw: "It repeats the save at the end of each of its turns ... After 1 minute,
+   * it succeeds automatically". Only the cap is read, never another duration in those sentences.
+   * Null when those sentences hold no cap, or when neither they nor the penalty's sentence name a
+   * repeat save.
+   */
+  static #laterSaveCap(sentence: string, later: string[]): ReturnType<typeof DDBDescriptions.getDuration> | null {
+    const rest = later.join(" ").split(/\b(?:Success|Failure or Success|(?:First |Second |Third |Subsequent )?Failures?):|\b\w+ Saving Throw:/)[0];
+    const cap = (/\bAfter (\d+) (minute|hour|round|turn|day|month|year)s?, (?:it|the target|the creature|that creature|they) succeeds? automatically\b/i).exec(rest)
+      ?? (/\b(?:it|the target|the creature|that creature|they) succeeds? automatically after (\d+) (minute|hour|round|turn|day|month|year)s?\b/i).exec(rest);
+    if (!cap) return null;
+    // the cap ends a repeating save, which the penalty's sentence or those after it must name
+    if (!(/\brepeats? the sav(?:e|ing throw)\b|\bending the (?:effect|condition)\b/i).test(`${sentence} ${rest}`)) return null;
+    return DDBDescriptions.getDuration(`for ${cap[1]} ${cap[2].toLowerCase()}`, false);
+  }
+
   static #targetPenalty(text: string, loses: string): { penalty: IDDBNoReactions; after: string; before: string; matched: string } | null {
     const plain = utils.nameString(text).replace(DDBDescriptions.GLUED_SENTENCE, " ");
     const named = `(?:${DDBDescriptions.#PENALTY_SUBJECTS})`;
     const regex = new RegExp(`(?:(?<subject>${named}|\\bit|\\bthey)(?: also)? )?${loses}`, "i");
     let read = "";
-    for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
+    const sentences = plain.split(/(?<=[.!?])\s+/);
+    for (const [index, sentence] of sentences.entries()) {
       const earlier = read;
       read += ` ${sentence}`;
-      // a repeat save that ends the effect ("ending the effect on itself on a success") is no success clause
-      if ((/success|^(?:Second|Third) Failure:/i).test(sentence.replace(/,? ending the effect on (?:itself|themselves) on a success\b/i, ""))) continue;
+      if ((/success|^(?:Second|Third) Failure:/i).test(sentence.replace(DDBDescriptions.#REPEAT_SAVE_END, ""))) continue;
       const match = regex.exec(sentence);
       if (!match) continue;
       const before = sentence.slice(0, match.index);
@@ -1739,7 +1763,8 @@ export default class DDBDescriptions {
         && !(/\b(?:target|creature|Failure:|fail(?:s|ed)?\b|saving throw\b(?!s))/i).test(before)) continue;
       // "made before the start of the songweaver's next turn" ends as "until the start of" does
       const own = `${sentence.slice(0, match.index + match[0].length)}${after}`;
-      const duration = DDBDescriptions.getDuration(own.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
+      const clause = DDBDescriptions.getDuration(own.replace(/\bbefore the (start|end) of\b/i, "until the $1 of"), false);
+      const duration = clause.seconds || clause.expiry ? clause : DDBDescriptions.#laterSaveCap(own, sentences.slice(index + 1)) ?? clause;
       // "The cursed target can't ...", "A creature cursed in this way takes ... and can't ..."
       const subjectWord = (/^The (\w+) (?:target|creature)\b/i).exec(sentence)?.[1]
         ?? (/^(?:A|The|Each) (?:creature|target) (\w+) (?:in this way|by this \w+)\b/i).exec(sentence)?.[1];

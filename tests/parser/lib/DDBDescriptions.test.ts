@@ -1432,6 +1432,21 @@ describe("DDBDescriptions.speedReduction", () => {
     expect(result?.seconds).toBe(60);
   });
 
+  it("reads a repeat save's automatic-success cap from a later sentence", () => {
+    const result = DDBDescriptions.speedReduction("Failure: The target's Speed decreases by 15 feet and it smells of brine. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 10 minutes, it succeeds automatically.");
+    expect(result).toMatchObject({ mode: "bonus", value: "-15", seconds: 600 });
+    // only the cap is read, not another effect's duration in the sentences between
+    expect(DDBDescriptions.speedReduction("Failure: The target's Speed decreases by 15 feet. It also has the Deafened condition for 8 hours. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 10 minutes, it succeeds automatically.")).toMatchObject({ seconds: 600 });
+    // a later save's own cap is not this penalty's
+    expect(DDBDescriptions.speedReduction("Failure: The target's Speed decreases by 15 feet. Charisma Saving Throw: DC 11. Failure: The target is Deafened and repeats the save at the end of each of its turns. After 10 minutes, it succeeds automatically.")).toMatchObject({ seconds: null });
+  });
+
+  it("reads a penalty sharing its sentence with the repeat save's success", () => {
+    const result = DDBDescriptions.speedReduction("Failure: The target has the Charmed condition for 1 hour. While Charmed, the target's Speed is 0, and it repeats the save at the end of each of its turns, ending the effect on a success.");
+    expect(result).toMatchObject({ mode: "multiplier", value: "0", ridesOn: "charmed" });
+    expect(DDBDescriptions.speedReduction("Success: The target's Speed is halved until the end of its next turn.")).toBeNull();
+  });
+
   it("ties a penalty to the condition its sentence names", () => {
     const result = DDBDescriptions.speedReduction("Failure: The target is cursed for 1 minute. Until the curse ends, the target has the Poisoned condition, and its Speed is reduced by 10 feet.");
     expect(result?.ridesOn).toBe("cursed");
@@ -1555,6 +1570,12 @@ describe("DDBDescriptions.noHealing", () => {
 });
 
 describe("DDBDescriptions.noReactions", () => {
+  it("reads a repeat save's automatic-success cap from a later sentence", () => {
+    const result = DDBDescriptions.noReactions("Failure: The target can't take Reactions and drips with brine. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 10 minutes, it succeeds automatically.");
+    expect(result).toMatchObject({ seconds: 600, expiry: null });
+    expect(DDBDescriptions.noReactions("Failure: The target can't take Reactions. Success: It succeeds automatically after 1 minute.")).toMatchObject({ seconds: null });
+  });
+
   it.each([
     ["a loss on a hit", "Hit: 10 (2d6 + 3) Lightning damage, and the target can't take Reactions until the start of its next turn."],
     ["a loss beside a speed penalty", "Failure: The target's Speed is halved, it can't take Reactions, and it can take either an action or a Bonus Action on its turn, not both."],
