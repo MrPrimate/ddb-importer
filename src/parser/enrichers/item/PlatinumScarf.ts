@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, activityRange, attackPatch, feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, activityRange, attackPatch, damagePatch, feetRange, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Platinum Scarf (Fizban's Treasury of Dragons): three scales a dawn, each pulled as an action:
@@ -71,10 +71,10 @@ export default class PlatinumScarf extends DDBEnricherData {
           attack: attackPatch({ ability: "str", bonus: "@attributes.prof", type: "melee", classification: "weapon" }),
           range: feetRange("5"),
           duration: instantDuration(),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", types: ["radiant"] })],
-          },
+          }),
         },
       }, {
         generateDamage: true,
@@ -91,10 +91,10 @@ export default class PlatinumScarf extends DDBEnricherData {
           // an activity range has no long range
           range: activityRange({ units: "ft", value: "20", special: "Long range 60 feet" }),
           duration: instantDuration(),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", types: ["radiant"] })],
-          },
+          }),
         },
       }, {
         generateDamage: true,
@@ -108,7 +108,7 @@ export default class PlatinumScarf extends DDBEnricherData {
         data: {
           range: feetRange("60"),
           duration: instantDuration(),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] }),
         },
       }),
     ];

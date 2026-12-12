@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Soda Pop (OTFY): the can bursts for 8d4 Force (+1d4 per slot level above 3) on a Dexterity save
@@ -10,7 +11,7 @@ export default class SodaPop extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -21,7 +22,7 @@ export default class SodaPop extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

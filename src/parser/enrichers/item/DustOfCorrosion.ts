@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dust of Corrosion (The Wild Beyond the Witchlight): one throw fills a 10-foot cube from you;
@@ -20,7 +20,7 @@ export default class DustOfCorrosion extends DDBEnricherData {
           template: activityTemplate({ type: "cube", size: "10" }),
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

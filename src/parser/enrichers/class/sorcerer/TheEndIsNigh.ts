@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, activitySave, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, damagePatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class TheEndIsNigh extends DDBEnricherData {
 
@@ -22,13 +22,13 @@ export default class TheEndIsNigh extends DDBEnricherData {
         target: targetPatch({
           template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "psychic" }),
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, type: "force" }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Paragon's Presence level 3. Once per turn in the Attack action, Leadership Dice (up to the
@@ -21,7 +22,7 @@ export default class HeroicStrike extends _Warlord {
       rangeType: "spec",
       ..._Warlord.spendDice({ scaling: true }),
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Warlord.basicDamagePart({
@@ -29,7 +30,7 @@ export default class HeroicStrike extends _Warlord {
               types: _Warlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { activityActivation, activityConsumption, durationPatch, itemUsesTarget, limitedUses, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, damagePatch, durationPatch, itemUsesTarget, limitedUses, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the partially incorporeal effect and the
@@ -53,7 +53,7 @@ export default class FrozenHaunt extends DDBEnricherData {
           targetType: "creature",
           rangeSelf: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -61,7 +61,7 @@ export default class FrozenHaunt extends DDBEnricherData {
                   type: "cold",
                 }),
               ],
-            },
+            }),
             target: targetPatch({
               type: "creature",
               choice: true,

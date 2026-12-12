@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Eldritch Bident: an action releases two eldritch beams, a ranged spell attack each at a flat +7
@@ -24,7 +24,7 @@ export default class EldritchBident extends WeaponProperties {
       noeffect: true,
       data: {
         ...attack.data,
-        damage: { includeBase: false, parts: [damage] },
+        damage: damagePatch({ includeBase: false, parts: [damage] }),
       },
     }, {
       activationOverride: actionActivation("Two beams, one attack roll each, against one or two targets you can see"),
@@ -47,7 +47,7 @@ export default class EldritchBident extends WeaponProperties {
 
   // DDB's 1d8 force modifier is the beams' damage, not the bident's when it hits as a weapon
   override get activity(): IDDBActivityData {
-    return { noeffect: true, data: { damage: { includeBase: true, parts: [] } } };
+    return { noeffect: true, data: { damage: damagePatch({ includeBase: true, parts: [] }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

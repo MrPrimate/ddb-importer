@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch, targetPatch } from "../../data/ActivityShapes";
 
 export default class SpikedRetribution extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +12,14 @@ export default class SpikedRetribution extends DDBEnricherData {
       activationType: "bonus",
       rangeSelf: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "3",
               types: ["piercing"],
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "ft", value: 5 }),
         target: targetPatch({
           type: "enemy",

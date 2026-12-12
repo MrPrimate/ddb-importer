@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Widow's Tea (The Griffon's Saddlebag: Book Two): the hag spirit in the teapot corrupts the first
@@ -27,7 +27,7 @@ export default class WidowsTea extends DDBEnricherData {
       data: {
         range: specialRange("The creature that drinks the cup"),
         duration: activityDuration({ units: "minute", value: "1" }),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

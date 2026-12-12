@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cladophlebis Rhizome (Rhizome Grenade) (Dr Dhrolin's Dictionary of Dinosaurs): extracted with a
@@ -34,14 +34,14 @@ export default class CladophlebisRhizome extends DDBEnricherData {
         }),
         duration: instantDuration(),
         save: activitySave({ ability: ["dex"], dc: "12" }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["bludgeoning"] }),
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["fire"] }),
           ],
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

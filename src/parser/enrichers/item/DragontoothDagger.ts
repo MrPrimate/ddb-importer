@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { actionActivation, attackPatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Dragontooth Dagger: a +1 dagger dealing an extra 1d6 acid on a hit; against enemies of the Cult
@@ -36,7 +36,7 @@ export default class DragontoothDagger extends DDBEnricherData {
           allowCritical: true,
           data: {
             attack: attackPatch({ bonus: "1" }),
-            damage: { includeBase: true, parts },
+            damage: damagePatch({ includeBase: true, parts }),
           },
         },
       },

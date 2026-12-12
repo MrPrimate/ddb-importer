@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _HandheldFlame from "./_HandheldFlame";
-import { attackPatch, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, rangePatch } from "../data/ActivityShapes";
 
 /** A lit torch can also be swung as an improvised melee attack for 1 Fire damage. */
 export default class Torch extends _HandheldFlame {
@@ -28,14 +28,14 @@ export default class Torch extends _HandheldFlame {
           data: {
             range: rangePatch({ units: "ft", value: "5", override: true }),
             attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: "1",
                   types: ["fire"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

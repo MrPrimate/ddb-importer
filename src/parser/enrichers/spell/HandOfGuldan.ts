@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { followUpDamage } from "./_FollowUpDamage";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Warlock): the meteor's save deals 2d8 Fire plus 2d8 Necrotic; for the duration
@@ -12,12 +13,12 @@ export default class HandOfGuldan extends DDBEnricherData {
     return {
       name: "Meteor",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["fire"], scalingMode: "none" }),
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["necrotic"], scalingMode: "none" }),
           ],
-        },
+        }),
       },
     };
   }

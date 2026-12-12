@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
-import { activityActivation, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Planescape Baleful Scion. Grasp of Avarice is DDB's damage action, routed here by name: the
@@ -25,9 +25,9 @@ export default class BalefulScion extends Generic {
       activationType: "special",
       activationCondition: "Once per turn, you damage a creature you can see within 60 feet",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@prof", types: ["necrotic"] })],
-        },
+        }),
       },
     };
   }

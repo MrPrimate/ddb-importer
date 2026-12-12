@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -92,7 +92,7 @@ export function itemCantripAttack(
       requireMagic: true,
       data: {
         attack,
-        damage: { includeBase: false, parts },
+        damage: damagePatch({ includeBase: false, parts }),
         duration: instantDuration(),
       },
     },
@@ -207,7 +207,7 @@ export function itemActivity(
   overrides: IDDBActivityData = {},
   build: IDDBActivityBuild = {},
 ): IDDBAdditionalActivity {
-  const defaults: Partial<I5eActivity> = { damage: { includeBase: false, parts: [] } };
+  const defaults: Partial<I5eActivity> = { damage: damagePatch({ includeBase: false, parts: [] }) };
   const data = ["attack", "save", "damage"].includes(type)
     ? foundry.utils.mergeObject(defaults, overrides.data ?? {}, { inplace: false })
     : overrides.data;
@@ -254,10 +254,10 @@ export function thrownDamageAttack(enricher: DDBEnricherData, extraTypes: string
     allowCritical: true,
     data: {
       attack: attackPatch({ type: "ranged", classification: "weapon" }),
-      damage: {
+      damage: damagePatch({
         includeBase: false,
         parts: [DDBEnricherData.basicDamagePart({ number: Number(dice[1]), denomination: Number(dice[2]), types: [...new Set(types)], bonus: "@mod" })],
-      },
+      }),
       duration: instantDuration(),
     } as Partial<I5eActivity>,
   }, {
@@ -605,7 +605,7 @@ export function itemProperty(
       ? creatureTarget(options.targetCount ?? "1")
       : activityTarget({ type: "creature", template: options.template });
   const data: Partial<I5eActivity> = foundry.utils.mergeObject({
-    damage: { onSave: options.onSave ?? "none", includeBase: false, parts: options.damageParts ?? [] },
+    damage: damagePatch({ onSave: options.onSave ?? "none", includeBase: false, parts: options.damageParts ?? [] }),
   }, options.data ?? {}, { inplace: false });
   if (options.uses) {
     foundry.utils.setProperty(data, "uses", options.uses);
@@ -1245,7 +1245,7 @@ export function weaponStrike(name: string, { parts, condition, requireMagic = fa
       noeffect: true,
       ...(requireMagic ? { requireMagic: true } : {}),
       data: {
-        damage: { includeBase: true, parts },
+        damage: damagePatch({ includeBase: true, parts }),
       },
     },
   };
@@ -1256,7 +1256,7 @@ export function weaponStrike(name: string, { parts, condition, requireMagic = fa
  * instead. Only the primary attack is touched, so parsed saves and "Restriction:" attacks keep theirs.
  */
 export function noExtraAttackDamage(): IDDBActivityData {
-  return { primaryOnly: true, data: { damage: { includeBase: true, parts: [] } } };
+  return { primaryOnly: true, data: { damage: damagePatch({ includeBase: true, parts: [] }) } };
 }
 
 /**

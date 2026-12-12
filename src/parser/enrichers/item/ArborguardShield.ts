@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityDuration, activityTarget, activityTemplate, feetRange } from "../data/ActivityShapes";
+import { activityDuration, activityTarget, activityTemplate, damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Arborguard Shield (The Griffon's Saddlebag: Book Two): +1 AC on top of the shield's (DDB's).
@@ -24,10 +24,10 @@ export default class ArborguardShield extends DDBEnricherData {
           template: activityTemplate({ count: "12", contiguous: true, type: "cube", size: "5" }),
         }),
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["bludgeoning", "piercing"] })],
-        },
+        }),
       },
     };
   }

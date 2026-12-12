@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Eldritch Blast: a plain 1d10 force attack. The invocations that modify it (Agonizing Blast
@@ -15,9 +16,9 @@ export default class EldritchBlast extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "force", scalingMode: "none" })],
-        },
+        }),
       },
     };
   }

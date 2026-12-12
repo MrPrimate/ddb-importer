@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class PsionicStrike extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -14,14 +14,14 @@ export default class PsionicStrike extends DDBEnricherData {
       targetType: "creature",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Psi Warrior")}.die.die + @abilities.int.mod`,
               types: ["psychic"],
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "ft", value: "30" }),
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch, usesPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch, usesPatch } from "../data/ActivityShapes";
 
 export default class DelayedBlastFireball extends DDBEnricherData {
 
@@ -93,7 +93,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
         overrides: {
           data: {
             img: "icons/magic/fire/projectile-fireball-smoke-strong-orange.webp",
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 12,
@@ -102,7 +102,7 @@ export default class DelayedBlastFireball extends DDBEnricherData {
                   types: ["fire"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

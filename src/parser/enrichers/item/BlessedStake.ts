@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attackPatch, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, feetRange, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Blessed Stake (Grim Hollow): a melee attack with Strength as an Attack action, 1d4 Piercing
@@ -22,7 +22,7 @@ export default class BlessedStake extends DDBEnricherData {
       data: {
         range: feetRange("5"),
         attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] }),
         duration: instantDuration(),
       },
     };

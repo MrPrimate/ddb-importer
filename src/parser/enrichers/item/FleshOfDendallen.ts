@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activitySave, bonusActivation, permanentDuration } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, damagePatch, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Flesh of Dendallen (The Griffon's Saddlebag: Book One): 6 charges, 1d4 + 2 back at dusk (DDB's). A
@@ -36,7 +36,7 @@ export default class FleshOfDendallen extends DDBEnricherData {
       requireMagic: false,
       data: {
         save: activitySave({ ability: ["str"], dc: "20" }),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
         duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { escapeCheck, regionPlacer, regionTrigger } from "../data/RegionBuilders";
-import { attackPatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Release the Kraken opens a 15-foot-radius gate for 1 minute, once per dawn, and the ground in
@@ -49,7 +49,7 @@ export default class DavyJonessKey extends DDBEnricherData {
           flatAttack: "10",
           data: {
             attack: attackPatch({ ability: "none", type: "melee", classification: "weapon" }),
-            damage: { includeBase: false },
+            damage: damagePatch({ includeBase: false }),
           },
         },
       },

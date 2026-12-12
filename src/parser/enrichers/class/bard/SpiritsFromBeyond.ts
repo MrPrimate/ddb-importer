@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, rollPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, rollPatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class SpiritsFromBeyond extends DDBEnricherData {
 
@@ -54,14 +54,14 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
           activationType: "action",
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration + @abilities.cha.mod`,
                   type: "force",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -74,14 +74,14 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
                   type: "force",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -135,7 +135,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ability: ["str"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -143,7 +143,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                   type: "force",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -169,14 +169,14 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ability: ["con"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `2 * @scale.${this.classIdentifier("Bard")}.inspiration`,
                   type: "necrotic",
                 }),
               ],
-            },
+            }),
             range: rangePatch({ units: "spec" }),
             target: targetPatch({
               type: "creature",
@@ -199,7 +199,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ability: ["dex"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -207,7 +207,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                   type: "fire",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -244,7 +244,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
               ability: ["str"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -252,7 +252,7 @@ export default class SpiritsFromBeyond extends DDBEnricherData {
                   type: "thunder",
                 }),
               ],
-            },
+            }),
             range: rangePatch({ units: "spec" }),
             target: targetPatch({
               type: "creature",

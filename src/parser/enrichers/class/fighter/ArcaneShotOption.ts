@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ArcaneShotOption extends DDBEnricherData {
 
@@ -10,10 +10,7 @@ export default class ArcaneShotOption extends DDBEnricherData {
   override get activity(): IDDBActivityData | null {
     return {
       data: {
-        damage: {
-          onSave: "full",
-          critical: { allow: true },
-        },
+        damage: damagePatch({ onSave: "full", critical: true }),
         range: rangePatch({ units: "spec", value: null }),
       },
     };

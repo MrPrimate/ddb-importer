@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class SorrowfulFate extends DDBEnricherData {
 
@@ -18,14 +18,14 @@ export default class SorrowfulFate extends DDBEnricherData {
         itemUsesTarget("1", "feat:bardic-inspiration"),
       ],
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("College of Tragedy")}.sorrowful-fate`,
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

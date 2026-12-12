@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class VigilantRebuke extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class VigilantRebuke extends DDBEnricherData {
       targetType: "enemy",
       activationType: "reaction",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -21,7 +22,7 @@ export default class VigilantRebuke extends DDBEnricherData {
               types: ["force"],
             }),
           ],
-        },
+        }),
       },
     };
   }

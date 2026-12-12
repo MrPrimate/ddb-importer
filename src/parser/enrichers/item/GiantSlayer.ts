@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { noExtraAttackDamage, unrestrictedDamageParts, weaponRange } from "./_ItemActivities";
-import { actionActivation, itemUsesTarget } from "../data/ActivityShapes";
+import { actionActivation, damagePatch, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Giant Slayer: a hit against a Giant deals an extra 2d6 of the weapon's type. A rule condition
@@ -135,7 +135,7 @@ export default class GiantSlayer extends DDBEnricherData {
         overrides: {
           noConsumeTargets: true,
           noeffect: true,
-          data: { damage: { includeBase: true, parts } },
+          data: { damage: damagePatch({ includeBase: true, parts }) },
         },
       },
     ];

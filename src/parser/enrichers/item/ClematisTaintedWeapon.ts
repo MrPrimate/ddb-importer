@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
-import { activitySave, specialActivation } from "../data/ActivityShapes";
+import { activitySave, damagePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The clematis toxin family: seven weapons plus the ammunition and the generic
@@ -43,12 +43,12 @@ export default class ClematisTaintedWeapon extends DDBEnricherData {
       targetType: "creature",
       data: {
         ...this.saveData,
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["poison"] }),
           ],
-        },
+        }),
       },
     };
   }

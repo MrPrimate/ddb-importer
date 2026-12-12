@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityRange, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRange, damagePatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -89,7 +89,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
       }), "round", "1"),
       HoardItem.withDuration(itemActivity(BrambleheartQuiver.FIELD_DAMAGE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })] }),
         },
       }, {
         generateDamage: true,

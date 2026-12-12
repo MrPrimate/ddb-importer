@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class DeflectAttackRedirectAttack extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -18,14 +18,14 @@ export default class DeflectAttackRedirectAttack extends DDBEnricherData {
           ability: ["dex"],
           calculation: "wis",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Monk")}.deflect-attacks + @abilities.dex.mod`,
               types: ["bludgeoning", "piercing", "slashing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

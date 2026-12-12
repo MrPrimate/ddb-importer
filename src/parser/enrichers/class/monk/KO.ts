@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street level 17: once per turn on an Unarmed Strike hit, three Martial Arts dice
@@ -37,11 +37,11 @@ export default class KO extends DDBEnricherData {
       activationCondition: "Once per turn when you hit a creature with an Unarmed Strike",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: `3@scale.${this.classIdentifier("Monk")}.die.die`, types: ["force"] }),
           ],
-        },
+        }),
       },
     };
   }

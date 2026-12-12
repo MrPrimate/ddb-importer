@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Blasted Goggles (The Book of Many Things): 3 charges, regaining 1d3 at dawn (the parse regained
@@ -20,7 +20,7 @@ export default class BlastedGoggles extends DDBEnricherData {
       data: {
         range: feetRange("120"),
         duration: instantDuration(),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

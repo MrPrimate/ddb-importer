@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRoll, instantDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, instantDuration, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Vain Virtuoso's Violin (The Griffon's Saddlebag: Book Two), a bard's instrument. When you give
@@ -40,7 +40,7 @@ export default class VainVirtuososViolin extends DDBEnricherData {
         noeffect: true,
         data: {
           duration: instantDuration(),
-          damage: { critical: { allow: false } },
+          damage: damagePatch({ critical: false }),
         } as Partial<I5eActivity>,
       }),
     ];

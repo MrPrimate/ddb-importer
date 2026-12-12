@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activityActivation, activitySave } from "../../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Parasite Patron Larval Regeneration: the parasite you control after death. Burrowing Possession is
@@ -29,7 +29,7 @@ export default class CommandParasite extends DDBEnricherData {
           targetType: "creature",
           targetCount: 1,
           noTemplate: true,
-          data: { damage: { onSave: "none" } },
+          data: { damage: damagePatch({ onSave: "none" }) },
         },
       },
       {

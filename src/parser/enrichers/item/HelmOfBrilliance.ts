@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { regionPlacer, regionTrigger } from "../data/RegionBuilders";
 import { itemCastSpellName, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activitySave, activityUsesTarget, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, activityUsesTarget, damagePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * A multi-property helm. The parser's single save is the closest match for the beams released
@@ -62,7 +62,7 @@ export default class HelmOfBrilliance extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         save: activitySave({ ability: ["dex"], dc: "17" }),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         target: targetPatch({
           type: "creature",
           template: templatePatch({ contiguous: false, type: "radius", size: "60", units: "ft" }),

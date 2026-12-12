@@ -1,15 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class BrandingSmite extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          critical: {
-            allow: true,
-          },
-        },
+        damage: damagePatch({ critical: true }),
       },
     };
   }

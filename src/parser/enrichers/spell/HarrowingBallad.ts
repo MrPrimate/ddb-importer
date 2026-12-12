@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a spell attack. A creature with Intelligence 4 or higher makes an Intelligence save
@@ -23,7 +23,7 @@ export default class HarrowingBallad extends DDBEnricherData {
           ability: ["int"],
           calculation: "spellcasting",
         }),
-        damage: { parts: [] },
+        damage: damagePatch({ parts: [] }),
         target: targetPatch({
           type: "creature",
           count: "1",

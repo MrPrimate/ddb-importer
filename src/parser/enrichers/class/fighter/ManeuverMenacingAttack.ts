@@ -1,5 +1,5 @@
 import Maneuver from "./Maneuver";
-import { activityActivation, activitySave } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverMenacingAttack extends Maneuver {
   override get additionalActivities(): IDDBAdditionalActivity[] {
@@ -21,9 +21,7 @@ export default class ManeuverMenacingAttack extends Maneuver {
         },
         overrides: {
           data: {
-            damage: {
-              onSave: "full",
-            },
+            damage: damagePatch({ onSave: "full" }),
             save: activitySave({
               ability: ["wis"],
               dc: "8 + @prof + max(@abilities.dex.mod, @abilities.str.mod)",

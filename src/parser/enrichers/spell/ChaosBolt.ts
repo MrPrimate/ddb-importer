@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB sends the damage as an "additional" subtype dnd5e has no type for. The d8s pick the type, so
@@ -11,7 +12,7 @@ export default class ChaosBolt extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -23,7 +24,7 @@ export default class ChaosBolt extends DDBEnricherData {
               scalingFormula: "1d6",
             }),
           ],
-        },
+        }),
       },
     };
   }

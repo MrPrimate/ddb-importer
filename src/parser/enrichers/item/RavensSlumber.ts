@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { feetRange, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, feetRange, permanentDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Raven's Slumber (Tal'Dorei Campaign Setting Reborn): the pendant is an improvised weapon for a melee
@@ -25,7 +25,7 @@ export default class RavensSlumber extends DDBEnricherData {
       data: {
         range: specialRange("The creature you hit"),
         duration: permanentDuration(),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

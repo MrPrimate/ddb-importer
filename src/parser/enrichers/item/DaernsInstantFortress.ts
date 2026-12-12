@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class DaernsInstantFortress extends DDBEnricherData {
 
@@ -32,11 +32,11 @@ export default class DaernsInstantFortress extends DDBEnricherData {
         ...(this.is2014
           ? {
             save: activitySave({ ability: ["dex"], dc: "15" }),
-            damage: {
-              includeBase: false,
+            damage: damagePatch({
               onSave: "half",
+              includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, type: "bludgeoning" })],
-            },
+            }),
           }
           : {}),
       },

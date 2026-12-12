@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class DreadfulStrikes extends DDBEnricherData {
 
@@ -12,9 +13,9 @@ export default class DreadfulStrikes extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Fey Wanderer")}.dreadful-strikes`, types: ["psychic"] })],
-        },
+        }),
       },
     };
   }

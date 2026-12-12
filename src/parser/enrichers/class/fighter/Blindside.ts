@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { damagePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class Blindside extends DDBEnricherData {
 
@@ -19,13 +19,13 @@ export default class Blindside extends DDBEnricherData {
       activationCondition: "You hit a creature that has not yet taken a turn, that you misdirected this turn, or with an attack roll made with Advantage",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `(5 + 2 * min(floor(@classes.${this.classIdentifier("Fighter")}.levels / 15), 1) + 2 * min(floor(@classes.${this.classIdentifier("Fighter")}.levels / 18), 1))d6`,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { bonusActivation, feetRange, instantDuration, meleeWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { bonusActivation, damagePatch, feetRange, instantDuration, meleeWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wardancer's Spear (The Griffon's Saddlebag: Book Two): held in one hand it has the finesse
@@ -23,10 +23,10 @@ export default class WardancersSpear extends DDBEnricherData {
       itemActivity("Bonus Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         data: {
           attack: meleeWeaponAttack(),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "min(@mod, 0)", types: ["piercing"] })],
-          },
+          }),
           duration: instantDuration(),
         },
       }, {

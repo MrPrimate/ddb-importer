@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Packleader's Presence level 11. If the warlord is not where they ended their last turn, or is
@@ -27,10 +28,10 @@ export default class FleetingStrikers extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [_Warlord.basicDamagePart({ number: 1, denomination: 10, types: _Warlord.allDamageTypes() })],
-        },
+        }),
       },
     };
   }

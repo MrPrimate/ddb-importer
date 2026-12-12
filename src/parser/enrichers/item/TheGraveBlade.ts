@@ -3,7 +3,7 @@ import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { fabledLevel } from "./_FabledItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, specialActivation } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The Grave Blade, a fabled longsword DDB ships as one record per level ("(Lv. 9)") plus an
@@ -27,12 +27,12 @@ export default class TheGraveBlade extends WeaponProperties {
       noeffect: true,
       data: {
         duration: instantDuration(),
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: this.level >= 9
             ? [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["necrotic"] })]
             : [],
-        },
+        }),
       },
     };
   }

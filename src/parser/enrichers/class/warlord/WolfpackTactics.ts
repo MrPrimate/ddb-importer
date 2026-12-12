@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Chieftain's Presence level 11. The first creature the warlord hits that an ally damaged since the
@@ -32,7 +33,7 @@ export default class WolfpackTactics extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Warlord.basicDamagePart({
@@ -41,7 +42,7 @@ export default class WolfpackTactics extends _Warlord {
               types: _Warlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, reactionActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, reactionActivation } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "A creature you can see" }, template: {} };
 
@@ -23,7 +23,7 @@ export default class FlashFever extends DDBEnricherData {
       data: {
         sort: 1,
         target: TARGET,
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

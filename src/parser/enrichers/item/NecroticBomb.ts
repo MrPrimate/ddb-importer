@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activitySave, activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrotic Bomb (Abomination Vaults), the Basic, Moderate, Greater and Major records: thrown in place
@@ -50,10 +50,10 @@ export default class NecroticBomb extends DDBEnricherData {
         }),
         duration: instantDuration(),
         save: activitySave({ ability: ["dex"], dc: "8 + @abilities.dex.mod + @prof" }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: tier.fail, denomination: 6, types: ["necrotic"] })],
-        },
+        }),
       },
     };
   }

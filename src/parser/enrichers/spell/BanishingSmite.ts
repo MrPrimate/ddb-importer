@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * 2014 banishes a target the hit leaves at 50 Hit Points or fewer outright; 2024 gives it a
@@ -16,7 +17,7 @@ export default class BanishingSmite extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       allowCritical: true,
-      ...(this.is2014 ? {} : { data: { damage: { onSave: "full" } } }),
+      ...(this.is2014 ? {} : { data: { damage: damagePatch({ onSave: "full" }) } }),
     };
   }
 

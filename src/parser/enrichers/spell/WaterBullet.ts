@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../data/ActivityShapes";
 
 export default class WaterBullet extends DDBEnricherData {
 
@@ -8,7 +8,7 @@ export default class WaterBullet extends DDBEnricherData {
       name: "1-10 feet",
       data: {
         range: rangePatch({ units: "ft", value: "10", override: true }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 5,
@@ -16,7 +16,7 @@ export default class WaterBullet extends DDBEnricherData {
               type: "bludgeoning",
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -30,7 +30,7 @@ export default class WaterBullet extends DDBEnricherData {
           name: "11-60 feet",
           data: {
             range: rangePatch({ units: "ft", value: "60", override: true }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 4,
@@ -38,7 +38,7 @@ export default class WaterBullet extends DDBEnricherData {
                   type: "bludgeoning",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -49,7 +49,7 @@ export default class WaterBullet extends DDBEnricherData {
           name: "61-90 feet",
           data: {
             range: rangePatch({ units: "ft", value: "90", override: true }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 3,
@@ -57,7 +57,7 @@ export default class WaterBullet extends DDBEnricherData {
                   type: "bludgeoning",
                 }),
               ],
-            },
+            }),
           },
         },
       },

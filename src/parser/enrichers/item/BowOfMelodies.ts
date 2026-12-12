@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attackPatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bow of Melodies (The Book of Many Things), the longbow and shortbow (the root, DDB's ammunition-typed
@@ -30,10 +30,10 @@ export default class BowOfMelodies extends DDBEnricherData {
           name: "Melody of Reverberation",
           activationCondition: "Played as you set the arrow, before the attack roll (one melody per attack)",
           data: {
-            damage: {
+            damage: damagePatch({
               includeBase: true,
               parts: [DDBEnricherData.basicDamagePart({ customFormula: "@abilities.cha.mod", type: "thunder" })],
-            },
+            }),
           },
         },
       },

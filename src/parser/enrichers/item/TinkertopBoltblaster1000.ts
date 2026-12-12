@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { instantDuration, rangedWeaponAttack, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, rangedWeaponAttack, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Tinkertop Boltblaster 1000 (Tal'Dorei Campaign Setting Reborn): a +1 hand crossbow (DDB's). Rolling a
@@ -19,7 +19,7 @@ export default class TinkertopBoltblaster1000 extends DDBEnricherData {
         requireMagic: true,
         data: {
           attack: rangedWeaponAttack(),
-          damage: { includeBase: true, parts: [] },
+          damage: damagePatch({ includeBase: true, parts: [] }),
           duration: instantDuration(),
         },
       }, {

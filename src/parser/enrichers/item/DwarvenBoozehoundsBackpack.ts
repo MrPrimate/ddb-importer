@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { actionActivation, activityActivation, activityDuration, feetRange, instantDuration, rangedSpellAttack, specialDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityDuration, damagePatch, feetRange, instantDuration, rangedSpellAttack, specialDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Dwarven Boozehound's Backpack (The Griffon's Saddlebag: Book Two): an 8-gallon tank of magical ale
@@ -43,10 +43,10 @@ export default class DwarvenBoozehoundsBackpack extends DDBEnricherData {
       requireMagic: true,
       data: {
         attack: rangedSpellAttack({ bonus: "7", flat: true }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"] })],
-        },
+        }),
         range: feetRange("30"),
         target: targetPatch({
           type: "creature",

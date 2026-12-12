@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Rod of Retribution (Explorer's Guide to Wildemount): when a creature you can see within 60 feet
@@ -13,7 +14,7 @@ export default class RodOfRetribution extends DDBEnricherData {
       activationType: "reaction",
       activationCondition: "A creature you can see within 60 feet damages you while you hold the rod",
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

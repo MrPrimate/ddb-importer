@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub } from "./_ItemActivities";
-import { activityTarget, activityTemplate, feetRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Grenade of Remorse (Grim Hollow Campaign Guide): one throw, a Magic action hurling it at a point
@@ -24,7 +24,7 @@ export default class GrenadeOfRemorse extends DDBEnricherData {
           template: activityTemplate({ count: "1", type: "sphere", size: "20" }),
           prompt: true,
         }),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       } as Partial<I5eActivity>,
     };
   }

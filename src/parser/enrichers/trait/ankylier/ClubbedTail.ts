@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class ClubbedTail extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class ClubbedTail extends DDBEnricherData {
       activationCondition: "Replace one of your attacks",
       data: {
         attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -24,7 +24,7 @@ export default class ClubbedTail extends DDBEnricherData {
               types: ["bludgeoning"],
             }),
           ],
-        },
+        }),
       },
     };
   }

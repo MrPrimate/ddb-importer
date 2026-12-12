@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /** A creature on the ground takes half the damage on a successful Dexterity save (DDB gave none) and is knocked Prone only on a failure. */
 export default class GravitySpike extends DDBEnricherData {
@@ -7,7 +7,7 @@ export default class GravitySpike extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
         target: targetPatch({
           type: "creature",
           count: "1",

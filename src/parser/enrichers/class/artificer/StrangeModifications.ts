@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class StrangeModifications extends DDBEnricherData {
 
@@ -18,17 +18,15 @@ export default class StrangeModifications extends DDBEnricherData {
           max: "1",
           period: "turnStart",
         }),
-        damage: {
+        damage: damagePatch({
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@abilities.int.mod",
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-          critical: {
-            allow: true,
-          },
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../../data/ActivityShapes";
 
 export default class CurlUp extends DDBEnricherData {
 
@@ -14,11 +14,11 @@ export default class CurlUp extends DDBEnricherData {
       activationType: "special",
       activationCondition: "A creature misses you with a melee attack while you are curled up",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "piercing" }),
           ],
-        },
+        }),
       },
     };
   }

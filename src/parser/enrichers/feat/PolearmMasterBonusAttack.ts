@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The opposite-end attack: "Polearm Master - Bonus Attack" (2014) and "Pole Strike" (2024). DDB
@@ -19,7 +19,7 @@ export default class PolearmMasterBonusAttack extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: 10 }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -28,7 +28,7 @@ export default class PolearmMasterBonusAttack extends DDBEnricherData {
               types: ["bludgeoning"],
             }),
           ],
-        },
+        }),
       },
     };
   }

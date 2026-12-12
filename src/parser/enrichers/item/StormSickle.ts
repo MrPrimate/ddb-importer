@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { actionActivation, activityRange, attackPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, attackPatch, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Storm Sickle (The Griffon's Saddlebag: Book One): a magic sickle that slashes blades of storming wind
@@ -22,10 +22,10 @@ export default class StormSickle extends WeaponProperties {
             type: "ranged",
             classification: "weapon",
           }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["slashing"], bonus: "@mod" })],
-          },
+          }),
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

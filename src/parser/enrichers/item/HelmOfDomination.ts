@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Helm of Domination (Icecrown Citadel): attuning calls for a DC 18 Charisma save; a success deals
@@ -23,10 +23,10 @@ export default class HelmOfDomination extends DDBEnricherData {
       requireMagic: false,
       data: {
         save: activitySave({ ability: ["cha"], dc: "18" }),
-        damage: {
+        damage: damagePatch({
           onSave: "full",
           parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 6, types: ["psychic"] })],
-        },
+        }),
       },
     };
   }

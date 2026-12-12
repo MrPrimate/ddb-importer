@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, meleeSpellAttack, spellcastingCheck } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, damagePatch, meleeSpellAttack, spellcastingCheck } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "5", units: "ft" };
 
@@ -26,7 +26,7 @@ export default class CausticGrip extends DDBEnricherData {
         sort: 1,
         range: RANGE,
         target: TARGET,
-        damage: { parts: CausticGrip.damageParts() },
+        damage: damagePatch({ parts: CausticGrip.damageParts() }),
       },
     };
   }

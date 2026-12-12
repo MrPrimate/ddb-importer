@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 export default class GrayGaze extends DDBEnricherData {
 
@@ -9,10 +9,10 @@ export default class GrayGaze extends DDBEnricherData {
       targetCount: 1,
       data: {
         save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", type: "necrotic", scalingMode: "none" })],
-        },
+        }),
       },
     };
   }

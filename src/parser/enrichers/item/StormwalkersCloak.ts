@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { removeItemSpellCasts } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, feetRange, instantDuration, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Stormwalker's Cloak (D&D Beyond Drops): resistance to Lightning and Thunder (DDB's), and 3 charges
@@ -44,7 +44,7 @@ export default class StormwalkersCloak extends DDBEnricherData {
           itemConsumeValue: "1",
           noTemplate: true,
           data: {
-            damage: { onSave: "half" },
+            damage: damagePatch({ onSave: "half" }),
             duration: instantDuration(),
           },
         },

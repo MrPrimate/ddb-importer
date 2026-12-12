@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class LandsAid extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,14 +11,14 @@ export default class LandsAid extends DDBEnricherData {
       name: "Save vs Thorn Damage",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@scale.lands-aid.roll",
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

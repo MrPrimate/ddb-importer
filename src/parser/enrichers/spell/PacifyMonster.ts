@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * A pacified creature can't attack, cast a spell that affects an enemy, or deal
@@ -27,9 +27,7 @@ export default class PacifyMonster extends DDBEnricherData {
           ability: ["wis"],
           calculation: "spellcasting",
         }),
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

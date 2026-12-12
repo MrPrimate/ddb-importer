@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { touchRange } from "../data/ActivityShapes";
+import { damagePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Lindwyrm Venom (Lairs of Etharis, Grim Hollow Campaign Guide): DDB's DC 18 Constitution save and
@@ -24,7 +24,7 @@ export default class LindwyrmVenom extends DDBEnricherData {
       data: {
         range: touchRange(),
         // the parse leaves onSave blank, which dnd5e does not read as "none"
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

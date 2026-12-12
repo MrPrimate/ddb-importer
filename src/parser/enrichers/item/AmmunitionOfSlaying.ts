@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Ammunition of Slaying, every ammunition record: a creature of the ammunition's type that takes
@@ -35,7 +35,7 @@ export default class AmmunitionOfSlaying extends DDBEnricherData {
       ],
       noTemplate: true,
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
         duration: instantDuration(),
         range: specialRange("The creature the ammunition hit"),
         target: targetPatch({

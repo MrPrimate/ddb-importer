@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the worms' 2d6 with the initial 4d6. The cast is a Constitution save for 4d6 piercing
@@ -16,12 +16,12 @@ export default class WormsRepast extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "piercing", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

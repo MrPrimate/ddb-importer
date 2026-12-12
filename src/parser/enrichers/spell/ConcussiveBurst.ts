@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB's higher-level data adds "2d4 + 1" per slot level above 1st, while its text (and the
@@ -14,7 +15,7 @@ export default class ConcussiveBurst extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -25,7 +26,7 @@ export default class ConcussiveBurst extends DDBEnricherData {
               scalingNumber: 2,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, damagePatch, spellSlotTarget, usesPatch } from "../../data/ActivityShapes";
 
 export default class DrakesBreath extends DDBEnricherData {
 
@@ -29,14 +29,14 @@ export default class DrakesBreath extends DDBEnricherData {
           id: "damagDrakeBreath",
           addItemConsume: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@scale.${this.subclassIdentifier("Drakewarden")}.drakes-breath`,
                   types: this.damageTypes(),
                 }),
               ],
-            },
+            }),
           },
         },
       },

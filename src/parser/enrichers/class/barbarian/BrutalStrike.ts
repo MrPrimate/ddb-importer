@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BrutalStrike extends DDBEnricherData {
 
@@ -12,9 +13,9 @@ export default class BrutalStrike extends DDBEnricherData {
       noeffect: true,
       name: "Brutal Strike Damage",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "@scale.brutal-strike.damage" })],
-        },
+        }),
       },
     };
   }

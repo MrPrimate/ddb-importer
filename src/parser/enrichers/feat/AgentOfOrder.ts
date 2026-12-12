@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Planescape Agent of Order. Stasis Strike is DDB's save action, routed here by name: the extra
@@ -19,7 +20,7 @@ export default class AgentOfOrder extends Generic {
       activationType: "special",
       activationCondition: "Once per turn, you damage a creature you can see within 60 feet",
       data: {
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

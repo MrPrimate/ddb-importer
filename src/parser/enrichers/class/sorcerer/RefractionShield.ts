@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch } from "../../data/ActivityShapes";
+import { damagePatch, durationPatch } from "../../data/ActivityShapes";
 
 export default class RefractionShield extends DDBEnricherData {
 
@@ -37,7 +37,7 @@ export default class RefractionShield extends DDBEnricherData {
           activationType: "special",
           activationCondition: "A creature within 5 feet of you hits you with a melee attack",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -45,7 +45,7 @@ export default class RefractionShield extends DDBEnricherData {
                   types: ["radiant", "necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

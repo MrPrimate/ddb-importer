@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, rangePatch, specialActivation } from "../data/ActivityShapes";
+import { activitySave, damagePatch, limitedUses, rangePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * The lantern holds up to spellcasting-modifier soul fragments. It starts empty: the cast sets
@@ -22,7 +22,7 @@ export default class SpiritLantern extends DDBEnricherData {
       noTemplate: true,
       addItemConsume: true,
       itemConsumeValue: "@item.uses.max - @item.uses.spent",
-      data: { damage: { parts: [] } },
+      data: { damage: damagePatch({ parts: [] }) },
     };
   }
 

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Pollinator Pants (The Griffon's Saddlebag: Book Two): 3 charges, 1d3 back at dawn (DDB's). A charge
@@ -54,7 +54,7 @@ export default class PollinatorPants extends DDBEnricherData {
         activationCondition: "When you take the Attack action on your turn: a special unarmed strike against a creature within 5 feet. On a 20, use Sting Venom",
         data: {
           attack: attackPatch({ ability: "", type: "melee", classification: "unarmed" }),
-          damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] },
+          damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["piercing"] })] }),
           range: feetRange("5"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

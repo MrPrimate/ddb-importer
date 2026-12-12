@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityAttack, activityDuration, activityRange, activityRoll, activitySave, feetRange, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityAttack, activityDuration, activityRange, activityRoll, activitySave, damagePatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const INSTANT = instantDuration();
 
@@ -45,7 +45,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         noeffect: false,
         data: {
           attack: activityAttack({ ability: "none", bonus: "5", flat: true, type, classification: "spell" }),
-          damage: { includeBase: false, parts },
+          damage: damagePatch({ includeBase: false, parts }),
           duration: INSTANT,
         },
       },
@@ -107,7 +107,7 @@ export default class DodecahedronOfDoom extends DDBEnricherData {
         noTemplate: false,
         data: {
           save: activitySave({ ability: ["dex"], dc: "13" }),
-          damage: { onSave: "half", parts: force },
+          damage: damagePatch({ onSave: "half", parts: force }),
           range: specialRange("The die"),
           target: targetPatch({
             type: "creature",

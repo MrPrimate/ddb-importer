@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Potion of Poison. The drink's damage lands in full whatever the roll, as the save only decides the
@@ -14,10 +15,10 @@ export default class PotionOfPoison extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "full",
-          ...(this.is2014 ? { parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" })] } : {}),
-        },
+          parts: this.is2014 ? [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "poison" })] : undefined,
+        }),
       },
     };
   }
@@ -34,7 +35,7 @@ export default class PotionOfPoison extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Start of each of your turns while Poisoned by the potion; roll 1d6 fewer for each successful repeat save, ending at 0",
         data: {
-          damage: { includeBase: false, critical: { allow: false }, parts: [part] },
+          damage: damagePatch({ includeBase: false, critical: false, parts: [part] }),
         },
       }, {
         generateDamage: true,

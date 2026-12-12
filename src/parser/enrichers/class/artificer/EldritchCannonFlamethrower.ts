@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { damagePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannonFlamethrower extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -13,7 +13,7 @@ export default class EldritchCannonFlamethrower extends DDBEnricherData {
         description: {
           chatFlavor: "Ignites flammable objects.",
         },
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -21,7 +21,7 @@ export default class EldritchCannonFlamethrower extends DDBEnricherData {
               type: "fire",
             }),
           ],
-        },
+        }),
       },
     };
   }

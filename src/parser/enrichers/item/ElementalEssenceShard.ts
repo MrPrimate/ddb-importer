@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
-import { activityRange, activitySave, activityTarget, activityTemplate, specialRange } from "../data/ActivityShapes";
+import { activityRange, activitySave, activityTarget, activityTemplate, damagePatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Elemental Essence Shard (Tasha's Cauldron of Everything), the root and one record per essence;
@@ -66,7 +66,7 @@ export default class ElementalEssenceShard extends DDBEnricherData {
           noTemplate: true,
           data: {
             range: specialRange("A target of the spell you can see"),
-            damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"] })] },
+            damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["fire"] })] }),
             duration: INSTANT_DURATION,
           },
         };
@@ -84,7 +84,7 @@ export default class ElementalEssenceShard extends DDBEnricherData {
               template: activityTemplate({ type: "radius", size: "10" }),
             }),
             save: activitySave({ ability: ["str"], calculation: "spellcasting" }),
-            damage: { onSave: "full", parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })] },
+            damage: damagePatch({ onSave: "full", parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["cold"] })] }),
             duration: INSTANT_DURATION,
           },
         };

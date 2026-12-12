@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class PainfulUnreality extends DDBEnricherData {
 
@@ -10,9 +11,7 @@ export default class PainfulUnreality extends DDBEnricherData {
     if (!this.isAction) return null;
     return {
       data: {
-        damage: {
-          onSave: "half",
-        },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

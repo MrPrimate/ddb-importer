@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { specialActivation } from "../data/ActivityShapes";
+import { damagePatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * 2014: 5d12 necrotic or 5d12 temp HP for Undead; AU 2024: 3d10 + 25 necrotic or 3d10 temp HP.
@@ -22,7 +22,7 @@ export default class NegativeEnergyFlood extends DDBEnricherData {
       stopHealSpellActivity: true,
       name: "Living Target",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -34,7 +34,7 @@ export default class NegativeEnergyFlood extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

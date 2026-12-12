@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRoll, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Gentleman's Saber (The Griffon's Saddlebag: Book Two; the Longsword and Scimitar variants share
@@ -24,7 +24,7 @@ export default class GentlemansSaber extends WeaponProperties {
         condition: "You hit with an opportunity attack made with the sword",
         range: specialRange("The creature hit"),
         noeffect: true,
-        data: { damage: { critical: { allow: true } }, duration: instantDuration() },
+        data: { damage: damagePatch({ critical: true }), duration: instantDuration() },
       }),
       itemFeature(GentlemansSaber.BARRIER, {
         activationType: "reaction",

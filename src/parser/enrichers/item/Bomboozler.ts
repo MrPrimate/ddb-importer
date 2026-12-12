@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityRoll, activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bomboozler (Heliana's Guide to Monster Hunting: Part 1): Caustic Calamity, the device's dawn use, is
@@ -49,7 +49,7 @@ export default class Bomboozler extends DDBEnricherData {
       overrideTarget: true,
       data: {
         save: activitySave({ ability: ["dex"], dc: this.dc }),
-        damage: { onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["acid"] })] },
+        damage: damagePatch({ onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["acid"] })] }),
         range: feetRange("60"),
         target: targetPatch({
           type: "creature",

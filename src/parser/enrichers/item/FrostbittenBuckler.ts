@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemHeal } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Frostbitten Buckler (The Griffon's Saddlebag: Book One): 3 charges back at dawn (DDB's). When a
@@ -21,7 +21,7 @@ export default class FrostbittenBuckler extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: specialRange("The attacker"),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "cold" })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "cold" })] }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import _FamiliarFeat from "./_FamiliarFeat";
-import { activitySave, activityTarget, rangePatch } from "../data/ActivityShapes";
+import { activitySave, activityTarget, damagePatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * AU general feat, three ability variants collapse here. Elemental Energy imbues the familiar as
@@ -41,7 +41,7 @@ export default class ElementalFamiliar extends _FamiliarFeat {
           ability: ["dex"],
           calculation: this.ability,
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -50,7 +50,7 @@ export default class ElementalFamiliar extends _FamiliarFeat {
               types: ElementalFamiliar.DAMAGE_TYPES,
             }),
           ],
-        },
+        }),
       },
     };
   }

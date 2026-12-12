@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch } from "../../data/ActivityShapes";
+import { consumptionPatch, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Blood Domain: once per long rest, recover spell slots totalling up to half your Cleric level
@@ -21,11 +21,11 @@ export default class SanguineRecall extends DDBEnricherData {
       addItemConsume: true,
       data: {
         consumption: consumptionPatch({ scaling: `ceil(@classes.${this.classIdentifier("Cleric")}.levels / 2)` }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"], scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

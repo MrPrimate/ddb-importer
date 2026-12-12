@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCastSpellName, itemText, setItemCastCharges } from "./_ItemActivities";
-import { activitySave, durationPatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const BREATH_DAMAGE_TYPES = ["acid", "cold", "fire", "lightning", "poison"];
 
@@ -48,7 +48,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
         : `${condition}; Uncommon shown (Rare 3d10, DC 15; Very Rare 4d10, DC 16)`,
       data: {
         save: activitySave({ ability: ["dex"], dc: String(tier.dc) }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -58,7 +58,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
               scalingMode: "none",
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",
@@ -77,7 +77,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         save: activitySave({ ability: ["dex"], dc: "13" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -87,7 +87,7 @@ export default class PotionOfDragonsBreath extends DDBEnricherData {
               scalingMode: "none",
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "self" }),
         target: targetPatch({
           type: "creature",

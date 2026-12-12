@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /** Northlands Blessing of Angrboda and Bergelmir, the "Thunderous Strike" DDB action: 1d6 Thunder on a melee weapon hit, spending a use. */
 export default class ThunderousStrike extends DDBEnricherData {
@@ -15,7 +16,7 @@ export default class ThunderousStrike extends DDBEnricherData {
       targetType: "creature",
       addItemConsume: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })] }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Strike of the Giants, one feat definition per strike. DDB's
@@ -38,12 +38,12 @@ export default class StrikeOfTheGiants extends DDBEnricherData {
     return {
       name: strikeName,
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "full",
-          ...(strikeName === "Hill Strike"
-            ? { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning", "piercing", "slashing"] })] }
-            : {}),
-        },
+          parts: strikeName === "Hill Strike"
+            ? [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["bludgeoning", "piercing", "slashing"] })]
+            : undefined,
+        }),
         ...(saveAbility
           ? {
             save: activitySave({

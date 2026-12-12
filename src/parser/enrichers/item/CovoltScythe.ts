@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponRange } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Covolt Scythe (The Griffon's Saddlebag: Book Two): an extra 1d8 lightning on every hit against a
@@ -15,10 +15,10 @@ export default class CovoltScythe extends WeaponProperties {
       noeffect: true,
       primaryOnly: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["lightning"] })],
-        },
+        }),
       },
     };
   }

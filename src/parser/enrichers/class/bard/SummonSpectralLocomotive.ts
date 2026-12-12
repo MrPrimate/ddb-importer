@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * College of Whistles Ride the Rails: a 120-foot by 10-foot line from you. Creatures in it make a
@@ -28,12 +28,12 @@ export default class SummonSpectralLocomotive extends DDBEnricherData {
           ability: ["wis"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: `3d@scale.${this.classIdentifier("Bard")}.inspiration.faces`, types: ["psychic"] }),
           ],
-        },
+        }),
       },
     };
   }

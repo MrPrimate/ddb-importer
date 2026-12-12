@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * The hit is 2d8 necrotic. Until the target wipes the phlegm off with its action it takes 1d4
@@ -13,12 +13,12 @@ export default class CorruptingIchor extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null }),
           ],
-        },
+        }),
       },
     };
   }

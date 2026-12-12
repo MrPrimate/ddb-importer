@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { actionActivation, activityRoll, activitySave, activityTarget, activityTemplate, durationPatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityRoll, activitySave, activityTarget, activityTemplate, damagePatch, durationPatch, feetRange, instantDuration, specialActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Gnomengarde Grenade: a bonus action arms it, an action hurls it up to 120 feet, and it explodes
@@ -40,11 +40,11 @@ export default class GnomengardeGrenade extends DDBEnricherData {
       data: {
         name: GnomengardeGrenade.FIRE,
         ...GnomengardeGrenade.explosion,
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, type: "fire" })],
-        },
+        }),
       },
     };
   }
@@ -97,7 +97,7 @@ export default class GnomengardeGrenade extends DDBEnricherData {
         },
         overrides: {
           noTemplate: true,
-          data: { damage: { includeBase: false } } as Partial<I5eActivity>,
+          data: { damage: damagePatch({ includeBase: false }) } as Partial<I5eActivity>,
         },
       },
       itemFeature("Arm the Grenade", {

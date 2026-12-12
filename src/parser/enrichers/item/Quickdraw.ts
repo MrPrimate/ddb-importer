@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, offMidiHitPath } from "./_ItemActivities";
-import { activityActivation, instantDuration, reactionActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, instantDuration, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * Quickdraw (The Griffon's Saddlebag: Book One): a wrist-worn hand crossbow fired by two rings, holding
@@ -41,7 +41,7 @@ export default class Quickdraw extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "1",
           noeffect: true,
-          data: { damage: { includeBase: true, parts: [] } },
+          data: { damage: damagePatch({ includeBase: true, parts: [] }) },
         },
       },
       offMidiHitPath(itemActivity("Reload and Reset the Rings", DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

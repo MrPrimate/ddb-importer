@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class OrdersWrath extends DDBEnricherData<DDBClassFeatureEnricher> {
   override get type(): IDDBActivityType | null {
@@ -13,7 +14,7 @@ export default class OrdersWrath extends DDBEnricherData<DDBClassFeatureEnricher
       activationType: "special",
       data: {
         sort: 2,
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               // the 2024 reprint rides on the Cleric's own Divine Strike scale
@@ -21,7 +22,7 @@ export default class OrdersWrath extends DDBEnricherData<DDBClassFeatureEnricher
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

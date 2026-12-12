@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import utils from "../../../lib/Utils";
-import { activitySave, durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Dagger of Venom: coating the blade is an enchantment that spends the
@@ -52,7 +52,7 @@ export default class DaggerOfVenom extends DDBEnricherData {
         },
         overrides: {
           noConsumeTargets: true,
-          data: { damage: { onSave: "none" } },
+          data: { damage: damagePatch({ onSave: "none" }) },
         },
       },
     ];

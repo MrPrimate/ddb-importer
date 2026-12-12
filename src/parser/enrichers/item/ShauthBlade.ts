@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Shauth Blade and Shauth Lash (Abomination Vaults): a Critical Hit against a creature that isn't a
@@ -10,7 +11,7 @@ export default class ShauthBlade extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     const die = (/Lash/).test(this.ddbName) ? "1d6" : "1d4";
     return {
-      data: { damage: { critical: { bonus: `${die}[slashing]` } } },
+      data: { damage: damagePatch({ criticalBonus: `${die}[slashing]` }) },
     };
   }
 

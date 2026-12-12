@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence level 11. Once per turn the creature marked for punishment takes an extra
@@ -29,7 +30,7 @@ export default class PunishTheWeak extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Warlord.basicDamagePart({
@@ -38,7 +39,7 @@ export default class PunishTheWeak extends _Warlord {
               types: _Warlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

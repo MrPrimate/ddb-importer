@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { area } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
-import { durationPatch, specialActivation } from "../../data/ActivityShapes";
+import { damagePatch, durationPatch, specialActivation } from "../../data/ActivityShapes";
 
 interface IHellstorm {
   label: string;
@@ -87,10 +87,7 @@ export default class MasterOfHell extends _Illrigger {
           ability: [storm.ability],
           dc: _Illrigger.INTERDICT_DC,
         },
-        damage: {
-          onSave: "half",
-          parts: storm.parts,
-        },
+        damage: damagePatch({ onSave: "half", parts: storm.parts }),
         // built here rather than in the static table, which is evaluated while the enricher
         // modules load
         ...(storm.blindsWhileInside

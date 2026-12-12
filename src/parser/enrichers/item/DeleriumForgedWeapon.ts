@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Delerium-Forged weapons (Dungeons of Drakkenheim): +2 and a spellcasting focus (DDB's). Attacking
@@ -23,7 +23,7 @@ export default class DeleriumForgedWeapon extends WeaponProperties {
     return [
       itemActivity("Spellcasting Attack", DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
         // the weapon's own damage, with the spellcasting modifier as the attack ability
-        data: { damage: { includeBase: true, parts: [] } },
+        data: { damage: damagePatch({ includeBase: true, parts: [] }) },
       }, {
         generateAttack: true,
         generateRange: false,

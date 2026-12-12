@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class EnvenomedWeapons extends DDBEnricherData {
 
@@ -18,7 +18,7 @@ export default class EnvenomedWeapons extends DDBEnricherData {
           ability: ["con"],
           dc: "10 + @prof",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               // 2d4, 3d4 from level 5
@@ -27,7 +27,7 @@ export default class EnvenomedWeapons extends DDBEnricherData {
               types: ["poison"],
             }),
           ],
-        },
+        }),
       },
     };
   }

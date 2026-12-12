@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Festerwood Logger (The Griffon's Saddlebag: Book One): a handaxe whose every hit deals an extra 1d4
@@ -12,7 +13,7 @@ export default class FesterwoodLogger extends WeaponProperties {
     if (this.stopDefaultActivity) return { noeffect: true };
     return {
       noeffect: true,
-      data: { damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "acid" })] } } as Partial<I5eActivity>,
+      data: { damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "acid" })] }) } as Partial<I5eActivity>,
     };
   }
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class RagingStormDesert extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +12,14 @@ export default class RagingStormDesert extends DDBEnricherData {
       targetType: "creature",
       rangeSelf: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `floor(@classes.${this.classIdentifier("Barbarian")}.levels / 2)`,
               types: ["fire"],
             }),
           ],
-        },
+        }),
         save: activitySave({
           ability: ["dex"],
           calculation: "con",

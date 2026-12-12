@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class IncineratingWrath extends DDBEnricherData {
 
@@ -19,12 +19,12 @@ export default class IncineratingWrath extends DDBEnricherData {
           ability: ["dex"],
           calculation: "con",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, type: "fire" }),
           ],
-        },
+        }),
       },
     };
   }

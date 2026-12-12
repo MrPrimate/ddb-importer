@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * Six 5-foot-diameter pillars, two more per slot above 6th. A creature that fails the Dexterity
@@ -13,9 +13,7 @@ export default class BonesOfTheEarth extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

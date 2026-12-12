@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * A failed Dexterity save poisons the target until the end of its next turn. The poison damage
@@ -10,12 +11,12 @@ export default class Swarm extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ type: "poison", customFormula: "(@scaling.increase)d10", scalingMode: "none", scalingNumber: null }),
           ],
-        },
+        }),
       },
     };
   }

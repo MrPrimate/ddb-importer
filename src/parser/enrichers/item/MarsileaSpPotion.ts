@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Marsilea sp. Potion (Dr Dhrolin's Dictionary of Dinosaurs): drinking it gives Advantage on
@@ -26,7 +26,7 @@ export default class MarsileaSpPotion extends DDBEnricherData {
       data: {
         duration: activityDuration({ units: "hour", value: "24" }),
         ...(this.toxic
-          ? { damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["psychic"] })] } }
+          ? { damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["psychic"] })] }) }
           : {}),
       } as Partial<I5eActivity>,
     };

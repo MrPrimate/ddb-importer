@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SuperiorHuntersPrey extends DDBEnricherData {
 
@@ -16,9 +17,9 @@ export default class SuperiorHuntersPrey extends DDBEnricherData {
       targetType: "creature",
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination, types: ["force"] })],
-        },
+        }),
       },
     };
   }

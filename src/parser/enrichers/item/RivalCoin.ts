@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Toss Coin spends the once-per-dawn use and rolls 1d2 to call the side; the player then uses the
@@ -49,21 +49,21 @@ export default class RivalCoin extends DDBEnricherData {
         targetCount: "1",
         data: {
           save: activitySave({ ability: ["wis"], dc: "13" }),
-          damage: {
-            includeBase: false,
+          damage: damagePatch({
             onSave: "half",
+            includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, type: "psychic" })],
-          },
+          }),
         },
       }),
       itemActivity("Tails", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationCondition: "After Toss Coin rolls an odd number",
         targetType: "self",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, type: "psychic" })],
-          },
+          }),
         },
       }),
     ];

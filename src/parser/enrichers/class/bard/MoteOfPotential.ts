@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, activitySave, consumptionPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityConsumption, activitySave, consumptionPatch, damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class MoteOfPotential extends DDBEnricherData {
 
@@ -16,14 +16,14 @@ export default class MoteOfPotential extends DDBEnricherData {
           ability: ["con"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@scaling",
               types: ["thunder"],
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "spec" }),
         consumption: consumptionPatch({ scaling: `@scale.${this.classIdentifier("Bard")}.inspiration.faces` }),
         target: targetPatch({

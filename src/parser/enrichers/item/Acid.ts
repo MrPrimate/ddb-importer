@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, activityTarget, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, activityTarget, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Acid (2024): replacing one attack of the Attack action, throw the vial at a creature or object you
@@ -29,7 +29,7 @@ export default class Acid extends DDBEnricherData {
           ability: ["dex"],
           calculation: "dex",
         }),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Holy Water (2024): replacing one attack of the Attack action, throw the flask at a creature you can
@@ -16,7 +16,7 @@ export default class HolyWater extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: instantDuration(),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, activityTemplate, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Concussion Grenade (Quests from the Infinite Staircase): thrown up to 60 feet as an action, it fills a
@@ -21,7 +21,7 @@ export default class ConcussionGrenade extends DDBEnricherData {
           prompt: true,
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

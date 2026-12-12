@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Warrior of the Street Special Move: after a missed Unarmed Strike, 1 Focus Point still deals
@@ -21,11 +22,11 @@ export default class SpecialMoveGuardBreaker extends DDBEnricherData {
       itemConsumeTargetName: "Monk's Focus",
       itemConsumeValue: "1",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "@abilities.dex.mod", types: ["bludgeoning", "force"] }),
           ],
-        },
+        }),
       },
     };
   }

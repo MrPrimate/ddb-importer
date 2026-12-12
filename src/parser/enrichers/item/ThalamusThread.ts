@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Thalamus Thread (The Griffon's Saddlebag: Book Two), a bowstring making a strung weapon's ranged
@@ -20,7 +20,7 @@ export default class ThalamusThread extends DDBEnricherData {
       data: {
         range: specialRange("The creature hit"),
         duration: instantDuration(),
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
         // midi: constructs and undead succeed automatically, so they take the damage but not the stun;
         // typeOrRace reads the creature type first, where raceOrType reads a species name
         effectConditionText: "![\"construct\", \"undead\"].includes(typeOrRace)",

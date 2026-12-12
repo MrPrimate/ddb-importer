@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { durationPatch } from "../../data/ActivityShapes";
+import { damagePatch, durationPatch } from "../../data/ActivityShapes";
 
 export default class DarkBargain extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -21,14 +21,14 @@ export default class DarkBargain extends DDBEnricherData<DDBClassFeatureEnricher
           chatFlavor: "Gain the benefits of your chosen Eldritch Invocation for 10 minutes, taking Necrotic damage equal to the Bardic Inspiration die roll.",
         },
         duration: durationPatch({ units: "minute", value: "10" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: travelersTrickDie(this.ddbEnricher.isClass2014("Bard")),
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

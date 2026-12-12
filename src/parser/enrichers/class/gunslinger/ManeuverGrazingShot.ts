@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverGrazingShot extends DDBEnricherData {
 
@@ -14,17 +15,15 @@ export default class ManeuverGrazingShot extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, when you miss with a ranged attack roll",
       data: {
-        damage: {
+        damage: damagePatch({
+          critical: false,
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "1@scale.gunslinger.risk.die + max(1, @abilities.dex.mod)",
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-          critical: {
-            allow: false,
-          },
-        },
+        }),
       },
     };
   }

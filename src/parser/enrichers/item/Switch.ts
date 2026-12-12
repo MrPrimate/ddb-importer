@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemHeal, offMidiHitPath, srdWeaponForms, weaponDamageBonus, weaponStrike } from "./_ItemActivities";
-import { attackPatch, itemUsesTarget } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, itemUsesTarget } from "../data/ActivityShapes";
 
 const WILD_SHAPE = "feat:wild-shape";
 
@@ -53,7 +53,7 @@ export default class Switch extends DDBEnricherData {
       noeffect: true,
       data: {
         attack: attackPatch({ type: "", classification: "weapon" }),
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

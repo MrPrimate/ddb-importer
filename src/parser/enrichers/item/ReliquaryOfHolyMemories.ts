@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemFeature } from "./_ItemActivities";
 import { rarityValue } from "./_RarityTier";
-import { attackPatch, durationPatch, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Reliquary of Holy Memories (The Griffon's Saddlebag: Book Two): one record per rarity and DDB's root.
@@ -41,7 +41,7 @@ export default class ReliquaryOfHolyMemories extends DDBEnricherData {
           type: "melee",
           classification: "weapon",
         }),
-        damage: { includeBase: false },
+        damage: damagePatch({ includeBase: false }),
         range: rangePatch({ units: "ft", value: "5", override: true }),
         duration: durationPatch({ units: "inst", value: "", override: true }),
       },

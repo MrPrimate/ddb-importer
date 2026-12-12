@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class SurpriseAttack extends DDBEnricherData {
 
@@ -14,9 +14,7 @@ export default class SurpriseAttack extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: rangePatch({ units: "spec" }),
-        damage: {
-          parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })],
-        },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })] }),
       },
     };
   }

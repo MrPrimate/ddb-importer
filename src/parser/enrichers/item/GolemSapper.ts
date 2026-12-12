@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activitySave, specialDuration, specialRange, touchRange } from "../data/ActivityShapes";
+import { activitySave, damagePatch, specialDuration, specialRange, touchRange } from "../data/ActivityShapes";
 
 /**
  * Golem Sapper (The Griffon's Saddlebag: Book Two): an action places it on a construct within reach,
@@ -24,7 +24,7 @@ export default class GolemSapper extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["necrotic"] })] },
+        damage: damagePatch({ onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, types: ["necrotic"] })] }),
         duration: specialDuration("Until the start of your next turn"),
       },
     };

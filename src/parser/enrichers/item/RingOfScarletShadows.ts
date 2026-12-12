@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SoulbinderItem from "./_SoulbinderItem";
 import { itemActivity, itemFeature, optinSkillAdvantage } from "./_ItemActivities";
-import { actionActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ring of Scarlet Shadows, a Soulbinder's item (Flee, Mortals!): darkvision 60 feet (DDB's) and
@@ -22,10 +22,10 @@ export default class RingOfScarletShadows extends SoulbinderItem {
       requireMagic: true,
       data: {
         duration: instantDuration(),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["necrotic"] })],
-        },
+        }),
       },
     }, {
       generateAttack: true,

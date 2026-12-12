@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Bloodboil Strike: on a hit the target and every creature other than you within 10 feet of it
@@ -31,9 +32,9 @@ export default class BloodStrikeBloodboilStrike extends DDBEnricherData {
       activationCondition: "You hit a creature: it and each other creature within 10 feet of it, other than you, start burning",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `(2 + 2 * floor(@classes.${this.classIdentifier("Fighter")}.levels / 18))d6`, types: ["fire"] })],
-        },
+        }),
       },
     };
   }

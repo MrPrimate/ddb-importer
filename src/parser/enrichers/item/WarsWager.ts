@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemProperty } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, damagePatch } from "../data/ActivityShapes";
 
 /**
  * War's Wager: after a hit you can roll a second d20. On 11 or higher the hit becomes a Critical
@@ -30,7 +30,7 @@ export default class WarsWager extends WeaponProperties {
         ],
         noeffect: true,
         midiOtherActivityCompatible: false,
-        data: { damage: { critical: { allow: true } } } as Partial<I5eActivity>,
+        data: { damage: damagePatch({ critical: true }) } as Partial<I5eActivity>,
       }),
     ];
   }

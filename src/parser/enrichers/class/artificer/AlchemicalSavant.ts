@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class AlchemicalSavant extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -38,7 +39,7 @@ export default class AlchemicalSavant extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   // "equal to your Intelligence modifier (minimum of +1)"
@@ -46,7 +47,7 @@ export default class AlchemicalSavant extends DDBEnricherData {
                   types: ["fire", "acid", "poison"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

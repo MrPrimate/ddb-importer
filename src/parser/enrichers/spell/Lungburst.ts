@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * A failed Constitution save deals 7d6 thunder and 7d6 necrotic (DDB scaled only the thunder; both
@@ -13,13 +13,13 @@ export default class Lungburst extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 7, denomination: 6, type: "thunder", scalingMode: "whole", scalingNumber: 1 }),
             DDBEnricherData.basicDamagePart({ number: 7, denomination: 6, type: "necrotic", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class WailOfTheBanshee extends DDBEnricherData {
 
@@ -9,7 +10,7 @@ export default class WailOfTheBanshee extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       targetCount: "10",
-      data: { damage: { onSave: "half" } },
+      data: { damage: damagePatch({ onSave: "half" }) },
     };
   }
 

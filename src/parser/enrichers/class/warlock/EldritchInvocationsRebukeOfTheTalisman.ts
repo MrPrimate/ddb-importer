@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Rebuke of the Talisman (2014): when the talisman's wearer is hit, the warlock's reaction deals
@@ -19,14 +20,14 @@ export default class EldritchInvocationsRebukeOfTheTalisman extends DDBEnricherD
       rangeType: "ft",
       rangeValue: 30,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@prof",
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

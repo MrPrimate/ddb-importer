@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class WaterWhip extends DDBEnricherData {
 
@@ -6,14 +7,14 @@ export default class WaterWhip extends DDBEnricherData {
     return {
       addScalingMode: "amount",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(@scaling +2)d10",
               type: "bludgeoning",
             }),
           ],
-        },
+        }),
       },
     };
   }

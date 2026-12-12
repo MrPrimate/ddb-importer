@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class Bloodstitch extends DDBEnricherData {
 
@@ -29,12 +29,12 @@ export default class Bloodstitch extends DDBEnricherData {
           special: "",
           template: templatePatch({ count: "", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" }),
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic" }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,8 +1,5 @@
 import DDBEnricherData from "./DDBEnricherData";
-import {
-  activityActivation, activityCheck, activitySave, activityUsesTarget, consumptionPatch, instantDuration, selfRange,
-  specialActivation, targetPatch,
-} from "./ActivityShapes";
+import { activityActivation, activityCheck, activitySave, activityUsesTarget, consumptionPatch, damagePatch, instantDuration, selfRange, specialActivation, targetPatch } from "./ActivityShapes";
 
 /**
  * Builders for any document that places a Region, whatever kind of enricher it belongs to: a
@@ -170,7 +167,7 @@ export function regionPlacerData(name: string, placer: IRegionPlacer): IDDBActiv
     removeDamageParts: true,
     ...((placer.damageParts ?? []).length > 0 ? { damageParts: placer.damageParts } : {}),
     data: {
-      ...(placer.save ? { save: rollSave(placer) ?? {}, damage: { onSave: placer.onSave ?? "none" } } : {}),
+      ...(placer.save ? { save: rollSave(placer) ?? {}, damage: damagePatch({ onSave: placer.onSave ?? "none" }) } : {}),
       target: placerTarget(placer),
       range: placerRange(placer),
       ...(placer.duration ? { duration: { override: true, ...placer.duration } } : {}),
@@ -206,7 +203,7 @@ export function regionPlacer(name: string, placer: IRegionPlacer): IDDBAdditiona
       ...placerConsumption(placer),
       ...(placer.linkEffects ? {} : { noeffect: true }),
       data: {
-        ...(placer.save ? { damage: { onSave: placer.onSave ?? "none" } } : {}),
+        ...(placer.save ? { damage: damagePatch({ onSave: placer.onSave ?? "none" }) } : {}),
         ...placerUses(placer),
         behaviors: placer.behaviors,
       },
@@ -243,7 +240,7 @@ export function regionTrigger(name: string, trigger: IRegionTrigger): IDDBAdditi
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        ...(trigger.save ? { damage: { onSave: trigger.onSave ?? "none" } } : {}),
+        ...(trigger.save ? { damage: damagePatch({ onSave: trigger.onSave ?? "none" }) } : {}),
         ...(trigger.roll ? { roll: trigger.roll } : {}),
       },
     },

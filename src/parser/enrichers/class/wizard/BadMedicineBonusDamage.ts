@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BadMedicineBonusDamage extends DDBEnricherData {
 
@@ -12,11 +13,11 @@ export default class BadMedicineBonusDamage extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Bad Medicine deals Acid damage to a creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "acid" }),
           ],
-        },
+        }),
       },
     };
   }

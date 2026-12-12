@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { hitDiceTarget, itemUsesTarget, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, hitDiceTarget, itemUsesTarget, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Greater Aberrant Mark's Mark of Inspiration, DDB's action on the feat. As the official item, it
@@ -45,7 +45,7 @@ export default class MarkOfInspiration extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "ft", value: "30" }),
         target: MarkOfInspiration.TARGET,
-        damage: { parts: MarkOfInspiration.damageParts },
+        damage: damagePatch({ parts: MarkOfInspiration.damageParts }),
         consumption: MarkOfInspiration.consumption("largest"),
       },
     };

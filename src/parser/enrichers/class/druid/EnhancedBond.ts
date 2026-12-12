@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../../data/ActivityShapes";
 
 export default class EnhancedBond extends DDBEnricherData {
 
@@ -41,7 +41,7 @@ export default class EnhancedBond extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -49,7 +49,7 @@ export default class EnhancedBond extends DDBEnricherData {
                   types: ["fire"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

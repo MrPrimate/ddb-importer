@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Golden Scythe (Flee, Mortals!): a hit can deal an extra 3d8 necrotic, once per short or long rest
@@ -19,7 +19,7 @@ export default class GoldenScythe extends DDBEnricherData {
         data: {
           duration: instantDuration(),
           // extra damage from the hit, so a critical hit doubles its dice
-          damage: { critical: { allow: true } },
+          damage: damagePatch({ critical: true }),
         },
       }),
     ];

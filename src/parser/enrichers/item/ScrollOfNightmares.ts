@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { feetRange } from "../data/ActivityShapes";
+import { damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Scroll of Nightmares (The Griffon's Saddlebag: Book Two): reading it (an action, destroying it)
@@ -17,7 +17,7 @@ export default class ScrollOfNightmares extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: feetRange("60"),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       } as Partial<I5eActivity>,
     };
   }

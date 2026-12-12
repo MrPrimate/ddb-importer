@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ceratopsian armours (Dr Dhrolin's Dictionary of Dinosaurs), one record per armour and rarity:
@@ -34,13 +34,13 @@ export default class CeratopsianArmor extends DDBEnricherData {
       data: {
         range: feetRange("5"),
         duration: instantDuration(),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["bludgeoning"] }),
             DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["piercing"] }),
           ],
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

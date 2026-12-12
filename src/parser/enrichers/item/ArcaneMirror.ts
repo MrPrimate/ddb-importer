@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails } from "./_ItemActivities";
-import { specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Arcane Mirror (The Griffon's Saddlebag: Book One): a Shield with 10 charges, 1d6 + 4 back at dawn
@@ -37,10 +37,10 @@ export default class ArcaneMirror extends DDBEnricherData {
           template: templatePatch({ count: "", contiguous: false, type: "", size: "", units: "ft" }),
           override: true,
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "radiant", scalingMode: "whole", scalingNumber: 1 })],
-        },
+        }),
       },
     };
   }

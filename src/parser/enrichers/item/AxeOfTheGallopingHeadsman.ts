@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, bonusActivation, durationPatch, specialActivation } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, damagePatch, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Axe of the Galloping Headsman: +1 Rare, +2 Very Rare, +3 Legendary, each tier adding properties.
@@ -58,10 +58,10 @@ export default class AxeOfTheGallopingHeadsman extends DDBEnricherData {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["fire"] })],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses, weaponDamageBonus, weaponDamageEnchantment, weaponRange } from "./_ItemActivities";
-import { activityRoll, hitDiceTarget } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Bloodshed Blade (Bigby Presents: Glory of the Giants), the five swords (the hint; DDB's
@@ -42,7 +42,7 @@ export default class BloodshedBlade extends DDBEnricherData {
         targetCount: "1",
         data: {
           range: { ...weaponRange(this), special: "", override: true },
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "@consumed.hd", types })] }),
         },
       }),
     ];

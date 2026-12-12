@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty, weaponRange } from "./_ItemActivities";
-import { attackPatch, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Murk Blowgun (The Griffon's Saddlebag: Book Two): ranged hits deal an extra 1d4 poison (DDB's). A
@@ -28,7 +28,7 @@ export default class MurkBlowgun extends WeaponProperties {
         activationCondition: "Wielding the blowgun as a magic club (no ammunition). Your proficiency with clubs applies, not with blowguns: the roll takes the blowgun's, so adjust it if they differ",
         data: {
           attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"] })] }),
           range: feetRange("5"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

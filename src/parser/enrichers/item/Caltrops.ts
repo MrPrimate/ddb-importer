@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { bagCost } from "./_ItemActivities";
-import { activitySave, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, selfRange, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spreading the bag rolls nothing: it places a 5-foot square whose region fires the
@@ -75,9 +75,7 @@ export default class Caltrops extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: {
-              onSave: "none",
-            },
+            damage: damagePatch({ onSave: "none" }),
           },
         },
       },

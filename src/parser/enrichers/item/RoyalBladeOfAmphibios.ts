@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityDuration, attackPatch, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, damagePatch, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Royal Blade of Amphibios (The Griffon's Saddlebag: Book Two): a +2 rapier (DDB's). While holding it
@@ -29,7 +29,7 @@ export default class RoyalBladeOfAmphibios extends WeaponProperties {
         data: {
           attack: attackPatch({ type: "melee", classification: "weapon" }),
           // the rapier's own die and +2 as slashing; dnd5e adds the magic bonus to damage only on a base part
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod + 2", types: ["slashing"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod + 2", types: ["slashing"] })] }),
           range: feetRange("15"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

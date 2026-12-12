@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Quiver of Energy (Exploring Eberron): the first time each turn you hit with a weapon attack using
@@ -26,12 +26,12 @@ export default class QuiverOfEnergy extends DDBEnricherData {
       data: {
         range: specialRange("The creature hit"),
         duration: instantDuration(),
-        damage: {
-          // the die is part of the ammunition's hit, so a critical hit doubles it
-          critical: { allow: true },
+        damage: damagePatch({
           includeBase: false,
+          // the die is part of the ammunition's hit, so a critical hit doubles it
+          critical: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold", "fire", "lightning", "poison"] })],
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

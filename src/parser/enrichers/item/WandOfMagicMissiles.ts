@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { consumptionPatch, rangePatch } from "../data/ActivityShapes";
+import { consumptionPatch, damagePatch, rangePatch } from "../data/ActivityShapes";
 
 export default class WandOfMagicMissiles extends DDBEnricherData {
 
@@ -10,7 +10,7 @@ export default class WandOfMagicMissiles extends DDBEnricherData {
       addScalingMode: "amount",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({
             number: 3,
@@ -21,7 +21,7 @@ export default class WandOfMagicMissiles extends DDBEnricherData {
             scalingNumber: 1,
             scalingFormula: "1",
           })],
-        },
+        }),
         consumption: consumptionPatch({
           scaling: this.is2014 ? "@item.uses.max - @item.uses.spent" : "min(@item.uses.max - @item.uses.spent, 3)",
         }),

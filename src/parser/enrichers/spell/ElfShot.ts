@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, attackPatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB sends a utility; the spell is a ranged spell attack whose hit pushes the target 5 feet in a
@@ -21,7 +21,7 @@ export default class ElfShot extends DDBEnricherData {
       name: "Cast",
       data: {
         attack: ElfShot.ATTACK,
-        damage: { parts: [] },
+        damage: damagePatch({ parts: [] }),
       },
     };
   }

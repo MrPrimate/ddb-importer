@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class HornedRepose extends DDBEnricherData {
 
@@ -20,7 +20,7 @@ export default class HornedRepose extends DDBEnricherData {
       activationCondition: "An enemy within 5 ft misses you with a melee attack",
       data: {
         attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -30,7 +30,7 @@ export default class HornedRepose extends DDBEnricherData {
               types: ["piercing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

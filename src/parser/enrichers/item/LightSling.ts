@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityDuration, attackPatch, feetRange } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, attackPatch, damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Light Sling (The Griffon's Saddlebag: Book Two): an action and the command word hurl a ball of light
@@ -27,7 +27,7 @@ export default class LightSling extends DDBEnricherData {
         noeffect: false,
         data: {
           attack: attackPatch({ ability: "", type: "ranged", classification: "weapon" }),
-          damage: { includeBase: false, parts: [] },
+          damage: damagePatch({ includeBase: false, parts: [] }),
           range: feetRange("30"),
           duration: activityDuration({ units: "minute", value: "1" }),
         },

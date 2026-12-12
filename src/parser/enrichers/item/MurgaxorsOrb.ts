@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, touchRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, touchRange } from "../data/ActivityShapes";
 
 /**
  * Murgaxor's Orb (Strixhaven: A Curriculum of Chaos), a sentient artifact: any Humanoid you touch
@@ -30,7 +30,7 @@ export default class MurgaxorsOrb extends DDBEnricherData {
       data: {
         range: touchRange(),
         duration: instantDuration(),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

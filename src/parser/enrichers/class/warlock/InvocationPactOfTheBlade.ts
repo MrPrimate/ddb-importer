@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, durationPatch, meleeWeaponAttack, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, damagePatch, durationPatch, meleeWeaponAttack, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Pact of the Blade (2024 invocation): a bonus-action enchant that turns a simple or martial
@@ -65,10 +65,7 @@ export default class InvocationPactOfTheBlade extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             // a rider on the enchanted weapon: its damage is the weapon's own base damage
-            damage: {
-              includeBase: true,
-              parts: [],
-            },
+            damage: damagePatch({ includeBase: true, parts: [] }),
             target: targetPatch({
               prompt: true,
             }),

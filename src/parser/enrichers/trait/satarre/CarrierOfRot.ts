@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class CarrierOfRot extends DDBEnricherData {
 
@@ -17,7 +17,7 @@ export default class CarrierOfRot extends DDBEnricherData {
           calculation: "con",
         }),
         range: rangePatch({ units: "ft", value: "10" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -26,7 +26,7 @@ export default class CarrierOfRot extends DDBEnricherData {
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

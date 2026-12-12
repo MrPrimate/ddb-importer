@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, specialActivation } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024. The Paralyzed target repeats the Intelligence save at the end of each of its turns: a
@@ -14,7 +14,7 @@ export default class VisionOfElapsingEons extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { data: { damage: { onSave: "none" } } };
+    return { data: { damage: damagePatch({ onSave: "none" }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

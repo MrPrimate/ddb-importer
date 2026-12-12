@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * The nine "<Armor> of the Vampire Lily Dragon" variants share one description:
@@ -26,12 +26,12 @@ export default class VampireLilyDragonArmor extends DDBEnricherData {
           ability: ["dex"],
           dc: "15",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["poison"] }),
           ],
-        },
+        }),
       },
     };
   }

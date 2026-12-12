@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { activityRoll, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 const MASK_CAST = "Advantage on Constitution saves to maintain Concentration on it (the Mask Concentration toggle)";
 
@@ -36,10 +36,10 @@ export default class MaskOfDendallen extends DDBEnricherData {
       overrideTarget: true,
       requireMagic: false,
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 10, type: "psychic" })],
-        },
+        }),
         duration: specialDuration("Until a Remove Curse spell or similar magic"),
       } as Partial<I5eActivity>,
     };

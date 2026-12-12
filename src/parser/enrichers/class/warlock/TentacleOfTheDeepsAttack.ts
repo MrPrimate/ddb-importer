@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class TentacleOfTheDeepsAttack extends DDBEnricherData {
 
@@ -18,14 +18,14 @@ export default class TentacleOfTheDeepsAttack extends DDBEnricherData {
         attack: attackPatch({ type: "melee", classification: "spell" }),
         // DDB flags the action with a Charisma modifier, but the tentacle deals a flat 1d8
         // (2d8 from 10th level) cold damage
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("The Fathomless")}.tentacle-of-the-deeps`,
               types: ["cold"],
             }),
           ],
-        },
+        }),
       },
     };
   }

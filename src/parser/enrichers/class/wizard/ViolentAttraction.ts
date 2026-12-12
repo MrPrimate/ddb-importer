@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ViolentAttraction extends DDBEnricherData {
 
@@ -14,7 +14,7 @@ export default class ViolentAttraction extends DDBEnricherData {
       activationCondition: "A creature within 60 ft hits with a weapon attack (extra 1d10 of the weapon's type), or a creature takes fall damage (+2d10)",
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -22,7 +22,7 @@ export default class ViolentAttraction extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

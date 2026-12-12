@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _StormAura from "./_StormAura";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class StormAuraSea extends _StormAura {
 
@@ -21,14 +21,14 @@ export default class StormAuraSea extends _StormAura {
       activationType: "bonus",
       rangeSelf: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Path of the Storm Herald")}.storm-aura-sea`,
               types: [this.element],
             }),
           ],
-        },
+        }),
         save: activitySave({
           ability: ["dex"],
           calculation: "con",

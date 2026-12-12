@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the Spiritual Guardian (World of Warcraft) and the WoW Shaman's Enhancement
@@ -20,11 +20,11 @@ export default class SpiritualProtectors extends DDBEnricherData {
       activationCondition: "While raging, you hit a creature with a weapon or an Unarmed Strike",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["cold", "fire", "lightning"] }),
           ],
-        },
+        }),
       },
     };
   }

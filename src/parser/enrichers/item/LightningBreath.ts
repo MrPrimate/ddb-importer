@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activitySave, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Lightning Breath (Obojima: Tales from the Tall Grass): for 24 hours you can exhale an arc of
@@ -59,11 +59,11 @@ export default class LightningBreath extends DDBEnricherData {
         data: {
           uses: limitedUses({ max: "1" }),
           save: activitySave({ ability: ["dex"], dc: this.potion.dc }),
-          damage: {
-            includeBase: false,
+          damage: damagePatch({
             onSave: "half",
+            includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: this.potion.number, denomination: 10, types: ["lightning"] })],
-          },
+          }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

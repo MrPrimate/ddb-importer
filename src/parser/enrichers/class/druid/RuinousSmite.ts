@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityConsumption, damagePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 /**
  * Circle of Entropy: once per turn, a weapon or Unarmed Strike attack can spend a spell slot for 1d8
@@ -24,7 +24,7 @@ export default class RuinousSmite extends DDBEnricherData {
           targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
           scaling: "9",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -34,7 +34,7 @@ export default class RuinousSmite extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

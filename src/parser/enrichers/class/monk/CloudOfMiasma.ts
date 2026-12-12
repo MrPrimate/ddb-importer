@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Pestilent Haze Tolling Censer: a 20-foot emanation of chosen creatures makes a Constitution save
@@ -25,12 +25,12 @@ export default class CloudOfMiasma extends DDBEnricherData {
           ability: ["con"],
           calculation: "wis",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: `2d@scale.${this.classIdentifier("Monk")}.die.faces`, types: ["necrotic"] }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activityActivation, activitySave, attackPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,14 +19,14 @@ export default class BoxingLessons extends DDBEnricherData<DDBClassFeatureEnrich
       data: {
         attack: attackPatch({ ability: "dex", type: "melee", classification: "unarmed" }),
         range: rangePatch({ units: "ft", value: 5 }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `${travelersTrickDie(this.ddbEnricher.isClass2014("Bard"))} + @mod`,
               types: ["bludgeoning"],
             }),
           ],
-        },
+        }),
       },
     };
   }

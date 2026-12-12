@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { specialRange } from "../data/ActivityShapes";
+import { damagePatch, specialRange } from "../data/ActivityShapes";
 
 /**
  * Cloak of Spines (Humblewood Tales): AC 14 + your Dexterity modifier while you wear no armor (DDB's
@@ -28,7 +28,7 @@ export default class CloakOfSpines extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: specialRange("The attacker"),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["piercing"] })] }),
       },
     };
   }

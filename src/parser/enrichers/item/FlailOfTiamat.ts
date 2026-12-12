@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Flail of Tiamat: a hit deals an extra 5d4 of ONE chromatic type of the wielder's choice (DDB
@@ -16,10 +16,10 @@ export default class FlailOfTiamat extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 5, denomination: 4, types: FlailOfTiamat.TYPES })],
-        },
+        }),
       },
     };
   }

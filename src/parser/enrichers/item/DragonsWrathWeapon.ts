@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Dragon's Wrath Weapon: its damage type is the breath weapon of the dragon whose hoard it
@@ -28,10 +28,10 @@ export default class DragonsWrathWeapon extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: this.tier, denomination: 6, types: DragonsWrathWeapon.TYPES })],
-        },
+        }),
       },
     };
   }

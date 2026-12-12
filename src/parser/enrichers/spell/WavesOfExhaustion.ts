@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, rangePatch, savePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, rangePatch, savePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class WavesOfExhaustion extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class WavesOfExhaustion extends DDBEnricherData {
       name: "Cast",
       targetType: "self",
       noTemplate: true,
-      data: { save: savePatch({ ability: [] }), damage: { parts: [] } },
+      data: { save: savePatch({ ability: [] }), damage: damagePatch({ parts: [] }) },
       type: DDBEnricherData.ACTIVITY_TYPES.UTILITY,
     };
   }

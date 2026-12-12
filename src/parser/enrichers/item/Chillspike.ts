@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Chillspike: an extra 1d10 cold on a hit, and Everglacier's Fury - a Magic action raising spikes
@@ -13,10 +13,10 @@ export default class Chillspike extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["cold"] })],
-        },
+        }),
       },
     };
   }

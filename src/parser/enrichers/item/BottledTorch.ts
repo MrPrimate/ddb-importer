@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bottled Torch (Obojima: Tales from the Tall Grass): uncorked, it spews a blade of flame for 1
@@ -50,7 +50,7 @@ export default class BottledTorch extends DDBEnricherData {
         targetCount: "1",
         data: {
           attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["fire"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["fire"] })] }),
           range: feetRange("5"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

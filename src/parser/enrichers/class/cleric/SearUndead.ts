@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SearUndead extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,14 +12,14 @@ export default class SearUndead extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you Turn Undead",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(@abilities.wis.mod)d8",
               types: ["radiant"],
             }),
           ],
-        },
+        }),
       },
     };
   }

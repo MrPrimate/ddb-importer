@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class AcidArrow extends DDBEnricherData {
 
@@ -6,7 +7,7 @@ export default class AcidArrow extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 4,
@@ -14,7 +15,7 @@ export default class AcidArrow extends DDBEnricherData {
               type: "acid",
             }),
           ],
-        },
+        }),
       },
     };
   }

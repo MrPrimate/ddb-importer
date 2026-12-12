@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Ember of the Fire Giant. Fire resistance is DDB's modifier.
@@ -20,10 +21,10 @@ export default class EmberOfTheFireGiant extends Generic {
       activationType: "special",
       activationCondition: "You take the Attack action and replace one attack (once per turn)",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@prof", types: ["fire"] })],
-        },
+        }),
       },
     };
   }

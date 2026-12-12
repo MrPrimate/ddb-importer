@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * A failed save pulls the flier to the ground for falling damage (1d6 per 10 feet, up to 20d6); a
@@ -12,7 +13,7 @@ export default class Plummet extends DDBEnricherData {
         description: {
           chatFlavor: "Falling damage: 1d6 per 10 feet fallen (maximum 20d6). No damage on a success.",
         },
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

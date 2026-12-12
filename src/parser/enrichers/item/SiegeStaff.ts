@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SiegeArtillery from "./_SiegeArtillery";
 import { hasItemSource } from "./_ItemActivities";
-import { activitySave, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Siege Staff. Exploring Eberron's record (source 225) is the family's root: its models (Blast,
@@ -46,10 +46,7 @@ export default class SiegeStaff extends DDBEnricherData {
       addItemConsume: false,
       noeffect: true,
       data: {
-        damage: {
-          includeBase: true,
-          parts: [],
-        },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }
@@ -75,7 +72,7 @@ export default class SiegeStaff extends DDBEnricherData {
           itemConsumeValue: "1",
           addConsumptionScalingMax: "@item.uses.value",
           data: {
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -83,7 +80,7 @@ export default class SiegeStaff extends DDBEnricherData {
                   types: ["bludgeoning"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -103,7 +100,7 @@ export default class SiegeStaff extends DDBEnricherData {
           activationType: "special",
           addItemConsume: false,
           data: {
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               includeBase: false,
               parts: [
@@ -113,7 +110,7 @@ export default class SiegeStaff extends DDBEnricherData {
                   types: ["fire"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -139,7 +136,7 @@ export default class SiegeStaff extends DDBEnricherData {
               ability: ["dex"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               includeBase: false,
               parts: [
@@ -149,7 +146,7 @@ export default class SiegeStaff extends DDBEnricherData {
                   types: ["bludgeoning"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

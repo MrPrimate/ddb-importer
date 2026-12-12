@@ -1,6 +1,7 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodHunter from "./_BloodHunter";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Shared behaviour for Crimson Rite and the individual rites.
@@ -83,14 +84,14 @@ export default class _CrimsonRite extends _BloodHunter {
       activationCondition: "Take hemocraft die damage (cannot be reduced in any way)",
       allowCritical: false,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.riteDie,
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Tunnel Vision (Obojima: Tales from the Tall Grass): for 1 minute, the first time on each of your
@@ -49,7 +49,7 @@ export default class TunnelVision extends DDBEnricherData {
         targetCount: "1",
         allowCritical: true,
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: DDBEnricherData.allDamageTypes() })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: DDBEnricherData.allDamageTypes() })] }),
           range: activityRange({ units: "spec", value: "", special: "The creature you hit" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

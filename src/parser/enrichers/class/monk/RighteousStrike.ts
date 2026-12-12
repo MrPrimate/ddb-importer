@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class RighteousStrike extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -15,14 +16,14 @@ export default class RighteousStrike extends DDBEnricherData<DDBClassFeatureEnri
       addItemConsume: true,
       itemConsumeTargetName: this.ddbEnricher.isClass2014("Monk") ? "Ki" : "Monk's Focus",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@prof",
               types: ["radiant", "necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

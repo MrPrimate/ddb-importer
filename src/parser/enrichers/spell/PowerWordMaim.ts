@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { damagePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -22,9 +23,9 @@ export default class PowerWordMaim extends DDBEnricherData {
       data: {
         sort: 1,
         target: TARGET,
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 10, type: "necrotic", scalingMode: "none", scalingNumber: null })],
-        },
+        }),
       },
     };
   }

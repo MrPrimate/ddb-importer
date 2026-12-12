@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, shippedItemSpellNames, usedUpItemUses } from "./_ItemActivities";
-import { activityRoll, activitySave, consumptionPatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRoll, activitySave, consumptionPatch, damagePatch, itemUsesTarget, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Necklace of Fireballs: a thrown bead detonates as a level 3 Fireball with a fixed save DC 15, and
@@ -42,10 +42,10 @@ export default class NecklaceOfFireballs extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
         save: activitySave({ ability: ["dex"], dc: "15" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["fire"] })],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           template: templatePatch({ count: "1", type: "sphere", size: "20", units: "ft" }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Ulcrun (Forgotten Realms: Adventures in Faerûn): a DC 15 Constitution save or 6d6 poison and an
@@ -8,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class Ulcrun extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    return { data: { damage: { onSave: "none" } } };
+    return { data: { damage: damagePatch({ onSave: "none" }) } };
   }
 
 }

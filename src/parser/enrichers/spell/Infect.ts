@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the save and damage on the cast. The cast infects the target, which makes a
@@ -54,7 +54,7 @@ export default class Infect extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, type: "necrotic", scalingMode: "half", scalingNumber: 1 }),
           ],
         },
-        overrides: { data: { sort: 2, damage: { onSave: "half" } } },
+        overrides: { data: { sort: 2, damage: damagePatch({ onSave: "half" }) } },
       }),
     ];
   }

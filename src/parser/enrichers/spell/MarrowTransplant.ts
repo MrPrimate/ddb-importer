@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Marrow Transplant: a 4d6 necrotic ranged spell attack, and a second creature regains Hit Points
@@ -25,7 +26,7 @@ export default class MarrowTransplant extends DDBEnricherData {
 
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 4,
@@ -35,7 +36,7 @@ export default class MarrowTransplant extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

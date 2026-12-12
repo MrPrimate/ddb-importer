@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, touchRange } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, touchRange } from "../data/ActivityShapes";
 
 /**
  * Trollkin Unguent (Northlands Worldbook): an oil applied over 10 minutes to a Medium or smaller
@@ -30,7 +30,7 @@ export default class TrollkinUnguent extends DDBEnricherData {
       overrideTarget: true,
       noTemplate: true,
       data: {
-        damage: { includeBase: false, parts: [] },
+        damage: damagePatch({ includeBase: false, parts: [] }),
         range: touchRange(),
         duration: activityDuration({ units: "hour", value: "1" }),
       } as Partial<I5eActivity>,

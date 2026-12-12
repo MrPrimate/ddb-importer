@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class NeedlerPistol extends DDBEnricherData {
 
@@ -12,9 +13,7 @@ export default class NeedlerPistol extends DDBEnricherData {
       type: DDBEnricherData.ACTIVITY_TYPES.SAVE,
       addItemConsume: true,
       data: {
-        damage: {
-          onSave: "half",
-        },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch, reactionActivation } from "../../data/ActivityShapes";
+import { consumptionPatch, damagePatch, reactionActivation } from "../../data/ActivityShapes";
 
 /**
  * The Coven: a Reaction imposes Disadvantage on a creature studying your illusion, and the first
@@ -22,7 +22,7 @@ export default class HagsGuile extends DDBEnricherData {
       addItemConsume: true,
       data: {
         consumption: consumptionPatch({ scaling: "9" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -32,7 +32,7 @@ export default class HagsGuile extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

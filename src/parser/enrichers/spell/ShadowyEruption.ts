@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB put both options' damage on one Dexterity save. Each option is its own cast in the 20-foot
@@ -16,12 +16,12 @@ export default class ShadowyEruption extends DDBEnricherData {
       data: {
         sort: 1,
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, type: "psychic", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

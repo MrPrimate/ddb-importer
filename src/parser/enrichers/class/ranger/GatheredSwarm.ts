@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class GatheredSwarm extends DDBEnricherData {
 
@@ -36,9 +36,7 @@ export default class GatheredSwarm extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            damage: {
-              parts: [],
-            },
+            damage: damagePatch({ parts: [] }),
           },
         },
       },

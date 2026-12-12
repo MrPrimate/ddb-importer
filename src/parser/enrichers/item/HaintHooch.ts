@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Haint Hooch: insubstantial for 1 minute; with Heightened Potency the drinker also gains a fly
@@ -23,10 +24,10 @@ export default class HaintHooch extends DDBEnricherData {
       itemActivity("Ending Turn Inside an Object", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         activationCondition: "You end your turn inside an object while insubstantial",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "force" })],
-          },
+          }),
         },
       }, { generateDamage: true }),
     ];

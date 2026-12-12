@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, itemUsesTarget, selfRange, targetPatch } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, itemUsesTarget, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Fife of Dragonsong: a hit deals an extra 1d6 thunder. Dragonsong spends a use of Bardic
@@ -17,10 +17,10 @@ export default class FifeOfDragonsong extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["thunder"] })],
-        },
+        }),
       },
     };
   }

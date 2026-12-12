@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class PlanarWarrior extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -48,14 +48,14 @@ export default class PlanarWarrior extends DDBEnricherData {
           targetType: "creature",
           data: {
             range: rangePatch({ units: "ft", value: "30" }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@scale.${this.subclassIdentifier("Horizon Walker")}.planar-warrior`,
                   type: "force",
                 }),
               ],
-            },
+            }),
           },
         },
       },

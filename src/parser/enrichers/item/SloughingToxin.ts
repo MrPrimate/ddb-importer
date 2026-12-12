@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialRange } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Sloughing Toxin (Abomination Vaults): a poisoned creature feels nothing until the end of its next
@@ -18,7 +18,7 @@ export default class SloughingToxin extends DDBEnricherData {
       activationCondition: "A creature subjected to the poison makes the save at the end of its next turn, unless the poison is neutralized first",
       data: {
         duration: activityDuration({ units: "hour", value: "1" }),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

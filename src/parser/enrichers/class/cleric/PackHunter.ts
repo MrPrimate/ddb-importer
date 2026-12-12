@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Hunt Domain. The reaction is an attack rider, so the "Kill" half is a damage
@@ -21,14 +21,14 @@ export default class PackHunter extends DDBEnricherData {
       allowCritical: true,
       removeDamageParts: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Hunt Domain")}.mark-prey-damage`,
               types: ["bludgeoning", "piercing", "slashing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

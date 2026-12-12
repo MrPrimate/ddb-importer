@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SympatheticShieldRetaliation extends DDBEnricherData {
 
@@ -13,7 +14,7 @@ export default class SympatheticShieldRetaliation extends DDBEnricherData {
       activationType: "special",
       activationCondition: "A shielded creature is dealt damage by a target within 5 feet of it (14th level, once per round per target)",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -21,7 +22,7 @@ export default class SympatheticShieldRetaliation extends DDBEnricherData {
               types: ["bludgeoning", "piercing", "slashing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

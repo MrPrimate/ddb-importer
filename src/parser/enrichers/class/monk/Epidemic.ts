@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Pestilent Haze: Necrotic damage to a creature cursed by your Miasmic Plague deals one extra Martial Arts die of Necrotic. */
 export default class Epidemic extends DDBEnricherData {
@@ -15,9 +16,9 @@ export default class Epidemic extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You deal Necrotic damage to a creature cursed by your Miasmic Plague",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.classIdentifier("Monk")}.die`, types: ["necrotic"] })],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * AU 2024. No attack roll: the ammunition becomes a 30 ft line from the archer, each creature
@@ -20,16 +20,16 @@ export default class PiercingShot extends _ArcaneShot2024Option {
   override get activity(): IDDBActivityData | null {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
-          critical: { allow: false },
+          critical: false,
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.scaleFormula,
               types: [this.damageType],
             }),
           ],
-        },
+        }),
         save: activitySave({ ability: ["dex"], calculation: "int" }),
         range: rangePatch({ units: "self" }),
         target: targetPatch({

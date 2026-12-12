@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, emanation } from "./_SpellRegions";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { bonusActivation, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { bonusActivation, damagePatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const RADIUS = "20 + 5 * @scaling.increase";
 
@@ -37,7 +37,7 @@ export default class ArcanomagneticRepulsion extends DDBEnricherData {
         },
         overrides: {
           noTemplate: true,
-          data: { damage: { onSave: "none" } },
+          data: { damage: damagePatch({ onSave: "none" }) },
         },
       }),
     ];

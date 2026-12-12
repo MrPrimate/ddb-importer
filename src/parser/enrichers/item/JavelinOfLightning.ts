@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { activitySave, attackPatch, instantDuration, limitedUses, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, attackPatch, damagePatch, instantDuration, limitedUses, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class JavelinOfLightning extends DDBEnricherData {
 
@@ -49,10 +49,10 @@ export default class JavelinOfLightning extends DDBEnricherData {
       allowCritical: true,
       data: {
         attack: attackPatch({ type: "ranged", classification: "weapon" }),
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["lightning"] })],
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     }, {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch } from "../../data/ActivityShapes";
+import { consumptionPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class VampiricBite extends DDBEnricherData {
 
@@ -11,7 +11,7 @@ export default class VampiricBite extends DDBEnricherData {
     return {
       noConsumeTargets: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -21,7 +21,7 @@ export default class VampiricBite extends DDBEnricherData {
               types: ["piercing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

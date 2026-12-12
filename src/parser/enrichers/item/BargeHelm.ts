@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Barge Helm (The Griffon's Saddlebag: Book One): moving at least 20 feet straight toward a target
@@ -26,7 +26,7 @@ export default class BargeHelm extends DDBEnricherData {
           override: true,
         }),
         duration: instantDuration(),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning" })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "bludgeoning" })] }),
       },
     };
   }

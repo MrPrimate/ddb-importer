@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Commander's Presence level 11. Once per turn, an extra 2d6 damage to a creature hit with a weapon
@@ -25,10 +26,10 @@ export default class MartialAdvantage extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [_Warlord.basicDamagePart({ number: 2, denomination: 6, types: _Warlord.allDamageTypes() })],
-        },
+        }),
       },
     };
   }

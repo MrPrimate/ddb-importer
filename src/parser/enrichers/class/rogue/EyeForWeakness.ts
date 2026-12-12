@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class EyeForWeakness extends DDBEnricherData {
 
@@ -12,7 +13,7 @@ export default class EyeForWeakness extends DDBEnricherData {
       targetType: "creature",
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 3,
@@ -20,7 +21,7 @@ export default class EyeForWeakness extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

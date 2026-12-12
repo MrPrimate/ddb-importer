@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /** Ashborn: a Reaction turns a non-critical hit into a miss and deals Force damage equal to your proficiency bonus to a creature within 5 feet. */
 export default class FiendishFortune extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class FiendishFortune extends DDBEnricherData {
       addItemConsume: true,
       data: {
         range: rangePatch({ units: "ft", value: "5", override: true }),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["force"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["force"] })] }),
       },
     };
   }

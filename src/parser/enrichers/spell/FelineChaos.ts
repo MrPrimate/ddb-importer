@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The printed spell names no area for "each target" (the DDB forums treat the wording as broken),
@@ -28,10 +28,7 @@ export default class FelineChaos extends DDBEnricherData {
           ability: ["dex"],
           calculation: "spellcasting",
         }),
-        damage: {
-          onSave: "none",
-          parts: [],
-        },
+        damage: damagePatch({ onSave: "none", parts: [] }),
         range: rangePatch({ units: "ft", value: 120 }),
         target: targetPatch({
           type: "creature",
@@ -81,7 +78,7 @@ export default class FelineChaos extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "slashing", scalingMode: "none", scalingNumber: null }),
           ],
         },
-        overrides: { data: { sort: 3, damage: { onSave: "none" } } },
+        overrides: { data: { sort: 3, damage: damagePatch({ onSave: "none" }) } },
       }),
       repeatSave("dex", "The end of each of an affected creature's turns; a success ends the spell on it"),
     ];

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch } from "../data/ActivityShapes";
 
 export default class BloodAmulet extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -15,11 +15,11 @@ export default class BloodAmulet extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 2, denomination: 10, type: "necrotic", scalingMode: "none" }),
           ],
-        },
+        }),
         range: rangePatch({ units: "spec" }),
       },
     };

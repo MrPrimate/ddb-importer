@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class RighteousArmament extends DDBEnricherData {
 
@@ -16,12 +16,12 @@ export default class RighteousArmament extends DDBEnricherData {
               ability: ["str"],
               dc: "8 + @abilities.wis.mod + @prof",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "none",
               parts: [
                 DDBEnricherData.basicDamagePart({ customFormula: "@abilities.wis.mod", types: ["radiant"] }),
               ],
-            },
+            }),
           },
         },
       },
@@ -45,12 +45,12 @@ export default class RighteousArmament extends DDBEnricherData {
               ability: ["dex"],
               dc: "8 + @abilities.wis.mod + @prof",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.classIdentifier("Rogue")}.sneak-attack`, types: ["radiant"] }),
               ],
-            },
+            }),
             target: targetPatch({
               template: templatePatch({ count: "", contiguous: false, type: "line", size: "45", width: "5", height: "", units: "ft" }),
             }),

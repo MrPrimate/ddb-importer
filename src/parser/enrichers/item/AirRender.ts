@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, attackPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, attackPatch, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class AirRender extends DDBEnricherData {
 
@@ -45,7 +45,7 @@ export default class AirRender extends DDBEnricherData {
           noeffect: true,
           data: {
             attack: attackPatch({ bonus: "1" }),
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -55,7 +55,7 @@ export default class AirRender extends DDBEnricherData {
                   types: ["bludgeoning", "piercing", "slashing"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -101,7 +101,7 @@ export default class AirRender extends DDBEnricherData {
               ability: ["dex"],
               dc: "15",
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "none",
               includeBase: false,
               parts: [
@@ -111,7 +111,7 @@ export default class AirRender extends DDBEnricherData {
                   types: ["slashing"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

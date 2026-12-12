@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class AuraOfConquest extends DDBEnricherData {
 
@@ -18,14 +18,14 @@ export default class AuraOfConquest extends DDBEnricherData {
           value: `@scale.${this.subclassIdentifier("Oath of Conquest")}.aura-of-conquest`,
           units: "ft",
         },
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `floor(@classes.${this.classIdentifier("Paladin")}.levels / 2)`,
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

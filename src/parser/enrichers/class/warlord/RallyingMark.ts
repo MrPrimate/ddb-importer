@@ -1,4 +1,5 @@
 import _Warlord from "./_Warlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Warlord Leadership Dice option. A Bonus Action spends Leadership Dice (up to the per-turn limit)
@@ -26,7 +27,7 @@ export default class RallyingMark extends _Warlord {
       rangeValue: this.rangeFor(60),
       ..._Warlord.spendDice({ scaling: true }),
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Warlord.basicDamagePart({
@@ -34,7 +35,7 @@ export default class RallyingMark extends _Warlord {
               types: _Warlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

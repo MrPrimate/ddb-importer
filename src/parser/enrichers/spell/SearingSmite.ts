@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, specialActivation } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, specialActivation } from "../data/ActivityShapes";
 
 export default class SearingSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,7 +11,7 @@ export default class SearingSmite extends DDBEnricherData {
       name: "Initial Damage",
       allowCritical: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -21,7 +21,7 @@ export default class SearingSmite extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -59,7 +59,7 @@ export default class SearingSmite extends DDBEnricherData {
         overrides: {
           data: {
             // 2024 burns before the save; 2014 burns only on a failed one
-            damage: { onSave: this.is2014 ? "none" : "full" },
+            damage: damagePatch({ onSave: this.is2014 ? "none" : "full" }),
             save: activitySave({
               ability: ["con"],
               calculation: "spellcasting",

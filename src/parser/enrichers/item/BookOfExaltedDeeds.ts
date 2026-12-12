@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 export default class BookOfExaltedDeeds extends DDBEnricherData {
 
@@ -52,10 +52,10 @@ export default class BookOfExaltedDeeds extends DDBEnricherData {
           : "Only a Fiend, Undead or servant of a Lower Planes god attempting to read")
           + (DDBEnricherData.hasDamageRules ? "" : "; ignore all damage reduction manually"),
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 24, denomination: 6, type: "radiant" })],
-          },
+          }),
           duration: instantDuration(),
         },
       }),

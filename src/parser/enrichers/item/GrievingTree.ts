@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature, itemHeal, itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activitySave, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activitySave, damagePatch, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Grieving Tree (Exploring Eberron), a Dhakaani torture device controlled while attuned and within
@@ -44,11 +44,11 @@ export default class GrievingTree extends DDBEnricherData {
         range: specialRange("A creature within 20 feet of the tree"),
         duration: specialDuration("Until released from the tree"),
         save: activitySave({ ability: ["dex"], dc: "24" }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: ["piercing"] })],
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Fingers of Frost (World of Warcraft): spells ignore Cold Resistance (a dnd5e damage application
@@ -17,11 +18,11 @@ export default class FingersOfFrost extends DDBEnricherData {
       activationCondition: "You deal Cold damage to a Restrained creature",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "(@prof)d4", types: ["cold"] }),
           ],
-        },
+        }),
       },
     };
   }

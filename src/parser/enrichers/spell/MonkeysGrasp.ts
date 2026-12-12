@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, damagePatch, spellcastingCheck, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the start-of-turn damage as the cast. The paw grapples with the caster's spellcasting
@@ -19,7 +19,7 @@ export default class MonkeysGrasp extends DDBEnricherData {
       removeDamageParts: true,
       data: {
         save: activitySave({ ability: ["str", "dex"], calculation: "spellcasting" }),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         target: targetPatch({
           type: "creature",
           count: "@item.level - 1",

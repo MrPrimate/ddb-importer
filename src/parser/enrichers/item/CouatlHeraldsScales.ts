@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { couatlFlight, dropCouatlAutoFlight } from "./_CouatlFlight";
-import { feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Couatl Herald's Scales (The Griffon's Saddlebag: Book One): +1 scale mail (DDB's bonus) attuned by a
@@ -29,7 +29,7 @@ export default class CouatlHeraldsScales extends DDBEnricherData {
           override: true,
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

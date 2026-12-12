@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class PsychicCrush extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,7 +19,7 @@ export default class PsychicCrush extends DDBEnricherData<DDBClassFeatureEnriche
           ability: ["str"],
           calculation: "wis",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -28,7 +28,7 @@ export default class PsychicCrush extends DDBEnricherData<DDBClassFeatureEnriche
               type: "force",
             }),
           ],
-        },
+        }),
       },
     };
   }

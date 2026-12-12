@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
-import { durationPatch, rangePatch } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Cast as a self-enchantment (see _SelfEnchantSpell). Its one profile carries the mote's cover and
@@ -53,7 +53,7 @@ export default class HolyStarOfMystra extends DDBEnricherData {
           targetType: "enemy",
           noeffect: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 4,
@@ -64,7 +64,7 @@ export default class HolyStarOfMystra extends DDBEnricherData {
                   scalingMode: "none",
                 }),
               ],
-            },
+            }),
             range: rangePatch({ units: "ft", value: "120", override: true }),
           },
         },

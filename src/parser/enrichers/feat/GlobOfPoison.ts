@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Obojima Nakudama's Toxin Bloodline, the "Glob of Poison" DDB action: up to proficiency bonus
@@ -16,9 +17,7 @@ export default class GlobOfPoison extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@prof", type: "poison" }),
       ],
       data: {
-        damage: {
-          onSave: "half",
-        },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

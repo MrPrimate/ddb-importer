@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class ImprovedBrutalStrike extends DDBEnricherData {
 
@@ -14,9 +15,9 @@ export default class ImprovedBrutalStrike extends DDBEnricherData {
       itemConsumeTargetName: "Brutal Strike",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "@scale.brutal-strike.damage" })],
-        },
+        }),
       },
     };
   }

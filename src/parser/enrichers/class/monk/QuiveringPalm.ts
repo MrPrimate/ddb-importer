@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, specialActivation } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class QuiveringPalm extends DDBEnricherData {
 
@@ -22,7 +22,7 @@ export default class QuiveringPalm extends DDBEnricherData {
       // the DDB action carries the 4 Focus Point cost; that belongs on Instill Vibrations only
       noConsumeTargets: true,
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -31,7 +31,7 @@ export default class QuiveringPalm extends DDBEnricherData {
               types: ["force"],
             }),
           ],
-        },
+        }),
         save: activitySave({
           ability: ["con"],
           calculation: "wis",

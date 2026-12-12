@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverTramplingBull extends DDBEnricherData {
 
@@ -22,7 +22,7 @@ export default class ManeuverTramplingBull extends DDBEnricherData {
           ability: ["str"],
           calculation: "con",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -32,7 +32,7 @@ export default class ManeuverTramplingBull extends DDBEnricherData {
               type: "bludgeoning",
             }),
           ],
-        },
+        }),
       },
     };
   }

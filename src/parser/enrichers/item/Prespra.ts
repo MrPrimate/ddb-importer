@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Prespra (Forgotten Realms: Adventures in Faerûn): a DC 11 Constitution save or 1d6 poison and
@@ -8,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class Prespra extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    return { data: { damage: { onSave: "none" } } };
+    return { data: { damage: damagePatch({ onSave: "none" }) } };
   }
 
 }

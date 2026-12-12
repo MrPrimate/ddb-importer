@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, dropAutoChanges, itemCast, itemFeature, optinSkillAdvantage, setItemCastUses, shippedItemSpellNames } from "./_ItemActivities";
-import { activityRange, attackPatch, limitedUses } from "../data/ActivityShapes";
+import { activityRange, attackPatch, damagePatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Infiltrator's Key, a Vestige of Divergence (Explorer's Guide to Wildemount; Dormant, Awakened,
@@ -52,7 +52,7 @@ export default class InfiltratorsKey extends DDBEnricherData {
       allowCritical: true,
       data: {
         attack: attackPatch({ type: "melee", classification: "weapon" }),
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch, spellSlotTarget } from "../../data/ActivityShapes";
+import { consumptionPatch, damagePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class DivineSmite extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -18,7 +18,7 @@ export default class DivineSmite extends DDBEnricherData {
           targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
           spellSlot: true,
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -28,7 +28,7 @@ export default class DivineSmite extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -42,7 +42,7 @@ export default class DivineSmite extends DDBEnricherData {
           name: "vs Fiends or Undead",
           midiUseCondition: `["fiend", "undead"].includes(raceOrType)`,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 3,
@@ -52,7 +52,7 @@ export default class DivineSmite extends DDBEnricherData {
                   scalingNumber: 1,
                 }),
               ],
-            },
+            }),
           },
         },
       },

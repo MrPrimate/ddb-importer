@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Hazirawn: while attuned a hit stops the target regaining hit points for 1 minute (Wounding,
@@ -14,10 +15,10 @@ export default class Hazirawn extends WeaponProperties {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["necrotic"] })],
-        },
+        }),
       },
     };
   }

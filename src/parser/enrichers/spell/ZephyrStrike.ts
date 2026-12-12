@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch } from "../data/ActivityShapes";
+import { activationPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * The bonus-action cast puts the caster in the wind for the minute (no opportunity attacks from
@@ -37,7 +37,7 @@ export default class ZephyrStrike extends DDBEnricherData {
         overrides: {
           noTemplate: true,
           noeffect: true,
-          data: { damage: { critical: { allow: true } } },
+          data: { damage: damagePatch({ critical: true }) },
         },
       }),
       slotFreeActivity({

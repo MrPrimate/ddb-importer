@@ -1,6 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../data/ActivityShapes";
 
 type TCabalStage = "dormant" | "awakened" | "exalted";
 
@@ -37,7 +37,7 @@ export default class CabalsRuin extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "@item.uses.max - @item.uses.spent",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -47,7 +47,7 @@ export default class CabalsRuin extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

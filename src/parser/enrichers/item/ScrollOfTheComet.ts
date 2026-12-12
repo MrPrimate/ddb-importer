@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, activityTarget, activityTemplate, instantDuration } from "../data/ActivityShapes";
+import { activityRange, activityTarget, activityTemplate, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Comet (Icewind Dale: Rime of the Frostmaiden): read outdoors as an action, it drops
@@ -16,10 +16,10 @@ export default class ScrollOfTheComet extends DDBEnricherData {
       activationCondition: "Outdoors only: read indoors, nothing happens and the scroll is wasted",
       overrideTarget: true,
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 30, denomination: 10, type: "force" })],
-        },
+        }),
         range: activityRange({ units: "mi", value: "1" }),
         target: activityTarget({
           type: "creature",

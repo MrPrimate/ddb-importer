@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ElementalRebuke extends DDBEnricherData {
 
@@ -8,7 +8,8 @@ export default class ElementalRebuke extends DDBEnricherData {
       activationType: "reaction",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
+          onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -17,8 +18,7 @@ export default class ElementalRebuke extends DDBEnricherData {
               types: ["acid", "cold", "lightning", "thunder"],
             }),
           ],
-          onSave: "half",
-        },
+        }),
         range: rangePatch({ units: "spec" }),
       },
     };

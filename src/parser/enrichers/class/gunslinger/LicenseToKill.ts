@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class LicenseToKill extends DDBEnricherData {
 
@@ -18,14 +19,14 @@ export default class LicenseToKill extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "2",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "1@scale.gunslinger.risk.die",
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemText } from "./_ItemActivities";
-import { activityTarget, activityTemplate, feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, feetRange, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Starmetal Nova Armor (The Griffon's Saddlebag: Book Two), one record per part (a chain shirt and
@@ -29,7 +29,7 @@ export default class StarmetalNovaArmor extends DDBEnricherData {
           prompt: false,
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       } as Partial<I5eActivity>,
     };
   }

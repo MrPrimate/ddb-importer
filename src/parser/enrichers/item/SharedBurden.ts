@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Shared Burden: adding your Charisma modifier (minimum 1) to a Warlock spell's damage costs you
@@ -22,9 +23,9 @@ export default class SharedBurden extends DDBEnricherData {
       activationCondition: "You add your Charisma modifier to a Warlock spell's damage",
       noConsumeTargets: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "ceil(max(1, @abilities.cha.mod) / 2)", types: ["psychic"] })],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Northlands Mounted Leap, the "Leaping Charge Attack" DDB action: once on each of your turns, a
@@ -22,7 +22,7 @@ export default class LeapingChargeAttack extends DDBEnricherData {
       activationCondition: LeapingChargeAttack.TRIGGER,
       targetType: "creature",
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning", "piercing", "slashing"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning", "piercing", "slashing"] })] }),
       },
     };
   }

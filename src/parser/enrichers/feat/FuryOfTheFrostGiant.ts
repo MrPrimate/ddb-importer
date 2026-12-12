@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import Generic from "./Generic";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bigby Presents: Glory of the Giants Fury of the Frost Giant. Cold resistance is DDB's modifier.
@@ -25,10 +26,10 @@ export default class FuryOfTheFrostGiant extends Generic {
       activationType: "reaction",
       activationCondition: "A creature you can see within 30 feet hits you with an attack roll and deals damage",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@prof", types: ["cold"] })],
-        },
+        }),
       },
     };
   }

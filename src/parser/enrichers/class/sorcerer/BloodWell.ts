@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Crimson Dynasty: spend the Blood Well to add 1d8 to the damage or healing one target receives. It
@@ -20,7 +20,7 @@ export default class BloodWell extends DDBEnricherData {
       activationCondition: "You deal damage to a creature",
       addItemConsume: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8 })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8 })] }),
       },
     };
   }

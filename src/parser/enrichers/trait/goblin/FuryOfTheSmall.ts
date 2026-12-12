@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class FuryOfTheSmall extends DDBEnricherData {
 
@@ -19,12 +20,12 @@ export default class FuryOfTheSmall extends DDBEnricherData {
       activationType: "special",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({
             customFormula: this.useProfDamage ? "@prof" : "@details.level",
             types: DDBEnricherData.allDamageTypes(),
           })],
-        },
+        }),
       },
     };
   }

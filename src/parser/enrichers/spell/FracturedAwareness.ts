@@ -1,9 +1,10 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class FracturedAwareness extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    return { data: { damage: { onSave: "half" } } };
+    return { data: { damage: damagePatch({ onSave: "half" }) } };
   }
 
   override get effects(): IDDBEffectHint[] {

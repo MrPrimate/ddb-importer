@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activityRoll, activitySave, instantDuration } from "../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 const INSTANT = { duration: instantDuration() } as const;
 
@@ -46,7 +46,7 @@ export default class AmuletOfTheBlackSkull extends DDBEnricherData {
         data: {
           ...INSTANT,
           save: activitySave({ ability: ["con"], dc: "16" }),
-          damage: { onSave: "none", parts: [] },
+          damage: damagePatch({ onSave: "none", parts: [] }),
         },
       }),
       itemActivity(AmuletOfTheBlackSkull.TABLE, DDBEnricherData.ACTIVITY_TYPES.UTILITY, {

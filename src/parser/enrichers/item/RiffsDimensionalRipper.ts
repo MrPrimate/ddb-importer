@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Riff's Dimensional Ripper (The Griffon's Saddlebag: Book Two): a dagger with 4 charges, 1d4 back at
@@ -30,7 +30,7 @@ export default class RiffsDimensionalRipper extends WeaponProperties {
         requireMagic: true,
         data: {
           attack: attackPatch({ type: "melee", classification: "weapon" }),
-          damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] },
+          damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["force"] })] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",

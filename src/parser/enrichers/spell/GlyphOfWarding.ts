@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class GlyphOfWarding extends DDBEnricherData {
 
@@ -6,7 +7,7 @@ export default class GlyphOfWarding extends DDBEnricherData {
     return {
       name: this.is2014 ? "Explosive Runes" : "Explosive Rune",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 5,
@@ -16,7 +17,7 @@ export default class GlyphOfWarding extends DDBEnricherData {
               scalingMode: "whole",
             }),
           ],
-        },
+        }),
       },
     };
   }

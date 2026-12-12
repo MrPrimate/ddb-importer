@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
 import { itemFeature, itemHeal } from "./_ItemActivities";
-import { feetRange, instantDuration } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Necrolace (The Griffon's Saddlebag: Book One): up to 3 charges, gaining 1 when you reduce a Small or
@@ -28,9 +28,9 @@ export default class Necrolace extends IgnoreDamageReduction {
       addScalingFormula: "1",
       addConsumptionScalingMax: "3",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "necrotic", scalingMode: "whole", scalingNumber: 1 })],
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

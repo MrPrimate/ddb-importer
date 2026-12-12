@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activitySave, consumptionPatch } from "../../data/ActivityShapes";
+import { activitySave, consumptionPatch, damagePatch } from "../../data/ActivityShapes";
 
 export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -19,14 +19,14 @@ export default class TouchOfTheLongDeath extends DDBEnricherData<DDBClassFeature
           ability: ["con"],
           calculation: "wis",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(@scaling)d10",
               type: "necrotic",
             }),
           ],
-        },
+        }),
         consumption: consumptionPatch({ scaling: "10", spellSlot: true }),
       },
     };

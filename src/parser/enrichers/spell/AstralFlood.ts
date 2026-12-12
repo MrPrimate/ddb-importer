@@ -1,5 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * The caster picks Cold or Radiant: one damage part offering both types (DDB's data has a part per
@@ -20,7 +21,7 @@ export default class AstralFlood extends DDBEnricherData {
       name: "Save",
       data: {
         midiProperties: { chooseEffects: true },
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -31,7 +32,7 @@ export default class AstralFlood extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityTarget, activityTemplate, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Bottled Comet (Dungeons of Drakkenheim): thrown up to 30 feet as an action, it shatters in a
@@ -21,7 +21,7 @@ export default class BottledComet extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeValue: "1",
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         target: activityTarget({
           type: "creature",
           template: activityTemplate({ type: "sphere", size: "20" }),

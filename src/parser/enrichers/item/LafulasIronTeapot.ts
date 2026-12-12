@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import BestowCurse from "../spell/BestowCurse";
-import { activityDuration, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Lafula's Iron Teapot (Obojima: Tales from the Tall Grass): tea brewed in it carries a curse the
@@ -56,10 +56,10 @@ export default class LafulasIronTeapot extends DDBEnricherData {
         targetCount: "1",
         rangeType: "any",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["necrotic"] })],
-          },
+          }),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: specialActivation("You deal damage with an attack roll or a spell to a creature under Lafula's Curse: Resilience from your tea"),

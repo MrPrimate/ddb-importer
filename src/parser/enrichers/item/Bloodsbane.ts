@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, specialActivation, specialDuration, specialRange, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
 
 interface IBloodsbaneComponent {
   name: string;
@@ -92,7 +92,7 @@ export default class Bloodsbane extends DDBEnricherData {
         noeffect: false,
         data: {
           save: activitySave({ ability: ["con"], dc: "15" }),
-          damage: { onSave: "none", parts: [] },
+          damage: damagePatch({ onSave: "none", parts: [] }),
           duration: instantDuration(),
         },
       }, {

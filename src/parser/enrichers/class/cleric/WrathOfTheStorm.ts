@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class WrathOfTheStorm extends DDBEnricherData {
 
@@ -9,7 +10,7 @@ export default class WrathOfTheStorm extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -18,7 +19,7 @@ export default class WrathOfTheStorm extends DDBEnricherData {
               types: ["thunder", "lightning"],
             }),
           ],
-        },
+        }),
       },
     };
   }

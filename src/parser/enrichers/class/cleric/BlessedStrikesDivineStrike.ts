@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BlessedStrikesDivineStrike extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,14 +12,14 @@ export default class BlessedStrikesDivineStrike extends DDBEnricherData {
       noeffect: true,
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Cleric")}.divine-strike`,
               types: ["radiant", "necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

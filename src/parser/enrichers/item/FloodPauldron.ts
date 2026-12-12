@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, activitySave, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Flood Pauldron (The Griffon's Saddlebag: Book Two): water breathing (text) and a 30-foot swimming
@@ -24,10 +24,10 @@ export default class FloodPauldron extends DDBEnricherData {
       rangeSelf: true,
       data: {
         save: activitySave({ ability: ["str"], dc: "13" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["bludgeoning"] })],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "",

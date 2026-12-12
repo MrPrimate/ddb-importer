@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * A successful save still takes the full 8d6 Necrotic: it only avoids Prone and being moved up to
@@ -10,7 +11,7 @@ export default class FistOfYogSothoth extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

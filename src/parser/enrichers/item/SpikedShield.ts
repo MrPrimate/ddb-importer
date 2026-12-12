@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityTarget, activityTemplate, attackPatch, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, activityTemplate, attackPatch, damagePatch, instantDuration, selfRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Spiked Shield (Stranger Things: Welcome to the Hellfire Club): Shield Bash, one attack of the Attack
@@ -17,7 +17,7 @@ export default class SpikedShield extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "piercing", scalingMode: "none", scalingNumber: null }),
       ],
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
         range: selfRange(),
         target: activityTarget({
           type: "creature",
@@ -57,10 +57,10 @@ export default class SpikedShield extends DDBEnricherData {
           requireMagic: true,
           data: {
             attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "@mod", types: ["piercing"] })],
-            },
+            }),
           },
         },
       },

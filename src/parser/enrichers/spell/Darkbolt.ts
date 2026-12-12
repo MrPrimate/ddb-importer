@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { savePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, savePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * One attack roll per target, each ray that hits dealing 1d10 cold. The attack rolls a single
@@ -17,12 +17,12 @@ export default class Darkbolt extends DDBEnricherData {
       name: "Attack",
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             // higher slots add rays, not dice, so the part never scales
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, type: "cold", scalingMode: "none" }),
           ],
-        },
+        }),
       },
     };
   }

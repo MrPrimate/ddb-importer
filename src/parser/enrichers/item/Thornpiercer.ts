@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemProperty, itemText, unrestrictedDamageParts, weaponRange } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Thornpiercer: a rose hilt that grows a dagger, shortsword, rapier or whip, each record carrying
@@ -43,7 +44,7 @@ export default class Thornpiercer extends DDBEnricherData {
     if ((this.ddbParser as DDBItem | undefined)?.parsingType !== "weapon") return null;
     const parts = unrestrictedDamageParts(this);
     if (parts.length === 0) return null;
-    return { primaryOnly: true, data: { damage: { includeBase: true, parts } } };
+    return { primaryOnly: true, data: { damage: damagePatch({ includeBase: true, parts }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

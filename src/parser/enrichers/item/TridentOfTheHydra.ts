@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, attackPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Trident of the Hydra (The Griffon's Saddlebag: Book One): a +1 Trident without the Versatile property.
@@ -17,10 +17,10 @@ export default class TridentOfTheHydra extends WeaponProperties {
       noeffect: true,
       data: {
         attack: attackPatch({ type: "ranged", classification: "weapon" }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["piercing"], bonus: "min(0, @mod) + 1" })],
-        },
+        }),
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

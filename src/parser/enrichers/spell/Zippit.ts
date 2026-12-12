@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, reactionActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, reactionActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the tearing damage on the cast. The cast is the Constitution save that fuses the target's
@@ -24,7 +24,7 @@ export default class Zippit extends DDBEnricherData {
           special: "The vocalizing creature",
           override: true,
         }),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave, bonusActivation, instantDuration, limitedUses, reactionActivation, specialRange, targetPatch } from "../data/ActivityShapes";
+import { activitySave, bonusActivation, damagePatch, instantDuration, limitedUses, reactionActivation, specialRange, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Rakdos Riteknife (Guildmasters' Guide to Ravnica): a +1 dagger that traps the soul of each
@@ -26,10 +26,10 @@ export default class RakdosRiteknife extends DDBEnricherData {
     return {
       primaryOnly: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "(@item.uses.value)d4", types: ["necrotic"] })],
-        },
+        }),
       },
     };
   }
@@ -64,7 +64,7 @@ export default class RakdosRiteknife extends DDBEnricherData {
         noeffect: false,
         data: {
           save: activitySave({ ability: ["con"], dc: "15" }),
-          damage: { onSave: "none", parts: [] },
+          damage: damagePatch({ onSave: "none", parts: [] }),
           duration: instantDuration(),
           range: specialRange("The creature hit"),
           target: targetPatch({ type: "creature", count: "1", choice: false, special: "", override: true }),

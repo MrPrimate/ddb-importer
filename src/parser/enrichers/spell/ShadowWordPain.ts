@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { followUpDamage } from "./_FollowUpDamage";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * World of Warcraft (Priest): the save deals 1d10 + the spellcasting modifier Psychic and curses the
@@ -12,7 +13,7 @@ export default class ShadowWordPain extends DDBEnricherData {
     return {
       splitDamage: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -23,7 +24,7 @@ export default class ShadowWordPain extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class HandOfHarm extends DDBEnricherData<DDBClassFeatureEnricher> {
   override get type(): IDDBActivityType | null {
@@ -12,14 +13,14 @@ export default class HandOfHarm extends DDBEnricherData<DDBClassFeatureEnricher>
       targetType: "creature",
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Monk")}.die.die + @abilities.wis.mod`,
               type: "necrotic",
             }),
           ],
-        },
+        }),
       },
     };
   }

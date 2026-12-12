@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Invincible's Reins (World of Warcraft: Icecrown Citadel): 3 charges, 1d3 at dawn, and Find Steed
@@ -29,7 +29,7 @@ export default class InvinciblesReins extends DDBEnricherData {
           type: "self",
         }),
         duration: instantDuration(),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["force"] })] }),
       },
     };
   }

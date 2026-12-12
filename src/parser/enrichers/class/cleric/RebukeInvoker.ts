@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class RebukeInvoker extends DDBEnricherData {
 
@@ -11,9 +12,7 @@ export default class RebukeInvoker extends DDBEnricherData {
     return {
       activationCondition: "A creature you can see within 60 ft uses a Magic action to cast a spell (+1d8 per level of the spell slot expended)",
       data: {
-        damage: {
-          onSave: "half",
-        },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemProperty } from "./_ItemActivities";
-import { activityRange, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityRange, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Sundersludge Net (The Griffon's Saddlebag: Book One): a gray ooze net thrown as a Net (Throw the Net,
@@ -34,7 +34,7 @@ export default class SundersludgeNet extends DDBEnricherData {
       data: {
         range: activityRange({ units: "spec", value: "", special: "The Restrained creature" }),
         duration: instantDuration(),
-        damage: { parts: [SundersludgeNet.ACID] },
+        damage: damagePatch({ parts: [SundersludgeNet.ACID] }),
       } as Partial<I5eActivity>,
     };
   }

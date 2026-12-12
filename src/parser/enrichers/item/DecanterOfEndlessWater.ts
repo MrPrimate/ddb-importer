@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Decanter of Endless Water: the Geyser command word is a 30-foot line with a DC 13 Strength save; splash and fountain are utilities.
@@ -80,7 +80,7 @@ export default class DecanterOfEndlessWater extends DDBEnricherData {
         },
         overrides: {
           rangeSelf: true,
-          data: { damage: { onSave: "none" } },
+          data: { damage: damagePatch({ onSave: "none" }) },
         },
       },
     ];

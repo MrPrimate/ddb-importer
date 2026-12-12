@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, itemActivity, itemUses } from "./_ItemActivities";
-import { instantDuration, specialActivation } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Circlet of Barbed Vision, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant,
@@ -45,7 +45,7 @@ export default class CircletOfBarbedVision extends DDBEnricherData {
     return [
       itemActivity("Remove the Circlet", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
-          damage: { parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic" })] },
+          damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic" })] }),
           duration: instantDuration(),
         },
       }, {

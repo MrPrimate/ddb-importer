@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class ElementalExhalation extends DDBEnricherData {
 
@@ -22,11 +23,11 @@ export default class ElementalExhalation extends DDBEnricherData {
       targetType: "creature",
       activationType: "action",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             this._damagePart("thunder"),
           ],
-        },
+        }),
       },
     };
   }
@@ -39,11 +40,11 @@ export default class ElementalExhalation extends DDBEnricherData {
           id: "ddbEEColdfire012",
           name: "Coldfire",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 this._damagePart("cold"),
               ],
-            },
+            }),
           },
         },
       },
@@ -53,11 +54,11 @@ export default class ElementalExhalation extends DDBEnricherData {
           id: "ddbEEEarth012345",
           name: "Earth",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 this._damagePart("bludgeoning"),
               ],
-            },
+            }),
           },
         },
       },
@@ -67,11 +68,11 @@ export default class ElementalExhalation extends DDBEnricherData {
           id: "ddbEEFire0123456",
           name: "Fire",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 this._damagePart("fire"),
               ],
-            },
+            }),
           },
         },
       },
@@ -81,11 +82,11 @@ export default class ElementalExhalation extends DDBEnricherData {
           id: "ddbEEWater012345",
           name: "Water",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 this._damagePart("acid"),
               ],
-            },
+            }),
           },
         },
       },
@@ -100,7 +101,7 @@ export default class ElementalExhalation extends DDBEnricherData {
           noSpellslot: true,
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -110,7 +111,7 @@ export default class ElementalExhalation extends DDBEnricherData {
                   scalingNumber: null,
                 }),
               ],
-            },
+            }),
           },
         },
       },

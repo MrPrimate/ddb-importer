@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class FireRune extends DDBEnricherData {
 
@@ -15,7 +15,7 @@ export default class FireRune extends DDBEnricherData {
       addItemConsume: true,
       activationCondition: "You hit a creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -23,7 +23,7 @@ export default class FireRune extends DDBEnricherData {
               types: ["fire"],
             }),
           ],
-        },
+        }),
       },
     };
   }

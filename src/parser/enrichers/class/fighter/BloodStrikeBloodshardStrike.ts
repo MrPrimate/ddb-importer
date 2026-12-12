@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Blood Strike: a 60-foot, 1-foot-wide line of blood replaces the attack. Creatures in it save
@@ -34,10 +34,10 @@ export default class BloodStrikeBloodshardStrike extends DDBEnricherData {
           override: true,
         }),
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `(1 + 2 * floor(@classes.${this.classIdentifier("Fighter")}.levels / 18))d6`, types: ["piercing"] })],
-        },
+        }),
       },
     };
   }

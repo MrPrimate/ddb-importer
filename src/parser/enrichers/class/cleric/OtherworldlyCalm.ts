@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Eldritch Domain: an attempt to read your thoughts fails, and the reader makes a Wisdom save against
@@ -24,12 +24,12 @@ export default class OtherworldlyCalm extends DDBEnricherData {
           ability: ["wis"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: `@classes.${this.classIdentifier("Cleric")}.levels`, types: ["psychic"] }),
           ],
-        },
+        }),
       },
     };
   }

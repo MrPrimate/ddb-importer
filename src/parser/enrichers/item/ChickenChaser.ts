@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activitySave, instantDuration, limitedUses, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, limitedUses, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Chicken Chaser (Obojima: Tales from the Tall Grass): drinking lets you speak with chickens
@@ -56,7 +56,7 @@ export default class ChickenChaser extends DDBEnricherData {
             override: true,
           }),
           save: activitySave({ ability: ["dex"], dc: "19" }),
-          damage: { onSave: "half", includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 30, denomination: 6, types: ["slashing"] })] },
+          damage: damagePatch({ onSave: "half", includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 30, denomination: 6, types: ["slashing"] })] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * The caster takes 1d20 necrotic and the target regains hit points equal to the damage the caster
@@ -19,11 +20,11 @@ export default class Gift extends DDBEnricherData {
         description: {
           chatFlavor: "Apply this to yourself as damage, then heal the target by the damage you actually took after resistance and other reductions, counting any absorbed by temporary hit points.",
         },
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 20, type: "necrotic", scalingMode: "none", scalingNumber: null }),
           ],
-        },
+        }),
       },
     };
   }

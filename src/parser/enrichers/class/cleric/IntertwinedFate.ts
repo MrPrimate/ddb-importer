@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityConsumption, damagePatch, rangePatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class IntertwinedFate extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class IntertwinedFate extends DDBEnricherData {
     return {
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -23,7 +23,7 @@ export default class IntertwinedFate extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
         consumption: activityConsumption({
           targets: [spellSlotTarget("1", "1", { scalingMode: "level" })],
           scaling: true,

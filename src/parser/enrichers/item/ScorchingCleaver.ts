@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, selfRange } from "../data/ActivityShapes";
 
 /**
  * Scorching Cleaver: an extra 1d6 fire on a hit while it has a charge. Erupting Slash spends 3 or
@@ -26,10 +26,10 @@ export default class ScorchingCleaver extends DDBEnricherData {
     return {
       noeffect: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["fire"] })],
-        },
+        }),
       },
     };
   }

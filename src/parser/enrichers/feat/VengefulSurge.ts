@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Infernal Bulwark's Vengeful Surge (DDB's action): a Reaction when a creature you can see within 60
@@ -18,9 +19,9 @@ export default class VengefulSurge extends DDBEnricherData {
       targetType: "creature",
       targetCount: "1",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, types: ["fire"] })],
-        },
+        }),
       },
     };
   }

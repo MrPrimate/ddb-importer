@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Weird: the initial save deals the big psychic hit and frightens; the end-of-turn save deals the smaller hit on a failure or ends the spell for that creature. DDB folds both rolls into one activity.
@@ -53,7 +53,7 @@ export default class Weird extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: { onSave: "none" },
+            damage: damagePatch({ onSave: "none" }),
           },
         },
       }),

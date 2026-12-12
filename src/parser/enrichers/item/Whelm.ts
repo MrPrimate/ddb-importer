@@ -8,7 +8,7 @@ import {
   weaponDamageBonus,
   weaponDamageEnchantment,
 } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Whelm: a thrown warhammer (20/60 feet in 2014, 60/180 in 2024) that DDB ships without the Thrown
@@ -98,7 +98,7 @@ export default class Whelm extends DDBEnricherData {
         overrides: {
           noConsumeTargets: true,
           noeffect: true,
-          data: { damage: { includeBase: true, parts } },
+          data: { damage: damagePatch({ includeBase: true, parts }) },
         },
       },
     ];

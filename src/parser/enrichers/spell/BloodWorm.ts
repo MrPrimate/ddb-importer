@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a Constitution save with damage on the cast. There is no save on the cast: the
@@ -53,7 +53,7 @@ export default class BloodWorm extends DDBEnricherData {
           ],
         },
         // extra dice of the weapon hit, so they double on a Critical Hit
-        overrides: { data: { sort: 2, damage: { critical: { allow: true } } } },
+        overrides: { data: { sort: 2, damage: damagePatch({ critical: true }) } },
       }),
       slotFreeActivity({
         name: "Attacker Healing",

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, limitedUses, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Kharash's Promise (Frontiers of Eberron: Quickstone), an artifact horn. Its +3 applies to spell
@@ -39,7 +39,7 @@ export default class KharashsPromise extends DDBEnricherData {
           override: true,
         }),
         duration: permanentDuration(),
-        damage: { onSave: "none", includeBase: false, parts: [] },
+        damage: damagePatch({ onSave: "none", includeBase: false, parts: [] }),
       } as Partial<I5eActivity>,
     };
   }

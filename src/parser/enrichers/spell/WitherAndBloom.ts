@@ -1,11 +1,12 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class WitherAndBloom extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
     return {
       name: "Wither",
-      data: { damage: { onSave: "half" } },
+      data: { damage: damagePatch({ onSave: "half" }) },
     };
   }
 

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { usesPatch } from "../../data/ActivityShapes";
+import { damagePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class Moxie extends DDBEnricherData {
 
@@ -33,9 +33,7 @@ export default class Moxie extends DDBEnricherData {
         overrides: {
           addItemConsume: true,
           data: {
-            damage: {
-              parts: [this.unarmedStrikeDamage],
-            },
+            damage: damagePatch({ parts: [this.unarmedStrikeDamage] }),
           },
         },
       },
@@ -47,9 +45,7 @@ export default class Moxie extends DDBEnricherData {
         overrides: {
           addItemConsume: true,
           data: {
-            damage: {
-              parts: [this.unarmedStrikeDamage],
-            },
+            damage: damagePatch({ parts: [this.unarmedStrikeDamage] }),
           },
         },
       },

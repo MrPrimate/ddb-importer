@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 export default class SlayersPrey extends Generic {
 
   override get addAutoAdditionalActivities(): boolean {
@@ -28,7 +28,7 @@ export default class SlayersPrey extends Generic {
           targetType: "enemy",
           activationType: "special",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 Generic.basicDamagePart({
                   number: 1,
@@ -36,7 +36,7 @@ export default class SlayersPrey extends Generic {
                   types: Generic.allDamageTypes(),
                 }),
               ],
-            },
+            }),
             range: rangePatch({ units: "spec" }),
           },
         },

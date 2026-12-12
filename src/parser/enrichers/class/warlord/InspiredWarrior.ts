@@ -1,5 +1,5 @@
 import _Warlord from "./_Warlord";
-import { itemUsesTarget, limitedUses, specialActivation } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget, limitedUses, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * Paragon's Presence level 11. Once per turn, when an ally within 30 feet takes or deals damage,
@@ -29,7 +29,7 @@ export default class InspiredWarrior extends _Warlord {
       addScalingMode: "amount",
       addConsumptionScalingMax: "@item.uses.value",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Warlord.basicDamagePart({
@@ -37,7 +37,7 @@ export default class InspiredWarrior extends _Warlord {
               types: _Warlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

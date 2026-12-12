@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import ArcaneShotOption from "./ArcaneShotOption";
-import { actionActivation, activityCheck } from "../../data/ActivityShapes";
+import { actionActivation, activityCheck, damagePatch } from "../../data/ActivityShapes";
 
 export default class GraspingArrow extends ArcaneShotOption {
 
@@ -43,14 +43,14 @@ export default class GraspingArrow extends ArcaneShotOption {
             name: GraspingArrow.MOVEMENT_DAMAGE_NAME,
             noConsumeTargets: true,
             data: {
-              damage: {
+              damage: damagePatch({
                 parts: [
                   DDBEnricherData.basicDamagePart({
                     customFormula: `@scale.${this.subclassIdentifier("Arcane Archer")}.arcane-shot-options`,
                     types: ["slashing"],
                   }),
                 ],
-              },
+              }),
             },
           },
         },

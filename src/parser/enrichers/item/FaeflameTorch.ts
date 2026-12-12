@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityDuration, durationPatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, damagePatch, durationPatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Faeflame Torch (The Griffon's Saddlebag: Book Two): a bonus action lights eerie blue flames, bright
@@ -28,7 +28,7 @@ export default class FaeflameTorch extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["fire"] })] }),
         range: specialRange("The creatures in the faerie fire's area"),
         target: targetPatch({
           type: "creature",

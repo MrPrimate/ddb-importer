@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Charger. 2014: after taking the Dash action, a Bonus Action melee weapon attack (or Shove) made
@@ -22,13 +23,13 @@ export default class Charger extends DDBEnricherData {
         : "You hit with a melee attack as part of the Attack action after moving at least 10 feet in a straight line toward the target (once per turn)",
       data: {
         name: "Charge Damage",
-        damage: {
+        damage: damagePatch({
           parts: [
             this.is2014
               ? DDBEnricherData.basicDamagePart({ bonus: "5", types: DDBEnricherData.allDamageTypes() })
               : DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: DDBEnricherData.allDamageTypes() }),
           ],
-        },
+        }),
       },
     };
   }

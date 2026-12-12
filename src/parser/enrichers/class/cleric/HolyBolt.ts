@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, attackPatch, rangePatch, rangedSpellAttack, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, attackPatch, damagePatch, rangePatch, rangedSpellAttack, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Holy Bolt (Discipline Domain, World of Warcraft; the WoW Priest's Discipline Specialization): a
@@ -29,10 +29,7 @@ export default class HolyBolt extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "ft", value: "60" }),
         attack: attackPatch({ ability: "wis", type: "ranged", classification: "spell" }),
-        damage: {
-          includeBase: false,
-          parts: this.boltDamage,
-        },
+        damage: damagePatch({ includeBase: false, parts: this.boltDamage }),
       },
     };
   }

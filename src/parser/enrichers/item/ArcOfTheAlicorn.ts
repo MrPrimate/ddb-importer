@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { dropAutoChanges, itemActivity, itemFeature, itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, bonusActivation, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Arc of the Alicorn (The Griffon's Saddlebag: Book Two): a longbow with a d10 damage die. Its 4
@@ -55,7 +55,7 @@ export default class ArcOfTheAlicorn extends WeaponProperties {
         // the factory's attunement gate skips attacks; the charge is the bow's magic
         requireMagic: true,
         data: {
-          damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })] },
+          damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["force"] })] }),
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

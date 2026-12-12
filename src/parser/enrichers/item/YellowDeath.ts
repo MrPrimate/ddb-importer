@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Yellow Death (Forgotten Realms: Adventures in Faerûn): a DC 13 Constitution save, 4d6 poison and
@@ -8,7 +9,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 export default class YellowDeath extends DDBEnricherData {
 
   override get activity(): IDDBActivityData {
-    return { data: { damage: { onSave: "half" } } };
+    return { data: { damage: damagePatch({ onSave: "half" }) } };
   }
 
 }

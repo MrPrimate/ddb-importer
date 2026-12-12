@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rollPatch } from "../data/ActivityShapes";
+import { damagePatch, rollPatch } from "../data/ActivityShapes";
 
 /** Lethal Body: an Unarmed Strike hit can deal 1d8 extra damage of the strike's type. */
 export default class LethalBodyCrushingBlows extends DDBEnricherData {
@@ -17,7 +17,7 @@ export default class LethalBodyCrushingBlows extends DDBEnricherData {
       noTemplate: true,
       data: {
         roll: rollPatch({ prompt: false, visible: false }),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"] })] }),
       },
     };
   }

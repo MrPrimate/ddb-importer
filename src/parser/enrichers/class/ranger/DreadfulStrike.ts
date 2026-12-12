@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class DreadfulStrike extends DDBEnricherData {
 
@@ -13,9 +13,9 @@ export default class DreadfulStrike extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["psychic"] })],
-        },
+        }),
         uses: limitedUses({
           max: "max(1, @abilities.wis.mod)",
           spent: null,

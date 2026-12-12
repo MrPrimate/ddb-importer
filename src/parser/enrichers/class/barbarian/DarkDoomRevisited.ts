@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IDoomOption {
   name: string;
@@ -40,7 +40,7 @@ export default class DarkDoomRevisited extends DDBEnricherData {
           template: templatePatch({ contiguous: false, type: "radius", size: option.size, units: "ft" }),
           override: true,
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -48,7 +48,7 @@ export default class DarkDoomRevisited extends DDBEnricherData {
               types: [option.damageType],
             }),
           ],
-        },
+        }),
       },
     };
   }

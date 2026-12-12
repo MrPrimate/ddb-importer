@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class PullOfDeath extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +13,14 @@ export default class PullOfDeath extends DDBEnricherData {
       activationType: "special",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Grave Domain")}.pull-of-death`,
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

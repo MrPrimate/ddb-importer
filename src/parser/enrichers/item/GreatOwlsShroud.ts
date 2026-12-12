@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCast, setItemCastDetails, shippedItemSpellNames } from "./_ItemActivities";
-import { activityRange, feetRange, instantDuration, rangedSpellAttack, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRange, damagePatch, feetRange, instantDuration, rangedSpellAttack, reactionActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Great Owl's Shroud (The Griffon's Saddlebag: Book Two): 10 charges, all back at dawn (DDB's). When
@@ -30,7 +30,7 @@ export default class GreatOwlsShroud extends DDBEnricherData {
       requireMagic: true,
       data: {
         attack: rangedSpellAttack({ ability: "none", bonus: "5", flat: true }),
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "3", types: ["force"] })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "3", types: ["force"] })] }),
         range: feetRange("120"),
         duration: instantDuration(),
       },

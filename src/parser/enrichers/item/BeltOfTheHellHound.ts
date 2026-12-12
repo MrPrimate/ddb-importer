@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityTarget, activityTemplate, instantDuration } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Belt of the Hell Hound (The Griffon's Saddlebag: Book Two): a melee attack you make with Advantage
@@ -17,10 +17,10 @@ export default class BeltOfTheHellHound extends DDBEnricherData {
       overrideActivation: true,
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 6, types: ["fire"] })],
-        },
+        }),
         duration: instantDuration(),
         target: activityTarget({
           type: "creature",

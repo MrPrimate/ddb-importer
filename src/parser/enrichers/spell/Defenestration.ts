@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * A failed Strength save pushes the target 20 feet through a window for 4d6 slashing and the prone
@@ -10,7 +11,7 @@ export default class Defenestration extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

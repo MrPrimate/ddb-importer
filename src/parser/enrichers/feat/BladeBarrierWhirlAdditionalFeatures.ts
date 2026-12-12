@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attackPatch, durationPatch, rangePatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, durationPatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Heliana's Blade Barrier, the "Blade Barrier: Whirl Additional Features" DDB action: using the
@@ -50,11 +50,11 @@ export default class BladeBarrierWhirlAdditionalFeatures extends DDBEnricherData
           range: rangePatch({ units: "ft", value: 5, override: true }),
           duration: durationPatch({ units: "inst", override: true }),
           attack: attackPatch({ ability: ability.key, type: "melee", classification: "weapon" }),
-          damage: {
+          damage: damagePatch({
             parts: [
               DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["slashing"] }),
             ],
-          },
+          }),
         },
       },
     };

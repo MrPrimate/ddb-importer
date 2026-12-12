@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, consumeTarget, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, consumeTarget, damagePatch, limitedUses, spellSlotTarget } from "../../data/ActivityShapes";
 
 export default class AncientMight extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +12,14 @@ export default class AncientMight extends DDBEnricherData {
       noeffect: true,
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@abilities.wis.mod",
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

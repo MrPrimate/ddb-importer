@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation, usesPatch } from "../../data/ActivityShapes";
+import { damagePatch, specialActivation, usesPatch } from "../../data/ActivityShapes";
 
 export default class UnwaveringMark extends DDBEnricherData {
 
@@ -28,14 +28,14 @@ export default class UnwaveringMark extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@classes.${this.classIdentifier("Fighter")}.levels / 2`,
                   types: DDBEnricherData.allDamageTypes(),
                 }),
               ],
-            },
+            }),
           },
         },
       },

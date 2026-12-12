@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The hit deals 6d12 necrotic. Hit or miss, the target takes 3d12 more at the end of its next turn
@@ -17,11 +17,11 @@ export default class VoidStar extends DDBEnricherData {
     return {
       name: "Attack",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 12, type: "necrotic", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

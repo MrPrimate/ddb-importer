@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Stormrider Boots (Tal'Dorei Campaign Setting Reborn): activated as part of your movement once per
@@ -29,7 +29,7 @@ export default class StormriderBoots extends DDBEnricherData {
       data: {
         range: feetRange("5"),
         duration: instantDuration(),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

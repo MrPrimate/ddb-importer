@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Kinetic Bowstring (The Griffon's Saddlebag: Book Two): strung on a nonmagical bow or crossbow
@@ -45,7 +45,7 @@ export default class KineticBowstring extends DDBEnricherData {
         allowCritical: true,
         data: {
           // a damage activity has no includeBase: @item is the enchanted weapon the rider is copied onto
-          damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "1d@item.damage.base.denomination", types: ["piercing", "bludgeoning"] })] },
+          damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "1d@item.damage.base.denomination", types: ["piercing", "bludgeoning"] })] }),
           duration: instantDuration(),
         },
       }, {

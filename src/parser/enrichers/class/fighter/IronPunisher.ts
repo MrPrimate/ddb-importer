@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Blade Breaker Iron Punisher stance: a toggled stance effect, and from 18th level a 2d6 bonus to
@@ -17,9 +18,7 @@ export default class IronPunisher extends DDBEnricherData {
       activationType: "special",
       activationCondition: "In the Iron Punisher stance, you hit with a melee weapon attack",
       data: {
-        damage: {
-          parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })],
-        },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6 })] }),
         visibility: {
           identifier: this.classIdentifier("Fighter"),
           level: { min: 18, max: null },

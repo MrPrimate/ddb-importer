@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCheck, itemFeature } from "./_ItemActivities";
-import { attackPatch, consumptionPatch, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { attackPatch, consumptionPatch, damagePatch, instantDuration, permanentDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Razortooth weapons (Dr Dhrolin's Dictionary of Dinosaurs), every record and DDB's "Razortooth
@@ -47,10 +47,10 @@ export default class RazortoothWeapon extends WeaponProperties {
         activationCondition: "Without midi-qol: the start of a bleeding creature's turn in combat (every minute outside combat, unless resting); pick its total Bleed Effect levels as the scaling",
         overrideActivation: true,
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "@scaling", types: ["slashing"], scalingMode: "none" })],
-          },
+          }),
           consumption: consumptionPatch({ targets: [], scaling: "30" }),
           duration: instantDuration(),
           range: specialRange("The bleeding creature"),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, activityRoll } from "../data/ActivityShapes";
+import { activityActivation, activityRoll, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Cruel: proficiency bonus d6 cruelty dice, one per turn. Spent for extra damage (the activity),
@@ -20,7 +20,7 @@ export default class Cruel extends DDBEnricherData {
       activationCondition: "You deal damage to a creature (one cruelty die per turn)",
       addItemConsume: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6 })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6 })] }),
       },
     };
   }

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
 import { spellbookStudy } from "./_SpellbookStudy";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class FulminatingTreatise extends DDBEnricherData {
 
@@ -24,7 +25,7 @@ export default class FulminatingTreatise extends DDBEnricherData {
       removeDamageParts: true,
       activationCondition: "When a creature you can see takes damage from your evocation spell",
       damageParts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, type: "force" })],
-      data: { damage: { includeBase: false } },
+      data: { damage: damagePatch({ includeBase: false }) },
     };
   }
 

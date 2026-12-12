@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCheck, itemFeature } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Rope Caster (The Griffon's Saddlebag: Book Two): a hand crossbow loaded only with rope (Load Rope, a
@@ -17,7 +18,7 @@ export default class RopeCaster extends DDBEnricherData {
       activationCondition: "A ranged attack with a loaded rope against a willing creature or an object that isn't worn or carried: a hit binds it with the rope (a harness on a willing creature, without restraining it). It deals no damage",
       noeffect: true,
       data: {
-        damage: { includeBase: false, parts: [] },
+        damage: damagePatch({ includeBase: false, parts: [] }),
       },
     };
   }

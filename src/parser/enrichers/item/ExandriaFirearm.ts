@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemActivity, itemCheck, itemUses } from "./_ItemActivities";
 import { restrictedAttacksSpendShot } from "./_RestrictedAttacks";
-import { actionActivation, activitySave, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, damagePatch, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The Exandria firearms (Critical Role: Tal'Dorei's unofficial firearm rules): DDB gives each a
@@ -81,7 +81,7 @@ export default class ExandriaFirearm extends DDBEnricherData {
         noTemplate: false,
         data: {
           save: activitySave({ ability: ["dex"], dc: "8 + @prof + @abilities.dex.mod" }),
-          damage: { onSave: "none", parts },
+          damage: damagePatch({ onSave: "none", parts }),
           duration: instantDuration(),
           range: specialRange("The target hit"),
           target: targetPatch({

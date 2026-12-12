@@ -2,7 +2,7 @@ import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemFeature, itemProperty } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { activityActivation, activityDuration, activitySave, activityTarget, activityTemplate, instantDuration, limitedUses, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
+import { activityActivation, activityDuration, activitySave, activityTarget, activityTemplate, damagePatch, instantDuration, limitedUses, permanentDuration, selfRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Iggwilv's Cauldron (The Wild Beyond the Witchlight), an artifact: the root and the gold and iron
@@ -49,7 +49,7 @@ export default class IggwilvsCauldron extends SRDSummonItem {
       data: {
         duration: permanentDuration(),
         save: activitySave({ ability: ["con"], dc: "15" }),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

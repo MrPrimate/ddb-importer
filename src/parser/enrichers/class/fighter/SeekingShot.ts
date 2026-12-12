@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _ArcaneShot2024Option from "./_ArcaneShot2024Option";
-import { rangePatch, savePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch, savePatch } from "../../data/ActivityShapes";
 
 export default class SeekingShot extends _ArcaneShot2024Option {
 
@@ -15,16 +15,16 @@ export default class SeekingShot extends _ArcaneShot2024Option {
   override get activity(): IDDBActivityData | null {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
-          critical: { allow: true },
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.scaleFormula,
               types: [this.damageType],
             }),
           ],
-        },
+        }),
         save: savePatch({ calculation: "int", dc: "" }),
         range: rangePatch({ units: "spec", value: null }),
       },

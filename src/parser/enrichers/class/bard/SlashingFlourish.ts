@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SlashingFlourish extends DDBEnricherData {
 
@@ -11,14 +12,14 @@ export default class SlashingFlourish extends DDBEnricherData {
       name: "Slashing Flourish: Damage Bonus",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { utils } from "../../../../lib/_module";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class NaturalAttackClaws extends DDBEnricherData {
 
@@ -10,7 +11,7 @@ export default class NaturalAttackClaws extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -18,7 +19,7 @@ export default class NaturalAttackClaws extends DDBEnricherData {
               types: ["slashing", "bludgeoning", "piercing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

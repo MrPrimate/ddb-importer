@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../data/ActivityShapes";
 
 export default class SylunsViper extends DDBEnricherData {
 
@@ -78,7 +78,7 @@ export default class SylunsViper extends DDBEnricherData {
           data: {
             sort: 2,
             range: rangePatch({ units: "ft", value: 50, override: true }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -87,7 +87,7 @@ export default class SylunsViper extends DDBEnricherData {
                   scalingMode: "whole",
                 }),
               ],
-            },
+            }),
           },
         },
       },

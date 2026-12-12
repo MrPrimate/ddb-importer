@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { emanation } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * The explosion deals the same damage as the seals burned on the interdicted creature, so the
@@ -33,7 +34,7 @@ export default class UnleashHell extends _Illrigger {
           ability: ["dex"],
           dc: _Illrigger.INTERDICT_DC,
         },
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -41,7 +42,7 @@ export default class UnleashHell extends _Illrigger {
               types: ["fire", "necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, activitySave, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -43,7 +43,7 @@ export default class WildSurge extends DDBEnricherData {
               ability: ["con"],
               calculation: "con",
             }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -51,7 +51,7 @@ export default class WildSurge extends DDBEnricherData {
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -103,7 +103,7 @@ export default class WildSurge extends DDBEnricherData {
               ability: ["dex"],
               calculation: "con",
             }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -111,7 +111,7 @@ export default class WildSurge extends DDBEnricherData {
                   types: ["force"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -163,7 +163,7 @@ export default class WildSurge extends DDBEnricherData {
         },
         overrides: {
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -171,7 +171,7 @@ export default class WildSurge extends DDBEnricherData {
                   types: ["force"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -247,7 +247,7 @@ export default class WildSurge extends DDBEnricherData {
               ability: ["con"],
               calculation: "con",
             }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 1,
@@ -255,7 +255,7 @@ export default class WildSurge extends DDBEnricherData {
                   types: ["radiant"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

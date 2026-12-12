@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Only a failed Dexterity save takes the 5d8 Fire damage (DDB halved it on a success), 1d8 more per
@@ -18,7 +18,7 @@ export default class MeltingCurse extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: { onSave: "none", parts: MeltingCurse.damageParts() },
+        damage: damagePatch({ onSave: "none", parts: MeltingCurse.damageParts() }),
       },
     };
   }

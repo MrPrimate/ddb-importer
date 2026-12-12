@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Card Sharp's Deck (The Book of Many Things): Deadly Deal, an action: a ranged spell attack with
@@ -28,7 +28,7 @@ export default class CardSharpsDeck extends DDBEnricherData {
         range: feetRange("120"),
         duration: instantDuration(),
         attack: attackPatch({ ability: "dex", type: "ranged", classification: "spell" }),
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })] }),
       },
     };
   }

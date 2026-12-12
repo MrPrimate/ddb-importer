@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _RiteFocus from "./_RiteFocus";
+import { damagePatch } from "../../data/ActivityShapes";
 
 
 export default class RiteFocusTheHexblade extends _RiteFocus {
@@ -22,13 +23,13 @@ export default class RiteFocusTheHexblade extends _RiteFocus {
       activationCondition: "The next time you hit a creature that is under one of your blood curses, while you have an active crimson rite",
       allowCritical: false,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@prof",
             }),
           ],
-        },
+        }),
       },
     };
   }

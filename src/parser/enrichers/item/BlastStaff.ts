@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SiegeArtillery from "./_SiegeArtillery";
-import { activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Blast Staff (Exploring Eberron), a Siege Staff model: the release bombards a 60-foot-radius sphere
@@ -26,11 +26,11 @@ export default class BlastStaff extends SiegeArtillery {
       data: {
         ...this.releaseRange,
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["force"] })],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "",

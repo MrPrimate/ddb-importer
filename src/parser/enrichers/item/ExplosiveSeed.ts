@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, activityTemplate } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Explosive Seed (Explorer's Guide to Wildemount): thrown up to 30 feet as an action, it detonates on
@@ -17,7 +17,7 @@ export default class ExplosiveSeed extends DDBEnricherData {
           template: activityTemplate({ count: "1", type: "sphere", size: "5" }),
           prompt: true,
         }),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

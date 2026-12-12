@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, reactionActivation } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The lash is a Constitution save: a failure takes 4d4 fire (+2d4 per slot level above 1st) and
@@ -20,9 +20,7 @@ export default class HellsLash extends DDBEnricherData {
       name: "Cast",
       splitDamage: true,
       data: {
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

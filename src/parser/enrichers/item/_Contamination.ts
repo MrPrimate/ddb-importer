@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The Hit Point maximum loss some Dungeons of Drakkenheim items inflict, equal to the necrotic
@@ -11,7 +11,7 @@ export function hitPointMaximumLoss(condition: string, build: IDDBActivityBuild 
   return itemActivity("Reduce Hit Point Maximum", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
     activationCondition: `${condition}: enter the necrotic damage taken as the situational bonus; the reduction lasts until you finish a long rest`,
     data: {
-      damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["maximum"] })] },
+      damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["maximum"] })] }),
       duration: instantDuration(),
     },
   }, build);
@@ -49,7 +49,7 @@ export function selfNecrotic(
     ...overrides,
     activationCondition: unpreventable ? `${condition}; the damage can't be reduced or prevented` : condition,
     data: {
-      damage: { includeBase: false, parts: [part] },
+      damage: damagePatch({ includeBase: false, parts: [part] }),
       duration: instantDuration(),
       ...overrides.data,
     },

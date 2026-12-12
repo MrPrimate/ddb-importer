@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { feetRange, instantDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration, reactionActivation, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 interface IPaintedStone {
   /** what the stone does, for its effect */
@@ -134,7 +134,7 @@ export default class PaintedStones extends DDBEnricherData {
         return [
           itemActivity("Magical Spike", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
             data: {
-              damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["force"] })] },
+              damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["force"] })] }),
               duration: instantDuration(),
             },
           }, {

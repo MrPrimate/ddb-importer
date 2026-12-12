@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, attackPatch, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, damagePatch, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -113,7 +113,7 @@ export default class ArmorModel extends DDBEnricherData {
               long: null,
               units: "ft",
             },
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: this.is2014 ? null : `@scale.${this.subclassIdentifier("Armorer")}.thunder-pulse + max(@abilities.str.mod, @abilities.int.mod) + @scale.${this.subclassIdentifier("Armorer")}.improved-armorer`,
@@ -123,7 +123,7 @@ export default class ArmorModel extends DDBEnricherData {
                   type: "thunder",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -273,7 +273,7 @@ export default class ArmorModel extends DDBEnricherData {
               long: 600,
               units: "ft",
             },
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: this.is2014 ? null : `@scale.${this.subclassIdentifier("Armorer")}.lightning-launcher + max(@abilities.dex.mod, @abilities.int.mod) + @scale.${this.subclassIdentifier("Armorer")}.improved-armorer`,
@@ -283,7 +283,7 @@ export default class ArmorModel extends DDBEnricherData {
                   type: "lightning",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -316,7 +316,7 @@ export default class ArmorModel extends DDBEnricherData {
               long: 600,
               units: "ft",
             },
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: this.is2014 ? null : `@scale.${this.subclassIdentifier("Armorer")}.lightning-launcher`,
@@ -325,7 +325,7 @@ export default class ArmorModel extends DDBEnricherData {
                   type: "lightning",
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -435,14 +435,14 @@ export default class ArmorModel extends DDBEnricherData {
             range: rangePatch({ units: "ft", value: 10 }),
             attack: attackPatch({ ability: "none", bonus: this._specialWeaponAttackBonus("str"), type: "melee" }),
             img: "icons/weapons/hammers/hammer-double-glowing-yellow.webp",
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@scale.${this.subclassIdentifier("Armorer")}.force-demolisher + max(@abilities.str.mod, @abilities.int.mod) + @scale.${this.subclassIdentifier("Armorer")}.improved-armorer`,
                   type: "force",
                 }),
               ],
-            },
+            }),
           },
         },
       },

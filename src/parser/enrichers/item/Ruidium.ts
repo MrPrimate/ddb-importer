@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activitySave, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activitySave, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Ruidium weapons, armor and shield (Critical Role: Call of the Netherdeep), every record through the
@@ -49,7 +49,7 @@ export default class Ruidium extends DDBEnricherData {
       data: {
         duration: instantDuration(),
         save: activitySave({ ability: ["cha"], dc: dc }),
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }
@@ -77,7 +77,7 @@ export default class Ruidium extends DDBEnricherData {
         data: {
           range: feetRange("30"),
           duration: instantDuration(),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["psychic"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["psychic"] })] }),
         },
       };
     }

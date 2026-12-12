@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, limitedUses } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class Maneuver extends DDBEnricherData {
   // get addAutoAdditionalActivities() {
@@ -27,7 +27,7 @@ export default class Maneuver extends DDBEnricherData {
         targetType: "creature",
         activationType: "special",
         data: {
-          damage: {
+          damage: damagePatch({
             onSave: "none",
             parts: [
               DDBEnricherData.basicDamagePart({
@@ -35,7 +35,7 @@ export default class Maneuver extends DDBEnricherData {
                 types: DDBEnricherData.allDamageTypes(),
               }),
             ],
-          },
+          }),
         },
       },
     };
@@ -101,7 +101,7 @@ export default class Maneuver extends DDBEnricherData {
       addItemConsume: true,
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -109,7 +109,7 @@ export default class Maneuver extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

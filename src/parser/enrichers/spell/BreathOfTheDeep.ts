@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * The water deals its damage once, with no save, and leaves the target unable to talk or use verbal
@@ -10,7 +11,7 @@ export default class BreathOfTheDeep extends DDBEnricherData {
     return {
       name: "Cast",
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

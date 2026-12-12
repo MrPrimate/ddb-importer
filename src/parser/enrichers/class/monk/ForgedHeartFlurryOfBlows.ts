@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class ForgedHeartFlurryOfBlows extends DDBEnricherData {
 
@@ -19,10 +19,7 @@ export default class ForgedHeartFlurryOfBlows extends DDBEnricherData {
           ability: ["str"],
           calculation: "wis",
         }),
-        damage: {
-          onSave: "none",
-          parts: [],
-        },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

@@ -1,7 +1,7 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { feetRange, specialDuration } from "../data/ActivityShapes";
+import { damagePatch, feetRange, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Warding Staff (The Griffon's Saddlebag: Book Two): a magic quarterstaff dealing an extra 1d6
@@ -21,7 +21,7 @@ export default class WardingStaff extends DDBEnricherData {
     return {
       noeffect: true,
       data: {
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

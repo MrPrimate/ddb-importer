@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, activitySave, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityRange, activitySave, damagePatch, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 interface ITalismanConfig {
   damageType: string;
@@ -34,7 +34,7 @@ export default abstract class _Talisman extends DDBEnricherData {
         : { damageParts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, type: "psychic" })] }),
       data: {
         save: activitySave({ ability: ["dex"], dc: "20" }),
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
         range: activityRange({ units: "ft", value: "120", special: "you can see" }),
         target: targetPatch({
           type: "creature",

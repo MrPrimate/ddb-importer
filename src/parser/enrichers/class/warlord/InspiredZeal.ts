@@ -1,5 +1,5 @@
 import _Warlord from "./_Warlord";
-import { targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Noble's Presence level 11. Creatures of the warlord's choice within 30 feet deal an extra 1d4
@@ -37,10 +37,10 @@ export default class InspiredZeal extends _Warlord {
       noTemplate: true,
       rangeType: "spec",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [_Warlord.basicDamagePart({ number: 1, denomination: 4, types: ["radiant"] })],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Each creature in the Line makes a Dexterity save against force damage equal to the triggering
@@ -30,12 +30,12 @@ export default class PerforatingShot extends DDBEnricherData {
           ability: ["dex"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["force"], scalingMode: "whole", scalingNumber: null, scalingFormula: "1d8" }),
           ],
-        },
+        }),
       },
     };
   }

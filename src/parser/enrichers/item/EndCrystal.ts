@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * End Crystal (Monstrous Compendium Vol. 3: Minecraft Creatures): a Large object (AC 11, 30 hit
@@ -21,7 +21,7 @@ export default class EndCrystal extends DDBEnricherData {
           prompt: true,
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

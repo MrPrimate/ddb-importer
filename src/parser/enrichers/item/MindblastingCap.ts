@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Mindblasting Cap (Phandelver and Below: The Shattered Obelisk): DDB's parse is kept (a DC 15
@@ -19,7 +20,7 @@ export default class MindblastingCap extends DDBEnricherData {
     return {
       requireMagic: true,
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

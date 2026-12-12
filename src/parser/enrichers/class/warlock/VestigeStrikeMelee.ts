@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch, rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class VestigeStrikeMelee extends DDBEnricherData {
 
@@ -13,7 +13,7 @@ export default class VestigeStrikeMelee extends DDBEnricherData {
       targetType: "creature",
       data: {
         attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -22,7 +22,7 @@ export default class VestigeStrikeMelee extends DDBEnricherData {
               types: ["radiant", "fire", "necrotic"],
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "ft", value: "5" }),
       },
     };

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Detonate extends DDBEnricherData {
 
@@ -10,10 +10,10 @@ export default class Detonate extends DDBEnricherData {
       noTemplate: true,
       data: {
         save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 10, denomination: 10, type: "fire", scalingMode: "none" })],
-        },
+        }),
       },
     };
   }

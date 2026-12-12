@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Scion of the Three capstone. Cutthroat regains a Bloodthirst use on a short rest (Bloodthirst's
@@ -52,9 +52,7 @@ export default class DreadIncarnate extends DDBEnricherData {
           noConsumeTargets: true,
           data: {
             range: rangePatch({ units: "spec" }),
-            damage: {
-              critical: { allow: true },
-            },
+            damage: damagePatch({ critical: true }),
           },
         },
       },

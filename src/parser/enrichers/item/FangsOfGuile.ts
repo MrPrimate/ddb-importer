@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemHeal } from "./_ItemActivities";
-import { activityRoll, attackPatch, feetRange, instantDuration, specialActivation } from "../data/ActivityShapes";
+import { activityRoll, attackPatch, damagePatch, feetRange, instantDuration, specialActivation } from "../data/ActivityShapes";
 
 /**
  * Fangs of Guile (Humblewood Tales): DDB's Advantage on Deception, Insight and Persuasion and 3 charges
@@ -38,7 +38,7 @@ export default class FangsOfGuile extends DDBEnricherData {
         attack: attackPatch({ ability: "none", type: "melee", classification: "weapon" }),
         range: feetRange("5"),
         duration: instantDuration(),
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["piercing"], scalingNumber: 3 })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["piercing"], scalingNumber: 3 })] }),
       } as Partial<I5eActivity>,
     };
   }

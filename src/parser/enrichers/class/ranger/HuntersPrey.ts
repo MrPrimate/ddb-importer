@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class HuntersPrey extends DDBEnricherData {
 
@@ -95,9 +95,9 @@ export default class HuntersPrey extends DDBEnricherData {
               ],
               "max": "1",
             },
-            damage: {
+            damage: damagePatch({
               parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: DDBEnricherData.allDamageTypes() })],
-            },
+            }),
           },
         },
       },

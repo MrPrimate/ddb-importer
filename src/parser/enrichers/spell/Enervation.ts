@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch } from "../data/ActivityShapes";
+import { damagePatch, durationPatch } from "../data/ActivityShapes";
 
 /** 2014: 4d8 then 4d8 per bonus action; AU 2024: 6d8 then 2d8. Both heal the caster for half. */
 export default class Enervation extends DDBEnricherData {
@@ -8,7 +8,7 @@ export default class Enervation extends DDBEnricherData {
     return {
       name: "Initial Save",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -19,7 +19,7 @@ export default class Enervation extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, limitedUses, specialActivation } from "../data/ActivityShapes";
+import { activitySave, damagePatch, limitedUses, specialActivation } from "../data/ActivityShapes";
 
 interface IRequiemVariant {
   /** the addiction save is "DC <base> + 1 per question asked" */
@@ -49,9 +49,7 @@ export default class Requiem extends DDBEnricherData {
       ],
       noTemplate: true,
       data: {
-        damage: {
-          onSave: "full",
-        },
+        damage: damagePatch({ onSave: "full" }),
         save: activitySave({
           ability: ["con"],
           dc: `${variant.dcBase} + @scaling`,

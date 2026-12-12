@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Explosive Cannonball (Steinhardt's Guide to the Eldritch Hunt): cannon ammunition, so it is a
@@ -40,10 +40,10 @@ export default class ExplosiveCannonball extends DDBEnricherData {
       data: {
         // the Strength save DC calculation would also add spell save DC bonuses
         save: activitySave({ ability: ["dex"], dc: "8 + @abilities.str.mod + @prof" }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["fire"] })],
-        },
+        }),
         range: specialRange("The creature the cannonball hits"),
         duration: instantDuration(),
         target: targetPatch({

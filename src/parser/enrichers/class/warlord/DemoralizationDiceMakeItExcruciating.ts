@@ -1,4 +1,5 @@
 import _Dreadlord from "./_Dreadlord";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Dreadlord's Presence: when a creature within 30 feet takes damage from an ally's weapon attack
@@ -22,7 +23,7 @@ export default class DemoralizationDiceMakeItExcruciating extends _Dreadlord {
       rangeValue: this.dominionRange(30),
       ..._Dreadlord.spendDemoralization({ scaling: true }),
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             _Dreadlord.basicDamagePart({
@@ -30,7 +31,7 @@ export default class DemoralizationDiceMakeItExcruciating extends _Dreadlord {
               types: _Dreadlord.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

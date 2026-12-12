@@ -3,6 +3,7 @@ import {
   actionActivation,
   activationPatch,
   attackPatch,
+  damagePatch,
   activityActivation,
   activityAttack,
   activityCheck,
@@ -356,6 +357,18 @@ describe("ActivityShapes attacks", () => {
     expect(attackPatch({ type: "ranged" })).toEqual({ type: { value: "ranged" } });
     expect(attackPatch({ bonus: "2", flat: true, classification: "spell", criticalThreshold: 18 }))
       .toEqual({ bonus: "2", flat: true, critical: { threshold: 18 }, type: { classification: "spell" } });
+  });
+});
+
+describe("ActivityShapes damagePatch", () => {
+  it("writes only the fields given, the critical fields nested", () => {
+    const parts = [{ number: 1, denomination: 6, types: ["fire"] }];
+    expect(damagePatch({ parts })).toEqual({ parts });
+    expect(damagePatch({ parts }).parts).toBe(parts);
+    expect(damagePatch({ onSave: "none" })).toEqual({ onSave: "none" });
+    expect(damagePatch({ includeBase: false, critical: false })).toEqual({ includeBase: false, critical: { allow: false } });
+    expect(damagePatch({ criticalBonus: "1d8" })).toEqual({ critical: { bonus: "1d8" } });
+    expect(damagePatch({ criticalBonus: undefined, parts: undefined })).toEqual({});
   });
 });
 

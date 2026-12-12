@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Conjure Volley: the 2014 damage takes the type of the weapon or ammunition used as the component, which
@@ -11,7 +12,7 @@ export default class ConjureVolley extends DDBEnricherData {
     if (!this.is2014) return null;
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 8,
@@ -20,7 +21,7 @@ export default class ConjureVolley extends DDBEnricherData {
               scalingMode: "none",
             }),
           ],
-        },
+        }),
       },
     };
   }

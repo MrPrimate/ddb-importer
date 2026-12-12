@@ -1,6 +1,6 @@
 import { DDBEnricherData } from "../../data/_module";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { itemUsesTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 
 export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnricher> {
@@ -32,7 +32,7 @@ export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnri
             target: targetPatch({
               template: templatePatch({ size: "60" }),
             }),
-            damage: {
+            damage: damagePatch({
               onSave: "half",
               parts: [
                 DDBEnricherData.basicDamagePart({
@@ -40,7 +40,7 @@ export default class AscendantAspect extends DDBEnricherData<DDBClassFeatureEnri
                   types: ["acid", "cold", "fire", "lightning", "poison"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

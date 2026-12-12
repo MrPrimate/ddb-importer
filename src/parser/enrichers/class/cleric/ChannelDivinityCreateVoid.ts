@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class ChannelDivinityCreateVoid extends DDBEnricherData {
 
@@ -11,7 +11,7 @@ export default class ChannelDivinityCreateVoid extends DDBEnricherData {
     if (!this.isAction) return null;
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -19,7 +19,7 @@ export default class ChannelDivinityCreateVoid extends DDBEnricherData {
               type: "force",
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "ft", value: "60" }),
         target: targetPatch({
           template: templatePatch({ type: "radius", size: "15", units: "ft" }),

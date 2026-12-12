@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Flashdraw Wand (Frontiers of Eberron: Quickstone): while attuned you can't be Surprised
@@ -19,7 +20,7 @@ export default class FlashdrawWand extends DDBEnricherData {
       activationCondition: "You roll Initiative and draw the wand (no action required)",
       overrideActivation: true,
       data: {
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["lightning"] })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["lightning"] })] }),
       } as Partial<I5eActivity>,
     };
   }

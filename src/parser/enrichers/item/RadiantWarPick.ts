@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, itemUses, setItemCastDetails, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { itemUsesTarget } from "../data/ActivityShapes";
+import { damagePatch, itemUsesTarget } from "../data/ActivityShapes";
 
 /**
  * Radiant War Pick (The Griffon's Saddlebag: Book Two): a +1 war pick (DDB's) whose hits deal an extra
@@ -20,7 +20,7 @@ export default class RadiantWarPick extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

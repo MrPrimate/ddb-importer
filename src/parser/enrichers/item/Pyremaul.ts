@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCast, itemProperty, shippedItemSpellNames, weaponRange } from "./_ItemActivities";
-import { attackPatch, durationPatch, limitedUses } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, durationPatch, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Pyremaul, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record carries the
@@ -37,11 +37,11 @@ export default class Pyremaul extends WeaponProperties {
       noeffect: true,
       data: {
         attack: attackPatch({ bonus: `${this.stage + 1}`, flat: false }),
-        damage: {
+        damage: damagePatch({
           includeBase: true,
+          criticalBonus: this.stage >= 2 ? "3d6[fire]" : undefined,
           parts: [DDBEnricherData.basicDamagePart({ number: this.fireDice, denomination: 6, types: ["fire"] })],
-          ...(this.stage >= 2 ? { critical: { bonus: "3d6[fire]" } } : {}),
-        },
+        }),
         // the parser reads the immolation's "7 days" as the attack's duration
         duration: durationPatch({ units: "inst", value: "" }),
       },

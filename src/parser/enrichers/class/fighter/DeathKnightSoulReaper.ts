@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Barrow Guard Soul Reaper: forgo an attack and spend a Draugr Die (Death Knight's uses): a creature
@@ -28,12 +28,12 @@ export default class DeathKnightSoulReaper extends DDBEnricherData {
           ability: ["str"],
           dc: "8 + @abilities.con.mod + @prof",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Barrow Guard")}.death-knight + @abilities.con.mod`, types: ["necrotic"] }),
           ],
-        },
+        }),
       },
     };
   }

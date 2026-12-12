@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { instantDuration, selfRange, specialActivation, specialDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, selfRange, specialActivation, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Gauntlets of Eldritch Ferocity (The Griffon's Saddlebag: Book Two): eldritch blast damage dice
@@ -39,7 +39,7 @@ export default class GauntletsOfEldritchFerocity extends IgnoreDamageReduction {
       }),
       itemActivity(GauntletsOfEldritchFerocity.MAXIMUM, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
         data: {
-          damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["maximum"] })] },
+          damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["maximum"] })] }),
           duration: specialDuration("Until you finish a short or long rest"),
         },
       }, {

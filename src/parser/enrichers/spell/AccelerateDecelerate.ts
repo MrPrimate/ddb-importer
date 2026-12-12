@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, reactionActivation } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * A reaction to an attack about to hit, cast in one of two modes. Accelerate adds 2d6 damage of the
@@ -21,7 +21,7 @@ export default class AccelerateDecelerate extends DDBEnricherData {
       data: {
         sort: 1,
         target: AccelerateDecelerate.TARGET,
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -31,7 +31,7 @@ export default class AccelerateDecelerate extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

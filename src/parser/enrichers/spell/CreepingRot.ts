@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB made this a damage roll with no save. Each target makes a Constitution save: 3d8 Necrotic and
@@ -24,12 +24,12 @@ export default class CreepingRot extends DDBEnricherData {
           ability: ["con"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null }),
           ],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           count: "@item.level + 1",

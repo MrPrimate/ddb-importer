@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class DivineFury extends DDBEnricherData {
 
@@ -12,7 +13,8 @@ export default class DivineFury extends DDBEnricherData {
       activationType: "special",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               bonus: `(floor(@classes.${this.classIdentifier("Barbarian")}.levels / 2))`,
@@ -21,10 +23,7 @@ export default class DivineFury extends DDBEnricherData {
               types: ["necrotic", "radiant"],
             }),
           ],
-          critical: {
-            allow: true,
-          },
-        },
+        }),
       },
     };
   }

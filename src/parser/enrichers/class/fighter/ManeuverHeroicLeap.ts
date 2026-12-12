@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import Maneuver from "./Maneuver";
-import { activitySave, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Heroic Leap (World of Warcraft Battle Master maneuver): a Bonus Action jump up to your Strength
@@ -29,10 +29,10 @@ export default class ManeuverHeroicLeap extends Maneuver {
           ability: ["str"],
           dc: "8 + @prof + max(@abilities.dex.mod, @abilities.str.mod)",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: this.diceString, types: ["bludgeoning"] })],
-        },
+        }),
       },
     };
   }

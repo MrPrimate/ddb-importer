@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * The smite's damage is part of the hit, so it is never halved and can crit; the Wisdom save only
@@ -11,7 +12,7 @@ export default class WrathfulSmite extends DDBEnricherData {
     return {
       allowCritical: true,
       data: {
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

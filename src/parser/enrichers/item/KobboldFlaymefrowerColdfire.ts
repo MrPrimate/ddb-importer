@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The very rare flaymefrower breathes one gout per use: a DC 16 Dexterity save for 4d6 in a
@@ -18,7 +18,7 @@ export default class KobboldFlaymefrowerColdfire extends DDBEnricherData {
     return {
       name: "Dragon's Breath (Cone)",
       data: {
-        damage: { onSave: "half", parts: [KobboldFlaymefrowerColdfire.breathDamage] },
+        damage: damagePatch({ onSave: "half", parts: [KobboldFlaymefrowerColdfire.breathDamage] }),
         target: targetPatch({
           type: "creature",
           template: templatePatch({ count: "1", contiguous: false, type: "cone", size: "10", width: "", height: "", units: "ft" }),
@@ -36,7 +36,7 @@ export default class KobboldFlaymefrowerColdfire extends DDBEnricherData {
           id: "kobbFlayLine0001",
           name: "Dragon's Breath (Line)",
           data: {
-            damage: { onSave: "half", parts: [KobboldFlaymefrowerColdfire.breathDamage] },
+            damage: damagePatch({ onSave: "half", parts: [KobboldFlaymefrowerColdfire.breathDamage] }),
             target: targetPatch({
               type: "creature",
               template: templatePatch({ count: "1", contiguous: false, type: "line", size: "20", width: "5", height: "", units: "ft" }),

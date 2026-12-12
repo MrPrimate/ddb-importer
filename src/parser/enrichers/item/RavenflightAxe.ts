@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty } from "./_ItemActivities";
-import { actionActivation, attackPatch, instantDuration, selfRange, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, instantDuration, selfRange, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ravenflight Axe (Northlands Worldbook). Murder of Ravens: an extra 1d6 Slashing when one of your
@@ -28,7 +28,7 @@ export default class RavenflightAxe extends DDBEnricherData {
         requireMagic: true,
         data: {
           attack: attackPatch({ type: "ranged", classification: "weapon" }),
-          damage: { includeBase: true, parts: [] },
+          damage: damagePatch({ includeBase: true, parts: [] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, {

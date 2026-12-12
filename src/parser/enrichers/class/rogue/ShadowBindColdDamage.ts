@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Shadow Bind (Cold Damage): once on each of your turns, a weapon hit deals extra cold damage equal to your proficiency bonus. */
 export default class ShadowBindColdDamage extends DDBEnricherData {
@@ -15,7 +16,7 @@ export default class ShadowBindColdDamage extends DDBEnricherData {
       activationCondition: "Once on each of your turns, you hit with a melee or ranged weapon attack",
       noTemplate: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["cold"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["cold"] })] }),
       },
     };
   }

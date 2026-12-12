@@ -1,7 +1,7 @@
 import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The vorpal weapons (Vorpal Sword and DDB's per-weapon copies) and Snicker-Snack: the weapon ignores
@@ -64,7 +64,7 @@ export default class VorpalSword extends DDBEnricherData {
         activationType: "special",
         activationCondition: "After a 20 on the attack roll, when the target takes the extra damage instead of losing its head",
         data: {
-          damage: { includeBase: false, critical: { allow: false }, parts: [part] },
+          damage: damagePatch({ includeBase: false, critical: false, parts: [part] }),
           duration: instantDuration(),
         },
       }, {

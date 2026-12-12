@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, durationPatch, meleeWeaponAttack } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, durationPatch, meleeWeaponAttack } from "../data/ActivityShapes";
 
 interface IWeaponBonusAttackOptions {
   /** Base item keys from `DDBItem.#generateBaseItem` the enchantment is applied to on import. */
@@ -66,7 +66,7 @@ export default class _WeaponBonusAttack {
         noConsumeTargets: true,
         noeffect: true,
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [
               DDBEnricherData.basicDamagePart({
@@ -76,7 +76,7 @@ export default class _WeaponBonusAttack {
                 types: [options.damageType],
               }),
             ],
-          },
+          }),
           duration: durationPatch({ units: "inst", override: true }),
         },
       },

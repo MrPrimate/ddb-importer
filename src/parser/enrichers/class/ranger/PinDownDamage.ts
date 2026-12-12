@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Winter Trapper: once per turn, a hit deals the Pin Down die extra (1d6, 1d8 from level 11) and cuts the target's Speed by 10 feet. */
 export default class PinDownDamage extends DDBEnricherData {
@@ -14,7 +15,7 @@ export default class PinDownDamage extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, you hit a creature with a weapon or an Unarmed Strike",
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Winter Trapper")}.pin-down` })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Winter Trapper")}.pin-down` })] }),
       },
     };
   }

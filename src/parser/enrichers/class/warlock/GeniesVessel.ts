@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class GeniesVessel extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -19,14 +19,14 @@ export default class GeniesVessel extends DDBEnricherData {
       activationType: "special",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@prof",
               types,
             }),
           ],
-        },
+        }),
       },
     };
   }

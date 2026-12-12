@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, removeItemCasts, removeItemSpellListEntries, setItemCastDetails } from "./_ItemActivities";
 import SRDSummonItem from "./SRDSummonItem";
-import { actionActivation, activityDuration, activitySave, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activitySave, damagePatch, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Wand of the Alicorn: sacred flame costs no charges and is cast at 5th level with the wand's save
@@ -110,10 +110,10 @@ export default class WandOfTheAlicorn extends SRDSummonItem {
         requireMagic: true,
         data: {
           save: activitySave({ ability: ["dex"], dc: "17" }),
-          damage: {
+          damage: damagePatch({
             onSave: "none",
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, types: ["radiant"] })],
-          },
+          }),
           duration: instantDuration(),
         },
       }, {

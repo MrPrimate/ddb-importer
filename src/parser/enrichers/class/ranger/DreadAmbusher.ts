@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class DreadAmbusher extends DDBEnricherData {
 
@@ -33,7 +33,7 @@ export default class DreadAmbusher extends DDBEnricherData {
             targetType: "enemy",
             activationType: "special",
             data: {
-              damage: {
+              damage: damagePatch({
                 parts: [
                   DDBEnricherData.basicDamagePart({
                     number: 1,
@@ -41,7 +41,7 @@ export default class DreadAmbusher extends DDBEnricherData {
                     types: DDBEnricherData.allDamageTypes(),
                   }),
                 ],
-              },
+              }),
               range: rangePatch({ units: "spec" }),
             },
           },

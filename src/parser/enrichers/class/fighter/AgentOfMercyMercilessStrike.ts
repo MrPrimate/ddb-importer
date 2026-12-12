@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Couatl Herald Merciless Strike: once per turn, a weapon or Unarmed Strike hit spends a Mercy Die for that much Radiant damage. */
 export default class AgentOfMercyMercilessStrike extends DDBEnricherData {
@@ -16,9 +17,9 @@ export default class AgentOfMercyMercilessStrike extends DDBEnricherData {
       addItemConsume: true,
       itemConsumeTargetName: "agent-of-mercy",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `@scale.${this.subclassIdentifier("Couatl Herald")}.agent-of-mercy`, types: ["radiant"] })],
-        },
+        }),
       },
     };
   }

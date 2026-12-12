@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { reactionActivation } from "../../data/ActivityShapes";
+import { damagePatch, reactionActivation } from "../../data/ActivityShapes";
 
 export default class CauterizingFlames extends DDBEnricherData {
 
@@ -41,7 +41,7 @@ export default class CauterizingFlames extends DDBEnricherData {
         overrides: {
           addItemConsume: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -50,7 +50,7 @@ export default class CauterizingFlames extends DDBEnricherData {
                   types: ["fire"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

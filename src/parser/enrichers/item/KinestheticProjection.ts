@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId, itemProperty } from "./_ItemActivities";
-import { durationPatch, feetRange, hitDiceTarget } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, feetRange, hitDiceTarget } from "../data/ActivityShapes";
 
 /**
  * Kinesthetic Projection: a +2 shortsword with an extra 1d6 psychic on a hit (DDB's "On hit"
@@ -24,7 +24,7 @@ export default class KinestheticProjection extends WeaponProperties {
     return {
       noeffect: true,
       data: {
-        damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })] },
+        damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["psychic"] })] }),
         duration: durationPatch({ units: "inst", value: "" }),
       },
     };

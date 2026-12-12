@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class WandOfOrcus extends DDBEnricherData {
 
@@ -13,7 +14,7 @@ export default class WandOfOrcus extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -21,7 +22,7 @@ export default class WandOfOrcus extends DDBEnricherData {
               types: ["necrotic"],
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -46,7 +47,7 @@ export default class WandOfOrcus extends DDBEnricherData {
           // made as the creature tries to attune, so usable before the wand is attuned
           requireMagic: false,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 10,
@@ -54,7 +55,7 @@ export default class WandOfOrcus extends DDBEnricherData {
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityRoll, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Pyroconverger (Guildmasters' Guide to Ravnica): an action for a 10-foot cone of fire (DC 13
@@ -24,7 +24,7 @@ export default class Pyroconverger extends DDBEnricherData {
       name: "Project Fire",
       primaryOnly: true,
       data: {
-        damage: { onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] },
+        damage: damagePatch({ onSave: "half", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] }),
         range: selfRange(),
         duration: instantDuration(),
       },
@@ -44,7 +44,7 @@ export default class Pyroconverger extends DDBEnricherData {
         addItemConsume: true,
         itemConsumeValue: "@item.uses.value",
         data: {
-          damage: { parts },
+          damage: damagePatch({ parts }),
           duration: instantDuration(),
         },
       }, {

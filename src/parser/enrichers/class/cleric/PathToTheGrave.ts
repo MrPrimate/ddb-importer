@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 // 2024 version
 export default class PathToTheGrave extends DDBEnricherData {
@@ -45,14 +45,14 @@ export default class PathToTheGrave extends DDBEnricherData {
           activationType: "special",
           data: {
             range: rangePatch({ units: "ft", value: 30 }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: `@classes.${this.classIdentifier("Cleric")}.levels`,
                   types: ["necrotic", "radiant"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

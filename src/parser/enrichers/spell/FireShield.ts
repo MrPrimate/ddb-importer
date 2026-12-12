@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class FireShield extends DDBEnricherData {
 
@@ -36,13 +37,13 @@ export default class FireShield extends DDBEnricherData {
           activationType: "special",
           activationCondition: "A creature within 5 feet of you hits you with a melee attack roll",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [DDBEnricherData.basicDamagePart({
                 number: 2,
                 denomination: 8,
                 types: ["fire", "cold"],
               })],
-            },
+            }),
           },
         },
       },

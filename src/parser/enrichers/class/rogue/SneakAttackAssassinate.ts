@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SneakAttackAssassinate extends DDBEnricherData {
 
@@ -11,14 +12,14 @@ export default class SneakAttackAssassinate extends DDBEnricherData {
       targetType: "creature",
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@classes.${this.classIdentifier("Rogue")}.levels`,
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

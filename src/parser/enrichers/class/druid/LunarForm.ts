@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class LunarForm extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,7 +13,7 @@ export default class LunarForm extends DDBEnricherData {
       activationCondition: "Once per turn, on hit, whilst in Wild Shape",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -20,7 +21,7 @@ export default class LunarForm extends DDBEnricherData {
               type: "radiant",
             }),
           ],
-        },
+        }),
       },
     };
   }

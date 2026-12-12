@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityCheck } from "../data/ActivityShapes";
+import { activityCheck, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Whiskered Nakurina (OTFY): a Charisma (Performance) check sets the demon's Wisdom save DC (at most
@@ -39,9 +39,9 @@ export default class WhiskeredNakurina extends DDBEnricherData {
           targetType: "self",
           noConsumeTargets: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["psychic"] })],
-            },
+            }),
           },
         },
       },

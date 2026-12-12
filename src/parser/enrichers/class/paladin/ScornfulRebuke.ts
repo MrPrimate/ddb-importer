@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class ScornfulRebuke extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,14 +11,14 @@ export default class ScornfulRebuke extends DDBEnricherData {
       targetType: "creature",
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@abilities.cha.mod",
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

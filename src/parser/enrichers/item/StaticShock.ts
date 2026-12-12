@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { activityRange, instantDuration, limitedUses } from "../data/ActivityShapes";
+import { activityRange, damagePatch, instantDuration, limitedUses } from "../data/ActivityShapes";
 
 /**
  * Static Shock (Obojima: Tales from the Tall Grass): within the next 24 hours, right after a creature
@@ -56,10 +56,10 @@ export default class StaticShock extends DDBEnricherData {
         addActivityConsume: true,
         data: {
           uses: limitedUses({ max: "1" }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: this.potion.number, denomination: 10, types: ["lightning"] })],
-          },
+          }),
           range: activityRange({ units: "spec", value: "", special: "The triggering creature" }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

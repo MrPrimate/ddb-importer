@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SpiritualFocusBonusDie extends DDBEnricherData {
 
@@ -11,7 +12,7 @@ export default class SpiritualFocusBonusDie extends DDBEnricherData {
       name: "Bonus Damage",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -19,7 +20,7 @@ export default class SpiritualFocusBonusDie extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

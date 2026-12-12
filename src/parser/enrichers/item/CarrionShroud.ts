@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemProperty, itemUses, optinSaveAdvantage } from "./_ItemActivities";
-import { activityDuration, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, instantDuration, specialDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Carrion Shroud (The Griffon's Saddlebag: Book Two): while worn, +2 Constitution (to 20) and
@@ -53,7 +53,7 @@ export default class CarrionShroud extends DDBEnricherData {
         range: specialRange("The creature you hit with a melee weapon attack"),
         noeffect: true,
         // the cloak is no weapon, but these are a hit's extra dice
-        data: { duration: instantDuration(), damage: { critical: { allow: true } } } as Partial<I5eActivity>,
+        data: { duration: instantDuration(), damage: damagePatch({ critical: true }) } as Partial<I5eActivity>,
       }),
       itemProperty(CarrionShroud.FEAST, DDBEnricherData.ACTIVITY_TYPES.SAVE, {
         save: { ability: ["wis"], dc: "13" },

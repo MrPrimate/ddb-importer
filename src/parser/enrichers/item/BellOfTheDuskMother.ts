@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activitySave, bonusActivation, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, bonusActivation, damagePatch, durationPatch, limitedUses, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Dolorous Tolling is the primary save: a 30 ft emanation, Wisdom save or 3d10 psychic plus a
@@ -69,9 +69,7 @@ export default class BellOfTheDuskMother extends DDBEnricherData {
       data: {
         range: rangePatch({ units: "self", value: "", override: true }),
         target: BellOfTheDuskMother.EMANATION_30 as I5eActivityTarget,
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
         save: activitySave({
           ability: ["wis"],
           dc: `${16 + this.bonus}`,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Eternal Slayer (The Griffon's Saddlebag: Book Two), every sword record and the root: +2 and an extra
@@ -53,7 +53,7 @@ export default class EternalSlayer extends WeaponProperties {
           noeffect: true,
           // the factory leaves attacks visible unattuned, as weapon swings; this one is the sword's magic
           requireMagic: true,
-          data: { damage: { includeBase: true, parts } } as Partial<I5eActivity>,
+          data: { damage: damagePatch({ includeBase: true, parts }) } as Partial<I5eActivity>,
         },
       },
       wooden,

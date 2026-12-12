@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { castPlacer, ongoingAttack, ongoingTrigger } from "./_SpellRegions";
-import { attackPatch, durationPatch, spellcastingCheck } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * The cast animates a 60-foot cube whose grass is difficult terrain for the caster's enemies, and
@@ -42,7 +42,7 @@ export default class WrathOfNature extends DDBEnricherData {
     return [
       {
         ...trees,
-        overrides: { ...trees.overrides, data: { ...trees.overrides?.data, damage: { onSave: "none" } } },
+        overrides: { ...trees.overrides, data: { ...trees.overrides?.data, damage: damagePatch({ onSave: "none" }) } },
       },
       ongoingTrigger({
         name: "Roots and Vines",

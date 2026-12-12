@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses } from "./_ItemActivities";
-import { activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Wavecutter (The Griffon's Saddlebag: Book Two; one record per axe, and the root): a +1 axe (DDB's).
@@ -27,7 +27,7 @@ export default class Wavecutter extends WeaponProperties {
         // the wave takes the place of an attack, so midi must not roll it with one
         midiOtherActivityCompatible: false,
         data: {
-          damage: { critical: { allow: false } },
+          damage: damagePatch({ critical: false }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }),

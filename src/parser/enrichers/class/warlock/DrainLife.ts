@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch, attributeTarget, consumptionPatch, rangePatch, specialActivation } from "../../data/ActivityShapes";
+import { attackPatch, attributeTarget, consumptionPatch, damagePatch, rangePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class DrainLife extends DDBEnricherData {
 
@@ -16,7 +16,7 @@ export default class DrainLife extends DDBEnricherData {
       data: {
         attack: attackPatch({ ability: "str", type: "melee", classification: "unarmed" }),
         range: rangePatch({ units: "ft", value: "5" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -25,7 +25,7 @@ export default class DrainLife extends DDBEnricherData {
               type: "necrotic",
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -49,14 +49,14 @@ export default class DrainLife extends DDBEnricherData {
           targetType: "creature",
           data: {
             range: rangePatch({ units: "ft", value: "5" }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: "(1 + @spells.pact.level)d8",
                   type: "necrotic",
                 }),
               ],
-            },
+            }),
             consumption: consumptionPatch({ targets: [attributeTarget("spells.pact.value")] }),
           },
         },

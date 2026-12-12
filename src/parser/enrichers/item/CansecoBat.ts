@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Canseco Bat (Obojima: Tales from the Tall Grass): a +1 warhammer. Once per dawn, when a hostile
@@ -33,7 +33,7 @@ export default class CansecoBat extends DDBEnricherData {
           // the bat's own melee roll (a ranged one would take ranged-only bonuses such as Archery),
           // with AC5e's reach check widened to 30 feet below
           attack: attackPatch({ type: "melee", classification: "weapon" }),
-          damage: { includeBase: false, parts: [] },
+          damage: damagePatch({ includeBase: false, parts: [] }),
           range: feetRange("30"),
           duration: instantDuration(),
         } as Partial<I5eActivity>,

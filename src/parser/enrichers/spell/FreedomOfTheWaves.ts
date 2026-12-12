@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, rangePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB's area data gives the cylinder a 10 ft radius; the text's is 15 ft (10 ft tall), set on the
@@ -14,9 +14,7 @@ export default class FreedomOfTheWaves extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

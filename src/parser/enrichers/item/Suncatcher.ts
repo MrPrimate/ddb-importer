@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import { itemCast, itemFeature, itemProperty, itemUses, noExtraAttackDamage, optinSaveAdvantage } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityRoll, feetRange, specialRange } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, feetRange, specialRange } from "../data/ActivityShapes";
 
 /**
  * Suncatcher (Heliana's Guide to Monster Hunting: Part 2): 7 charges, 1d6 + 1 back at dawn (DDB's
@@ -50,7 +50,7 @@ export default class Suncatcher extends DDBEnricherData {
         scalingMax: "3",
         range: specialRange("The target of your spell attack"),
         noeffect: true,
-        data: { damage: { critical: { allow: true } } } as Partial<I5eActivity>,
+        data: { damage: damagePatch({ critical: true }) } as Partial<I5eActivity>,
       }),
       itemFeature("Dreamcatcher", {
         condition: "While attuned, you are aware when a creature uses the dream spell to contact you, and can end the spell early",

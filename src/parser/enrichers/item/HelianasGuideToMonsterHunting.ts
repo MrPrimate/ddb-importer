@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
 import { rarityAtLeast } from "./_RarityTier";
-import { activityDuration, attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Heliana's Guide to Monster Hunting (the item, Heliana's Guide to Monster Hunting: Part 1): Weapon of
@@ -43,7 +43,7 @@ export default class HelianasGuideToMonsterHunting extends DDBEnricherData {
         }),
         range: feetRange("5"),
         duration: instantDuration(),
-        damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] })] },
+        damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, bonus: "@mod", types: ["bludgeoning"] })] }),
       } as Partial<I5eActivity>,
     };
   }

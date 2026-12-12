@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * 2024: a 10-foot-radius, 40-foot-high cylinder the caster moves along with
@@ -42,7 +42,7 @@ export default class ConjureCelestial extends DDBEnricherData {
             number: 1,
           },
         },
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 6,
@@ -52,7 +52,7 @@ export default class ConjureCelestial extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

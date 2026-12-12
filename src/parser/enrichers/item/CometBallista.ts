@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty, itemUses, weaponRange } from "./_ItemActivities";
-import { activityTemplate, feetRange } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, feetRange } from "../data/ActivityShapes";
 
 /**
  * Comet Ballista (The Griffon's Saddlebag: Book Two): fires sling bullets (its ammunition type) for
@@ -18,10 +18,10 @@ export default class CometBallista extends WeaponProperties {
       noeffect: true,
       primaryOnly: true,
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: true,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["cold"] })],
-        },
+        }),
       },
     };
   }

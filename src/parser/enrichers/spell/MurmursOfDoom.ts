@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, activitySave, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * The dirge's aura is a 30-foot emanation; when it starts, and at the start of each of the caster's
@@ -14,7 +14,7 @@ export default class MurmursOfDoom extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null })] },
+        damage: damagePatch({ onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 8, type: "necrotic", scalingMode: "none", scalingNumber: null })] }),
         target: targetPatch({
           type: "creature",
           count: "1",

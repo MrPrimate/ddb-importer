@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { activityTemplate, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityTemplate, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Boog's Ball (Flee, Mortals!): thrown as an action at a point within 60 feet, it grows to a
@@ -29,7 +29,7 @@ export default class BoogsBall extends DDBEnricherData {
           template: templatePatch({ count: "", contiguous: false, type: "sphere", size: "10", units: "ft" }),
           override: true,
         }),
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         duration: instantDuration(),
       },
     };

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Neko Duelist (OTFY). Once per turn the flurry adds up to five more attack rolls with the weapon,
@@ -18,7 +19,7 @@ export default class SwattingFlurry extends DDBEnricherData {
       activationCondition: "Once on each of your turns, after hitting with a Melee weapon as part of the Attack action; roll once per flurry hit (up to five)",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -26,7 +27,7 @@ export default class SwattingFlurry extends DDBEnricherData {
               types: ["bludgeoning", "piercing", "slashing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

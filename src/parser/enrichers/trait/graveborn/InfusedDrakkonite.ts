@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Graveborn: once per short or long rest, damage ignores the creature's Resistances and adds Necrotic damage equal to your proficiency bonus. */
 export default class InfusedDrakkonite extends DDBEnricherData {
@@ -15,7 +16,7 @@ export default class InfusedDrakkonite extends DDBEnricherData {
       activationCondition: "You damage a creature (ignoring its Resistances)",
       addItemConsume: true,
       data: {
-        damage: { parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["necrotic"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ customFormula: "@prof", types: ["necrotic"] })] }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityRoll } from "../data/ActivityShapes";
+import { activityRoll, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Helm of the Chromatic Dragon (The Griffon's Saddlebag: Book Two): your breath weapon deals an extra
@@ -19,9 +19,9 @@ export default class HelmOfTheChromaticDragon extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["acid", "cold", "fire", "lightning", "poison"] })],
-        },
+        }),
       } as Partial<I5eActivity>,
     };
   }

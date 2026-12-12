@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave } from "../../data/ActivityShapes";
+import { activitySave, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Infectious Fury (Path of the Beast, 2014): on a natural-weapon hit the target makes a Wisdom
@@ -25,7 +25,7 @@ export default class InfectiousFury extends DDBEnricherData {
           ability: ["wis"],
           calculation: "con",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -34,7 +34,7 @@ export default class InfectiousFury extends DDBEnricherData {
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

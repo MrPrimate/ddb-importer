@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { regionPlacer } from "../../data/RegionBuilders";
-import { activitySave, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 const GAUNT_SAVE = "Macabre Modification: Gaunt Save";
 
@@ -44,14 +44,14 @@ export default class MacabreModifications extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: "@abilities.int.mod",
                   types: ["necrotic"],
                 }),
               ],
-            },
+            }),
           },
         },
       },
@@ -137,14 +137,14 @@ export default class MacabreModifications extends DDBEnricherData {
           activationType: "special",
           targetType: "creature",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   customFormula: "@abilities.int.mod",
                   types: ["acid"],
                 }),
               ],
-            },
+            }),
           },
         },
       },

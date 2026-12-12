@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, spellcastingCheck } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, damagePatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * DDB rolled both damage parts on the save and scaled the 8d6 by "1d6 + 3". The save deals 8d6 Force
@@ -16,12 +16,12 @@ export default class PhantomPanther extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, type: "force", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
       },
     };
   }

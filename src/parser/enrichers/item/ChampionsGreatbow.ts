@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation } from "../data/ActivityShapes";
+import { actionActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Champion's Greatbow (The Griffon's Saddlebag: Book Two): Strength 13 to wield; a d10 damage die
@@ -26,10 +26,10 @@ export default class ChampionsGreatbow extends WeaponProperties {
         noeffect: true,
         requireMagic: true,
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: true,
             parts: [DDBEnricherData.basicDamagePart({ customFormula: "@abilities.str.mod", types: ["piercing"] })],
-          },
+          }),
           range: { value: range.value, units: "ft", special: `Long range ${range.long} feet`, override: true },
         } as Partial<I5eActivity>,
       }, {

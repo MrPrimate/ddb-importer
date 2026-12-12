@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * The cast deals 1d6 Necrotic to the caster (it can't be reduced or prevented) and starts the
@@ -16,11 +16,11 @@ export default class BloodSacrifice extends DDBEnricherData {
       data: {
         sort: 1,
         target: SELF_TARGET,
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "necrotic", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
         description: { chatFlavor: "This damage can't be reduced or prevented in any way." },
       },
     };
@@ -47,7 +47,7 @@ export default class BloodSacrifice extends DDBEnricherData {
           data: {
             sort: 2,
             // the extra dice join a spell's damage, so they double when its attack is a Critical Hit
-            damage: { critical: { allow: true } },
+            damage: damagePatch({ critical: true }),
           },
         },
       }),

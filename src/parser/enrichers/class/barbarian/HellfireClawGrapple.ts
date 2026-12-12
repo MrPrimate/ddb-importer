@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class HellfireClawGrapple extends DDBEnricherData {
 
@@ -12,14 +13,14 @@ export default class HellfireClawGrapple extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Your grapple check succeeds while raging; repeats at the end of each of the grappled creature's turns",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Path of the Infernal")}.hellfire-claw`,
               types: ["fire"],
             }),
           ],
-        },
+        }),
       },
     };
   }

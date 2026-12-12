@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activitySave, meleeSpellAttack, specialActivation } from "../../data/ActivityShapes";
+import { actionActivation, activitySave, damagePatch, meleeSpellAttack, specialActivation } from "../../data/ActivityShapes";
 
 /**
  * College of Fleshweaving. Three uses of a Bardic Inspiration die: temporary
@@ -51,7 +51,7 @@ export default class Suturer extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeTargetName: Suturer.INSPIRATION,
           data: {
-            damage: { onSave: "none" },
+            damage: damagePatch({ onSave: "none" }),
             visibility: { identifier: this.classIdentifier("Bard"), level: { min: 5, max: null } },
           },
         },

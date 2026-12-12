@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * The caster picks the save's ability and the damage type, so the save offers all six abilities
@@ -26,7 +26,7 @@ export default class DeleriumOrb extends DDBEnricherData {
         }),
       ],
       data: {
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
         save: activitySave({
           ability: ["str", "dex", "con", "int", "wis", "cha"],
           calculation: "spellcasting",

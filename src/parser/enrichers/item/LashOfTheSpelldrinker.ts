@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { activityActivation, instantDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, instantDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
 
 /**
  * Lash of the Spelldrinker (The Griffon's Saddlebag: Book Two, attunement by a spellcaster): a +1
@@ -42,7 +42,7 @@ export default class LashOfTheSpelldrinker extends DDBEnricherData {
     return itemActivity(name, DDBEnricherData.ACTIVITY_TYPES.ATTACK, {
       // the factory leaves attacks visible unattuned, as weapon swings; these are the whip's magic
       requireMagic: true,
-      data: { damage: { includeBase: true, parts: [] } },
+      data: { damage: damagePatch({ includeBase: true, parts: [] }) },
     }, {
       generateAttack: true,
       generateRange: false,

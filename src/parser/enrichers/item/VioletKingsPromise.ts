@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemHeal, itemProperty } from "./_ItemActivities";
-import { feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Violet King's Promise (The Griffon's Saddlebag: Book Two), a rapier and spellcasting focus: an extra
@@ -74,7 +74,7 @@ export default class VioletKingsPromise extends DDBEnricherData {
         range: specialRange("The spell's target and a creature within 10 feet of it"),
         charges: "2",
         midiOtherActivityCompatible: false,
-        data: { ...instant, damage: { critical: { allow: false } } } as Partial<I5eActivity>,
+        data: { ...instant, damage: damagePatch({ critical: false }) } as Partial<I5eActivity>,
       }),
       overrule,
     ];

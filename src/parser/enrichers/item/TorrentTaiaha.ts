@@ -6,7 +6,7 @@ import {
   noExtraAttackDamage,
   setItemCastDetails,
 } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Torrent Taiaha (The Griffon's Saddlebag: Book One): a +1 Quarterstaff whose water can lash out in a
@@ -25,10 +25,10 @@ export default class TorrentTaiaha extends WeaponProperties {
       noeffect: true,
       data: {
         attack: attackPatch({ ability, bonus: ACTOR_PROF_ATTACK_BONUS, type: "melee", classification: "weapon" }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["bludgeoning"], bonus: "@mod + 1" })],
-        },
+        }),
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

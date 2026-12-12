@@ -1,21 +1,21 @@
 import ArcaneShotOption from "./ArcaneShotOption";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class BanishingArrow extends ArcaneShotOption {
 
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
-          critical: { allow: true },
+        damage: damagePatch({
           onSave: "full",
+          critical: true,
           parts: [
             BanishingArrow.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Arcane Archer")}.secondary-damage`,
               types: ["force"],
             }),
           ],
-        },
+        }),
         range: rangePatch({ units: "spec", value: null }),
       },
     };

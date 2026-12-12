@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, limitedUses, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Tsunami: the wave loses 1d10 of damage each round, tracked as six uses that the cast fills and each start-of-turn save spends.
@@ -54,7 +54,7 @@ export default class Tsunami extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: 1,
           data: {
-            damage: { onSave: "half" },
+            damage: damagePatch({ onSave: "half" }),
           },
         },
       },

@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SiegeArtillery from "./_SiegeArtillery";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Force Staff (Exploring Eberron), a Siege Staff model: the release is a focused blast against one
@@ -25,10 +26,10 @@ export default class ForceStaff extends SiegeArtillery {
       noTemplate: true,
       data: {
         ...this.releaseRange,
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 10, types: ["force"] })],
-        },
+        }),
         target: {
           override: true,
           // fortifications, titans and airships as well as creatures

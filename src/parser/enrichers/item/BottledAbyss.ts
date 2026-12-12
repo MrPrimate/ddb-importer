@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bottled Abyss (The Griffon's Saddlebag: Book One): a creature that consumes the poison takes 4d6
@@ -18,7 +19,7 @@ export default class BottledAbyss extends DDBEnricherData {
     return {
       name: BottledAbyss.DRINK,
       data: {
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

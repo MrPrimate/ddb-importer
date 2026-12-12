@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemUses } from "./_ItemActivities";
-import { activityRange, activityTarget, rangedWeaponAttack } from "../data/ActivityShapes";
+import { activityRange, activityTarget, damagePatch, rangedWeaponAttack } from "../data/ActivityShapes";
 
 /**
  * Beard Cannon (The Griffon's Saddlebag: Book Two): 6 beads, 1d6 of the fired ones returning at
@@ -25,10 +25,10 @@ export default class BeardCannon extends DDBEnricherData {
       data: {
         // a flat bonus: the item is not a weapon, so dnd5e has no ability or proficiency for it
         attack: rangedWeaponAttack({ bonus: "@abilities.dex.mod + @prof", flat: true }),
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["bludgeoning"] })],
-        },
+        }),
         range: activityRange({ units: "ft", value: "15", special: "Long range 30 feet" }),
         target: activityTarget({
           type: "creature",

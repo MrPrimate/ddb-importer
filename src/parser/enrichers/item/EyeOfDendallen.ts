@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, activitySave, limitedUses, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, activitySave, damagePatch, limitedUses, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Eye of Dendallen (The Griffon's Saddlebag: Book One): attuning forces a DC 20 Wisdom save (Attunement
@@ -33,7 +33,7 @@ export default class EyeOfDendallen extends SRDSummonItem {
       data: {
         uses: limitedUses({ max: "" }),
         save: activitySave({ ability: ["wis"], dc: "20" }),
-        damage: { onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "necrotic" })] },
+        damage: damagePatch({ onSave: "none", parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "necrotic" })] }),
         duration: permanentDuration(),
       } as Partial<I5eActivity>,
     };

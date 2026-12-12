@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import _BloodCurse from "./_BloodCurse";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BloodCurseOfBinding extends _BloodCurse {
 
@@ -25,9 +26,7 @@ export default class BloodCurseOfBinding extends _BloodCurse {
           ability: ["str"],
           dc: this.hemocraftSaveDC,
         },
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

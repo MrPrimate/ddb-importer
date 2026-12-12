@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemProperty } from "./_ItemActivities";
-import { instantDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Protoceratops Quillbow (Dr Dhrolin's Dictionary of Dinosaurs), every crossbow record and DDB's
@@ -11,7 +11,7 @@ import { instantDuration, specialRange } from "../data/ActivityShapes";
 export default class ProtoceratopsQuillbow extends WeaponProperties {
 
   override get activity(): IDDBActivityData {
-    return { noeffect: true, data: { damage: { includeBase: true, parts: [] } } as Partial<I5eActivity> };
+    return { noeffect: true, data: { damage: damagePatch({ includeBase: true, parts: [] }) } as Partial<I5eActivity> };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

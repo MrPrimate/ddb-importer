@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class BrandOfCastigation extends DDBEnricherData {
 
@@ -16,14 +17,14 @@ export default class BrandOfCastigation extends DDBEnricherData {
       allowCritical: false,
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "@abilities.int.mod",
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

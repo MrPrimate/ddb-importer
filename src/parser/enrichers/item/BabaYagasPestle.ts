@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId, itemUses, objectFormTransform } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Baba Yaga's Pestle (Tasha's Cauldron of Everything), the pestle's own record: DDB's +3
@@ -35,10 +36,10 @@ export default class BabaYagasPestle extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "min(3,@item.uses.value)",
       data: {
-        damage: {
+        damage: damagePatch({
           includeBase: false,
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "force" })],
-        },
+        }),
       },
     });
   }

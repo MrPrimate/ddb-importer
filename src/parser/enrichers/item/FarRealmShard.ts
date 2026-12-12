@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Far Realm Shard (Tasha's Cauldron of Everything): when you use a Metamagic option, a tentacle
@@ -18,9 +19,7 @@ export default class FarRealmShard extends DDBEnricherData {
       activationType: "special",
       activationCondition: METAMAGIC_CONDITION,
       data: {
-        damage: {
-          onSave: "none",
-        },
+        damage: damagePatch({ onSave: "none" }),
         duration: ROUND_DURATION,
       },
     };

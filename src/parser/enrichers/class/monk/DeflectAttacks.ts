@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class DeflectAttacks extends DDBEnricherData {
 
@@ -9,9 +10,7 @@ export default class DeflectAttacks extends DDBEnricherData {
         action: { name: "Deflect Attack: Redirect Attack", type: "class" },
         overrides: {
           data: {
-            damage: {
-              onSave: "none",
-            },
+            damage: damagePatch({ onSave: "none" }),
           },
         },
       },

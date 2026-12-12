@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, limitedUses } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 /**
  * Sorrow Knight: resisting a Hit Point maximum reduction is a DC 15 Constitution save, rising by 5
@@ -36,7 +36,7 @@ export default class GrimConstitution extends DDBEnricherData {
           ability: ["con"],
           dc: "15 + (@activity.uses.spent * 5)",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -44,7 +44,7 @@ export default class GrimConstitution extends DDBEnricherData {
               types: ["maximum"],
             }),
           ],
-        },
+        }),
       },
     };
   }

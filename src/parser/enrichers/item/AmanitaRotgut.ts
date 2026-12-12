@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature, itemUses } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Amanita Rotgut (Heliana's Guide to Monster Hunting: Part 2): eating the mushroom (an action, its one
@@ -31,7 +31,7 @@ export default class AmanitaRotgut extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: activityDuration({ units: "minute", value: "1" }),
-        damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["poison"] })] },
+        damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["poison"] })] }),
       },
     };
   }

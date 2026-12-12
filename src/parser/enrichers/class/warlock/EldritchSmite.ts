@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attributeTarget } from "../../data/ActivityShapes";
+import { attributeTarget, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Both printings: once per turn on a pact weapon hit, expend a Pact Magic slot for force damage of
@@ -23,14 +23,14 @@ export default class EldritchSmite extends DDBEnricherData {
         attributeTarget("spells.pact.value"),
       ],
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "(1 + @spells.pact.level)d8",
               types: ["force"],
             }),
           ],
-        },
+        }),
       },
     };
   }

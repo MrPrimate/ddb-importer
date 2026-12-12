@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * There is no attack roll. A target within 30 feet takes 8d6 slashing (+2d6 per slot level above
@@ -22,7 +22,7 @@ export default class OrigamiBirdSwarm extends DDBEnricherData {
     return {
       name: "Swarm (Within 30 Feet)",
       data: {
-        damage: { parts: [OrigamiBirdSwarm.swarmDamage()] },
+        damage: damagePatch({ parts: [OrigamiBirdSwarm.swarmDamage()] }),
       },
     };
   }

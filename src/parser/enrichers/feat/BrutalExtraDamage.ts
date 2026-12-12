@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { limitedUses } from "../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../data/ActivityShapes";
 
 /** Hulking Figure: once per turn, an Unarmed Strike hit deals an extra 1d4 Bludgeoning. DDB's use has no recovery, so it is given one each turn. */
 export default class BrutalExtraDamage extends DDBEnricherData {
@@ -14,9 +14,9 @@ export default class BrutalExtraDamage extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Once per turn, you hit a target with an Unarmed Strike",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["bludgeoning"] })],
-        },
+        }),
       },
     };
   }

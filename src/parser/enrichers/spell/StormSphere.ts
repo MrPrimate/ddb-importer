@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, rangePatch, savePatch, targetPatch } from "../data/ActivityShapes";
 
 export default class StormSphere extends DDBEnricherData {
 
@@ -22,7 +22,7 @@ export default class StormSphere extends DDBEnricherData {
           ability: ["str"],
           calculation: "spellcasting",
         }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -32,7 +32,7 @@ export default class StormSphere extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

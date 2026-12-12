@@ -1,6 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { emanation } from "../../data/RegionBuilders";
 import _Illrigger from "./_Illrigger";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Up to three seals, 3d6 fire per seal; the consumption scaling adds 3d6 per extra seal. If the
@@ -30,7 +31,7 @@ export default class LastWord extends _Illrigger {
           ability: ["dex"],
           dc: _Illrigger.INTERDICT_DC,
         },
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -41,7 +42,7 @@ export default class LastWord extends _Illrigger {
               scalingNumber: 3,
             }),
           ],
-        },
+        }),
       },
     };
   }

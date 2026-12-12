@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { attackPatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../data/ActivityShapes";
 
 export default class MaceOfSmiting extends DDBEnricherData {
 
@@ -27,7 +27,7 @@ export default class MaceOfSmiting extends DDBEnricherData {
         targetCount: "1",
         rangeType: "any",
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ bonus: "7", type: "bludgeoning" })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ bonus: "7", type: "bludgeoning" })] }),
         },
       }),
       itemActivity("Natural 20 Construct Damage", DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {
@@ -36,10 +36,10 @@ export default class MaceOfSmiting extends DDBEnricherData {
         targetCount: "1",
         rangeType: "any",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ bonus: "14", type: "bludgeoning" })],
-          },
+          }),
         },
       }),
     ];

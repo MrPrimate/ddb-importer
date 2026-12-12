@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class SpellfireBurstRadiantFireFire extends DDBEnricherData {
 
@@ -15,14 +16,14 @@ export default class SpellfireBurstRadiantFireFire extends DDBEnricherData {
       activationCondition: "Bonus action or when spending Sorcery Points in a Magic Action",
       data: {
         name: "Radiant Fire",
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.subclassIdentifier("Spellfire Sorcery")}.spellfire-burst-damage-dice`,
               types: ["radiant", "fire"],
             }),
           ],
-        },
+        }),
       },
     };
   }

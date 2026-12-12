@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class Overkill extends DDBEnricherData {
 
@@ -14,7 +15,7 @@ export default class Overkill extends DDBEnricherData {
       activationType: "special",
       activationCondition: "You deal damage with a Ranged weapon that already adds your ability modifier",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -22,7 +23,7 @@ export default class Overkill extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

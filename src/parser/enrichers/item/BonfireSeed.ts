@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import IllusionSeed from "./_IllusionSeed";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bonfire Seed (Book of Ebon Tides): an illusion seed that becomes a 5-foot bonfire burning out in
@@ -22,7 +23,7 @@ export default class BonfireSeed extends IllusionSeed {
 
   // the fire's damage is rolled from the throw's card, which outlives the last seed
   override get throwData(): Partial<I5eActivity> {
-    return { damage: { parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["fire"] })] } } as Partial<I5eActivity>;
+    return { damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: ["fire"] })] }) } as Partial<I5eActivity>;
   }
 
 }

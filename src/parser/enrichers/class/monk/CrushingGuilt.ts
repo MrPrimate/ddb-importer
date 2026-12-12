@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -25,7 +25,7 @@ export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnrich
           ability: ["wis"],
           calculation: "wis",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -33,7 +33,7 @@ export default class CrushingGuilt extends DDBEnricherData<DDBClassFeatureEnrich
               type: "psychic",
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import ThronesCommand from "./ThronesCommand";
 import { hasNickname } from "./_ItemActivities";
-import { actionActivation, attackPatch, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Hoopak (and Forcebreaker Hoopak, Hoopak of Throne's Command): one stick that is a melee weapon
@@ -79,12 +79,12 @@ export default class Hoopak extends DDBEnricherData {
           data: {
             range: rangePatch({ units: "ft", value: "40", override: true }),
             attack: attackPatch({ type: "ranged", classification: "weapon" }),
-            damage: {
+            damage: damagePatch({
               includeBase: false,
               parts: [
                 DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus, types: ["bludgeoning"] }),
               ],
-            },
+            }),
           },
         },
       },

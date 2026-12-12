@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 /** College of Masks persona: a bonus action and a Bardic Inspiration die exhale a 15-foot cone of fire, two rolls of the die (Dexterity save, half). */
 export default class DragonMask extends DDBEnricherData {
@@ -21,10 +21,10 @@ export default class DragonMask extends DDBEnricherData {
           override: true,
         }),
         save: activitySave({ ability: ["dex"], calculation: "spellcasting" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: `2d@scale.${this.classIdentifier("Bard")}.inspiration.faces`, types: ["fire"] })],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 const DICE = ["1d4", "1d6", "1d8", "1d10", "1d12"];
 
@@ -16,10 +16,10 @@ export default class CurseOfAgony extends DDBEnricherData {
     return {
       name: "Cast (1d4)",
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "full",
           parts: [DDBEnricherData.basicDamagePart({ customFormula: "1d4", types: ["psychic"], scalingMode: "none" })],
-        },
+        }),
       },
     };
   }

@@ -1,17 +1,18 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class DraconicStrike extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Monk")}.die + max(@ability.mod.str, @ability.mod.dex)`,
               types: ["acid", "cold", "fire", "lightning", "poison"],
             }),
           ],
-        },
+        }),
       },
     };
   }

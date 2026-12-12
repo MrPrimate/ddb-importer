@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityCheck, activitySave, activityTarget, attackPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { activityCheck, activitySave, activityTarget, attackPatch, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 export default class AlchemistsFire extends DDBEnricherData {
 
@@ -42,7 +42,7 @@ export default class AlchemistsFire extends DDBEnricherData {
             ability: ["dex"],
             calculation: "dex",
           }),
-          damage: { onSave: "none" },
+          damage: damagePatch({ onSave: "none" }),
         },
       };
     }

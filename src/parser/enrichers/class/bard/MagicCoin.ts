@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch, rangePatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class MagicCoin extends DDBEnricherData {
 
@@ -18,7 +18,7 @@ export default class MagicCoin extends DDBEnricherData {
       data: {
         attack: attackPatch({ ability: "cha", type: "ranged", classification: "spell" }),
         range: rangePatch({ units: "ft", value: 60 }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: "1",
@@ -29,7 +29,7 @@ export default class MagicCoin extends DDBEnricherData {
               types: ["thunder"],
             }),
           ],
-        },
+        }),
       },
     };
   }

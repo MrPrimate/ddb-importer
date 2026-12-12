@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { specialActivation } from "../../data/ActivityShapes";
+import { damagePatch, specialActivation } from "../../data/ActivityShapes";
 
 export default class CloseQuarters extends DDBEnricherData {
 
@@ -15,7 +15,7 @@ export default class CloseQuarters extends DDBEnricherData {
       activationCondition: "You hit a creature with a Melee weapon attack",
       allowCritical: false,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               // 2d6, becoming 4d6 at Monster Hunter level 11 (scale added by DDBSubClass)
@@ -23,7 +23,7 @@ export default class CloseQuarters extends DDBEnricherData {
               types: ["bludgeoning", "piercing", "slashing"],
             }),
           ],
-        },
+        }),
       },
     };
   }

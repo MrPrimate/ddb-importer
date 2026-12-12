@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty, setItemCastDetails } from "./_ItemActivities";
-import { instantDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Boots of Dendallen (The Griffon's Saddlebag: Book One): a Fly Speed equal to your Speed and
@@ -37,10 +37,10 @@ export default class BootsOfDendallen extends DDBEnricherData {
       requireMagic: false,
       data: {
         duration: instantDuration(),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 8, type: "necrotic" })],
-        },
+        }),
       },
     };
   }

@@ -319,6 +319,19 @@ global {
   type TAttackShorthandShape = Omit<IActivityAttackShape, "type" | "classification">;
 
   /**
+   * The damage fields a `damagePatch()` writes: `onSave` "half", "none" or "full" (save activities),
+   * `includeBase` (attack activities: add the item's own damage), `critical` and `criticalBonus` are
+   * dnd5e's `critical.allow` (damage activities) and `critical.bonus`.
+   */
+  interface IActivityDamageShape {
+    parts?: Partial<I5eDamagePart>[];
+    onSave?: "half" | "none" | "full" | string;
+    includeBase?: boolean;
+    critical?: boolean;
+    criticalBonus?: string;
+  }
+
+  /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.
    */

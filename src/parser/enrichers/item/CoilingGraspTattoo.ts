@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { instantDuration } from "../data/ActivityShapes";
+import { damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Coiling Grasp Tattoo (Tasha's Cauldron of Everything): as an action, inky tendrils reach a creature
@@ -23,7 +23,7 @@ export default class CoilingGraspTattoo extends DDBEnricherData {
       activationType: "action",
       activationCondition: "The creature escapes with a DC 14 Strength (Athletics) or Dexterity (Acrobatics) check as an action; the grapple ends beyond 15 feet",
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         duration: instantDuration(),
       },
     };

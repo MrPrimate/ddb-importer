@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Earthquake extends DDBEnricherData {
   override get override(): IDDBOverrideData {
@@ -32,9 +32,7 @@ export default class Earthquake extends DDBEnricherData {
           prompt: true,
           override: true,
         }),
-        damage: {
-          parts: [],
-        },
+        damage: damagePatch({ parts: [] }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.difficultTerrain({ types: ["rocks"] }),
         ],
@@ -97,7 +95,7 @@ export default class Earthquake extends DDBEnricherData {
               ability: ["dex"],
               calculation: "spellcasting",
             }),
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: this.is2014 ? 5 : 12,
@@ -105,7 +103,7 @@ export default class Earthquake extends DDBEnricherData {
                   type: "bludgeoning",
                 }),
               ],
-            },
+            }),
           },
         },
       },

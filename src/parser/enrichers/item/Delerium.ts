@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import RandomTableItem from "./_RandomTableItem";
 import { itemText } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Raw delerium in every crystal size, both printings. The contamination save sits outside the
@@ -40,7 +41,7 @@ export default class Delerium extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, types: ["necrotic"] }),
       ],
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
       },
     };
   }

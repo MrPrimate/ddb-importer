@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { attackPatch, bonusActivation, feetRange, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, damagePatch, feetRange, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Salamander Flame Gauntlets (The Griffon's Saddlebag: Book Two): your unarmed strikes with your hands
@@ -30,7 +30,7 @@ export default class SalamanderFlameGauntlets extends DDBEnricherData {
           attack: attackPatch({ ability: "spellcasting", type: "ranged", classification: "spell" }),
           range: feetRange("30"),
           duration: instantDuration(),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 6, types: ["fire"] })] }),
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

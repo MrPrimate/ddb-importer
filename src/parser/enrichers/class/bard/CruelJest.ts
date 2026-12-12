@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class CruelJest extends DDBEnricherData {
 
@@ -20,14 +20,14 @@ export default class CruelJest extends DDBEnricherData {
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
         range: rangePatch({ units: "ft", value: 30 }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration + @abilities.cha.mod`,
               types: ["psychic"],
             }),
           ],
-        },
+        }),
       },
     };
   }

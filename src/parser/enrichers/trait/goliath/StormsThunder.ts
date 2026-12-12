@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class StormsThunder extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,7 +12,7 @@ export default class StormsThunder extends DDBEnricherData {
       activationType: "reaction",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -19,7 +20,7 @@ export default class StormsThunder extends DDBEnricherData {
               type: "thunder",
             }),
           ],
-        },
+        }),
       },
     };
   }

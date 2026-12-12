@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { rangePatch } from "../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../data/ActivityShapes";
 
 /**
  * Ysgardian Spirit (Ysgardian Warrior, D&D Beyond Drops November 2026): on becoming Bloodied,
@@ -48,7 +48,7 @@ export default class YsgardianSpirit extends DDBEnricherData {
           activationCondition: "You hit with the attack made with Ysgardian Spirit's Advantage",
           noConsumeTargets: true,
           data: {
-            damage: {
+            damage: damagePatch({
               onSave: "none",
               // "of the same type as the attack": every type, picked when rolled
               parts: [
@@ -57,7 +57,7 @@ export default class YsgardianSpirit extends DDBEnricherData {
                   types: DDBEnricherData.allDamageTypes(),
                 }),
               ],
-            },
+            }),
           },
         },
       },

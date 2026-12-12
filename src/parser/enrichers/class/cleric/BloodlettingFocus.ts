@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch } from "../../data/ActivityShapes";
+import { consumptionPatch, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Blood Domain: a damaging instantaneous spell of 1st level or higher deals extra Necrotic damage of
@@ -18,11 +18,11 @@ export default class BloodlettingFocus extends DDBEnricherData {
       activationCondition: "A creature with blood takes damage from your instantaneous spell of 1st level or higher",
       data: {
         consumption: consumptionPatch({ targets: [], scaling: "9" }),
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({ customFormula: "3", types: ["necrotic"], scalingMode: "whole", scalingFormula: "1" }),
           ],
-        },
+        }),
       },
     };
   }

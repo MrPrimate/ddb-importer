@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
+import { damagePatch, itemUsesTarget, specialActivation } from "../../data/ActivityShapes";
 
 export default class Headshot extends DDBEnricherData {
 
@@ -17,7 +17,7 @@ export default class Headshot extends DDBEnricherData {
       activationCondition: "You score a Critical Hit with a Ranged weapon (target with less than 100 HP dies instead)",
       addItemConsume: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 10,
@@ -25,7 +25,7 @@ export default class Headshot extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

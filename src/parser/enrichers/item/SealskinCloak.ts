@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, instantDuration, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Sealskin Cloak (Book of Ebon Tides): as an action, assume the form of a seal, with AC 12, a swimming
@@ -35,10 +35,10 @@ export default class SealskinCloak extends DDBEnricherData {
         requireMagic: true,
         data: {
           attack: attackPatch({ ability: "str", type: "melee", classification: "weapon" }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, bonus: "@mod", types: ["piercing"] })],
-          },
+          }),
           duration: instantDuration(),
         },
       }, {

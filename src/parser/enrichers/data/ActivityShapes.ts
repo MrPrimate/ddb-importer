@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption and attack. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack and damage. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -391,4 +391,19 @@ export function rangedSpellAttack(fields: TAttackShorthandShape = {}): I5eActivi
 /** A melee unarmed attack with every field written. */
 export function unarmedAttack(fields: TAttackShorthandShape = {}): I5eActivityAttack {
   return activityAttack({ ...fields, type: "melee", classification: "unarmed" });
+}
+
+/**
+ * Only the damage fields given, for a block merged over the parsed damage (every damage block an
+ * enricher writes is one: there is no damage override). `parts` is kept as given, not copied, as the
+ * literal it replaces kept it.
+ */
+export function damagePatch({ parts, onSave, includeBase, critical, criticalBonus }: IActivityDamageShape): I5eActivityDamage {
+  const criticalFields = definedFields({ allow: critical, bonus: criticalBonus });
+  return definedFields({
+    critical: Object.keys(criticalFields).length ? criticalFields : undefined,
+    includeBase,
+    onSave,
+    parts,
+  });
 }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the 3d6 on the cast and made three effects, two of them the same Blinded. A creature
@@ -16,7 +16,7 @@ export default class WeaveTheElderSign extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: { parts: [] },
+        damage: damagePatch({ parts: [] }),
       },
     };
   }

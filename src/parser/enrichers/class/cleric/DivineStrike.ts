@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /**
  * The 2014 domain Divine Strike. The 2024 Blessed Strikes option is BlessedStrikesDivineStrike.
@@ -46,14 +47,14 @@ export default class DivineStrike extends DDBEnricherData {
       noeffect: true,
       activationType: "special",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.divineStrikeFormula,
               types: this.damageTypes,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attackPatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Veteran's Cane: a Bonus Action turns the cane into an ordinary Longsword and back. DDB ships it as
@@ -27,7 +27,7 @@ export default class VeteransCane extends DDBEnricherData {
       allowCritical: true,
       data: {
         attack: attackPatch({ type: "melee", classification: "weapon" }),
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

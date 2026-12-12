@@ -1,5 +1,5 @@
 import IgnoreDamageReduction from "./IgnoreDamageReduction";
-import { specialDuration } from "../data/ActivityShapes";
+import { damagePatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Greaves of Dendallen (The Griffon's Saddlebag: Book One): a Climb Speed equal to your Speed (DDB's
@@ -24,7 +24,7 @@ export default class GreavesOfDendallen extends IgnoreDamageReduction {
       noTemplate: true,
       overrideTarget: true,
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         duration: specialDuration("Until a Remove Curse spell or similar magic"),
       } as Partial<I5eActivity>,
     };

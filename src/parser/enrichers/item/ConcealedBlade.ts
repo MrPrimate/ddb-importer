@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity } from "./_ItemActivities";
-import { activityCheck, attackPatch, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
+import { activityCheck, attackPatch, damagePatch, instantDuration, limitedUses, selfRange } from "../data/ActivityShapes";
 
 /**
  * Concealed Blade (Grim Hollow): when you roll Initiative, a Dexterity (Deception) check opposed by
@@ -51,10 +51,10 @@ export default class ConcealedBlade extends DDBEnricherData {
             type: "melee",
             classification: "weapon",
           }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"] })],
-          },
+          }),
           duration: instantDuration(),
         },
       }, { generateAttack: true }),

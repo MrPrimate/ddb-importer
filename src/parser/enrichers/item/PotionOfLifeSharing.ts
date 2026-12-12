@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
-import { attributeTarget, instantDuration } from "../data/ActivityShapes";
+import { attributeTarget, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Potion of Life Sharing (Grim Hollow Campaign Guide): drinking is a self-enchantment lasting 1
@@ -62,7 +62,7 @@ export default class PotionOfLifeSharing extends DDBEnricherData {
         activationType: "special",
         activationCondition: "After Share Life: you take Necrotic damage equal to the Hit Points healed (enter them as the situational bonus); it can't be reduced or prevented in any way, so apply the full amount if anything else would reduce it",
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["necrotic"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["necrotic"] })] }),
           duration: instant,
         },
       }),

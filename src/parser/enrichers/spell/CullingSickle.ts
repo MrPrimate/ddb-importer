@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, bonusActivation, rangedSpellAttack } from "../data/ActivityShapes";
+import { activityActivation, bonusActivation, damagePatch, rangedSpellAttack } from "../data/ActivityShapes";
 
 const RANGE: I5eActivityRange = { override: true, value: "30", units: "ft" };
 
@@ -25,7 +25,7 @@ export default class CullingSickle extends DDBEnricherData {
         sort: 1,
         range: RANGE,
         target: TARGET,
-        damage: { parts: CullingSickle.damageParts() },
+        damage: damagePatch({ parts: CullingSickle.damageParts() }),
       },
     };
   }

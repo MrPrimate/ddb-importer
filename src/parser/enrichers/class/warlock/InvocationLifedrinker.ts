@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, hitDiceTarget } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, damagePatch, hitDiceTarget } from "../../data/ActivityShapes";
 
 export default class InvocationLifedrinker extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -14,7 +14,7 @@ export default class InvocationLifedrinker extends DDBEnricherData {
       // DDB's action spends a Hit Die; only the 2024 healing does
       noConsumeTargets: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             this.is2014
               ? DDBEnricherData.basicDamagePart({ customFormula: "max(1, @abilities.cha.mod)", types: ["necrotic"] })
@@ -24,7 +24,7 @@ export default class InvocationLifedrinker extends DDBEnricherData {
                 types: ["necrotic", "psychic", "radiant"],
               }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activationPatch, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class VitriolicSphere extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,7 +11,7 @@ export default class VitriolicSphere extends DDBEnricherData {
     return {
       data: {
         name: "Save",
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({
@@ -22,7 +22,7 @@ export default class VitriolicSphere extends DDBEnricherData {
               scalingNumber: 2,
             }),
           ],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           template: templatePatch({ contiguous: false, type: "radius", size: "20", units: "ft" }),

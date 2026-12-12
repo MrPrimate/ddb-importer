@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemCheck, itemProperty, textDC, weaponRange } from "./_ItemActivities";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Flooze: extra acid damage by rarity, 1d6 to the first target hit each turn (Uncommon, Rare) or
@@ -36,7 +37,7 @@ export default class Flooze extends WeaponProperties {
   override get activity(): IDDBActivityData {
     const acid = this.acid;
     if (!acid.everyHit) return { noeffect: true };
-    return { noeffect: true, data: { damage: { includeBase: true, parts: [acid.part] } } };
+    return { noeffect: true, data: { damage: damagePatch({ includeBase: true, parts: [acid.part] }) } };
   }
 
   override get additionalActivities(): IDDBAdditionalActivity[] {

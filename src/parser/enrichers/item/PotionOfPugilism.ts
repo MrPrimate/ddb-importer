@@ -2,6 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
 import { ACTIVE_CONSUMABLE_OVERRIDE, activeConsumableDrink, activeConsumableEffects } from "./_ActiveConsumable";
 import utils from "../../../lib/Utils";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Drinking is a self-enchantment lasting the potion's 10 minutes (see _ActiveConsumable). Its rider
@@ -40,10 +41,10 @@ export default class PotionOfPugilism extends DDBEnricherData {
         targetCount: "1",
         rangeType: "any",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 6, type: "force" })],
-          },
+          }),
         },
       }),
     ];

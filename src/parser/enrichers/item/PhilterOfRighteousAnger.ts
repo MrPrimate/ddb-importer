@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Philter of Righteous Anger (Book of Ebon Tides): on a failed DC 13 Wisdom save the drinker rages for
@@ -11,7 +12,7 @@ export default class PhilterOfRighteousAnger extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: { onSave: "none", parts: [] },
+        damage: damagePatch({ onSave: "none", parts: [] }),
       },
     };
   }

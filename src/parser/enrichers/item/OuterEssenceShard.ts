@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { essenceRollActivity, INSTANT_DURATION, METAMAGIC_CONDITION, ROUND_DURATION } from "./_PlanarShard";
-import { activityTarget, activityTemplate } from "../data/ActivityShapes";
+import { activityTarget, activityTemplate, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Outer Essence Shard (Tasha's Cauldron of Everything), the root and one record per essence; each
@@ -89,7 +89,7 @@ export default class OuterEssenceShard extends DDBEnricherData {
           activationCondition: `${METAMAGIC_CONDITION}: a creature that takes damage from the spell takes the extra damage`,
           data: {
             ...damagedBySpell,
-            damage: { parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })] },
+            damage: damagePatch({ parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, types: ["necrotic"] })] }),
             duration: INSTANT_DURATION,
           },
         };

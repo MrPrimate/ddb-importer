@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, activitySave, attributeTarget, itemUsesTarget, limitedUses, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, activitySave, attributeTarget, damagePatch, itemUsesTarget, limitedUses, rangePatch } from "../../data/ActivityShapes";
 
 export default class HurlThroughHell extends DDBEnricherData {
 
@@ -23,9 +23,9 @@ export default class HurlThroughHell extends DDBEnricherData {
         ...(this.is2024
           ? {
             save: activitySave({ ability: ["cha"], calculation: "spellcasting" }),
-            damage: { onSave: "none", parts: [this.damagePart] },
+            damage: damagePatch({ onSave: "none", parts: [this.damagePart] }),
           }
-          : { damage: { parts: [this.damagePart] } }),
+          : { damage: damagePatch({ parts: [this.damagePart] }) }),
       },
     };
   }

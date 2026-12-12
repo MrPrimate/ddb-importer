@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
-import { targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class FesteringBlast extends DDBEnricherData {
 
@@ -11,12 +11,12 @@ export default class FesteringBlast extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 4, denomination: 10, type: "necrotic", scalingMode: "whole", scalingNumber: 1 }),
           ],
-        },
+        }),
         target: targetPatch({
           type: "creature",
           template: templatePatch({ type: "line", size: "60", width: "10", units: "ft" }),

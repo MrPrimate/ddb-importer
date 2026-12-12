@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRange, damagePatch, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Fire Dervish Cloak (The Griffon's Saddlebag: Book One): 5 charges back at dawn (DDB's). Once on each
@@ -32,10 +32,10 @@ export default class FireDervishCloak extends DDBEnricherData {
           template: templatePatch({ count: "1", contiguous: false, type: "radius", size: "5", units: "ft" }),
           override: true,
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "none",
           parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, type: "fire", scalingMode: "whole", scalingNumber: 1 })],
-        },
+        }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
     };

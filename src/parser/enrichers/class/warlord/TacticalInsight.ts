@@ -1,5 +1,5 @@
 import _Warlord from "./_Warlord";
-import { activityRoll } from "../../data/ActivityShapes";
+import { activityRoll, damagePatch } from "../../data/ActivityShapes";
 
 /**
  * Tactician's Presence level 3. A Bonus Action Intelligence (Investigation) check contested by the
@@ -42,10 +42,10 @@ export default class TacticalInsight extends _Warlord {
         noTemplate: true,
         rangeType: "spec",
         data: {
-          damage: {
+          damage: damagePatch({
             onSave: "none",
             parts: [_Warlord.basicDamagePart({ number: 2, denomination: 6, types: _Warlord.allDamageTypes() })],
-          },
+          }),
         },
       };
     }

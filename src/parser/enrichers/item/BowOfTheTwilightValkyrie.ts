@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, attackPatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Bow of the Twilight Valkyrie (The Griffon's Saddlebag: Book Two), every bow and crossbow record:
@@ -24,7 +24,7 @@ export default class BowOfTheTwilightValkyrie extends WeaponProperties {
       requireMagic: true,
       data: {
         attack: attackPatch({ bonus: "-5" }),
-        damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: [damageType] })] },
+        damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, types: [damageType] })] }),
       } as Partial<I5eActivity>,
     }, {
       generateAttack: true,

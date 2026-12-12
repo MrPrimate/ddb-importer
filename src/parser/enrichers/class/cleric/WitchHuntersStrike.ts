@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation } from "../../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../../data/ActivityShapes";
 
 export default class WitchHuntersStrike extends DDBEnricherData {
 
@@ -18,14 +18,14 @@ export default class WitchHuntersStrike extends DDBEnricherData {
       activationType: "special",
       activationCondition: "When you hit a creature with a weapon attack or Unarmed Strike",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `(1 + min(floor(@classes.${this.classIdentifier("Cleric")}.levels / 14), 1))d8`,
               type: "force",
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, weaponRange } from "./_ItemActivities";
-import { activityDuration, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, damagePatch, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Heaven's Edge (The Griffon's Saddlebag: Book Two): a +2 dagger (DDB's) whose hits deal an extra
@@ -17,7 +17,7 @@ export default class HeavensEdge extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] },
+        damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, types: ["radiant"] })] }),
       },
     };
   }
@@ -32,7 +32,7 @@ export default class HeavensEdge extends DDBEnricherData {
         activationType: "action",
         activationCondition: "Attack a fiend or undead",
         data: {
-          damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, types: ["radiant"] })] },
+          damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 4, denomination: 4, types: ["radiant"] })] }),
         },
       }, {
         // the dagger's own melee and thrown range, its one target and its weapon attack type

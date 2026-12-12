@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ongoingTrigger } from "./_SpellRegions";
-import { durationPatch, spellcastingCheck } from "../data/ActivityShapes";
+import { damagePatch, durationPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * The chains roll a save as they burst out, with the piercing damage, then a second kind of save,
@@ -18,7 +18,7 @@ export default class ChainsOfBeleth extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 8, denomination: 6, types: ["piercing"], scalingMode: "whole", scalingNumber: 1 }),
       ],
       data: {
-        damage: { onSave: "none" },
+        damage: damagePatch({ onSave: "none" }),
         behaviors: [
           DDBEnricherData.BehaviorHelper.activity({
             events: ["tokenEnter", "tokenTurnStart"],

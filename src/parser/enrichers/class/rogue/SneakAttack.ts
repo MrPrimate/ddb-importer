@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { damagePatch, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class SneakAttack extends DDBEnricherData {
 
@@ -35,15 +35,15 @@ export default class SneakAttack extends DDBEnricherData {
       noTemplate: true,
       data: {
         range: rangePatch({ units: "spec" }),
-        damage: {
-          critical: { allow: true },
+        damage: damagePatch({
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: this.sneakAttackFormula,
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

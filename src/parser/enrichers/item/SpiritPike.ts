@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { attunedProficiencyChange, itemActivity, itemProperty, offMidiHitPath, weaponDamageEnchantment } from "./_ItemActivities";
-import { attackPatch, bonusActivation, feetRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { attackPatch, bonusActivation, damagePatch, feetRange, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Spirit Pike (The Griffon's Saddlebag: Book One, attunement by a Cleric): a pike you are proficient with
@@ -25,10 +25,10 @@ export default class SpiritPike extends WeaponProperties {
         requireMagic: true,
         data: {
           attack: attackPatch({ ability: "spellcasting", type: "melee", classification: "spell" }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 10, bonus: "@mod", types: ["force"] })],
-          },
+          }),
           range: feetRange("5"),
         },
       }, {

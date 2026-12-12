@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { actionActivation, activityTarget, activityTemplate, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 /**
  * Crown of Deep Winter (The Griffon's Saddlebag: Book One): Resistance to cold damage (DDB's). Once per
@@ -25,7 +25,7 @@ export default class CrownOfDeepWinter extends DDBEnricherData {
           template: activityTemplate({ type: "radius", size: "5" }),
         }),
         duration: instantDuration(),
-        damage: { onSave: "half" },
+        damage: damagePatch({ onSave: "half" }),
       },
     };
   }

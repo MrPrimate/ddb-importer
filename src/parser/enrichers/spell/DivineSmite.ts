@@ -1,14 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 export default class DivineSmite extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       midiUseCondition: `!["fiend", "undead"].includes(raceOrType)`,
       data: {
-        damage: {
-          critical: {
-            allow: true,
-          },
+        damage: damagePatch({
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -18,7 +17,7 @@ export default class DivineSmite extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }
@@ -31,7 +30,7 @@ export default class DivineSmite extends DDBEnricherData {
           name: "vs Fiends or Undead",
           midiUseCondition: `["fiend", "undead"].includes(raceOrType)`,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 3,
@@ -41,7 +40,7 @@ export default class DivineSmite extends DDBEnricherData {
                   scalingNumber: 1,
                 }),
               ],
-            },
+            }),
           },
         },
       },

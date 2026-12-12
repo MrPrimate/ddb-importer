@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { ACTOR_PROF_ATTACK_BONUS, itemActivity, itemFeature } from "./_ItemActivities";
-import { activityDuration, bonusActivation, feetRange, instantDuration, targetPatch, templatePatch, unarmedAttack } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, damagePatch, feetRange, instantDuration, targetPatch, templatePatch, unarmedAttack } from "../data/ActivityShapes";
 
 /**
  * Fourarm Bracers (The Griffon's Saddlebag: Book One): 5 charges, 1d4 + 1 back at dawn (DDB's). A Magic
@@ -40,7 +40,7 @@ export default class FourarmBracers extends DDBEnricherData {
         activationCondition: "Speak the command word and spend 1 charge: the arms make two Unarmed Strikes (roll this twice, spending the charge once)",
         data: {
           attack: unarmedAttack({ ability: "none", bonus: `3 + ${ACTOR_PROF_ATTACK_BONUS}` }),
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "3", type: "force" })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "3", type: "force" })] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
       }, {

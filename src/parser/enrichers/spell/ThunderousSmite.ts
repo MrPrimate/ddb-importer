@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, durationPatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, durationPatch } from "../data/ActivityShapes";
 
 export default class ThunderousSmite extends DDBEnricherData {
 
@@ -12,7 +12,7 @@ export default class ThunderousSmite extends DDBEnricherData {
       noeffect: true,
       allowCritical: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 2,
@@ -22,7 +22,7 @@ export default class ThunderousSmite extends DDBEnricherData {
               scalingNumber: 1,
             }),
           ],
-        },
+        }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivityId } from "./_ItemActivities";
-import { actionActivation, activitySave, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activitySave, damagePatch, feetRange, instantDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 // the 2014 text's longer fuse ("usually 1 to 6 rounds") otherwise parses as the explosion's duration
 const INSTANT: I5eActivityDuration = instantDuration();
@@ -63,7 +63,7 @@ export default class DynamiteStick extends DDBEnricherData {
         addScalingFormula: "1",
         // dnd5e's dialog offers 1 to max and spends max + 1 sticks at the top, so a stack of n offers n - 1
         addConsumptionScalingMax: "min(7, @item.quantity - 1)",
-        data: { damage: { onSave: "half" }, duration: { ...INSTANT } },
+        data: { damage: damagePatch({ onSave: "half" }), duration: { ...INSTANT } },
       },
     }];
   }

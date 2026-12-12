@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class DefensiveFlourish extends DDBEnricherData {
 
@@ -12,14 +13,14 @@ export default class DefensiveFlourish extends DDBEnricherData {
       name: "Defensive Flourish: Damage and AC Bonus",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               customFormula: `@scale.${this.classIdentifier("Bard")}.inspiration`,
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

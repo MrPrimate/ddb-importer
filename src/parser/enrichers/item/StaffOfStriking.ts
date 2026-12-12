@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { weaponRange } from "./_ItemActivities";
-import { specialActivation, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Staff of Striking: spend up to 3 charges on a hit for 1d6 force per charge. DDB's "Per Charge
@@ -14,7 +14,7 @@ export default class StaffOfStriking extends DDBEnricherData {
   }
 
   override get activity(): IDDBActivityData {
-    return { primaryOnly: true, data: { damage: { includeBase: true, parts: [] } } };
+    return { primaryOnly: true, data: { damage: damagePatch({ includeBase: true, parts: [] }) } };
   }
   override get additionalActivities(): IDDBAdditionalActivity[] {
     return [

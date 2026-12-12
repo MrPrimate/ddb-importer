@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 /** Urban Colossus: the animated-object form tramples creatures your size or smaller for 2d6 + Wisdom bludgeoning and knocks them Prone, once per creature per turn. */
 export default class UrbanColossus extends DDBEnricherData {
@@ -16,9 +17,9 @@ export default class UrbanColossus extends DDBEnricherData {
       activationCondition: "You enter the space of a creature your size or smaller while shape-shifted into an animated object",
       noTemplate: true,
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 6, bonus: "@abilities.wis.mod", types: ["bludgeoning"] })],
-        },
+        }),
       },
     };
   }

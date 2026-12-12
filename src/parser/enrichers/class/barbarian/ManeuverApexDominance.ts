@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverApexDominance extends DDBEnricherData {
 
@@ -21,12 +21,12 @@ export default class ManeuverApexDominance extends DDBEnricherData {
           ability: ["str"],
           calculation: "con",
         }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [
             DDBEnricherData.basicDamagePart({ number: 6, denomination: 10, type: "force" }),
           ],
-        },
+        }),
       },
     };
   }

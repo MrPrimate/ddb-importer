@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 /**
  * 2014: no damage, a Constitution save against crippling pain; AU 2024: 6d8 Force and the
@@ -22,16 +22,16 @@ export default class PowerWordPain extends DDBEnricherData {
         targetType: "creature",
         data: {
           save: activitySave({ ability: ["con"], calculation: "spellcasting" }),
-          damage: { parts: [] },
+          damage: damagePatch({ parts: [] }),
         },
       };
     }
     return {
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: 6, denomination: 8, type: "force", scalingMode: "none" })],
-        },
+        }),
       },
     };
   }

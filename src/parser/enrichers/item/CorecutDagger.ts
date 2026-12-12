@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { hitDiceTarget, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, hitDiceTarget, instantDuration, specialActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Corecut Dagger (Tal'Dorei Campaign Setting Reborn): a +1 dagger (DDB's). When you hit, you can
@@ -17,7 +17,7 @@ export default class CorecutDagger extends DDBEnricherData {
         additionalConsumptionTargets: [hitDiceTarget("largest") as I5eConsumptionTarget],
         data: {
           // the rider's dice double on a critical hit like the hit's own
-          damage: { critical: { allow: true }, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "necrotic" })] },
+          damage: damagePatch({ critical: true, parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 6, type: "necrotic" })] }),
           duration: instantDuration(),
         },
       }, {

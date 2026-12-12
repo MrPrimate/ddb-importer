@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityCheck, activitySave } from "../../data/ActivityShapes";
+import { activityCheck, activitySave, damagePatch } from "../../data/ActivityShapes";
 
 export default class ElementalSmite extends DDBEnricherData {
 
@@ -68,7 +68,7 @@ export default class ElementalSmite extends DDBEnricherData {
           activationType: "special",
           activationCondition: "You use Divine Smite",
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 2,
@@ -76,7 +76,7 @@ export default class ElementalSmite extends DDBEnricherData {
                   type: "fire",
                 }),
               ],
-            },
+            }),
             range: {
               value: 30,
               long: null,

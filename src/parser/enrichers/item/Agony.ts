@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { artifactStage, fillUnstagedMagicalBonus, itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityDuration, bonusActivation, feetRange, instantDuration, meleeWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, bonusActivation, damagePatch, feetRange, instantDuration, meleeWeaponAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Agony, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -52,7 +52,7 @@ export default class Agony extends DDBEnricherData {
           requireMagic: true,
           data: {
             attack: meleeWeaponAttack(),
-            damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "piercing" })] },
+            damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 8, type: "piercing" })] }),
             duration: inst,
           },
         }, {
@@ -73,7 +73,7 @@ export default class Agony extends DDBEnricherData {
           requireMagic: true,
           data: {
             attack: meleeWeaponAttack(),
-            damage: { includeBase: true, parts: [] },
+            damage: damagePatch({ includeBase: true, parts: [] }),
             duration: inst,
           },
         }, {

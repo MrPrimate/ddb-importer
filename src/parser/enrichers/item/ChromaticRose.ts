@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { consumableStub, itemFeature, usedUpItemUses } from "./_ItemActivities";
-import { activitySave, activityTarget, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, damagePatch, instantDuration, selfRange } from "../data/ActivityShapes";
 
 const COLOR_TYPES: Record<string, string> = {
   Black: "acid",
@@ -52,10 +52,10 @@ export default class ChromaticRose extends DDBEnricherData {
         }),
         duration: instantDuration(),
         save: activitySave({ ability: ["con"], dc: "15" }),
-        damage: {
+        damage: damagePatch({
           onSave: "half",
           parts: [DDBEnricherData.basicDamagePart({ number: 3, denomination: 10, types: this.damageTypes })],
-        },
+        }),
       },
     };
   }

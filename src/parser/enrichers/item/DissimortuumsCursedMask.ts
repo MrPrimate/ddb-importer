@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, damagePatch } from "../data/ActivityShapes";
 
 /**
  * Dissimortuum's Cursed Mask (Tome of Beasts 1): a humanoid or giant who dons it takes DDB's 2d6
@@ -21,7 +21,7 @@ export default class DissimortuumsCursedMask extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: activityDuration({ units: "day", value: "7" }),
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

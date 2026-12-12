@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, damagePatch } from "../data/ActivityShapes";
 
 /**
  * A failed Dexterity save deals 2d8 Fire and 2d8 Necrotic or Radiant (chosen at the cast; DDB had
@@ -22,7 +22,7 @@ export default class ConsumingPyre extends DDBEnricherData {
       name: "Cast",
       data: {
         sort: 1,
-        damage: { onSave: "half", parts: ConsumingPyre.damageParts() },
+        damage: damagePatch({ onSave: "half", parts: ConsumingPyre.damageParts() }),
       },
     };
   }

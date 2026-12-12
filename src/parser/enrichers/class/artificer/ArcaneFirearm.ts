@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { damagePatch } from "../../data/ActivityShapes";
 
 export default class ArcaneFirearm extends DDBEnricherData {
 
@@ -13,7 +14,8 @@ export default class ArcaneFirearm extends DDBEnricherData {
       // every artificer spell cast through the firearm, with no limit
       noConsumeTargets: true,
       data: {
-        damage: {
+        damage: damagePatch({
+          critical: true,
           parts: [
             DDBEnricherData.basicDamagePart({
               number: 1,
@@ -21,10 +23,7 @@ export default class ArcaneFirearm extends DDBEnricherData {
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-          critical: {
-            allow: true,
-          },
-        },
+        }),
       },
     };
   }

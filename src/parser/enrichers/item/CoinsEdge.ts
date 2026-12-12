@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
-import { attackPatch, permanentDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, permanentDuration } from "../data/ActivityShapes";
 
 /**
  * Coin's Edge (Obojima: Tales from the Tall Grass): flipped into the air, the magic coin becomes a
@@ -30,7 +30,7 @@ export default class CoinsEdge extends DDBEnricherData {
       allowCritical: true,
       data: {
         attack: attackPatch({ type: "melee", classification: "weapon" }),
-        damage: { includeBase: true, parts: [] },
+        damage: damagePatch({ includeBase: true, parts: [] }),
       },
     };
   }

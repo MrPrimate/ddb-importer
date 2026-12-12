@@ -9,7 +9,7 @@ import {
   setItemCastDetails,
   weaponStrike,
 } from "./_ItemActivities";
-import { actionActivation, activityRange, attackPatch, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityRange, attackPatch, damagePatch, instantDuration, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Thunderous Flail (The Griffon's Saddlebag: Book One): 3 charges, 1d3 back at dawn (DDB's). While it
@@ -41,10 +41,10 @@ export default class ThunderousFlail extends WeaponProperties {
             type: "ranged",
             classification: "weapon",
           }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 8, types: ["bludgeoning"], bonus: "@mod" })],
-          },
+          }),
         } as Partial<I5eActivity>,
       }, {
         generateAttack: true,

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemCast, itemFeature, setItemCastDetails, setItemCastManualUse } from "./_ItemActivities";
-import { activityActivation, attackPatch, instantDuration } from "../data/ActivityShapes";
+import { activityActivation, attackPatch, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Realmswarden Greataxe (The Griffon's Saddlebag: Book Two): a +3 greataxe dealing force damage instead
@@ -25,7 +25,7 @@ export default class RealmswardenGreataxe extends WeaponProperties {
         requireMagic: true,
         data: {
           attack: attackPatch({ type: "melee", classification: "weapon" }),
-          damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["radiant"] })] },
+          damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 12, types: ["radiant"] })] }),
           duration: instantDuration(),
         } as Partial<I5eActivity>,
         targetType: "creature",

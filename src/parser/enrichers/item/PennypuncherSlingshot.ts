@@ -2,7 +2,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData, { type IDDBBasicDamage } from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { attackPatch, attributeTarget, instantDuration } from "../data/ActivityShapes";
+import { attackPatch, attributeTarget, damagePatch, instantDuration } from "../data/ActivityShapes";
 
 /**
  * Pennypuncher Slingshot (The Griffon's Saddlebag: Book Two): a +1 sling (DDB's) that takes two hands.
@@ -34,7 +34,7 @@ export default class PennypuncherSlingshot extends WeaponProperties {
       additionalConsumptionTargets: [attributeTarget(`currency.${coin}`)],
       data: {
         attack: attackPatch({ type: "ranged", classification: "weapon" }),
-        damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ ...part, types: ["bludgeoning"] })] },
+        damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ ...part, types: ["bludgeoning"] })] }),
         duration: instantDuration(),
       } as Partial<I5eActivity>,
       targetType: "creature",

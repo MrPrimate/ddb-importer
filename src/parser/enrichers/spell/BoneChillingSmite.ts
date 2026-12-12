@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { repeatSave } from "./_SlotFreeActivity";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * The extra necrotic damage is part of the hit, so it is never halved and can crit; the
@@ -13,7 +14,7 @@ export default class BoneChillingSmite extends DDBEnricherData {
     return {
       allowCritical: true,
       data: {
-        damage: { onSave: "full" },
+        damage: damagePatch({ onSave: "full" }),
       },
     };
   }

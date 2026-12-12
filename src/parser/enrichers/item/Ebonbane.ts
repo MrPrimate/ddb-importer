@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { activitySave } from "../data/ActivityShapes";
+import { activitySave, damagePatch } from "../data/ActivityShapes";
 
 export default class Ebonbane extends DDBEnricherData {
 
@@ -35,10 +35,10 @@ export default class Ebonbane extends DDBEnricherData {
         targetType: "self",
         activationCondition: "Only after a successful Insatiable Rage save",
         data: {
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 8, denomination: 8, type: "force" })],
-          },
+          }),
         },
       }),
     ];

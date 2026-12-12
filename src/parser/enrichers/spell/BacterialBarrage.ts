@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * DDB put both dice on one attack, so both rolled. The cast is the 1d8 attack, and Attack (Poisoned
@@ -16,7 +17,7 @@ export default class BacterialBarrage extends DDBEnricherData {
       name: "Attack",
       data: {
         sort: 1,
-        damage: { parts: [BacterialBarrage.damagePart(8)] },
+        damage: damagePatch({ parts: [BacterialBarrage.damagePart(8)] }),
       },
     };
   }
@@ -29,7 +30,7 @@ export default class BacterialBarrage extends DDBEnricherData {
           name: "Attack (Poisoned or Diseased)",
           data: {
             sort: 2,
-            damage: { parts: [BacterialBarrage.damagePart(12)] },
+            damage: damagePatch({ parts: [BacterialBarrage.damagePart(12)] }),
           },
         },
       },

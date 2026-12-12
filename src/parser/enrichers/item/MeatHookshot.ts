@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import TrickWeapon from "./_TrickWeapon";
 import { itemProperty } from "./_ItemActivities";
-import { actionActivation, attackPatch, feetRange, rangePatch, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, feetRange, rangePatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Meat Hookshot: Untransformed it is a Sickle (with Finesse) and a one-handed Blunderbuss on a
@@ -92,10 +92,10 @@ export default class MeatHookshot extends TrickWeapon {
         data: {
           range: rangePatch({ units: "ft", value: "20", override: true }),
           attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 2, denomination: 4, bonus: "@mod", types: ["piercing"] })],
-          },
+          }),
         },
       },
     };
@@ -125,10 +125,10 @@ export default class MeatHookshot extends TrickWeapon {
         data: {
           range: rangePatch({ units: "ft", value: "30", override: true }),
           attack: attackPatch({ ability: "dex", type: "ranged", classification: "weapon" }),
-          damage: {
+          damage: damagePatch({
             includeBase: false,
             parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, bonus: "@abilities.dex.mod", types: ["slashing"] })],
-          },
+          }),
         },
       },
     };

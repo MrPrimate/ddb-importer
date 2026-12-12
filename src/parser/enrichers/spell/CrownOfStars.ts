@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { itemUsesTarget } from "../data/ActivityShapes";
+import { damagePatch, itemUsesTarget } from "../data/ActivityShapes";
 
 export default class CrownOfStars extends DDBEnricherData {
 
@@ -38,7 +38,7 @@ export default class CrownOfStars extends DDBEnricherData {
           activationType: "bonus",
           noeffect: true,
           data: {
-            damage: {
+            damage: damagePatch({
               parts: [
                 DDBEnricherData.basicDamagePart({
                   number: 4,
@@ -47,7 +47,7 @@ export default class CrownOfStars extends DDBEnricherData {
                   scalingNumber: -2,
                 }),
               ],
-            },
+            }),
           },
         },
       },

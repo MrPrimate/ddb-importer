@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class GuidedPrecision extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -12,14 +12,14 @@ export default class GuidedPrecision extends DDBEnricherData {
       activationType: "special",
       targetType: "creature",
       data: {
-        damage: {
+        damage: damagePatch({
           parts: [
             DDBEnricherData.basicDamagePart({
               bonus: "@abilities.int.mod",
               types: DDBEnricherData.allDamageTypes(),
             }),
           ],
-        },
+        }),
       },
     };
   }

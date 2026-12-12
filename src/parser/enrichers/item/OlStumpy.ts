@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { damagePatch } from "../data/ActivityShapes";
 
 /**
  * Ol' Stumpy (The Griffon's Saddlebag: Book Two): every hit deals an extra 1d4 poison (on the maul's
@@ -10,7 +11,7 @@ export default class OlStumpy extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        damage: { includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["poison"] })] },
+        damage: damagePatch({ includeBase: true, parts: [DDBEnricherData.basicDamagePart({ number: 1, denomination: 4, types: ["poison"] })] }),
       },
     };
   }

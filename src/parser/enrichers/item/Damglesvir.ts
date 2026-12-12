@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
 
 /**
  * Dämglesvir (Grim Hollow Campaign Guide), by tier of attunement. Aspirant: +2 (DDB's), every weapon
@@ -47,7 +47,7 @@ export default class Damglesvir extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Adept tier curse: when you hit a creature with the sword, your Hit Point maximum is reduced by 1 until you finish a Long Rest",
         data: {
-          damage: { includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["maximum"] })] },
+          damage: damagePatch({ includeBase: false, parts: [DDBEnricherData.basicDamagePart({ customFormula: "1", types: ["maximum"] })] }),
           duration: instant,
         },
       }),

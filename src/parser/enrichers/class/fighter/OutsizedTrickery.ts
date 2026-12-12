@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Neko Duelist (OTFY). DDB ships the two shove riders as bare utilities; each becomes the
@@ -30,14 +30,14 @@ export default class OutsizedTrickery extends DDBEnricherData {
         targetType: "creature",
         data: {
           range: rangePatch({ units: "touch" }),
-          damage: {
+          damage: damagePatch({
             parts: [
               DDBEnricherData.basicDamagePart({
                 customFormula: bonus,
                 types: ["bludgeoning"],
               }),
             ],
-          },
+          }),
         },
       },
     };

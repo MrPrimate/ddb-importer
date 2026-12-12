@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { damagePatch, rangePatch } from "../../data/ActivityShapes";
 
 /**
  * Purification Domain: Lesser and Greater Restoration cast on a willing creature without a slot
@@ -18,9 +18,9 @@ export default class SearImperfections extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         range: rangePatch({ units: "touch", value: null, override: true }),
-        damage: {
+        damage: damagePatch({
           parts: [DDBEnricherData.basicDamagePart({ number: level, denomination: 6, types: ["fire"] })],
-        },
+        }),
       },
     };
   }
