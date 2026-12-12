@@ -1063,6 +1063,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Fey Fade": "Teleport",
     "Cursed Gaze": "Turn Start Aura Save",
     "Maddening Voices": "Turn Start Aura Save",
+    "Bravery": "Brave",
+    "Piper at the Gate": "Summon Creatures",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {

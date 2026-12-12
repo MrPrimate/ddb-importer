@@ -172,6 +172,9 @@ describe("monster enricher resolution", () => {
     ["Fey Fade", "Teleport"],
     ["Cursed Gaze", "Turn Start Aura Save"],
     ["Maddening Voices", "Turn Start Aura Save"],
+    ["Bravery", "Brave"],
+    ["Piper at the Gate", "Summon Creatures"],
+    ["Piper at the Gate (1/Round)", "Summon Creatures"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

@@ -138,6 +138,13 @@ import UnrelentingCharge from "../../../src/parser/enrichers/monster/EmpyreanBra
 import AccursedDeath from "../../../src/parser/enrichers/monster/YoungBlightscaleDragon/AccursedDeath";
 import TemptingCall from "../../../src/parser/enrichers/monster/LesserAvariceSeraph/TemptingCall";
 import AnnihilationField from "../../../src/parser/enrichers/monster/Caprathorn/AnnihilationField";
+import ContaminatedAmmunition from "../../../src/parser/enrichers/monster/RatPrince/ContaminatedAmmunition";
+import HypnoticPollen from "../../../src/parser/enrichers/monster/HypnoticEldritchBlossom/HypnoticPollen";
+import DazzlingIllumination from "../../../src/parser/enrichers/monster/Gravekeeper/DazzlingIllumination";
+import Misdirection from "../../../src/parser/enrichers/monster/QueenOfThieves/Misdirection";
+import SpectralVision from "../../../src/parser/enrichers/monster/CyclopeanDreg/SpectralVision";
+import SummonShadows from "../../../src/parser/enrichers/monster/Executioner/SummonShadows";
+import PsychicWail from "../../../src/parser/enrichers/monster/WarpWitch/PsychicWail";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2520,5 +2527,83 @@ describe("Lairs of Etharis monster enrichers", () => {
 
   it("halves the misprinted save's damage on a success", () => {
     expect(plain(AnnihilationField, "Annihilation Field").activity).toEqual({ data: { damage: { onSave: "half" } } });
+  });
+});
+
+describe("Dungeons of Drakkenheim monster enrichers", () => {
+  const plain = <T>(Enricher: new (options: ConstructorParameters<typeof DamageAura>[0]) => T, name: string, text = "") =>
+    makeEnricherData(Enricher, { name, actions: null, ddbParser: { strippedHtml: text, actionData: { damageParts: [] } } });
+
+  it("deals the ammunition's extra damage whatever the save", () => {
+    expect(plain(ContaminatedAmmunition, "Contaminated Ammunition").activity).toEqual({ data: { damage: { onSave: "full" } } });
+  });
+
+  it("makes the pollen cloud a 30-foot area around the blossom", () => {
+    const e = plain(HypnoticPollen, "Hypnotic Pollen", "Each creature in the cloud is charmed for 1 minute.");
+    expect(e.activity).toMatchObject({
+      data: { range: { units: "self" }, target: { affects: { type: "creature", count: "" }, template: { type: "radius", size: "30", units: "ft" } } },
+    });
+    expect(e.clearAutoEffects).toBe(false);
+    expect(e.effects).toEqual([]);
+  });
+
+  it("rebuilds the pollen's charm to end on damage where the text says so", () => {
+    const e = plain(HypnoticPollen, "Hypnotic Pollen", "Each creature in the cloud is charmed for 1 minute. The effect ends for it if it takes any damage.");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([{
+      statuses: ["Charmed", "Incapacitated"],
+      activityTypesMatch: ["save"],
+      daeSpecialDurations: ["isDamaged"],
+      options: { durationSeconds: 60 },
+    }]);
+  });
+
+  it("puts the 60-foot light on the attack Disadvantage effect", () => {
+    const e = plain(DazzlingIllumination, "Dazzling Illumination", "The test lamp glows and causes attack rolls against it to have disadvantage. If it is hit by an attack, this trait is disrupted until the end of its next turn. This trait is also disrupted while the lamp is incapacitated or has a speed of 0.");
+    expect(e.effects).toHaveLength(1);
+    const [effect] = e.effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.options?.description).toContain("Disable this effect by hand");
+    const ac5e = JSON.stringify(effect.ac5eChanges);
+    expect(ac5e).toContain("grants.attack.disadvantage");
+    expect(ac5e).toContain("!opponentActor.statuses.incapacitated");
+    expect(ac5e).toContain("opponentActor.canMove");
+    expect(effect.changes?.map((change) => change.key)).toEqual(["token.light.color", "token.light.alpha", "token.light.bright", "token.light.dim"]);
+    expect(effect.changes?.slice(2).map((change) => change.value)).toEqual(["60", "60"]);
+  });
+
+  it("makes the reaction a 60-foot teleport that leaves the thief invisible for a minute", () => {
+    const e = plain(Misdirection, "Misdirection", "When it would take damage, the test thief becomes invisible and teleports 60 feet to an unoccupied space it can see.");
+    expect(e.type).toBe("teleport");
+    expect(e.activity).toMatchObject({ activationCondition: "When it would take damage", data: { range: { value: "60", units: "ft" } } });
+    expect(plain(Misdirection, "Misdirection", "The test thief becomes invisible and teleports 60 feet to an unoccupied space it can see.").activity)
+      .not.toHaveProperty("activationCondition");
+    expect(e.effects.at(-1)).toMatchObject({
+      name: "Misdirection: Invisible",
+      statuses: ["Invisible"],
+      activityTypesMatch: ["teleport"],
+      options: { durationSeconds: 60 },
+      daeSpecialDurations: ["1Attack", "1Spell"],
+    });
+  });
+
+  it("gives the dreg Advantage on Perception", () => {
+    const [effect] = plain(SpectralVision, "Spectral Vision").effects;
+    expect(effect).toMatchObject({ name: "Spectral Vision", options: { transfer: true } });
+    expect(effect.changes?.map((change) => change.key)).toEqual(["system.skills.prc.roll.mode"]);
+  });
+
+  it("ends the wail's Incapacitated at the end of the witch's next turn", () => {
+    const e = plain(PsychicWail, "Psychic Wail");
+    expect(e.activity).toMatchObject({ data: { range: { units: "self" }, target: { affects: { type: "creature", count: "" } } } });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toEqual([{ name: "Status: Incapacitated", statuses: ["Incapacitated"], options: { expiry: "sourceEnd" } }]);
+  });
+
+  it("summons up to six Shadows within 60 feet for a minute", () => {
+    const e = plain(SummonShadows, "Summon Shadows.", "The test reaper targets up to six corpses within 60 feet of it. Each spirit rises as a shadow.");
+    expect(e.type).toBe("summon");
+    expect(e.activity).toMatchObject({ data: { range: { override: true, value: "60", units: "ft" }, duration: { override: true, value: "1", units: "minute" } } });
+    expect(e.creatures).toEqual([{ name: "Shadow", count: "6", label: "Shadow (up to 6)" }]);
   });
 });
