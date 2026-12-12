@@ -1,5 +1,5 @@
 import _MonsterTemporaryHP from "../Generic/_MonsterTemporaryHP";
-import { targetPatch } from "../../data/ActivityShapes";
+import { specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Ardea's Vigor: the cleric and up to 3 allies within 30 feet "gain 5 (2d4) temporary hit points"
@@ -38,11 +38,7 @@ export default class ArdeasVigor extends _MonsterTemporaryHP {
       this.extra("Renewed Vigor", "ddbArdeaVigor001", "heal", {
         generateHealing: true,
         healingPart: this.damage(renewal, "temphp"),
-        activationOverride: {
-          type: "special",
-          value: null,
-          condition: "At the start of each affected creature's turn, for 1 minute",
-        },
+        activationOverride: specialActivation("At the start of each affected creature's turn, for 1 minute"),
       }),
     ];
   }

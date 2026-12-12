@@ -1,4 +1,5 @@
 import { setMockSettings } from "../../_setup/foundryMocks";
+import ChangeHelper from "../../../src/parser/enrichers/effects/ChangeHelper";
 import Maneuver from "../../../src/parser/enrichers/monster/Generic/Maneuver";
 import DeflectMissile from "../../../src/parser/enrichers/monster/Generic/DeflectMissile";
 import Counterattack from "../../../src/parser/enrichers/monster/Generic/Counterattack";
@@ -151,6 +152,7 @@ import MagmaThrow from "../../../src/parser/enrichers/monster/AspectOfFire/Magma
 import FuelForTheFire from "../../../src/parser/enrichers/monster/AspectOfFire/FuelForTheFire";
 import Caustic from "../../../src/parser/enrichers/monster/CausticSlime/Caustic";
 import AshCover from "../../../src/parser/enrichers/monster/Ashsnake/AshCover";
+import ReyasKeenEye from "../../../src/parser/enrichers/monster/StrigTracker/ReyasKeenEye";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2619,7 +2621,7 @@ describe("Humblewood monster enrichers", () => {
     makeEnricherData(Enricher, { name, actions: null, ddbParser: { strippedHtml: text, actionData: { damageParts: [] } } });
 
   it("reads the plural 'gain' temporary hit points for four creatures, and the turn-start renewal", () => {
-    const e = plain(ArdeasVigor, "Ardea's Vigor", "The test priest and up to 3 allies within 30 feet gain 5 (2d4) temporary hit points. For one minute, anyone under this effect gains 5 temporary hit points at the start of each of their turns.");
+    const e = plain(ArdeasVigor, "Ardea's Vigor", "The test priest and three friends nearby gain 5 (2d4) temporary hit points. Each of them then gains 3 temporary hit points at the start of each of their turns.");
     expect(e.type).toBe("heal");
     expect(e.activity).toMatchObject({
       name: "Temporary Hit Points",
@@ -2628,7 +2630,7 @@ describe("Humblewood monster enrichers", () => {
     const [renewal] = e.additionalActivities;
     expect(renewal.init).toEqual({ name: "Renewed Vigor", id: "ddbArdeaVigor001", type: "heal" });
     expect(renewal.init?.id).toHaveLength(16);
-    expect(renewal.build).toMatchObject({ generateHealing: true, healingPart: { types: ["temphp"] }, activationOverride: { type: "special" } });
+    expect(renewal.build).toMatchObject({ generateHealing: true, healingPart: { bonus: "3", types: ["temphp"] }, activationOverride: { type: "special" } });
     expect(plain(ArdeasVigor, "Ardea's Vigor", "The test priest gain 5 (2d4) temporary hit points.").additionalActivities).toEqual([]);
   });
 
@@ -2655,12 +2657,18 @@ describe("Humblewood monster enrichers", () => {
     });
   });
 
+  it("makes the keen eye a Perception check on the tracker, whatever else the text runs into", () => {
+    const e = plain(ReyasKeenEye, "Reya's Keen Eye", "The test owl can make Wisdom (Perception) checks as a bonus action. Spellcasting. It makes a Charisma (Deception) check first.");
+    expect(e.type).toBe("check");
+    expect(e.activity).toMatchObject({ targetSelf: true, data: { check: { ability: "wis", associated: ["prc"] } } });
+  });
+
   it("makes the ash burrow a disabled Stealth and AC toggle", () => {
     const [effect] = plain(AshCover, "Ash Cover").effects;
     expect(effect.options).toMatchObject({ transfer: true, disabled: true });
-    expect(effect.changes?.map((change) => [change.key, change.value])).toEqual([
-      ["system.skills.ste.roll.mode", effect.changes?.[0].value],
-      ["system.attributes.ac.bonus", "4"],
+    expect(effect.changes).toEqual([
+      ChangeHelper.advantageSkillChange("ste"),
+      ChangeHelper.unsignedAddChange("4", 20, "system.attributes.ac.bonus"),
     ]);
   });
 });

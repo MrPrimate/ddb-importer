@@ -282,6 +282,7 @@ export * as SteelDefender from "./SteelDefender/_module";
 export * as Stirge from "./Stirge/_module";
 export * as StoneGiantOfEvilEarth from "./StoneGiantOfEvilEarth/_module";
 export * as Stonemelder from "./Stonemelder/_module";
+export * as StrigTracker from "./StrigTracker/_module";
 export * as Strigoi from "./Strigoi/_module";
 export * as Strongheart from "./Strongheart/_module";
 export * as SucculentDragon from "./SucculentDragon/_module";
