@@ -1379,9 +1379,11 @@ export default class DDBDescriptions {
       return match?.groups && (includeConditional || !conditional(match)) ? match : null;
     };
     // "While Restrained, the target is suffocating" beside "While Grappled, the target has the Restrained condition";
-    // a pair rides together ("While cursed, the target has the Blinded and Deafened conditions")
+    // a pair rides together ("While cursed, the target has the Blinded and Deafened conditions"); "While it is
+    // Charmed, it has the Stunned condition" names the subject first
     const noun = DDBDescriptions.#CONDITION_NOUNS[condition.toLowerCase()];
-    const lead = noun ? `(?:While ${name}(?: in this way)?|Until the ${noun} ends)` : `While ${name}(?: in this way)?`;
+    const whileLead = `While (?:${subject} is )?${name}(?: in this way)?`;
+    const lead = noun ? `(?:${whileLead}|Until the ${noun} ends)` : whileLead;
     const whileMatch = read(new RegExp(`${lead}, ${subject} (?:also )?(?:has the (?<a>\\w+)(?: and (?<a2>\\w+))? conditions?|is (?:also )?(?:\\w+;)?(?<b>\\w+)(?: and (?<b2>\\w+))?)`, "i"));
     if (whileMatch?.groups) riders.push(whileMatch.groups.a ?? whileMatch.groups.b, whileMatch.groups.a2 ?? whileMatch.groups.b2);
     const afterMatch = read(new RegExp(`(?:has the (?<a>\\w+) condition|is (?:also )?(?<b>\\w+)) while ${name} in this way`, "i"));

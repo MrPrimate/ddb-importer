@@ -361,6 +361,7 @@ describe("DDBDescriptions.parseStatusCondition", () => {
     ["'is Y while X in this way'", "The target must succeed on a DC 11 Constitution saving throw or be poisoned for 1 hour, and is paralyzed while poisoned in this way.", "poisoned", ["paralyzed"]],
     ["a joined pair of conditions", "The target must succeed on a DC 17 Constitution saving throw or have the poisoned and paralyzed conditions for 1 minute.", "poisoned", ["paralyzed"]],
     ["'is X and Y'", "Each creature must succeed on a DC 14 Dexterity saving throw. On a failed save, the creature is blinded and restrained until the end of its next turn.", "blinded", ["restrained"]],
+    ["'While it is X' naming the subject first", "Charisma Saving Throw: DC 12, one creature. Failure: The target has the Charmed condition. While it is Charmed, it has the Stunned condition.", "charmed", ["stunned"]],
     ["'is also Y'", "The target must succeed on a DC 14 Constitution saving throw or be poisoned for 1 minute. While poisoned in this way, the target is also paralyzed.", "poisoned", ["paralyzed"]],
     ["'or be X and Y'", "Each creature in the cloud must succeed on a DC 11 Intelligence saving throw or be charmed and frightened for 1 hour.", "charmed", ["frightened"]],
     ["nothing from a later save's pair", "Each creature nearby must succeed on a DC 14 Dexterity saving throw or be knocked prone. When the test beetle lands, each creature under it must make a DC 14 Strength saving throw. On a failed save, a creature is knocked prone and restrained.", "prone", []],
