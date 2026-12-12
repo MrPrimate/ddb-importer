@@ -128,6 +128,15 @@ describe("monster enricher resolution", () => {
     ["Incessant Gibberish", "Concentration Disadvantage Aura"],
     ["Pacification", "Teleport"],
     ["Unfettered Steps", "Ignores Difficult Terrain"],
+    ["Unholy Beam", "Next Attack Advantage"],
+    ["Distracting Glitter", "Parry"],
+    ["Fateful Bolt", "Next Attack Advantage"],
+    ["Inquisitive Eye", "Marked Target"],
+    ["Mark of Tharashk", "Marked Target"],
+    ["Quick Disguise", "Observer Check"],
+    ["Spontaneous Barrier", "Protection"],
+    ["Temporal Disruption", "Teleport"],
+    ["Words of Reason", "Ally Buff Aura"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

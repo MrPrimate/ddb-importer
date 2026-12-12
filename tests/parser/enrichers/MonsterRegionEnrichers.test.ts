@@ -243,6 +243,24 @@ describe("monster Generic AllyBuffAura", () => {
     ]);
   });
 
+  it("an ally emanation's save Advantage against named conditions is an AC5e rider", () => {
+    const e = trait(AllyBuffAura, "Calming Words",
+      "Allies in a 15-foot Emanation originating from the test herald have Advantage on saving throws to avoid or end the Charmed or Frightened condition.");
+    expect(e.type).toBe("utility");
+    expect(e.activity.data.target.template.size).toBe("15");
+    expect(e.activity.data.behaviors[0]).toMatchObject({ type: "applyActiveEffect", config: { effects: ["Calming Words"] } });
+    const [effect] = e.effects;
+    expect(effect).toMatchObject({ name: "Calming Words", standalone: true });
+    expect(effect.changes).toBeUndefined();
+    expect(effect.ac5eChanges.map((c: any) => [c.key, c.value])).toEqual([
+      ["flags.automated-conditions-5e.save.advantage", "riderStatuses.charmed || riderStatuses.frightened"],
+      ["flags.automated-conditions-5e.save.advantage", "optin; name=Calming Words; description=A saving throw to end the Charmed or Frightened condition; (rollingActor.statuses.charmed && !riderStatuses.charmed) || (rollingActor.statuses.frightened && !riderStatuses.frightened)"],
+    ]);
+    const avoidOnly = trait(AllyBuffAura, "Calming Words",
+      "Allies in a 15-foot Emanation originating from the test herald have Advantage on saving throws to avoid the Charmed condition.");
+    expect(avoidOnly.effects[0].ac5eChanges.map((c: any) => c.value)).toEqual(["riderStatuses.charmed"]);
+  });
+
   it("Marshal Undead (2024): 60 feet, undead allies only", () => {
     const e = trait(AllyBuffAura, "Marshal Undead",
       "Undead creatures of Lord Soth's choice (excluding himself) in a 60-foot Emanation originating from him have Advantage on attack rolls and saving throws.");

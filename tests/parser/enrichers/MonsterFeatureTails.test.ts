@@ -99,12 +99,15 @@ import ParryingRiposte from "../../../src/parser/enrichers/monster/KasTheBetraye
 import SilverFire from "../../../src/parser/enrichers/monster/AlustrielSilverhand/SilverFire";
 import GrenadeLauncher from "../../../src/parser/enrichers/monster/CombatRobot/GrenadeLauncher";
 import TreeShape from "../../../src/parser/enrichers/monster/Derwyth/TreeShape";
-import UnholyBeam from "../../../src/parser/enrichers/monster/Nafik/UnholyBeam";
+import NextAttackAdvantage from "../../../src/parser/enrichers/monster/Generic/NextAttackAdvantage";
 import AuraOfResilience from "../../../src/parser/enrichers/monster/ChampionOfGorm/AuraOfResilience";
 import AuraOfDeception from "../../../src/parser/enrichers/monster/ChampionOfUsamigaras/AuraOfDeception";
 import ConcentrationDisadvantageAura from "../../../src/parser/enrichers/monster/Generic/ConcentrationDisadvantageAura";
 import DrainMemories from "../../../src/parser/enrichers/monster/MemoryWeb/DrainMemories";
 import BreathOfTranquility from "../../../src/parser/enrichers/monster/TheGardener/BreathOfTranquility";
+import MarkedTarget from "../../../src/parser/enrichers/monster/Generic/MarkedTarget";
+import LunarWisp from "../../../src/parser/enrichers/monster/VadalisHeir/LunarWisp";
+import VanishingTrick from "../../../src/parser/enrichers/monster/Flizzlebin/VanishingTrick";
 import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
 import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
 import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
@@ -250,6 +253,11 @@ describe("observer checks", () => {
   });
   it("leaves DC-less variants unchanged", () => {
     expect(feature(ObserverCheck, "Mimicry", "It repeats noises.").type).toBeNull();
+  });
+  it("names a disguise's check for what it discerns", () => {
+    const e = feature(ObserverCheck, "Quick Disguise", "The test spy dons a disguise. An observer who studies it can make a DC 12 Intelligence (Investigation) check, seeing through it on a success.");
+    expect(e.activity).toMatchObject({ name: "Discern Disguise", data: { check: { associated: ["inv"], dc: { formula: "12" } } } });
+    expect(feature(ObserverCheck, "Transparent", "An observer makes a DC 12 Wisdom (Perception) check.").activity?.name).toBe("Notice Creature");
   });
 });
 
@@ -1932,7 +1940,7 @@ describe("Infinite Staircase monster enrichers", () => {
   });
 
   it("gives the next attack against the beam's target Advantage until the source's turn ends", () => {
-    const e = feature(UnholyBeam, "Unholy Beam", "Ranged Spell Attack: +5 to hit, range 90 ft., one target. Hit: 10 (3d6) necrotic damage, and the next attack roll made against this target before the end of the test cultist's next turn has advantage.");
+    const e = feature(NextAttackAdvantage, "Unholy Beam", "Ranged Spell Attack: +5 to hit, range 90 ft., one target. Hit: 10 (3d6) necrotic damage, and the next attack roll made against this target before the end of the test cultist's next turn has advantage.");
     expect(e.effects).toMatchObject([{
       activityTypesMatch: ["attack"],
       daeSpecialDurations: ["isAttacked"],
@@ -2013,5 +2021,82 @@ describe("Infinite Staircase monster enrichers", () => {
       { statuses: ["Poisoned"], activityTypesMatch: ["save"], activityIdsExclude: ["ddbBreathTranqSv"], options: { expiry: "targetEnd" } },
       { statuses: ["Unconscious"], activityMatch: "Repeat Save", daeSpecialDurations: ["isDamaged"], options: { durationSeconds: 7200 } },
     ]);
+  });
+});
+
+describe("Forge of the Artificer, Borderlands and Hellfire Club monster enrichers", () => {
+  const ORIGIN_ADVANTAGE = { key: "flags.automated-conditions-5e.grants.attack.advantage", value: "effectOriginTokenId === tokenId" };
+
+  it("marks the target of a failed save for the marker's attacks", () => {
+    const e = feature(MarkedTarget, "Seeker's Glance", "Wisdom Saving Throw: DC 12, one creature the test seer can see within 30 feet. Failure: 7 (2d6) Psychic damage, and the target is marked. The seer has Advantage on attack rolls against a target it has marked. The mark disappears after 2 minutes or when the seer uses this action again. Success: Half damage only.", { isSave: true });
+    expect(e.type).toBeNull();
+    expect(e.activity).toBeNull();
+    expect(e.effects).toMatchObject([{
+      name: "Seeker's Glance: Marked",
+      activityTypesMatch: ["save"],
+      options: { expiry: null, durationSeconds: 120 },
+      ac5eChanges: [ORIGIN_ADVANTAGE],
+    }]);
+    expect(e.effects[0].options?.description).toBe("Marked: the marker has Advantage on attack rolls against this creature. Ends early if the marker uses this again.");
+  });
+
+  it("marks one creature in range with a utility when there is no save", () => {
+    const e = feature(MarkedTarget, "Tracker's Brand", "The test scout marks one creature it can see within 90 feet. The mark lasts for 8 hours, until the target dies, or until the scout uses this Bonus Action again. While the target is marked in this way, the target can\u2019t become hidden from the scout and gains no benefit from the Invisible condition against it. While the target is marked in this way, the scout has Advantage on attack rolls against the target.", { isSave: false });
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({ targetType: "creature", targetCount: "1", noTemplate: true, rangeOverride: { units: "ft", value: "90" } });
+    expect(e.effects).toMatchObject([{ activityTypesMatch: ["utility"], options: { durationSeconds: 28800 }, ac5eChanges: [ORIGIN_ADVANTAGE] }]);
+    expect(e.effects[0].options?.description).toBe("Marked: the marker has Advantage on attack rolls against this creature. While marked, it can't become hidden from the marker, and it gains no benefit from being Invisible against the marker. Ends early if the target dies or the marker uses this again.");
+    expect(feature(MarkedTarget, "Tracker's Brand", "The test scout marks a trail for its allies to follow.").effects).toEqual([]);
+  });
+
+  it("reads a next-attack Advantage named with a curly apostrophe", () => {
+    const e = feature(NextAttackAdvantage, "Grim Dart", "Ranged Attack Roll: +3, range 60 ft. Hit: 5 (1d6 + 2) Necrotic damage, and the next attack roll made against the target before the end of the test acolyte\u2019s next turn has Advantage.");
+    expect(e.effects).toMatchObject([{ name: "Grim Dart: Advantage", activityTypesMatch: ["attack"], options: { expiry: "sourceEnd" } }]);
+  });
+
+  it("turns a lit target's radius into token light rather than an area", () => {
+    const e = feature(LunarWisp, "Lunar Wisp", "Ranged Attack Roll: +4, range 30 ft. Hit: 4 (1d8) Radiant damage, and the target emits Dim Light in a 15-foot radius until the end of the test rider's next turn.");
+    expect(e.activity).toEqual({ noTemplate: true });
+    expect(e.effects).toMatchObject([{
+      name: "Lunar Wisp: Dim Light",
+      activityTypesMatch: ["attack"],
+      options: { expiry: "sourceEnd" },
+      changes: [{ key: "token.light.dim", value: "15" }],
+    }]);
+    expect(e.effects[0].changes).toHaveLength(1);
+    const unseen = feature(LunarWisp, "Lunar Wisp", "Ranged Attack Roll: +4, range 30 ft. Hit: 4 (1d8) Radiant damage, and the target emits Dim Light in a 15-foot radius and can\u2019t benefit from the Invisible condition until the end of the test rider's next turn.");
+    expect(unseen.effects[0].changes?.map((c) => c.key)).toEqual(["token.light.dim", "system.traits.ci.value"]);
+    expect(feature(LunarWisp, "Lunar Wisp", "Ranged Attack Roll: +4, range 30 ft. Hit: 4 (1d8) Radiant damage.").effects).toEqual([]);
+  });
+
+  it("reads a one-attack AC bonus the source gives itself or an ally", () => {
+    const e = feature(Protection, "Warding Flash", "Trigger: The test warden or an ally it can see is hit with an attack roll. Response: The warden adds 3 to its or the ally's AC against that attack.");
+    expect(e.effects).toMatchObject([{
+      changes: [{ key: "system.attributes.ac.bonus", value: "3" }],
+      options: { expiry: "sourceStart" },
+      daeSpecialDurations: ["isAttacked"],
+    }]);
+    expect(e.activity).not.toHaveProperty("targetSelf");
+    // midi-qol would aim the reaction at the attacker
+    expect(e.activity).toMatchObject({ midiManualReaction: true });
+  });
+
+  it("gives a timed invisibility trick its minutes", () => {
+    const e = makeEnricherData(VanishingTrick, {
+      name: "Vanishing Trick (2/Day)",
+      ddbParser: { strippedHtml: "The test jester has the Invisible condition for 5 minutes. It ends early if the jester attacks." },
+    });
+    expect(e.activity).toMatchObject({ targetType: "self", rangeSelf: true, data: { duration: { override: true, value: "5", units: "minute" } } });
+    // not concentration, and it ends on an attack or damage dealt rather than on a spell or action
+    expect(e.effects).toHaveLength(2);
+    for (const effect of e.effects) {
+      expect(effect.daeSpecialDurations).toEqual(["1Attack", "DamageDealt"]);
+      expect(effect).not.toHaveProperty("midiProperties");
+    }
+    const plain = makeEnricherData(VanishingTrick, {
+      name: "Vanishing Trick",
+      ddbParser: { strippedHtml: "The test jester turns invisible until it attacks." },
+    });
+    expect(plain.activity).toEqual({ targetType: "self", rangeSelf: true });
   });
 });

@@ -1,14 +1,15 @@
-import _MonsterFeatureSupport from "../Generic/_MonsterFeatureSupport";
+import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
 
 /**
  * "the next attack roll made against this target before the end of Nafik's next turn has
- * advantage": an effect on the hit, ending on the first attack against the target with midi-qol or
- * AC5e, or at the end of Nafik's next turn (as Moghadam's Information Overload).
+ * advantage" (Unholy Beam, Fateful Bolt): an effect on the hit, ending on the first attack against
+ * the target with midi-qol or AC5e, or at the end of the source's next turn (as Moghadam's
+ * Information Overload).
  */
-export default class UnholyBeam extends _MonsterFeatureSupport {
+export default class NextAttackAdvantage extends _MonsterFeatureSupport {
 
   get grantsAdvantage(): boolean {
-    return (/\bthe next attack roll made against (?:the|this) target before the end of [\w' ]+? next turn has advantage\b/i).test(this.text);
+    return (/\bthe next attack roll made against (?:the|this) target before the end of [\w'’ ]+? next turn has advantage\b/i).test(this.text);
   }
 
   override get effects(): IDDBEffectHint[] {
@@ -16,7 +17,7 @@ export default class UnholyBeam extends _MonsterFeatureSupport {
     const C = _MonsterFeatureSupport.ChangeHelper;
     return [
       {
-        name: "Unholy Beam",
+        name: `${this.key}: Advantage`,
         activityTypesMatch: ["attack"],
         options: {
           expiry: "sourceEnd",

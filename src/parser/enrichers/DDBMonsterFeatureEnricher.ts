@@ -1012,6 +1012,16 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Incessant Gibberish": "Concentration Disadvantage Aura",
     "Pacification": "Teleport",
     "Unfettered Steps": "Ignores Difficult Terrain",
+    "Unholy Beam": "Next Attack Advantage",
+    // Eberron: Forge of the Artificer, Heroes of the Borderlands, Stranger Things: Welcome to the Hellfire Club
+    "Distracting Glitter": "Parry",
+    "Fateful Bolt": "Next Attack Advantage",
+    "Inquisitive Eye": "Marked Target",
+    "Mark of Tharashk": "Marked Target",
+    "Quick Disguise": "Observer Check",
+    "Spontaneous Barrier": "Protection",
+    "Temporal Disruption": "Teleport",
+    "Words of Reason": "Ally Buff Aura",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1215,6 +1225,8 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Cast Healing": MonsterEnrichers.Generic.CastHealing,
     "Concentration Advantage": MonsterEnrichers.Generic.ConcentrationAdvantage,
     "Concentration Disadvantage Aura": MonsterEnrichers.Generic.ConcentrationDisadvantageAura,
+    "Marked Target": MonsterEnrichers.Generic.MarkedTarget,
+    "Next Attack Advantage": MonsterEnrichers.Generic.NextAttackAdvantage,
   };
 
   FALLBACK_ENRICHERS: Record<string, EnricherConstructor> = {};

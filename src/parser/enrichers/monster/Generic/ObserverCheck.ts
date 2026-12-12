@@ -10,7 +10,9 @@ export default class ObserverCheck extends _MonsterFeatureSupport {
     const check = this.check();
     return check
       ? {
-        name: this.key === "Mimicry" ? "Discern Imitation" : "Notice Creature",
+        name: this.key === "Mimicry"
+          ? "Discern Imitation"
+          : (/\bdisguise\b/i).test(this.text) ? "Discern Disguise" : "Notice Creature",
         activationType: "special",
         noConsumeTargets: true,
         noTemplate: true,
