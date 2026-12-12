@@ -265,7 +265,6 @@ export default class StatusRider extends _MonsterFeatureSupport {
           requires: /subtract the number rolled/i,
         },
       ],
-      "Tongue Twister": [{ name: "Cursed", statuses: ["Cursed"], durationSeconds: 6 }],
       "Stench Spray": [{ name: "Poisoned", statuses: ["Poisoned"], durationSeconds: 60 }],
       "Tendril": [{ name: "Poisoned", statuses: ["Poisoned"], durationSeconds: 60, requires: /Poisoned condition/i }],
       "Tentacle Slam": [{ name: "Stunned", statuses: ["Stunned"], durationSeconds: 6 }],

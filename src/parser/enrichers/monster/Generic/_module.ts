@@ -26,6 +26,7 @@ export { default as Brave } from "./Brave";
 export { default as BrutalCritical } from "./BrutalCritical";
 export { default as BurningRider } from "./BurningRider";
 export { default as Camouflage } from "./Camouflage";
+export { default as CastFailedSave } from "./CastFailedSave";
 export { default as CastHealing } from "./CastHealing";
 export { default as CataclysmicEvent } from "./CataclysmicEvent";
 export { default as CheckSaveAdvantage } from "./CheckSaveAdvantage";

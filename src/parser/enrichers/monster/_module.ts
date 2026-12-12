@@ -212,6 +212,7 @@ export * as Onyx from "./Onyx/_module";
 export * as OozeFolk from "./OozeFolk/_module";
 export * as OrcNurturedOneOfYurtrus from "./OrcNurturedOneOfYurtrus/_module";
 export * as Orthon from "./Orthon/_module";
+export * as PenguZ from "./PenguZ/_module";
 export * as PirateBosun from "./PirateBosun/_module";
 export * as PlanarIncarnate from "./PlanarIncarnate/_module";
 export * as PlasmoidBoss from "./PlasmoidBoss/_module";

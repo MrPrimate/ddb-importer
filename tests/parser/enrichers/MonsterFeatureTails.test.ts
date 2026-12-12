@@ -13,6 +13,7 @@ import StagedSave from "../../../src/parser/enrichers/monster/Generic/StagedSave
 import InfernalWound from "../../../src/parser/enrichers/monster/Generic/InfernalWound";
 import FeyMelody from "../../../src/parser/enrichers/monster/Generic/FeyMelody";
 import StatusRider from "../../../src/parser/enrichers/monster/Generic/StatusRider";
+import CastFailedSave from "../../../src/parser/enrichers/monster/Generic/CastFailedSave";
 import StirgeBloodDrain from "../../../src/parser/enrichers/monster/Stirge/BloodDrain";
 import NextAttackDisadvantage from "../../../src/parser/enrichers/monster/Generic/NextAttackDisadvantage";
 import LordlyPresence from "../../../src/parser/enrichers/monster/Generic/LordlyPresence";
@@ -2352,6 +2353,40 @@ describe("D&D Beyond Drops monster enrichers", () => {
       { name: "Warding Bond: Ward", ac5eNever: true, options: { expiry: null }, changes: [{ key: "save", value: "2" }] },
       { name: "Warding Bond: Ward", ac5eOnly: true, ac5eChanges: [{ key: "flags.automated-conditions-5e.save.bonus", value: "bonus=2; checkDistance(tokenId, effectOriginTokenId) <= 15" }] },
     ]);
+  });
+});
+
+describe("Cast Failed Save", () => {
+  const cast = (text: string, spells: string[]) => feature(CastFailedSave, "Test Hex", text, {
+    getOtherCastSpells: () => spells.map((name) => ({ name })),
+  });
+
+  it("carries the condition a failed save against the cast spell adds on a utility", () => {
+    const e = cast("The test witch uses Spellcasting to cast Slow, and if the target fails its saving throw, the target also has the Blinded condition until the end of its next turn.", ["Slow"]);
+    expect(e.clearAutoEffects).toBe(true);
+    const [utility] = e.additionalActivities;
+    expect(utility.init).toMatchObject({ name: "Failed Save: Blinded", type: "utility" });
+    expect(utility.build).toMatchObject({ activationOverride: { type: "special", condition: "The target fails its saving throw against Slow." } });
+    expect(utility.overrides).toMatchObject({ noeffect: false });
+    expect(e.effects).toMatchObject([{ name: "Test Hex: Blinded", activityMatch: "Failed Save: Blinded", statuses: ["Blinded"], options: { expiry: "targetEnd" } }]);
+  });
+
+  it("reads 'it is cursed' and describes what follows", () => {
+    const e = cast("The test witch casts Counterspell, using the same spellcasting ability as Spellcasting. If the target fails its saving throw, it is cursed until the end of its next turn. The cursed target hiccups.", ["Counterspell"]);
+    expect(e.effects).toMatchObject([{ statuses: ["Cursed"], options: { description: "It is cursed until the end of its next turn. The cursed target hiccups." } }]);
+  });
+
+  it("reads 'it has the X condition' and leaves the monster's own limit out of the description", () => {
+    const e = cast("The test witch casts Counterspell, using the same spellcasting ability as Spellcasting. If the target fails its saving throw, it has the Restrained condition until the end of its next turn. The test witch can't take this action again until the start of its next turn.", ["Counterspell"]);
+    expect(e.effects).toMatchObject([{ statuses: ["Restrained"], options: { expiry: "targetEnd", description: "It has the Restrained condition until the end of its next turn." } }]);
+  });
+
+  it("changes nothing without a cast or without the failed-save wording", () => {
+    expect(cast("If the target fails its saving throw, it is cursed until the end of its next turn.", []).additionalActivities).toEqual([]);
+    const plain = cast("The test witch casts Counterspell, using the same spellcasting ability as Spellcasting.", ["Counterspell"]);
+    expect(plain.additionalActivities).toEqual([]);
+    expect(plain.effects).toEqual([]);
+    expect(plain.clearAutoEffects).toBe(false);
   });
 });
 

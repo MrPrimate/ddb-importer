@@ -461,7 +461,6 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Injecting Claw": "Status Rider",
     "Mutating Claw": "Status Rider",
     "Silver Needle": "Status Rider",
-    "Tongue Twister": "Status Rider",
     "Stench Spray": "Status Rider",
     "Tendril": "Status Rider",
     "Tentacle Slam": "Status Rider",
@@ -1047,6 +1046,12 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Unearth Ruins": "Placed Zone",
     "Blood-Soaked Resolve": "Bloodied Fury",
     "Rolling Mass": "Ignores Difficult Terrain",
+    // a cast whose spell's failed save carries a condition of the feature's own
+    "Tongue Twister": "Cast Failed Save",
+    "Twisted Transformation": "Cast Failed Save",
+    "Freezing Counterspell": "Cast Failed Save",
+    "Defile": "Cast Failed Save",
+    "Sticky Ball": "Adhesive",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1232,6 +1237,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Staged Save": MonsterEnrichers.Generic.StagedSave,
     "Infernal Wound": MonsterEnrichers.Generic.InfernalWound,
     "Ongoing Damage": MonsterEnrichers.Generic.OngoingDamage,
+    "Cast Failed Save": MonsterEnrichers.Generic.CastFailedSave,
     "Status Rider": MonsterEnrichers.Generic.StatusRider,
     "Foul": MonsterEnrichers.Generic.Foul,
     "Weight of Ages": MonsterEnrichers.Generic.WeightOfAges,

@@ -156,6 +156,11 @@ describe("monster enricher resolution", () => {
     ["Unearth Ruins", "Placed Zone"],
     ["Blood-Soaked Resolve", "Bloodied Fury"],
     ["Rolling Mass", "Ignores Difficult Terrain"],
+    ["Tongue Twister", "Cast Failed Save"],
+    ["Twisted Transformation", "Cast Failed Save"],
+    ["Freezing Counterspell", "Cast Failed Save"],
+    ["Defile", "Cast Failed Save"],
+    ["Sticky Ball", "Adhesive"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,

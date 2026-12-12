@@ -12,6 +12,8 @@ import PlacedZone from "../../../src/parser/enrichers/monster/Generic/PlacedZone
 import StormOfCrows from "../../../src/parser/enrichers/monster/AbhorrentOverlord/StormOfCrows";
 import ProtectiveSwarm from "../../../src/parser/enrichers/monster/Strigoi/ProtectiveSwarm";
 import SnareTrap from "../../../src/parser/enrichers/monster/BladeScout/SnareTrap";
+import DeepFreeze from "../../../src/parser/enrichers/monster/PenguZ/DeepFreeze";
+import FreezeTree from "../../../src/parser/enrichers/monster/PenguZ/FreezeTree";
 import LairActions from "../../../src/parser/enrichers/monster/Generic/LairActions";
 import { parseShape, parseTrigger, terrainTypes } from "../../../src/parser/enrichers/monster/Generic/_ZoneText";
 import { MOVEMENT_EVENTS } from "../../../src/parser/enrichers/data/RegionBuilders";
@@ -293,6 +295,45 @@ describe("AbhorrentOverlord StormOfCrows", () => {
   it("leaves the duration alone without the concentration", () => {
     const e = storm("Birds fill a 10-foot-radius sphere within 60 feet. A creature that starts its turn there must make a DC 12 Constitution saving throw.");
     expect(e.activity.data.duration).toBeUndefined();
+  });
+});
+
+describe("PenguZ DeepFreeze and FreezeTree", () => {
+  function penguZ(Enricher: any, name: string, text: string, parsed: { isSave: boolean; type: string; template: { type: string; size: string } }): any {
+    return makeEnricherData(Enricher, {
+      name,
+      actions: null,
+      data: { name },
+      ddbParser: { strippedHtml: text, isSave: parsed.isSave, type: parsed.type, actionData: { damageParts: parsed.isSave ? [{}] : [], healingParts: [], target: { template: parsed.template } } },
+    });
+  }
+
+  it("makes the cube difficult terrain, places it for the concentration minutes and fires the save", () => {
+    const e = penguZ(DeepFreeze, "Deep Freeze", "Test Chill. The test bird freezes a 5-foot Cube within 30 feet, making that area Difficult Terrain. This effect lasts while the bird maintains Concentration on it, up to 3 minutes. Constitution Saving Throw: DC 9, any creature that starts its turn in that area or enters it for the first time on a turn. Failure: 3 (1d6) Cold damage, and the target has the Stunned condition.",
+      { isSave: true, type: "action", template: { type: "cube", size: "5" } });
+    expect(e.type).toBe("utility");
+    expect(behaviors(e)[0]).toMatchObject({ type: "difficultTerrain", config: { types: ["ice"] } });
+    expect(macro(e).config.args.activityName).toBe("Ongoing Save");
+    expect(e.activity.data.duration).toEqual({ value: "3", units: "minute", special: "", concentration: true, override: true });
+    // the fired save joins the cube's concentration, so the condition ends with it; the minutes are a fallback cap
+    expect(e.additionalActivities[0].overrides.data.flags.ddbimporter.joinConcentration).toBe(true);
+    expect(e.effects).toMatchObject([{ statuses: ["Stunned"], options: { durationSeconds: 180 } }]);
+  });
+
+  it("leaves a cube with no terrain or concentration wording to the generic zone", () => {
+    const e = penguZ(DeepFreeze, "Deep Freeze", "Test Chill. A 5-foot Cube within 30 feet chills. Constitution Saving Throw: DC 9, any creature that starts its turn in that area. Failure: 3 (1d6) Cold damage.",
+      { isSave: true, type: "action", template: { type: "cube", size: "5" } });
+    expect(behaviors(e).some((b: any) => b.type === "difficultTerrain")).toBe(false);
+    expect(e.activity.data.duration).toBeUndefined();
+  });
+
+  it("leaves the frozen ground where it was placed, for its hours", () => {
+    const text = "Test Frost. The test bird uses its feather to mark a tree within 5 feet of itself for 2 hours. The ground around that tree freezes in a 15-foot Emanation originating from the tree. That area is Difficult Terrain.";
+    const e = penguZ(FreezeTree, "Freeze Tree", text, { isSave: false, type: "bonus", template: { type: "radius", size: "15" } });
+    expect(e.movesWithMonster).toBe(false);
+    expect(e.activity.data.target.template).toMatchObject({ type: "radius", size: "15", stationary: true });
+    expect(behaviors(e)).toMatchObject([{ type: "difficultTerrain", config: { types: ["ice"] } }]);
+    expect(e.activity.data.duration).toEqual({ value: "2", units: "hour", special: "", override: true });
   });
 });
 
