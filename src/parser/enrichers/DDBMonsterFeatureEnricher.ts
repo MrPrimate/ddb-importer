@@ -166,6 +166,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     if (MonsterEnrichers.Generic.GrappleInstead.matches(text)) return "Grapple Instead";
     if (MonsterEnrichers.Generic.SaveOnHit.matches(text)) return "Save On Hit";
     if (MonsterEnrichers.Generic.NextAttackDisadvantage.matches(this.name ?? "", text)) return "Next Attack Disadvantage";
+    if (MonsterEnrichers.Generic.RolledDamageType.matches(text)) return "Rolled Damage Type";
     return null;
   }
 
@@ -1022,6 +1023,10 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Spontaneous Barrier": "Protection",
     "Temporal Disruption": "Teleport",
     "Words of Reason": "Ally Buff Aura",
+    // Astarion's Book of Hungers, Project_Lamordia
+    "Camouflage Generator": "Basic Actions",
+    "Diabolic Ward": "Displacement",
+    "Resilient Flesh": "Damage Reduction",
   };
 
   GENERIC_FEATURE_NAME_STARTS_WITH: Record<string, string> = {
@@ -1057,6 +1062,7 @@ export default class DDBMonsterFeatureEnricher extends DDBEnricherFactoryMixin<R
     "Limited Flight": MonsterEnrichers.Generic.LimitedFlight,
     "Invisible in Water": MonsterEnrichers.Generic.InvisibleInWater,
     "Elusive": MonsterEnrichers.Generic.Elusive,
+    "Rolled Damage Type": MonsterEnrichers.Generic.RolledDamageType,
     "Spell Turning": MonsterEnrichers.Generic.SpellTurning,
     "Mounted Adept": MonsterEnrichers.Generic.MountedAdept,
     "Shadow Sword": MonsterEnrichers.Generic.ShadowSword,

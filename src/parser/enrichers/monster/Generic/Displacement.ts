@@ -9,8 +9,10 @@ import _MonsterFeatureSupport from "./_MonsterFeatureSupport";
  * suppression sentence ("This trait is suppressed while the polyp has the Incapacitated or Restrained
  * conditions or is otherwise unable to move") off the holder at roll time, and skips attackers whose
  * Truesight reaches it when the text says they ignore it. A hit or damage disrupting the trait
- * until a later turn is left to the GM. midi-qol gets the plain grant, gated only on a near
- * attacker's distance ("unless the attacker is within 15 feet"), as the effect's description says.
+ * until a later turn, or the holder's own attack suppressing it ("If the devil makes an attack
+ * roll, this trait is suppressed until the start of its next turn"), is left to the GM. midi-qol
+ * gets the plain grant, gated only on a near attacker's distance ("unless the attacker is within 15
+ * feet"), as the effect's description says.
  */
 export default class Displacement extends _MonsterFeatureSupport {
 
@@ -36,9 +38,17 @@ export default class Displacement extends _MonsterFeatureSupport {
       .filter((sentence) => (/\b(?:suppressed|disrupted|does not apply|ceases to function|ends (?:early )?if)\b/i).test(sentence));
   }
 
-  /** dnd5e status ids named in the sentences that switch the trait off. */
+  /** "If the devil makes an attack roll, this trait is suppressed until the start of its next turn" */
+  get ownAttackSuppression(): boolean {
+    return this.suppressingSentences.some((sentence) => (/\bmakes an attack roll\b/i).test(sentence));
+  }
+
+  /**
+   * dnd5e status ids named in the sentences that switch the trait off. Incapacitated is assumed
+   * unless the only switch is the holder's own attack.
+   */
   get suppressingStatuses(): string[] {
-    const statuses = new Set<string>(["incapacitated"]);
+    const statuses = new Set<string>(this.ownAttackSuppression ? [] : ["incapacitated"]);
     for (const sentence of this.suppressingSentences) {
       for (const condition of CONDITIONS) {
         if (condition.levelId !== null || condition.foundry === "exhaustion") continue;
@@ -65,7 +75,7 @@ export default class Displacement extends _MonsterFeatureSupport {
       const truesight = "rollingActor.attributes.senses.ranges.truesight";
       gates.push(`!(${truesight} > 0 && ${truesight} >= (distance || 0))`);
     }
-    return `${gates.join(" && ")}; name=${this.key}`;
+    return gates.length > 0 ? `${gates.join(" && ")}; name=${this.key}` : `name=${this.key}`;
   }
 
   /** "unless the attacker is within 15 feet of the spectral cloud" */
@@ -87,6 +97,10 @@ export default class Displacement extends _MonsterFeatureSupport {
   get note(): string {
     // "it ends early if the mage takes damage" (MotM), "The effect ends if the illusionist takes damage" (MM 2014)
     if ((/\bends (?:early )?if\b/i).test(this.text)) return " Remove this effect by hand if it ends early.";
+    if (this.ownAttackSuppression) {
+      const until = this.text.match(/\bsuppressed (until [^.]+)\./i)?.[1] ?? "while the trait is suppressed";
+      return ` Disable this effect by hand when this creature makes an attack roll, ${until}.`;
+    }
     const timed = (/\b(?:hit by an attack|takes damage)\b[^.]*\b(?:disrupted|does not apply|ceases to function)\b/i).test(this.text);
     return timed ? " Disable this effect by hand while the text says the trait is disrupted." : "";
   }
@@ -108,7 +122,11 @@ export default class Displacement extends _MonsterFeatureSupport {
   override get effects(): IDDBEffectHint[] {
     if (!this.grantsDisadvantage) return [];
     const minutes = this.lastingMinutes;
-    const description = `Attack rolls against this creature have Disadvantage.${this.note} Without Automated Conditions 5e the Disadvantage is not switched off while the trait is suppressed.`;
+    // AC5e only switches the trait off for the statuses it can read
+    const ac5eNote = this.suppressingStatuses.length > 0
+      ? " Without Automated Conditions 5e the Disadvantage is not switched off while the trait is suppressed."
+      : "";
+    const description = `Attack rolls against this creature have Disadvantage.${this.note}${ac5eNote}`;
     return [
       {
         name: this.key,

@@ -137,6 +137,9 @@ describe("monster enricher resolution", () => {
     ["Spontaneous Barrier", "Protection"],
     ["Temporal Disruption", "Teleport"],
     ["Words of Reason", "Ally Buff Aura"],
+    ["Camouflage Generator", "Basic Actions"],
+    ["Diabolic Ward", "Displacement"],
+    ["Resilient Flesh", "Damage Reduction"],
   ])("routes %s to the %s generic", (name, generic) => {
     const enricher = new DDBMonsterFeatureEnricher({
       activityGenerator: null as unknown as TActivityGenerator,
@@ -203,6 +206,12 @@ describe("text-resolved generics", () => {
     expect(textHint("Elusive", "Elusive. No attack roll has advantage against the test spy unless it is incapacitated.")).toBe("Elusive");
     expect(textHint("Elusive", "Elusive. The test drake has advantage on ability checks and saving throws made to avoid or escape an effect that would grapple it.")).toBe("Elusive");
     expect(textHint("Elusive", "The test kender takes the Disengage or Hide action.", "bonus")).toBe("Basic Actions");
+  });
+
+  it("loads Rolled Damage Type by text for any feature name", () => {
+    const text = "Hit: 7 (2d6) damage. Roll a d4 to determine the damage type: 1, acid; 2, cold; 3, fire; 4, lightning.";
+    expect(textHint("Test Blast", text)).toBe("Rolled Damage Type");
+    expect(resolve("Test Blast", text)).toBeInstanceOf(MonsterEnrichers.Generic.RolledDamageType);
   });
 
   it("loads Grapple Instead by text for any feature name", () => {

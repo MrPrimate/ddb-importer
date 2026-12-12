@@ -108,6 +108,11 @@ import BreathOfTranquility from "../../../src/parser/enrichers/monster/TheGarden
 import MarkedTarget from "../../../src/parser/enrichers/monster/Generic/MarkedTarget";
 import LunarWisp from "../../../src/parser/enrichers/monster/VadalisHeir/LunarWisp";
 import VanishingTrick from "../../../src/parser/enrichers/monster/Flizzlebin/VanishingTrick";
+import NameSleep from "../../../src/parser/enrichers/monster/LorwynGiant/NameSleep";
+import BefuddlingRay from "../../../src/parser/enrichers/monster/NoggleWildMage/BefuddlingRay";
+import SabotagingSwipe from "../../../src/parser/enrichers/monster/NoggleRansacker/SabotagingSwipe";
+import RolledDamageType from "../../../src/parser/enrichers/monster/Generic/RolledDamageType";
+import NedragaardKeep from "../../../src/parser/enrichers/monster/LordSothOfSithicusDMR/NedragaardKeep";
 import ElementalBreath from "../../../src/parser/enrichers/monster/FleshColossus/ElementalBreath";
 import GlacialUpheaval from "../../../src/parser/enrichers/monster/ScionOfThrym/GlacialUpheaval";
 import ThunderousVortex from "../../../src/parser/enrichers/monster/ScionOfMemnor/ThunderousVortex";
@@ -1822,6 +1827,8 @@ describe("Eve of Ruin monster enrichers", () => {
     const e = feature(DamageReduction, "Absorb Blow", "When struck by an attack roll, the test beetle hardens its shell, reducing the damage it takes by 7 (2d6).");
     expect(e.activity).toEqual({ data: { roll: { formula: "2d6", name: "Damage Reduction", visible: true, prompt: false } } });
     expect(feature(DamageReduction, "Absorb Blow", "The test beetle hardens its shell and takes no extra damage this turn.").activity).toBeNull();
+    expect(feature(DamageReduction, "Stony Hide", "Response: The test golem reduces the damage it takes from the attack by 9 (2d4 + 4).").activity)
+      .toEqual({ data: { roll: { formula: "2d4 + 4", name: "Damage Reduction", visible: true, prompt: false } } });
   });
 
   it("offers every listed type for a weapon's chosen extra damage, and lets it crit", () => {
@@ -2098,5 +2105,86 @@ describe("Forge of the Artificer, Borderlands and Hellfire Club monster enricher
       ddbParser: { strippedHtml: "The test jester turns invisible until it attacks." },
     });
     expect(plain.activity).toEqual({ targetType: "self", rangeSelf: true });
+  });
+});
+
+describe("Netheril's Fall, Book of Hungers, Lorwyn and Lamordia monster enrichers", () => {
+  it("turns a restorative slumber into self Temporary Hit Points, a turn's sleep and a minute's Advantage", () => {
+    const e = feature(NameSleep, "Name Sleep (Recharge 5-6)", "The test giant dozes off. The giant gains 15 Temporary Hit Points and has the Unconscious condition until it takes damage or the end of its next turn. The giant has Advantage on ability checks and saving throws for 2 minutes.");
+    expect(e.activity).toMatchObject({ name: "Temporary Hit Points", targetSelf: true, data: { healing: { types: ["temphp"] } } });
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.effects).toMatchObject([
+      { statuses: ["Unconscious"], activityTypesMatch: ["heal"], options: { expiry: "targetEnd", durationSeconds: null, description: expect.stringContaining("Without DAE and midi-qol") }, daeSpecialDurations: ["isDamaged"] },
+      { activityTypesMatch: ["heal"], options: { expiry: null, durationSeconds: 120 }, changes: [{ key: "check" }, { key: "save" }] },
+    ]);
+    expect(feature(NameSleep, "Name Sleep", "The test giant gains 15 Temporary Hit Points.").effects).toEqual([]);
+  });
+
+  it("subtracts a die from the next save after the hit", () => {
+    const e = feature(BefuddlingRay, "Befuddling Ray", "Ranged Attack Roll: +4, range 30 ft. Hit: 5 (1d4 + 3) Psychic damage, and the target subtracts 1d6 from the next saving throw it makes before the end of the test trickster\u2019s next turn.");
+    expect(e.effects).toMatchObject([{
+      activityTypesMatch: ["attack"],
+      options: { expiry: "sourceEnd" },
+      daeSpecialDurations: ["isSave"],
+      changes: [{ key: "save", value: "-1d6" }],
+    }]);
+    expect(feature(BefuddlingRay, "Befuddling Ray", "Ranged Attack Roll: +4, range 30 ft. Hit: 5 (1d4 + 3) Psychic damage.").effects).toEqual([]);
+  });
+
+  it("lowers a failed save's armor AC until removed", () => {
+    const e = feature(SabotagingSwipe, "Sabotaging Swipe", "Dexterity Saving Throw: DC 11. Failure: The armor takes a -2 penalty to the AC it offers.");
+    expect(e.effects).toMatchObject([{
+      activityTypesMatch: ["save"],
+      options: { expiry: null, durationSeconds: null },
+      changes: [{ key: "system.attributes.ac.bonus", value: "-2" }],
+    }]);
+  });
+
+  it("keeps midi-qol from running the armor save on every hit", async () => {
+    const e = feature(SabotagingSwipe, "Sabotaging Swipe", "Dexterity Saving Throw: DC 11. Failure: The armor takes a -2 penalty to the AC it offers.");
+    e.document = { system: { activities: { a: { type: "attack" }, s: { type: "save" } } }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.activities.s.midiProperties).toEqual({ otherActivityCompatible: false });
+    expect(e.document.system.activities.a.midiProperties).toBeUndefined();
+  });
+
+  it.each([
+    ["Failure: 14 (4d6) damage (roll 1d4 to determine damage type: 1-Cold; 2-Fire; 3-Necrotic; 4-Radiant). Success: Half damage.", 4, 6, ["cold", "fire", "necrotic", "radiant"]],
+    ["Hit: 5 (2d4) damage. Roll a d4 to determine the damage type: 1, radiant; 2, acid; 3, thunder; 4, cold.", 2, 4, ["radiant", "acid", "thunder", "cold"]],
+    ["Hit: 8 (1d8 + 4) Slashing damage plus 4 (2d4) damage (roll 1d6 to determine damage type: 1. Poison, 2. Fire, 3. Force).", 2, 4, ["poison", "fire", "force"]],
+  ])("types the untyped rolled part in the listed order: %s", async (text, number, denomination, types) => {
+    expect(RolledDamageType.matches(text)).toBe(true);
+    const e = feature(RolledDamageType, "Test Blast", text);
+    e.document = {
+      system: {
+        damage: { base: { number: 1, denomination: 8, types: ["slashing"] } },
+        activities: { a: { type: "attack", damage: { parts: [{ number, denomination, types: [] }, { number: 9, denomination: 4, types: [] }] } } },
+      },
+      effects: [],
+    };
+    await e.cleanup();
+    expect(e.document.system.activities.a.damage.parts[0].types).toEqual(types);
+    expect(e.document.system.activities.a.damage.parts[1].types).toEqual([]);
+    expect(e.document.system.damage.base.types).toEqual(["slashing"]);
+  });
+
+  it("types an untyped weapon base and ignores a single named type", async () => {
+    const e = feature(RolledDamageType, "Test Blast", "Hit: 5 (2d4) damage. Roll a d4 to determine the damage type: 1, acid; 2, cold; 3, fire; 4, lightning.");
+    e.document = { system: { damage: { base: { number: 2, denomination: 4, types: [] } }, activities: {} }, effects: [] };
+    await e.cleanup();
+    expect(e.document.system.damage.base.types).toEqual(["acid", "cold", "fire", "lightning"]);
+    expect(RolledDamageType.matches("Failure: 14 (4d6) Fire damage.")).toBe(false);
+  });
+
+  it("splits a domain's border damage from its long rest Exhaustion save", () => {
+    const e = feature(NedragaardKeep, "Test Keep", "Test Domain. Closing the Borders. While the borders are closed, a creature that enters the Mists for the first time on a turn or starts its turn there takes 7 (2d6) Cold damage plus 4 (1d8) Psychic damage. Guilt. Whenever a creature finishes a Long Rest in the domain, the creature must succeed on a DC 12 Constitution saving throw or gain 1 Exhaustion level.");
+    expect(e.activity).toMatchObject({ name: "Guilt of Sithicus", activationType: "special", data: { damage: { parts: [] } } });
+    const [border] = e.additionalActivities;
+    expect(border.init).toEqual({ name: "Closing the Borders", type: "damage" });
+    expect((border.overrides?.data as { damage?: { parts?: unknown } } | undefined)?.damage?.parts).toMatchObject([
+      { number: 2, denomination: 6, types: ["cold"] },
+      { number: 1, denomination: 8, types: ["psychic"] },
+    ]);
+    expect(feature(NedragaardKeep, "Test Keep", "The border mists burn for 7 (2d6) Fire damage.").activity).toBeNull();
   });
 });

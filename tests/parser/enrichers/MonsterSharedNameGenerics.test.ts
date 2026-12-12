@@ -638,6 +638,12 @@ describe("Displacement for Blurred Form", () => {
     expect(e.midiValue).toBe("getDistance(workflow.rangeDetails?.attackingToken ?? workflow.token, workflow.targets.tokens[0]) > 20");
     expect(feature(Displacement, "Displacement", "Attack rolls against the test cat have disadvantage.").midiValue).toBe("1");
   });
+
+  it("leaves the holder's own attack suppressing it to the GM, with no Incapacitated gate", () => {
+    const e = feature(Displacement, "Test Ward", "Attack rolls against the test fiend have Disadvantage. If the test fiend makes an attack roll, this trait is suppressed until the end of its next turn.");
+    expect(e.ac5eValue).toBe("name=Test Ward");
+    expect(e.effects[0].options?.description).toBe("Attack rolls against this creature have Disadvantage. Disable this effect by hand when this creature makes an attack roll, until the end of its next turn.");
+  });
 });
 
 describe("EvilEye", () => {

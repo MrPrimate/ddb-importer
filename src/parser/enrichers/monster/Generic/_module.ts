@@ -134,6 +134,7 @@ export { default as ReversalOfFortune } from "./ReversalOfFortune";
 export { default as Riposte } from "./Riposte";
 export { default as RisesUnderControl } from "./RisesUnderControl";
 export { default as RockCatching } from "./RockCatching";
+export { default as RolledDamageType } from "./RolledDamageType";
 export { default as SaveOnHit } from "./SaveOnHit";
 export { default as SaveSuccessCondition } from "./SaveSuccessCondition";
 export { default as SelfResistance } from "./SelfResistance";
