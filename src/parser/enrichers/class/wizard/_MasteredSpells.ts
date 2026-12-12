@@ -1,5 +1,6 @@
 import DDBDataUtils from "../../../lib/DDBDataUtils";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { enchantRestrictions } from "../../data/ActivityShapes";
 
 
 /**
@@ -97,10 +98,7 @@ export default abstract class _MasteredSpells extends DDBEnricherData {
       targetType: "self",
       noConsumeTargets: true,
       data: {
-        restrictions: {
-          type: "spell",
-          allowMagical: true,
-        },
+        restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
       },
     };
   }

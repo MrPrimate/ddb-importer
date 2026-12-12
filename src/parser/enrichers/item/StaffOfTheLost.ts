@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Staff of the Lost: Arcana Unleashed item, after its final charge is spent the
@@ -20,8 +21,8 @@ export default class StaffOfTheLost extends DDBEnricherData {
           targetType: "self",
           allowMagical: true,
           data: {
-            enchant: { self: true },
-            restrictions: { type: "weapon", allowMagical: true },
+            enchant: selfEnchant(),
+            restrictions: weaponRestrictions({ allowMagical: true }),
           },
         },
       },

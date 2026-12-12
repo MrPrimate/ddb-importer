@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, srdWeaponForms } from "./_ItemActivities";
-import { activityDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, enchantRestrictions, permanentDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Gladius of the Everfighter (The Griffon's Saddlebag: Book Two): a +3 sentient gladius (DDB's).
@@ -70,7 +70,7 @@ export default class GladiusOfTheEverfighter extends DDBEnricherData {
         activationCondition: "Enchant your Second Wind and your Action Surge while you hold the gladius (Action Surge can still be used only once on a turn); remove the enchantments when you stop holding it",
         data: {
           duration: permanentDuration(),
-          restrictions: { type: "feat", allowMagical: true },
+          restrictions: enchantRestrictions({ type: "feat", allowMagical: true }),
         },
       }),
       itemActivity(GladiusOfTheEverfighter.MUTABLE, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
@@ -78,8 +78,8 @@ export default class GladiusOfTheEverfighter extends DDBEnricherData {
         activationType: "action",
         activationCondition: "Speak the command word: the gladius becomes the simple or martial melee weapon you pick and glimmers gold, mutable for 1 minute. While mutable, a bonus action changes its form (pick another form; the minute starts again, so end it by hand when the first minute is up) or ends it early (pick the active form). With the thrown property, it flies back to your hand after a ranged attack",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: activityDuration({ units: "minute", value: "1" }),
         },
         func: async () => {

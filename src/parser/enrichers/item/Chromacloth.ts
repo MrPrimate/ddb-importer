@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemFeature, offMidiHitPath } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Chromacloth (The Griffon's Saddlebag: Book One): a cloth sling in one of four colors, changed as a
@@ -32,8 +32,8 @@ export default class Chromacloth extends WeaponProperties {
         activationType: "action",
         activationCondition: "While wearing or holding the cloth: red (Fire), yellow (Lightning), green (Poison) or blue (Cold). Pick the new color; picking the current one removes it, leaving all four types",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: permanentDuration(),
         },
       })),

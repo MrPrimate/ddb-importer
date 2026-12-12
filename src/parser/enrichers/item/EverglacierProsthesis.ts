@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { damagePatch, feetRange, instantDuration, permanentDuration, rangedSpellAttack, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { damagePatch, feetRange, instantDuration, permanentDuration, rangedSpellAttack, targetPatch, templatePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Everglacier Prosthesis (The Griffon's Saddlebag: Book Two): attached, it gives cold resistance
@@ -55,7 +55,7 @@ export default class EverglacierProsthesis extends DDBEnricherData {
         activationType: "special",
         activationCondition: "Enchant your Unarmed Strike: strikes with the prosthetic limb deal cold damage instead of bludgeoning. Remove the enchantment if the limb is detached",
         data: {
-          restrictions: { type: "weapon", allowMagical: true, categories: ["natural"] },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           duration: permanentDuration(),
         },
       }),

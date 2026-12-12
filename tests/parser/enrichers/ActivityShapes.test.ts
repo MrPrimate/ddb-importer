@@ -4,6 +4,11 @@ import {
   activationPatch,
   attackPatch,
   damagePatch,
+  activityEnchant,
+  enchantRestrictions,
+  equipmentRestrictions,
+  selfEnchant,
+  weaponRestrictions,
   activityActivation,
   activityAttack,
   activityCheck,
@@ -369,6 +374,27 @@ describe("ActivityShapes damagePatch", () => {
     expect(damagePatch({ includeBase: false, critical: false })).toEqual({ includeBase: false, critical: { allow: false } });
     expect(damagePatch({ criticalBonus: "1d8" })).toEqual({ critical: { bonus: "1d8" } });
     expect(damagePatch({ criticalBonus: undefined, parts: undefined })).toEqual({});
+  });
+});
+
+describe("ActivityShapes enchant", () => {
+  it("writes the enchant block, self or not", () => {
+    expect(selfEnchant()).toEqual({ self: true });
+    expect(activityEnchant()).toEqual({ self: false });
+  });
+
+  it("fills dnd5e's restriction defaults, the shorthands setting the item type", () => {
+    expect(enchantRestrictions()).toEqual({ allowMagical: false, categories: [], properties: [], type: "" });
+    expect(weaponRestrictions({ categories: ["natural"], allowMagical: true }))
+      .toEqual({ allowMagical: true, categories: ["natural"], properties: [], type: "weapon" });
+    expect(equipmentRestrictions({ properties: ["mgc"] }))
+      .toEqual({ allowMagical: false, categories: [], properties: ["mgc"], type: "equipment" });
+  });
+
+  it("copies the category and property arrays it is given", () => {
+    const categories = ["simpleM"];
+    weaponRestrictions({ categories }).categories!.push("martialM");
+    expect(categories).toEqual(["simpleM"]);
   });
 });
 

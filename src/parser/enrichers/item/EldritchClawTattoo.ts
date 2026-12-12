@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemFeature } from "./_ItemActivities";
-import { activityDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Eldritch Claw Tattoo (Tasha's Cauldron of Everything). Magical Strikes: unarmed strikes count as
@@ -24,10 +24,7 @@ export default class EldritchClawTattoo extends DDBEnricherData {
       allowMagical: true,
       data: {
         duration: permanentDuration(),
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

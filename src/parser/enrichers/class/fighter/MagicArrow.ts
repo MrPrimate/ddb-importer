@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class MagicArrow extends DDBEnricherData {
 
@@ -9,10 +10,7 @@ export default class MagicArrow extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }

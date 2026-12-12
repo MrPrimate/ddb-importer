@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class MartialArts extends DDBEnricherData {
 
@@ -76,11 +77,7 @@ export default class MartialArts extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-              categories: ["simpleM"],
-            },
+            restrictions: weaponRestrictions({ categories: ["simpleM"], allowMagical: true }),
           },
         },
       },
@@ -95,12 +92,7 @@ export default class MartialArts extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-              categories: ["martialM"],
-              properties: ["lgt"],
-            },
+            restrictions: weaponRestrictions({ categories: ["martialM"], properties: ["lgt"], allowMagical: true }),
           },
         },
       },

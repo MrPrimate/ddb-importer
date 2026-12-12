@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityConsumption, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch } from "../../data/ActivityShapes";
+import { activityConsumption, durationPatch, rangePatch, specialActivation, spellSlotTarget, targetPatch, usesPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 interface IBeastBenefitsTier {
   profileId: string;
@@ -139,10 +139,7 @@ export default class PrimalCompanion extends DDBEnricherData {
             identifier: this.classIdentifier("Ranger"),
             level: { min: 7, max: null },
           },
-          restrictions: {
-            type: "weapon",
-            allowMagical: true,
-          },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         },
       },
     };

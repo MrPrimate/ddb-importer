@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemCast, itemCastId, itemFeature, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityRange, activityTarget, bonusActivation, durationPatch, feetRange, instantDuration, limitedUses, specialDuration, specialRange } from "../data/ActivityShapes";
+import { actionActivation, activityRange, activityTarget, bonusActivation, durationPatch, equipmentRestrictions, feetRange, instantDuration, limitedUses, selfEnchant, specialDuration, specialRange } from "../data/ActivityShapes";
 
 interface IGorgetProperty {
   /** the character class (10th level) that unlocks the property */
@@ -396,8 +396,8 @@ export default class GorgetOfTheHolySoldier extends DDBEnricherData {
         noeffect: false,
         activationCondition: "When you first attune: the property for one of your character classes with 10 or more levels (any one, with a feature that ignores those requirements). Choosing the current property ends it",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "equipment", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: equipmentRestrictions({ allowMagical: true }),
           // an applied effect with no expiry inherits the activity's duration; the property lasts
           duration: durationPatch({ units: "perm", value: "", special: "" }),
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasItemSource, itemActivity, itemUses } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed evolving dagger. The Three, Ten and Many Keyholes tiers, read from the
@@ -157,8 +157,8 @@ export default class KeyholesDagger extends DDBEnricherData {
         noeffect: false,
         activationCondition: "When you take the Attack action; the weapon reverts at the start of your next turn",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "round", value: "1" }),
         },
       }),

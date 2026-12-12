@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { activityActivation, activityConsumption, durationPatch, itemUsesTarget, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, itemUsesTarget, selfEnchant, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose riders are the transformation's effect and its Crimson
@@ -27,9 +27,7 @@ export default class BloodKnight extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: durationPatch({ units: "minute", value: "10" }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

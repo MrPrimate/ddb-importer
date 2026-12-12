@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, noExtraAttackDamage, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Bloodthirster Scimitar: resistance to necrotic damage while held. Forgoing an attack of the
@@ -32,8 +32,8 @@ export default class BloodthirsterScimitar extends WeaponProperties {
         noeffect: false,
         activationCondition: "After a Blood Sacrifice: choose the cumulative bonus (+1 per sacrifice, to a maximum of +3)",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "minute", value: "1" }),
         },
       }),

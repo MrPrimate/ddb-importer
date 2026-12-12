@@ -1,6 +1,7 @@
 import { DDBCompendiumFolders, DDBItemImporter, CompendiumHelper, utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges } from "./_SelfEnchantSpell";
+import { selfEnchant } from "../data/ActivityShapes";
 
 interface IShadowBladeVariant {
   tier: string;
@@ -47,9 +48,7 @@ export default class ShadowBlade extends DDBEnricherData {
       targetType: "self",
       data: {
         name: "Cast",
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

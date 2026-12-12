@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 export default class WrapsOfUnarmedPower extends DDBEnricherData {
 
@@ -11,11 +12,7 @@ export default class WrapsOfUnarmedPower extends DDBEnricherData {
     return {
       data: {
         _id: utils.namedIDStub("wrapsOfUnarmedPower", { postfix: "core" }),
-        restrictions: {
-          type: "weapon",
-          categories: ["natural"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
       },
     };
   }

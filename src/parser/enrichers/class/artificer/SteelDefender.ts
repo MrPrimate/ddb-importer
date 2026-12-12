@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, consumptionPatch, durationPatch, limitedUses, rangePatch, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, consumptionPatch, durationPatch, enchantRestrictions, limitedUses, rangePatch, specialActivation, spellSlotTarget, targetPatch } from "../../data/ActivityShapes";
 
 /**
  * Steel Defender (Battle Smith). Improved Defender's benefits to the defender belong to the defender,
@@ -114,9 +114,7 @@ export default class SteelDefender extends DDBEnricherData {
             ...this.artificerVisibility,
             level: { min: 15, max: null },
           },
-          restrictions: {
-            allowMagical: true,
-          },
+          restrictions: enchantRestrictions({ allowMagical: true }),
         },
       },
     };

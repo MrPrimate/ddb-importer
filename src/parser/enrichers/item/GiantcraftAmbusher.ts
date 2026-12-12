@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Giantcraft Ambusher (The Griffon's Saddlebag: Book Two): a +1 greataxe (DDB's) that needs a
@@ -23,8 +23,8 @@ export default class GiantcraftAmbusher extends WeaponProperties {
         addItemConsume: true,
         noConsumeTargets: false,
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until the start of your next turn" }),
         },
       }),

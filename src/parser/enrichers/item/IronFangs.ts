@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Iron Fangs (Grim Hollow Campaign Guide): +2 to attack and damage rolls with your Bite, which deals
@@ -23,7 +23,7 @@ export default class IronFangs extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: permanentDuration(),
-        restrictions: { type: "weapon", allowMagical: true, categories: ["natural"] },
+        restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
       } as Partial<I5eActivity>,
     };
   }

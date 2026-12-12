@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 export default class Shillelagh extends DDBEnricherData {
 
@@ -19,11 +20,7 @@ export default class Shillelagh extends DDBEnricherData {
     return {
       data: {
         // a Club or Quarterstaff; dnd5e restricts by category, as the SRD spell does
-        restrictions: {
-          type: "weapon",
-          categories: ["simpleM"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["simpleM"], allowMagical: true }),
       },
     };
   }

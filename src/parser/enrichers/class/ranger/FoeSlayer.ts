@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { enchantRestrictions } from "../../data/ActivityShapes";
 
 export default class FoeSlayer extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class FoeSlayer extends DDBEnricherData {
       : {
         targetType: "self",
         data: {
-          restrictions: {
-            type: "spell",
-            allowMagical: true,
-          },
+          restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
         },
       };
   }

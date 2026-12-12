@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { activityCheck, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityCheck, durationPatch, enchantRestrictions, instantDuration, selfEnchant } from "../data/ActivityShapes";
 
 interface IArtisanToolForm {
   name: string;
@@ -63,8 +63,8 @@ export default class ManifoldTool extends DDBEnricherData {
       // the 2024 Manifold Tool's action is a Magic action, which dnd5e has no activation type for
       activationCondition: `${this.is2014 ? "Touch" : "A Magic action: touch"} the tool: it becomes the artisan's tool you pick, and you are proficient with it whatever form it takes. Pick another tool to change it again, or its current one to revert it`,
       data: {
-        enchant: { self: true },
-        restrictions: { type: "tool", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: enchantRestrictions({ type: "tool", allowMagical: true }),
         // an applied effect with no expiry inherits the activity's duration; the form is open-ended
         duration: durationPatch({ units: "spec", value: "", special: "Until you transform it again" }),
       },

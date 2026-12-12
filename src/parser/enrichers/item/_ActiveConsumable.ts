@@ -1,4 +1,4 @@
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, selfEnchant } from "../data/ActivityShapes";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 
 /**
@@ -39,7 +39,7 @@ export function activeConsumableDrink({
     // potions are magical, and dnd5e refuses to enchant a magical item without this
     allowMagical: true,
     data: {
-      enchant: { self: true },
+      enchant: selfEnchant(),
       duration: activityDuration({ ...duration, concentration: false }),
     },
   };

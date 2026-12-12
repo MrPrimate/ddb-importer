@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, limitedUses, rangePatch, reactionActivation, rollPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, durationPatch, limitedUses, rangePatch, reactionActivation, rollPatch, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Circle of the Hive. Releasing pheromones is a self-enchantment lasting a minute; while it is
@@ -36,9 +36,7 @@ export default class SymbioticBiosphere extends DDBEnricherData {
       activationType: "bonus",
       addItemConsume: true,
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, litWeaponEnchantment, weaponDamageBonus, weaponDamageEnchantment, weaponRange } from "./_ItemActivities";
-import { activityDuration, bonusActivation, durationPatch, instantDuration } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, durationPatch, instantDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Sword of Zariel, an artifact longsword. DDB's modifiers give the attunement transformation's
@@ -40,8 +40,8 @@ export default class SwordOfZariel extends WeaponProperties {
       itemActivity(SwordOfZariel.INTENSIFY, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you reduce the glow to its normal intensity" }),
         },
       }, {

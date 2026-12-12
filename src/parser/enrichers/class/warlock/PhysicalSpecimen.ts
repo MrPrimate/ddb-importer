@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, bonusActivation, durationPatch, reactionActivation, usesPatch } from "../../data/ActivityShapes";
+import { activityRoll, bonusActivation, durationPatch, reactionActivation, selfEnchant, usesPatch } from "../../data/ActivityShapes";
 
 /** One Physical Specimen benefit, chosen by its own self-enchant activity. */
 interface ISpecimenBenefit {
@@ -152,9 +152,7 @@ export default class PhysicalSpecimen extends DDBEnricherData {
         noTemplate: true,
         addItemConsume: true,
         data: {
-          enchant: {
-            self: true,
-          },
+          enchant: selfEnchant(),
         },
       },
     }));

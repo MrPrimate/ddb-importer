@@ -1,5 +1,13 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, durationPatch, rangePatch, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import {
+  activityActivation,
+  activitySave,
+  durationPatch,
+  rangePatch,
+  selfEnchant,
+  targetPatch,
+  templatePatch,
+} from "../../data/ActivityShapes";
 
 export default class TakeGhastlyForm extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -14,10 +22,8 @@ export default class TakeGhastlyForm extends DDBEnricherData {
       activationType: "bonus",
       noTemplate: true,
       data: {
-        enchant: {
-          identifier: this.classIdentifier("Ranger"),
-          self: true,
-        },
+        enchant: selfEnchant(),
+        visibility: { identifier: this.classIdentifier("Ranger") },
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class Fisticuffs extends DDBEnricherData {
 
@@ -25,11 +26,7 @@ export default class Fisticuffs extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-              categories: ["simpleM", "natural", "improv"],
-            },
+            restrictions: weaponRestrictions({ categories: ["simpleM", "natural", "improv"], allowMagical: true }),
           },
         },
       },

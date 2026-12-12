@@ -2964,7 +2964,7 @@ describe("The Illrigger Revised spell pass (2026-11-25)", () => {
   it("Maligned Weapon enchants a weapon and keeps the burst for a slot-free bonus action", () => {
     const enricher = build(SpellEnrichers.MalignedWeapon);
     expect(enricher.type).toBe("enchant");
-    expect(enricher.activity.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    expect(enricher.activity.data.restrictions).toEqual({ type: "weapon", allowMagical: true, categories: [], properties: [] });
     const [enchant, frightened] = enricher.effects;
     expect(enchant.type).toBe("enchant");
     expect(enchant.changes[0].key).toBe("activities[attack].damage.parts");

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { bonusActivation, permanentDuration, specialDuration } from "../data/ActivityShapes";
+import { bonusActivation, permanentDuration, specialDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Traitor's Gauntlet (The Griffon's Saddlebag: Book Two): while worn, your unarmed strikes with your
@@ -31,7 +31,7 @@ export default class TraitorsGauntlet extends DDBEnricherData {
       overrideActivation: true,
       data: {
         duration: permanentDuration(),
-        restrictions: { type: "weapon", allowMagical: true },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }
@@ -43,7 +43,7 @@ export default class TraitorsGauntlet extends DDBEnricherData {
         activationCondition: "Speak the command word while holding a nonmagical melee weapon in the gauntlet's hand",
         data: {
           duration: specialDuration("Until you throw, drop or stow the weapon"),
-          restrictions: { type: "weapon", allowMagical: false, categories: ["simpleM", "martialM"] },
+          restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"] }),
         },
       }, {
         activationOverride: bonusActivation(),

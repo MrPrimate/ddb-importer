@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { litWeaponEnchantment, offMidiHitPath, setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { actionActivation, specialDuration } from "../data/ActivityShapes";
+import { actionActivation, selfEnchant, specialDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Forgemaster's Might (The Griffon's Saddlebag: Book One, the maul and warhammer records): a +2 hammer
@@ -46,8 +46,8 @@ export default class ForgemastersMight extends WeaponProperties {
           targetType: "self",
           allowMagical: true,
           data: {
-            enchant: { self: true },
-            restrictions: { type: "weapon", allowMagical: true },
+            enchant: selfEnchant(),
+            restrictions: weaponRestrictions({ allowMagical: true }),
             duration: specialDuration("Until you use the command word \"quench\", or drop or stow the hammer"),
           },
         },

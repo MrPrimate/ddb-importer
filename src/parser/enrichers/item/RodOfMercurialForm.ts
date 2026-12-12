@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, srdWeaponForms } from "./_ItemActivities";
-import { attackPatch, damagePatch, specialDuration } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, selfEnchant, specialDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Rod of Mercurial Form (Tal'Dorei Campaign Setting Reborn): a steel rod, stubbed as an improvised
@@ -93,8 +93,8 @@ export default class RodOfMercurialForm extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "While holding the rod, speak the name of a simple or martial weapon: the rod becomes an ordinary weapon of that type (pick it). Pick another form to change it, or the active one to turn it back into the rod. As a ranged weapon it creates its own ammunition, which disappears after the attack",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: specialDuration("Until you name another weapon or it turns back into the rod"),
         },
         func: async () => {

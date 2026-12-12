@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Obojima Boomerang Expert. The d8 damage die is an enchantment the character importer applies to
@@ -26,10 +27,7 @@ export default class BoomerangExpert extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Applied to your boomerangs on import",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

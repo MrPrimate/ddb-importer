@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, rangePatch } from "../data/ActivityShapes";
+import { activitySave, rangePatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 export default class MartialistsQuarterstaff extends DDBEnricherData {
 
@@ -19,9 +19,9 @@ export default class MartialistsQuarterstaff extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "1",
           data: {
-            restrictions: { type: "weapon", allowMagical: true },
+            restrictions: weaponRestrictions({ allowMagical: true }),
             // the staff enchants itself when thrown, so no item needs choosing
-            enchant: { self: true },
+            enchant: selfEnchant(),
           },
         },
       },

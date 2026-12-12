@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity } from "./_ItemActivities";
-import { attackPatch, damagePatch } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * The trick weapons DDB ships as several items: a base copy (often a wondrous item with no weapon
@@ -152,8 +152,8 @@ export default abstract class TrickWeapon extends DDBEnricherData {
       activationType: activation.type,
       activationCondition: activation.condition,
       data: {
-        enchant: { self: true },
-        restrictions: { type: "weapon", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: weaponRestrictions({ allowMagical: true }),
         // an applied effect with no expiry inherits the activity's duration; the form is open-ended
         duration: { value: "", units: "spec", special: `Until you change it back to its ${this.untransformed.label} form` },
       },

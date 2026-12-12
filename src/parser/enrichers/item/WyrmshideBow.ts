@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import { dropAutoChanges, itemActivity, itemActivityId, itemHeal, itemUses, weaponDamageBonus } from "./_ItemActivities";
-import { activityDuration, bonusActivation, durationPatch, limitedUses } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, durationPatch, limitedUses, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Wyrmshide Bow (The Griffon's Saddlebag: Book Two), the root and one record per dragon color: a
@@ -60,8 +60,8 @@ export default class WyrmshideBow extends WeaponProperties {
         addItemConsume: true,
         noeffect: false,
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you lose all the cowl's temporary hit points" }),
         },
       }, {

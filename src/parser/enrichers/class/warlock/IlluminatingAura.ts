@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { activityActivation, activityRoll, durationPatch, reactionActivation } from "../../data/ActivityShapes";
+import { activityActivation, activityRoll, durationPatch, reactionActivation, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Lantern Patron: a bonus action lights the lantern (20 ft bright, 20 ft dim) for a minute, once per
@@ -31,9 +31,7 @@ export default class IlluminatingAura extends DDBEnricherData {
       addItemConsume: true,
       data: {
         duration: durationPatch({ units: "minute", value: "1" }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

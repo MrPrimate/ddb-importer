@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Battle Ready (Battle Smith): attacks with a magic weapon can use Intelligence for the attack
@@ -30,10 +31,7 @@ export default class BattleReady extends DDBEnricherData {
       noTemplate: true,
       targetType: "self",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

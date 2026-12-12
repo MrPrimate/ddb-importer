@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { itemFeature, noExtraAttackDamage, offMidiHitPath, weaponDamageBonus, weaponDamageEnchantment } from "./_ItemActivities";
-import { feetRange } from "../data/ActivityShapes";
+import { feetRange, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Snuff (The Griffon's Saddlebag: Book One): a +1 sickle (DDB's bonus) that, once attuned, deals an extra
@@ -38,7 +38,7 @@ export default class Snuff extends WeaponProperties {
           allowMagical: true,
           requireMagic: true,
           data: {
-            enchant: { self: true },
+            enchant: selfEnchant(),
           },
         },
       },

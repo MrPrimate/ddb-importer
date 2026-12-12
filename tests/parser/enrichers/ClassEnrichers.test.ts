@@ -1566,7 +1566,7 @@ describe("ranger FoeSlayer", () => {
 
     const modern = build(Enricher);
     expect(modern.type).toBe("enchant");
-    expect(modern.activity.data.restrictions).toEqual({ type: "spell", allowMagical: true });
+    expect(modern.activity.data.restrictions).toEqual({ type: "spell", allowMagical: true, categories: [], properties: [] });
     expect(modern.effects[0]).toMatchObject({ name: "Foe Slayer", type: "enchant" });
     expect(modern.effects[0].changes.map((c: any) => c.key)).toEqual(["name", "system.damage.parts"]);
   });
@@ -3202,7 +3202,7 @@ describe("familiar summons from class features", () => {
     const e = build(ClassEnrichers.Warlock.EldritchInvocationsInvestmentOfTheChainMaster);
     const benefits = e.additionalActivities[2];
     expect(benefits.init.type).toBe("enchant");
-    expect(benefits.overrides.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    expect(benefits.overrides.data.restrictions).toEqual({ type: "weapon", allowMagical: true, categories: [], properties: [] });
     const profile = e.effects[2];
     expect(profile.type).toBe("enchant");
     expect(profile.changes.map((c: any) => c.value)).toEqual(["necrotic", "radiant"]);

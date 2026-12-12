@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemFeature, itemProperty, litWeaponEnchantment } from "./_ItemActivities";
-import { attackPatch, instantDuration, specialDuration } from "../data/ActivityShapes";
+import { attackPatch, equipmentRestrictions, instantDuration, selfEnchant, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Morath, Scepter of the Soul Vortex: while its flames are lit, an action makes a ranged spell
@@ -74,8 +74,8 @@ export default class MorathScepterOfTheSoulVortex extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "While holding the rod: mentally relight the flames, which erupt whenever you hold it until you snuff them out",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "equipment", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: equipmentRestrictions({ allowMagical: true }),
           duration: specialDuration("Until you snuff out the flames or stop holding the rod"),
         },
       }),

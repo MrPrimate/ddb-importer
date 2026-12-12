@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemProperty } from "./_ItemActivities";
-import { activityDuration, activityTemplate, instantDuration, selfRange } from "../data/ActivityShapes";
+import { activityDuration, activityTemplate, instantDuration, selfRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Coldfire Anvil (The Griffon's Saddlebag: Book Two): a full workday at the anvil (half with smith's
@@ -30,7 +30,7 @@ export default class ColdfireAnvil extends DDBEnricherData {
       noConsumeTargets: true,
       noTemplate: true,
       data: {
-        restrictions: { type: "weapon", allowMagical: false },
+        restrictions: weaponRestrictions(),
         duration: activityDuration({ units: "day", value: "7" }),
       },
     };

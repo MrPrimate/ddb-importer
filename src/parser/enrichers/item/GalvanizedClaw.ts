@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hasNickname } from "./_ItemActivities";
-import { bonusActivation } from "../data/ActivityShapes";
+import { bonusActivation, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Galvanized Claw: a trick weapon whose Transformed state turns your Unarmed Strikes into a 1d8
@@ -69,11 +69,7 @@ export default class GalvanizedClaw extends DDBEnricherData {
           id: GalvanizedClaw.ACTIVITY_ID,
           noConsumeTargets: true,
           data: {
-            restrictions: {
-              type: "weapon",
-              categories: ["natural"],
-              allowMagical: true,
-            },
+            restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           },
         },
       },

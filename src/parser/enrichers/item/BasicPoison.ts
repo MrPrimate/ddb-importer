@@ -1,7 +1,13 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemProperty, itemText } from "./_ItemActivities";
-import { activityRange, instantDuration, touchRange } from "../data/ActivityShapes";
+import {
+  activityRange,
+  enchantRestrictions,
+  instantDuration,
+  touchRange,
+  weaponRestrictions,
+} from "../data/ActivityShapes";
 
 /**
  * Basic Poison (the 2024 record) and Poison, Basic (vial) (the 2014 one): one vial coats a weapon or up
@@ -36,7 +42,7 @@ export default class BasicPoison extends DDBEnricherData {
   }
 
   /** The coat's cost, timing and reach; only the restriction differs between weapon and ammunition. */
-  coat(restrictions: Record<string, unknown>, condition = ""): IDDBActivityData {
+  coat(restrictions: I5eActivityRestrictions, condition = ""): IDDBActivityData {
     return {
       activationType: this.activationType,
       activationCondition: condition,
@@ -46,7 +52,7 @@ export default class BasicPoison extends DDBEnricherData {
       data: {
         duration: { ...DURATION },
         range: touchRange(),
-        restrictions: { allowMagical: true, ...restrictions },
+        restrictions,
       },
     };
   }
@@ -58,7 +64,7 @@ export default class BasicPoison extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       name: BasicPoison.WEAPON,
-      ...this.coat({ type: "weapon" }, this.is2014 ? "A slashing or piercing weapon" : ""),
+      ...this.coat(weaponRestrictions({ allowMagical: true }), this.is2014 ? "A slashing or piercing weapon" : ""),
     };
   }
 
@@ -90,7 +96,7 @@ export default class BasicPoison extends DDBEnricherData {
         init: { name: BasicPoison.AMMUNITION, type: DDBEnricherData.ACTIVITY_TYPES.ENCHANT, id: itemActivityId(BasicPoison.AMMUNITION) },
         build: { generateActivation: true, generateConsumption: false, generateRange: true },
         overrides: this.coat(
-          { type: "consumable", categories: ["ammo"] },
+          enchantRestrictions({ type: "consumable", categories: ["ammo"], allowMagical: true }),
           "Up to three pieces of ammunition (split a larger stack first); after a hit with one, use its "
             + `${this.riderName} activity, as the firing weapon's attack does not`,
         ),

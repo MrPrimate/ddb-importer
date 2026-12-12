@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * LotR Gleam of Wrath, the bonus action half: the melee weapon you are wielding sheds dim sunlight
@@ -20,11 +21,7 @@ export default class GleamOfWrathDimLight extends DDBEnricherData {
       name: "Gleam of Wrath (Dim Light)",
       activationType: "bonus",
       data: {
-        restrictions: {
-          type: "weapon",
-          categories: ["simpleM", "martialM"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"], allowMagical: true }),
       },
     };
   }

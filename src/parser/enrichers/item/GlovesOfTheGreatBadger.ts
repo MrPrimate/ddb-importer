@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemUses } from "./_ItemActivities";
-import { activityDuration, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Gloves of the Great Badger (The Griffon's Saddlebag: Book Two): while worn, your unarmed strikes
@@ -31,7 +31,7 @@ export default class GlovesOfTheGreatBadger extends DDBEnricherData {
         activationCondition: "Enchant your Unarmed Strike while you wear the gloves",
         data: {
           duration: permanentDuration(),
-          restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
         },
       }),
       itemActivity(GlovesOfTheGreatBadger.MIGHT, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
@@ -42,7 +42,7 @@ export default class GlovesOfTheGreatBadger extends DDBEnricherData {
         noConsumeTargets: false,
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),
-          restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
         },
       }),
     ];

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivity, itemActivityId } from "./_ItemActivities";
-import { damagePatch, instantDuration, specialDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, specialDuration, specialRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Kinetic Bowstring (The Griffon's Saddlebag: Book Two): strung on a nonmagical bow or crossbow
@@ -30,7 +30,7 @@ export default class KineticBowstring extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: specialDuration("Until the bowstring is removed"),
-        restrictions: { type: "weapon", categories: ["simpleR", "martialR"], allowMagical: false },
+        restrictions: weaponRestrictions({ categories: ["simpleR", "martialR"] }),
       },
     };
   }

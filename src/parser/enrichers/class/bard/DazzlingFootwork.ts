@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class DazzlingFootwork extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class DazzlingFootwork extends DDBEnricherData {
       targetType: "self",
       data: {
         name: "Bardic Damage",
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

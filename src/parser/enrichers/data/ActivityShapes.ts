@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack and damage. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage and enchant. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -406,4 +406,35 @@ export function damagePatch({ parts, onSave, includeBase, critical, criticalBonu
     onSave,
     parts,
   });
+}
+
+/** An enchant activity's `enchant` block, enchanting the item the user picks unless `self` is set. */
+export function activityEnchant({ self = false }: IActivityEnchantShape = {}): I5eActivityEnchant {
+  return { self };
+}
+
+/** An enchant activity that enchants its own item. */
+export function selfEnchant(): I5eActivityEnchant {
+  return activityEnchant({ self: true });
+}
+
+/**
+ * An enchant activity's whole `restrictions` block, with dnd5e's defaults (any item type, no category
+ * or property limit, magical items refused) for the fields left out. The parser never builds this
+ * block, so it always lands over those defaults.
+ */
+export function enchantRestrictions({
+  type = "", categories = [], properties = [], allowMagical = false,
+}: IEnchantRestrictionsShape = {}): I5eActivityRestrictions {
+  return { allowMagical, categories: [...categories], properties: [...properties], type };
+}
+
+/** Restrictions to weapons, optionally of some categories ("simpleM", "natural"). */
+export function weaponRestrictions(fields: TEnchantRestrictionsShorthandShape = {}): I5eActivityRestrictions {
+  return enchantRestrictions({ ...fields, type: "weapon" });
+}
+
+/** Restrictions to equipment items, optionally of some categories ("heavy", "shield"). */
+export function equipmentRestrictions(fields: TEnchantRestrictionsShorthandShape = {}): I5eActivityRestrictions {
+  return enchantRestrictions({ ...fields, type: "equipment" });
 }

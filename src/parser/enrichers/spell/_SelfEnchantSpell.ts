@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { selfEnchant } from "../data/ActivityShapes";
 
 export { riders } from "../data/SelfEnchant";
 
@@ -34,9 +35,7 @@ export function selfEnchantCast(
     ...(keepTemplate ? {} : { targetSelf: true, noTemplate: true }),
     data: {
       ...data,
-      enchant: {
-        self: true,
-      },
+      enchant: selfEnchant(),
     },
   };
 }

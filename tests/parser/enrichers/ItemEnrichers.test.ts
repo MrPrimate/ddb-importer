@@ -11025,7 +11025,7 @@ describe("The Griffon's Saddlebag: Book Two item pass, I to K (2026-12-06)", () 
   it("strings a nonmagical ranged weapon and adds a weapon-die rider", () => {
     const string = named(ItemEnrichers.KineticBowstring, "Kinetic Bowstring");
     expect(string.type).toBe("enchant");
-    expect(string.activity.data.restrictions).toEqual({ type: "weapon", categories: ["simpleR", "martialR"], allowMagical: false });
+    expect(string.activity.data.restrictions).toEqual({ type: "weapon", categories: ["simpleR", "martialR"], allowMagical: false, properties: [] });
     const [shot] = string.additionalActivities;
     expect(shot.overrides.data.damage.parts).toMatchObject([{ custom: { enabled: true, formula: "1d@item.damage.base.denomination" }, types: ["piercing", "bludgeoning"] }]);
     expect(shot.overrides.allowCritical).toBe(true);

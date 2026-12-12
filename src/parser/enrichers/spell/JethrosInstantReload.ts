@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { targetPatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * The touched Ranged weapon ignores the Loading and Reload properties for 8 hours, so the
@@ -24,11 +24,7 @@ export default class JethrosInstantReload extends DDBEnricherData {
           special: "A Ranged weapon you touch",
           override: true,
         }),
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-          categories: ["simpleR", "martialR"],
-        },
+        restrictions: weaponRestrictions({ categories: ["simpleR", "martialR"], allowMagical: true }),
       },
     };
   }

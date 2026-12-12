@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../../config/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch } from "../../data/ActivityShapes";
+import { damagePatch, enchantRestrictions } from "../../data/ActivityShapes";
 
 export default class ImprovedBrutalStrike extends DDBEnricherData {
 
@@ -48,9 +48,7 @@ export default class ImprovedBrutalStrike extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              allowMagical: true,
-            },
+            restrictions: enchantRestrictions({ allowMagical: true }),
           },
         },
       },

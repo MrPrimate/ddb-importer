@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { attackPatch, durationPatch } from "../data/ActivityShapes";
+import { attackPatch, durationPatch, weaponRestrictions } from "../data/ActivityShapes";
 
 export default class FingerGuns extends DDBEnricherData {
 
@@ -81,11 +81,7 @@ export default class FingerGuns extends DDBEnricherData {
           rangeSelf: true,
           overrideRange: true,
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: false,
-              categories: ["simpleM", "natural"],
-            },
+            restrictions: weaponRestrictions({ categories: ["simpleM", "natural"] }),
             sort: 3,
           },
         },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, enchantRestrictions } from "../data/ActivityShapes";
 
 /**
  * Superior Shifting (Exploring Eberron) changes the Shifting trait: one more use, one use back on a
@@ -38,10 +38,7 @@ export default class SuperiorShifting extends DDBEnricherData {
       data: {
         // the feat's "lasts 10 minutes" must not become the enchantment's duration
         duration: activityDuration({ units: "perm", concentration: false }),
-        restrictions: {
-          type: "feat",
-          categories: ["race"],
-        },
+        restrictions: enchantRestrictions({ type: "feat", categories: ["race"] }),
       },
     };
   }

@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { limitedUses, specialActivation } from "../../data/ActivityShapes";
+import { limitedUses, selfEnchant, specialActivation } from "../../data/ActivityShapes";
 
 /** One benefit the stone can carry: a self-enchantment profile and the actor effect it rides in. */
 interface IStoneBenefit {
@@ -133,9 +133,7 @@ export default class TransmutersStone extends DDBEnricherData {
       activationCondition: "When you finish a Long Rest",
       addItemConsume: true,
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }
@@ -159,9 +157,7 @@ export default class TransmutersStone extends DDBEnricherData {
           targetType: "self",
           noConsumeTargets: true,
           data: {
-            enchant: {
-              self: true,
-            },
+            enchant: selfEnchant(),
           },
         },
       },

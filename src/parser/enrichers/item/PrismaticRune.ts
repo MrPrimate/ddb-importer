@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
+import { enchantRestrictions } from "../data/ActivityShapes";
 
 /**
  * Arcana Unleashed item: spending a charge converts a spell's damage to Acid, Cold,
@@ -21,7 +22,7 @@ export default class PrismaticRune extends DDBEnricherData {
       addItemConsume: true,
       noTemplate: true,
       data: {
-        restrictions: { type: "spell", allowMagical: false },
+        restrictions: enchantRestrictions({ type: "spell" }),
       },
     };
   }

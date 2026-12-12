@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * The spell makes an energy replica of a chosen Simple or Martial weapon; Cast enchants a weapon the
@@ -23,10 +24,7 @@ export default class EnspelledArmament extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { equipmentRestrictions } from "../../data/ActivityShapes";
 
 export default class ArcaneArmorCreateArmor extends DDBEnricherData {
 
@@ -18,11 +19,7 @@ export default class ArcaneArmorCreateArmor extends DDBEnricherData {
           forceDialog: false,
           confirmTargets: "never",
         },
-        restrictions: {
-          type: "equipment",
-          categories: ["heavy", "light", "medium"],
-          allowMagical: true,
-        },
+        restrictions: equipmentRestrictions({ categories: ["heavy", "light", "medium"], allowMagical: true }),
       },
     };
   }

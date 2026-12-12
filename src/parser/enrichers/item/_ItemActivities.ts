@@ -1,6 +1,6 @@
 import { DICTIONARY } from "../../../config/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
-import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activityCheck, activitySave, activityTarget, activityTemplate, activityUsesTarget, attackPatch, creatureTarget, damagePatch, feetRange, instantDuration, itemUsesTarget, limitedUses, rangedSpellAttack, selfEnchant, selfRange, selfTarget, specialActivation, specialDuration, specialRange, spellSlotTarget, weaponRestrictions } from "../data/ActivityShapes";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import logger from "../../../lib/Logger";
@@ -405,8 +405,8 @@ export function objectFormTransform({ form, condition, activationType = "action"
       activationType,
       activationCondition: condition,
       data: {
-        enchant: { self: true },
-        restrictions: { type: "weapon", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: weaponRestrictions({ allowMagical: true }),
         // an applied effect with no expiry inherits the activity's duration; the form is open-ended
         duration: specialDuration("Until you change it back to its weapon form"),
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class SharpenTheBlade extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class SharpenTheBlade extends DDBEnricherData {
       addScalingMode: "amount",
       addConsumptionScalingMax: "3",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }

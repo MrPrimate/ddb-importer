@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, limitedUses } from "../../data/ActivityShapes";
+import { damagePatch, enchantRestrictions, limitedUses } from "../../data/ActivityShapes";
 
 export default class StrangeModifications extends DDBEnricherData {
 
@@ -44,9 +44,7 @@ export default class StrangeModifications extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              allowMagical: true,
-            },
+            restrictions: enchantRestrictions({ allowMagical: true }),
           },
         },
       },

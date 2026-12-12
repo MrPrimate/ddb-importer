@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import WeaponProperties from "./_WeaponProperties";
 import { setItemCastDetails, weaponStrike } from "./_ItemActivities";
-import { bonusActivation } from "../data/ActivityShapes";
+import { bonusActivation, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Arcanist's Bowstaff (The Griffon's Saddlebag: Book One, attunement by a creature with Intelligence
@@ -38,7 +38,7 @@ export default class ArcanistsBowstaff extends WeaponProperties {
           allowMagical: true,
           requireMagic: true,
           data: {
-            enchant: { self: true },
+            enchant: selfEnchant(),
           },
         },
       },

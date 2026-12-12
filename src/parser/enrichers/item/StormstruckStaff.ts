@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, litWeaponEnchantment, weaponStrike } from "./_ItemActivities";
-import { durationPatch, specialActivation } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, specialActivation, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Stormstruck Staff (The Griffon's Saddlebag: Book One): a +1 quarterstaff with DDB's extra 1 Lightning on
@@ -24,8 +24,8 @@ export default class StormstruckStaff extends WeaponProperties {
       itemActivity(StormstruckStaff.GLOW, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "minute", value: "1", special: "" }),
         },
       }, {

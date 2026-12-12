@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, hitDiceTarget, itemUsesTarget, rollPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, hitDiceTarget, itemUsesTarget, rollPatch, selfEnchant } from "../../data/ActivityShapes";
 
 export default class CrownOfSpellfire extends DDBEnricherData {
 
@@ -15,9 +15,7 @@ export default class CrownOfSpellfire extends DDBEnricherData {
       activationCondition: "When you use Innate Sorcery",
       name: "Activate Crown of Spellfire",
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

@@ -1,5 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class ChromaticInfusion extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class ChromaticInfusion extends DDBEnricherData {
     return {
       name: "Chromatic Infusion",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

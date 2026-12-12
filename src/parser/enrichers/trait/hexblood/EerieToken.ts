@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { DDBCompendiumFolders, DDBItemImporter, utils, CompendiumHelper } from "../../../../lib/_module";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { durationPatch, rangePatch, selfEnchant } from "../../data/ActivityShapes";
 
 
 export default class EerieToken extends DDBEnricherData {
@@ -20,9 +20,7 @@ export default class EerieToken extends DDBEnricherData {
       targetType: "self",
       addItemConsume: true,
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

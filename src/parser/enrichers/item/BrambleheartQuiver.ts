@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemProperty, itemUses, removeItemCasts, removeItemSpellListEntries } from "./_ItemActivities";
-import { activityRange, damagePatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRange, damagePatch, enchantRestrictions, rangePatch, specialActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Brambleheart Quiver. DDB ships it as a container, but a container can hold no activities, so it
@@ -51,7 +51,7 @@ export default class BrambleheartQuiver extends DDBEnricherData {
           addItemConsume: true,
           itemConsumeValue: "1",
           data: {
-            restrictions: { type: "consumable", categories: ["ammo"], allowMagical: true },
+            restrictions: enchantRestrictions({ type: "consumable", categories: ["ammo"], allowMagical: true }),
           },
         },
       }, "minute", "1"),

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemCastSpellName, setItemCastDetails, setItemCastUses } from "./_ItemActivities";
-import { actionActivation, attackPatch, damagePatch } from "../data/ActivityShapes";
+import { actionActivation, attackPatch, damagePatch, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Warrior's Passkey (The Book of Many Things): a key that casts knock as an action while in its
@@ -53,7 +53,7 @@ export default class WarriorsPasskey extends DDBEnricherData {
           targetType: "self",
           allowMagical: true,
           data: {
-            enchant: { self: true },
+            enchant: selfEnchant(),
           },
         },
       },

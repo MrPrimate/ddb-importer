@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { actionActivation, activityDuration } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Smash Potatoes (The Griffon's Saddlebag: Book One): eating one lets your Unarmed Strikes made with a
@@ -25,7 +25,7 @@ export default class SmashPotatoes extends DDBEnricherData {
         itemConsumeValue: "1",
         data: {
           duration: activityDuration({ units: "hour", value: "1" }),
-          restrictions: { type: "weapon", allowMagical: true },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: actionActivation("Enchant your Unarmed Strike. Each additional potato eaten extends the duration by 1 hour; up to three before you finish a Long Rest"),

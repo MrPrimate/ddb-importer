@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { dropAutoChanges, itemFeature } from "./_ItemActivities";
-import { activityDuration, activityRange, attackPatch, damagePatch, specialDuration } from "../data/ActivityShapes";
+import { activityDuration, activityRange, attackPatch, damagePatch, selfEnchant, specialDuration } from "../data/ActivityShapes";
 
 /**
  * Vyra's Broken Path (The Griffon's Saddlebag: Book Two): a cloak giving Advantage on Stealth checks
@@ -60,7 +60,7 @@ export default class VyrasBrokenPath extends DDBEnricherData {
           targetType: "self",
           allowMagical: true,
           data: {
-            enchant: { self: true },
+            enchant: selfEnchant(),
             duration: specialDuration("Until you speak the command phrase"),
           },
         },

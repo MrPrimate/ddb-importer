@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { enchantRestrictions, permanentDuration, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Verax Weapon (The Griffon's Saddlebag: Book Two), every weapon record: +1 (DDB's), and
@@ -46,8 +46,8 @@ export default class VeraxWeapon extends DDBEnricherData {
         noeffect: false,
         activationCondition: "The creature type whose blood was used to forge the weapon (choose or roll a d10)",
         data: {
-          enchant: { self: true },
-          restrictions: { allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: enchantRestrictions({ allowMagical: true }),
           duration: permanentDuration(),
         },
       }),

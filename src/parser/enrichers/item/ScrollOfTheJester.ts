@@ -11,7 +11,7 @@ import {
   removeItemCasts,
   removeItemSpellListEntries,
 } from "./_ItemActivities";
-import { actionActivation, activityDuration, activityTemplate, feetRange, limitedUses, materialTarget, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityTemplate, enchantRestrictions, feetRange, limitedUses, materialTarget, selfEnchant, selfRange, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * Scroll of the Jester: reading it ("Cast", an action) spends the scroll and is a self-enchantment
@@ -103,8 +103,8 @@ export default class ScrollOfTheJester extends DDBEnricherData {
         materialTarget(this.documentIdentifier),
       ],
       data: {
-        enchant: { self: true },
-        restrictions: { allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: enchantRestrictions({ allowMagical: true }),
         duration: activityDuration({ units: "minute", value: "1", concentration: true }),
       },
     }, {

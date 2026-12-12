@@ -1,5 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { endSpellChanges, riders, selfEnchantCast } from "./_SelfEnchantSpell";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Cast as a self-enchantment (see _SelfEnchantSpell) with one profile per plane, so the two are
@@ -112,10 +113,7 @@ export default class TashasOtherworldlyGuise extends DDBEnricherData {
           generateConsumption: false,
           noSpellslot: true,
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-            },
+            restrictions: weaponRestrictions({ allowMagical: true }),
           },
         },
         overrides: {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { setItemCastDetails } from "./_ItemActivities";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Universal Pantograph: Arcana Unleashed item, once Clone has been cast the clone
@@ -36,7 +36,7 @@ export default class UniversalPantograph extends DDBEnricherData {
           targetType: "self",
           allowMagical: true,
           data: {
-            enchant: { self: true },
+            enchant: selfEnchant(),
           },
         },
       },

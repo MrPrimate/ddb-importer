@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
-import { specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { equipmentRestrictions, selfEnchant, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Bounder's Ball (The Griffon's Saddlebag: Book Two): attached to a weapon without the heavy
@@ -27,8 +27,8 @@ export default class BoundersBall extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        enchant: { self: true },
-        restrictions: { type: "equipment", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: equipmentRestrictions({ allowMagical: true }),
         duration: specialDuration("Until you speak the command word again or stow the weapon"),
         target: targetPatch({
           type: "self",

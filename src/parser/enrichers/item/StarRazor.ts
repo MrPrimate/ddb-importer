@@ -7,7 +7,7 @@ import {
   litWeaponEnchantment,
   ownUseCasts,
 } from "./_ItemActivities";
-import { durationPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { durationPatch, feetRange, instantDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Star Razor, a Vestige of Divergence (Tal'Dorei Campaign Setting Reborn; Dormant, Awakened, Exalted,
@@ -50,8 +50,8 @@ export default class StarRazor extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "While holding the sword; it ends when you speak the word again, or drop or sheathe the sword",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again, or drop or sheathe the sword" }),
         },
       }),

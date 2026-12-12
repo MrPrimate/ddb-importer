@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Activating is a self-enchantment whose rider is the ghostly form's effect. While it is applied
@@ -25,9 +25,7 @@ export default class GhostlyFlesh extends DDBEnricherData {
       activationType: "action",
       data: {
         duration: durationPatch({ units: "minute", value: "1" }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

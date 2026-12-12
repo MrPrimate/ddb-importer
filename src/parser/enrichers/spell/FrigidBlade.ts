@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /** The extra Cold dice, the cantrip's tier read from the casting activity (`originReplacement`). */
 const EXTRA_COLD = "(@scaling.increase)d6[cold]";
@@ -27,7 +28,7 @@ export default class FrigidBlade extends DDBEnricherData {
       name: "Enchant Weapon",
       removeDamageParts: true,
       data: {
-        restrictions: { type: "weapon", categories: ["simpleM", "martialM"], allowMagical: true },
+        restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"], allowMagical: true }),
       },
     };
   }

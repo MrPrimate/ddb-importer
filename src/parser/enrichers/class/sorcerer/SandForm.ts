@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, reactionActivation } from "../../data/ActivityShapes";
+import { durationPatch, reactionActivation, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Entering the form is a self-enchantment whose rider is the damage resistance reaction, so it
@@ -26,9 +26,7 @@ export default class SandForm extends DDBEnricherData {
       itemConsumeValue: 5,
       data: {
         duration: durationPatch({ units: "minute", value: "1", special: "" }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

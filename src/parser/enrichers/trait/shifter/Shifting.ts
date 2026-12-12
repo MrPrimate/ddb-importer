@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation, durationPatch, meleeWeaponAttack } from "../../data/ActivityShapes";
+import { bonusActivation, durationPatch, meleeWeaponAttack, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Shifting is a self enchantment: using "Shift" picks a shifter type, and that type's enchantment
@@ -43,9 +43,7 @@ export default class Shifting extends DDBEnricherData {
       addItemConsume: true,
       id: utils.namedIDStub("shifterChoice", { prefix: "shift", postfix: "core" }),
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

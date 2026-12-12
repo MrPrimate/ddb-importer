@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch, reactionActivation } from "../../data/ActivityShapes";
+import { durationPatch, reactionActivation, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Sorrow Knight: using Action Surge attunes the knight to the Shadowfell for a minute, granting
@@ -27,9 +27,7 @@ export default class GrievingMantle extends DDBEnricherData {
       activationCondition: "You use Action Surge",
       data: {
         duration: durationPatch({ units: "minute", value: "1", override: true }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

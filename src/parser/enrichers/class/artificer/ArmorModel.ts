@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, attackPatch, damagePatch, durationPatch, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, damagePatch, durationPatch, equipmentRestrictions, limitedUses, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
 
 export default class ArmorModel extends DDBEnricherData {
 
@@ -72,11 +72,7 @@ export default class ArmorModel extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            restrictions: {
-              type: "equipment",
-              categories: ["heavy", "light", "medium"],
-              allowMagical: true,
-            },
+            restrictions: equipmentRestrictions({ categories: ["heavy", "light", "medium"], allowMagical: true }),
           },
         },
       },
@@ -234,11 +230,7 @@ export default class ArmorModel extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            restrictions: {
-              type: "equipment",
-              categories: ["heavy", "light", "medium"],
-              allowMagical: true,
-            },
+            restrictions: equipmentRestrictions({ categories: ["heavy", "light", "medium"], allowMagical: true }),
           },
         },
       },
@@ -404,11 +396,7 @@ export default class ArmorModel extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            restrictions: {
-              type: "equipment",
-              categories: ["heavy", "light", "medium"],
-              allowMagical: true,
-            },
+            restrictions: equipmentRestrictions({ categories: ["heavy", "light", "medium"], allowMagical: true }),
           },
         },
       },

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch } from "../../data/ActivityShapes";
+import { damagePatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class DraconicStrike extends DDBEnricherData {
   override get activity(): IDDBActivityData {
@@ -50,11 +50,7 @@ export default class DraconicStrike extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-              categories: ["simpleM"],
-            },
+            restrictions: weaponRestrictions({ categories: ["simpleM"], allowMagical: true }),
           },
         },
       },
@@ -69,12 +65,7 @@ export default class DraconicStrike extends DDBEnricherData {
         },
         overrides: {
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-              categories: ["martialM"],
-              properties: ["lgt"],
-            },
+            restrictions: weaponRestrictions({ categories: ["martialM"], properties: ["lgt"], allowMagical: true }),
           },
         },
       },

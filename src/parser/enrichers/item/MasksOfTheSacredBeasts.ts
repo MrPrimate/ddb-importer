@@ -11,7 +11,7 @@ import {
   setItemCastDetails,
   setItemCastUses,
 } from "./_ItemActivities";
-import { activityRange, activityTarget, durationPatch, feetRange, instantDuration, permanentDuration, reactionActivation, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityRange, activityTarget, durationPatch, feetRange, instantDuration, permanentDuration, reactionActivation, specialRange, targetPatch, templatePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 type TMask = "Crocodile" | "Hawk" | "Jackal" | "Lion" | "Mule";
 
@@ -87,7 +87,7 @@ export default class MasksOfTheSacredBeasts extends SRDSummonItem {
         activationType: "special",
         activationCondition: "Enchant your Unarmed Strike while wearing the lion mask: your nails extend into claws. Remove the enchantment when you take the mask off",
         data: {
-          restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           duration: permanentDuration(),
         } as Partial<I5eActivity>,
       }));

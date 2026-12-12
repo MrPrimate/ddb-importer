@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityActivation, damagePatch, durationPatch, meleeWeaponAttack } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, durationPatch, meleeWeaponAttack, weaponRestrictions } from "../data/ActivityShapes";
 
 interface IWeaponBonusAttackOptions {
   /** Base item keys from `DDBItem.#generateBaseItem` the enchantment is applied to on import. */
@@ -31,10 +31,7 @@ export default class _WeaponBonusAttack {
       activationType: "special",
       activationCondition: "Applied on import; use it on a newly gained weapon",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
         duration: durationPatch({ units: "perm", override: true }),
       },
     };

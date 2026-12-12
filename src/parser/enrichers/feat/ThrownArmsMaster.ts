@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Tal'Dorei Reborn Thrown Arms Master. The thrown property and ranges are per weapon, so they are
@@ -22,10 +23,7 @@ export default class ThrownArmsMaster extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Choose the option that matches the weapon",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

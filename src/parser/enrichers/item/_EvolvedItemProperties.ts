@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityActivation, activityRoll, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityEnchant, activityRoll, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed "Evolving Magic Items" property tables (Rare, Very Rare and Legendary).
@@ -658,8 +658,8 @@ export default class EvolvedItemProperties {
           item: [],
         },
       }],
-      restrictions: { allowMagical: true, type: "", categories: [], properties: [] },
-      enchant: { self: false },
+      restrictions: enchantRestrictions({ allowMagical: true }),
+      enchant: activityEnchant(),
     } as unknown as Partial<I5eActivity>;
 
     const item = {

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Star Metal Ring (Grim Hollow Campaign Guide): while worn, your Unarmed Strikes are magical and
@@ -22,7 +22,7 @@ export default class StarMetalRing extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: permanentDuration(),
-        restrictions: { type: "weapon", allowMagical: true },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       } as Partial<I5eActivity>,
     };
   }

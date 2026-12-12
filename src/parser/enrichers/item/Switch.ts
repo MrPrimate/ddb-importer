@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemActivityId, itemHeal, offMidiHitPath, srdWeaponForms, weaponDamageBonus, weaponStrike } from "./_ItemActivities";
-import { attackPatch, damagePatch, itemUsesTarget } from "../data/ActivityShapes";
+import { attackPatch, damagePatch, itemUsesTarget, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 const WILD_SHAPE = "feat:wild-shape";
 
@@ -113,8 +113,8 @@ export default class Switch extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "Expend a use of Wild Shape: the rod becomes the weapon you pick. While active, a Bonus Action changes its form or turns it temporarily back into the rod (Rod Form), spending nothing; the duration starts again, so end it by hand when the first one is up. Pick the active profile to deactivate it",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: Switch.DURATION,
         },
         func: async () => {

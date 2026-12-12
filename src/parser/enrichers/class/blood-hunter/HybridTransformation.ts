@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activitySave, attackPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activityActivation, activitySave, attackPatch, durationPatch, rangePatch, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * The transformation toggle itself. DDB's matching action ships no limitedUse, so the once per
@@ -49,9 +49,7 @@ export default class HybridTransformation extends DDBEnricherData {
       noTemplate: true,
       addItemConsume: true,
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
         visibility: {
           identifier: this.classIdentifier("Blood Hunter"),
         },

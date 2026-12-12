@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import type DDBItem from "../../item/DDBItem";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Flame Tongue: a bonus action command word sets the blade ablaze, adding fire damage on a hit and
@@ -64,8 +64,8 @@ export default class FlameTongue extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "Speak the command word while holding the weapon",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           // an applied effect with no expiry inherits the activity's duration, and the flames are open-ended
           duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command again, or drop, stow or sheathe the weapon" }),
         },

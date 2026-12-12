@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, equipmentRestrictions, selfEnchant, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Ghost Lantern (Tomb of Annihilation): while held, a bonus action has the spirit shed bright light
@@ -37,8 +37,8 @@ export default class GhostLantern extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        enchant: { self: true },
-        restrictions: { type: "equipment", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: equipmentRestrictions({ allowMagical: true }),
         duration: specialDuration("Until you command the spirit to stop"),
         target: targetPatch({
           type: "self",

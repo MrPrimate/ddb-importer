@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, litWeaponEnchantment, noExtraAttackDamage, unrestrictedDamageFormulas, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Mace of the Black Crown, a staged artifact (Dormant, Awakened, Exalted; the unsuffixed record
@@ -31,8 +31,8 @@ export default class MaceOfTheBlackCrown extends WeaponProperties {
         activationType: "bonus",
         activationCondition: "While holding the mace, speak its Infernal command word; the flames last until you speak it again or let go of the mace",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           // lasts until the word is spoken again, so the activity must not cap the enchantment
           duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or let go of the mace" }),
         },

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration } from "../data/ActivityShapes";
+import { activityDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Hydra Flail (The Griffon's Saddlebag: Book Two): +2 to damage rolls for each head the flail has,
@@ -24,8 +24,8 @@ export default class HydraFlail extends DDBEnricherData {
         noeffect: false,
         activationCondition: "When you score a critical hit with the flail against a hostile creature, it grows another spiked head (up to three) for 1 hour: pick the new head count. Picking three heads restarts the hour, so drop back to two by hand when the first grown head's hour is up. Pick the active count to let the grown heads fall off",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: activityDuration({ units: "hour", value: "1" }),
         },
       }),

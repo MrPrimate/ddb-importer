@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, litWeaponEnchantment, noExtraAttackDamage, unrestrictedDamageFormulas, weaponDamageBonus } from "./_ItemActivities";
-import { durationPatch } from "../data/ActivityShapes";
+import { durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Witchlight Scimitar: a bonus action and the command word make golden radiance spring from the
@@ -29,8 +29,8 @@ export default class WitchlightScimitar extends WeaponProperties {
         activationType: "bonus",
         activationCondition: "Speak the command word; the glow lasts until you speak it again or drop or sheathe the scimitar",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again or drop or sheathe the scimitar" }),
         },
       }),

@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { itemActivity, itemFeature, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, feetRange, instantDuration, meleeWeaponAttack, permanentDuration } from "../data/ActivityShapes";
+import { activityDuration, feetRange, instantDuration, meleeWeaponAttack, permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Viscous Symbiote (Heliana's Guide to Monster Hunting: Part 2); the records print the variants
@@ -50,7 +50,7 @@ export default class ViscousSymbiote extends DDBEnricherData {
         activationCondition: "Enchant your Unarmed Strike while attuned to the symbiote",
         data: {
           duration: permanentDuration(),
-          restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
         },
       }));
     }

@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import SRDSummonItem from "./SRDSummonItem";
 import { itemActivity, itemFeature } from "./_ItemActivities";
-import { actionActivation, specialDuration } from "../data/ActivityShapes";
+import { actionActivation, selfEnchant, specialDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Urnblade (The Griffon's Saddlebag: Book Two): a +1 scimitar of necrotic smoke (DDB's). Shadow Ally,
@@ -35,8 +35,8 @@ export default class Urnblade extends SRDSummonItem {
         noeffect: false,
         activationCondition: "While the summoned shadow exists: the blade's bonus becomes +2. Use again when the shadow disappears",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: specialDuration("While the summoned shadow exists"),
         },
       }),

@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 export default class DemonArmor extends DDBEnricherData {
 
@@ -12,11 +13,7 @@ export default class DemonArmor extends DDBEnricherData {
       name: "Clawed Gauntlets",
       data: {
         _id: utils.namedIDStub("demonArmr", { postfix: "core" }),
-        restrictions: {
-          type: "weapon",
-          categories: ["natural"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
       },
     };
   }

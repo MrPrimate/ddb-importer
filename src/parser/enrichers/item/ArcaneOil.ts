@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemText } from "./_ItemActivities";
-import { rangePatch } from "../data/ActivityShapes";
+import { enchantRestrictions, rangePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Arcane Oil (Lairs of Etharis, Grim Hollow Campaign Guide): coats a nonmagical weapon or up to 20
@@ -32,7 +32,7 @@ export default class ArcaneOil extends DDBEnricherData {
       activationType: this.activationType,
       data: {
         duration: { ...DURATION },
-        restrictions: { type: "weapon", allowMagical: false },
+        restrictions: weaponRestrictions(),
       },
     };
   }
@@ -48,7 +48,7 @@ export default class ArcaneOil extends DDBEnricherData {
         activationCondition: "Up to 20 pieces of ammunition: split a larger stack first",
         data: {
           duration: { ...DURATION },
-          restrictions: { type: "consumable", categories: ["ammo"], allowMagical: false },
+          restrictions: enchantRestrictions({ type: "consumable", categories: ["ammo"] }),
         },
       }, {
         rangeOverride: rangePatch({ units: "touch" }),

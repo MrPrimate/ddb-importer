@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * The rune enchants a melee weapon for the minute: its attacks deal an extra 1d8 Fire on a hit,
@@ -15,11 +16,7 @@ export default class FireRune extends DDBEnricherData {
       name: "Inscribe Rune",
       removeDamageParts: true,
       data: {
-        restrictions: {
-          type: "weapon",
-          categories: ["simpleM", "martialM"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"], allowMagical: true }),
       },
     };
   }

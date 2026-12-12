@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty, weaponDamageBonus } from "./_ItemActivities";
-import { consumptionPatch, durationPatch } from "../data/ActivityShapes";
+import { consumptionPatch, durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Bloodshard Trident (The Griffon's Saddlebag: Book Two): while holding it, a bonus action
@@ -31,8 +31,8 @@ export default class BloodshardTrident extends WeaponProperties {
         noeffect: false,
         activationCondition: "After a Blood Offering: choose how many shards float alongside the prongs (at most 3)",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "minute", value: "1" }),
         },
       }),

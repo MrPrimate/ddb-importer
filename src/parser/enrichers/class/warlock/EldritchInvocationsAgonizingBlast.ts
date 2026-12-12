@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { enchantRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Agonizing Blast: an enchant rider adding the Charisma modifier to a cantrip's damage. In 2014
@@ -35,10 +36,7 @@ export default class EldritchInvocationsAgonizingBlast extends DDBEnricherData {
       activationCondition: `Applied to ${this.targetCantrip} on import; apply to another warlock cantrip by hand`,
       targetType: "self",
       data: {
-        restrictions: {
-          type: "spell",
-          allowMagical: true,
-        },
+        restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
       },
     };
   }

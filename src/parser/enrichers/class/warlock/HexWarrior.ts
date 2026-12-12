@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class HexWarrior extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -10,10 +11,7 @@ export default class HexWarrior extends DDBEnricherData {
       activationType: "special",
       data: {
         name: "Bond With Weapon",
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

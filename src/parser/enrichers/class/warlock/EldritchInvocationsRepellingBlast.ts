@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { enchantRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Repelling Blast: an enchant rider that marks a cantrip as repelling (a hit can push the target
@@ -28,10 +29,7 @@ export default class EldritchInvocationsRepellingBlast extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Applied to Eldritch Blast on import; apply to other warlock attack cantrips by hand",
       data: {
-        restrictions: {
-          type: "spell",
-          allowMagical: true,
-        },
+        restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
       },
     };
   }

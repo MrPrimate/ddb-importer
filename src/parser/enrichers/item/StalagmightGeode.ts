@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { durationPatch, instantDuration, selfRange, specialActivation } from "../data/ActivityShapes";
+import { durationPatch, instantDuration, selfEnchant, selfRange, specialActivation, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Stalagmight Geode (The Griffon's Saddlebag: Book Two), a +1 greatclub (DDB's) whose crystals grow:
@@ -23,8 +23,8 @@ export default class StalagmightGeode extends DDBEnricherData {
       itemActivity(StalagmightGeode.GROWTH, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until the crystals explode" }),
         },
       }, {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { activityActivation, durationPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Kindred (Tenebrous Form): a Magic action and 5 Blood Points armour you in darkness for a minute:
@@ -48,9 +48,7 @@ export default class TenebrousForm extends DDBEnricherData {
       itemConsumeValue: "5",
       data: {
         duration: durationPatch({ units: "minute", value: "1" }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

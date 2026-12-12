@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class FangsOfTheFireSnake extends DDBEnricherData {
 
@@ -11,10 +12,7 @@ export default class FangsOfTheFireSnake extends DDBEnricherData {
       name: "Enchant Weapon",
       id: "ddbFireDamage123",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }

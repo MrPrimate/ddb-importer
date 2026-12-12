@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Cast enchants one nonmagical weapon, which becomes magical and requires Attunement, with the
@@ -44,10 +45,7 @@ export default class EmmelinesEssenceInfusion extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }

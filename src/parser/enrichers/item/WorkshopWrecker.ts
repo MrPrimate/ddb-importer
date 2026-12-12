@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../data/SelfEnchant";
-import { activitySave, activityTarget, activityTemplate, durationPatch, limitedUses, specialActivation } from "../data/ActivityShapes";
+import { activitySave, activityTarget, activityTemplate, durationPatch, limitedUses, selfEnchant, specialActivation } from "../data/ActivityShapes";
 
 /**
  * AU 2024 (with a DMAU reprint). activating the bouncing ball is a
@@ -39,7 +39,7 @@ export default class WorkshopWrecker extends DDBEnricherData {
       targetType: "self",
       allowMagical: true,
       data: {
-        enchant: { self: true },
+        enchant: selfEnchant(),
         duration: durationPatch({ units: "minute", value: "1" }),
       },
     };

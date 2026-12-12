@@ -2,7 +2,7 @@ import DDBEnricherData from "../data/DDBEnricherData";
 import EffectGenerator from "../effects/EffectGenerator";
 import utils from "../../../lib/Utils";
 import { itemActivity } from "./_ItemActivities";
-import { activityDuration, bonusActivation } from "../data/ActivityShapes";
+import { activityDuration, bonusActivation, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Pendant of the Tempered Fury (The Griffon's Saddlebag: Book One): with no armor and no Shield,
@@ -30,7 +30,7 @@ export default class PendantOfTheTemperedFury extends DDBEnricherData {
         itemConsumeValue: "1",
         data: {
           duration: activityDuration({ units: "minute", value: "1" }),
-          restrictions: { type: "weapon", allowMagical: true },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         } as Partial<I5eActivity>,
       }, {
         activationOverride: bonusActivation("Enchant your Unarmed Strike: your hands burn with harmless flame, shedding light, until the enchantment ends or you quench them as a Bonus Action"),

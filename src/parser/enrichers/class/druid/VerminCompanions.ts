@@ -1,6 +1,6 @@
 import { logger } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, activityConsumption, activitySave, durationPatch, rangePatch, selfRange, specialActivation, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { actionActivation, activityConsumption, activitySave, durationPatch, enchantRestrictions, rangePatch, selfRange, specialActivation, spellSlotTarget, targetPatch, templatePatch } from "../../data/ActivityShapes";
 
 interface IBitingMenaceTier {
   /** Fixed rider activity id, named by the enchantment profile of the same tier. */
@@ -184,9 +184,7 @@ export default class VerminCompanions extends DDBEnricherData {
         noTemplate: true,
         data: {
           visibility: this.druidVisibility,
-          restrictions: {
-            allowMagical: true,
-          },
+          restrictions: enchantRestrictions({ allowMagical: true }),
         },
       },
     };

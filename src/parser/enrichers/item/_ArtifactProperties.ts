@@ -3,7 +3,7 @@ import { CompendiumHelper, DDBCompendiumFolders, DDBEffectImporter, DDBItemImpor
 import DDBEnricherData from "../data/DDBEnricherData";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityActivation, activitySave, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityEnchant, activitySave, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Dungeon Master's Guide artifact property tables (minor and major, beneficial and
@@ -919,8 +919,8 @@ export default class ArtifactProperties {
         level: { min: null, max: null },
         riders: { activity: riderActivityIds, effect: riderEffectIds, item: [] },
       }],
-      restrictions: { allowMagical: true, type: "", categories: [], properties: [] },
-      enchant: { self: false },
+      restrictions: enchantRestrictions({ allowMagical: true }),
+      enchant: activityEnchant(),
     } as unknown as Partial<I5eActivity>;
 
     const item = {

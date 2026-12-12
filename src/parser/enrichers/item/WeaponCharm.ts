@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { riders } from "../data/SelfEnchant";
 import { itemActivityId, itemFeature } from "./_ItemActivities";
-import { permanentDuration, targetPatch, templatePatch, touchRange } from "../data/ActivityShapes";
+import { permanentDuration, targetPatch, templatePatch, touchRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Weapon Charms (Valda's Spire of Secrets: Player Pack 2), one record per charm: a Magic action
@@ -46,7 +46,7 @@ export default class WeaponCharm extends DDBEnricherData {
       // the charm itself needs no attunement: the weapon it is attached to does
       requireMagic: false,
       data: {
-        restrictions: { type: "weapon", allowMagical: true },
+        restrictions: weaponRestrictions({ allowMagical: true }),
         range: touchRange(),
         duration: permanentDuration(),
         target: targetPatch({

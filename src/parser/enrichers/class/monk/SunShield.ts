@@ -1,5 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
+import { selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * The light is a self-enchantment toggle whose riders are the light effect and the reaction
@@ -21,9 +22,7 @@ export default class SunShield extends DDBEnricherData {
       targetType: "self",
       name: "Toggle Light/Aura",
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

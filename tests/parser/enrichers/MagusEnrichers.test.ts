@@ -113,7 +113,7 @@ describe("Mystic Mark", () => {
         addConsumptionScalingMax: "5",
       }));
     }
-    expect(activities[1].overrides.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    expect(activities[1].overrides.data.restrictions).toEqual({ type: "weapon", allowMagical: true, categories: [], properties: [] });
   });
 });
 

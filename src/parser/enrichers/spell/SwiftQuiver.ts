@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Swift Quiver: the enchant marks the ranged weapon as needing no ammunition for the minute, matching the SRD; the cast itself stays a utility.
@@ -25,12 +25,11 @@ export default class SwiftQuiver extends DDBEnricherData {
           targetType: "self",
           noTemplate: true,
           data: {
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
+            restrictions: weaponRestrictions({
               categories: ["simpleR", "martialR"],
               properties: ["amm"],
-            },
+              allowMagical: true,
+            }),
           },
         },
       }),

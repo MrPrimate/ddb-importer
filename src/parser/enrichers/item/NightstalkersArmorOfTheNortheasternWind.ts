@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { activityDuration, activityRange, activityTarget, bonusActivation, durationPatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityDuration, activityRange, activityTarget, bonusActivation, durationPatch, instantDuration, limitedUses, specialRange, targetPatch, templatePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Nightstalker's Armor of the Northeastern Wind (The Griffon's Saddlebag: Book Two):
@@ -41,7 +41,7 @@ export default class NightstalkersArmorOfTheNortheasternWind extends DDBEnricher
         activationType: "special",
         activationCondition: "Enchant your Unarmed Strike while in the armor's gaseous form: your attacks with the Attack action are unarmed strikes of frigid fog. Remove the enchantment when the form ends",
         data: {
-          restrictions: { type: "weapon", categories: ["natural"], allowMagical: true },
+          restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           duration: activityDuration({ units: "minute", value: "1" }),
         } as Partial<I5eActivity>,
       }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { enchantRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Eldritch Spear: an enchant rider on a cantrip that extends its range, 300 feet flat in 2014
@@ -29,10 +30,7 @@ export default class EldritchInvocationsEldritchSpear extends DDBEnricherData {
       activationType: "special",
       activationCondition: "Applied to Eldritch Blast on import; apply to other warlock cantrips by hand",
       data: {
-        restrictions: {
-          type: "spell",
-          allowMagical: true,
-        },
+        restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
       },
     };
   }

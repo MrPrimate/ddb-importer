@@ -4,7 +4,7 @@ import { riders, toggleOffChanges } from "../data/SelfEnchant";
 import WeaponProperties from "./_WeaponProperties";
 import HoardItem from "./_HoardItem";
 import { itemActivity, itemCast, itemProperty, shippedItemSpellNames } from "./_ItemActivities";
-import { actionActivation, durationPatch, feetRange, instantDuration } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, feetRange, instantDuration, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Stormgirdle, a staged artifact (Dormant, Awakened, Exalted). Worn, it grants resistance to
@@ -36,7 +36,7 @@ export default class Stormgirdle extends WeaponProperties {
     const activities: IDDBAdditionalActivity[] = [
       HoardItem.oncePerDawn(itemActivity(Stormgirdle.AVATAR, DDBEnricherData.ACTIVITY_TYPES.ENCHANT, {
         noeffect: false,
-        data: { enchant: { self: true } },
+        data: { enchant: selfEnchant() },
       }, {
         activationOverride: actionActivation(),
         generateDuration: true,

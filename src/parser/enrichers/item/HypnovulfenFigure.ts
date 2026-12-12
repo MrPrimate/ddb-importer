@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * "Hypnovulfen Bite. You can bite as an Unarmed Strike that deals 1d6 Piercing damage instead of
@@ -19,11 +20,7 @@ export default class HypnovulfenFigure extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         _id: utils.namedIDStub("hypnovulfenFigure", { postfix: "core" }),
-        restrictions: {
-          type: "weapon",
-          categories: ["natural"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
       },
     };
   }

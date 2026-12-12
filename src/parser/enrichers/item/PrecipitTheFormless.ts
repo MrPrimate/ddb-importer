@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import utils from "../../../lib/Utils";
 import { hasNickname, itemActivity, itemCast, itemProperty } from "./_ItemActivities";
-import { actionActivation, activityTemplate, attackPatch, damagePatch, durationPatch, rangePatch, selfRange, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityTemplate, attackPatch, damagePatch, durationPatch, rangePatch, selfEnchant, selfRange, targetPatch, templatePatch, weaponRestrictions } from "../data/ActivityShapes";
 
 type TPrecipitState = "Gas" | "Liquid" | "Solid";
 
@@ -224,8 +224,8 @@ export default class PrecipitTheFormless extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "Choose Gas, Liquid or Solid; choosing the current state ends it",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           // an applied effect with no expiry inherits the activity's duration; a state lasts until changed
           duration: durationPatch({ units: "spec", value: "", special: "Until the staff changes state" }),
         },

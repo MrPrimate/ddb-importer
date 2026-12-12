@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemProperty } from "./_ItemActivities";
-import { specialDuration, specialRange } from "../data/ActivityShapes";
+import { specialDuration, specialRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Donjon's Sundering Sphere (The Book of Many Things): attached to a nonmagical melee weapon as part of
@@ -26,7 +26,7 @@ export default class DonjonsSunderingSphere extends DDBEnricherData {
       activationCondition: "As part of attuning: press the sphere to the hilt of a nonmagical melee weapon; it detaches when your attunement ends (remove the enchantment then)",
       noConsumeTargets: true,
       data: {
-        restrictions: { type: "weapon", categories: ["simpleM", "martialM"], allowMagical: false },
+        restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"] }),
       },
     };
   }

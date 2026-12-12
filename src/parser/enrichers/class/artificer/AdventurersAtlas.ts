@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, activityConsumption, durationPatch, limitedUses, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, activityConsumption, durationPatch, enchantRestrictions, limitedUses, targetPatch } from "../../data/ActivityShapes";
 
 export default class AdventurersAtlas extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -195,9 +195,7 @@ export default class AdventurersAtlas extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            restrictions: {
-              allowMagical: true,
-            },
+            restrictions: enchantRestrictions({ allowMagical: true }),
           },
         },
       },

@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Potions that, for an hour, let an Unarmed Strike "deal your choice of X damage or its normal
@@ -41,11 +42,7 @@ export default class UnarmedElementalPotion extends DDBEnricherData {
           // part of drinking the potion, not a second action
           activationType: "special",
           data: {
-            restrictions: {
-              type: "weapon",
-              categories: ["natural"],
-              allowMagical: true,
-            },
+            restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           },
         },
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class Bladesong extends DDBEnricherData {
 
@@ -12,10 +13,7 @@ export default class Bladesong extends DDBEnricherData {
       activationType: "bonus",
       data: {
         name: "Activate Bladesong",
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

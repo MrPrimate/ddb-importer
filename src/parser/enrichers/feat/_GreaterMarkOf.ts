@@ -4,7 +4,7 @@ import DDBDataUtils from "../../lib/DDBDataUtils";
 import DDBEnricherData from "../data/DDBEnricherData";
 import GustOfWind from "../spell/GustOfWind";
 import Generic from "./Generic";
-import { actionActivation, activityDuration, activityRange, activitySave, activityTarget, activityTemplate, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { actionActivation, activityDuration, activityRange, activitySave, activityTarget, activityTemplate, enchantRestrictions, rangePatch, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /** One enchantment profile of a Greater Mark's enchant activity. */
 interface IGreaterMarkProfile {
@@ -27,7 +27,7 @@ interface IGreaterMarkEnchantment {
   advancementId: string;
   /** what the enchant activity's card says it is applied to */
   target: string;
-  restrictions: { type: string; allowMagical?: boolean };
+  restrictions: I5eActivityRestrictions;
   profiles: IGreaterMarkProfile[];
 }
 
@@ -88,7 +88,7 @@ export default class _GreaterMarkOf extends Generic {
           activityId: "ddbGrAbMarkEnc01",
           advancementId: "ddbGrAbMarkAdv01",
           target: "Aberrant Dragonmark",
-          restrictions: { type: "feat" },
+          restrictions: enchantRestrictions({ type: "feat" }),
           profiles: [{
             name: "Improved Fortitude",
             effectId: "ddbGrAbMarkEff01",
@@ -107,7 +107,7 @@ export default class _GreaterMarkOf extends Generic {
           activityId: "ddbGrStormEnch01",
           advancementId: "ddbGrStormAdv001",
           target: "Mark of Storm's Gust of Wind",
-          restrictions: { type: "spell", allowMagical: true },
+          restrictions: enchantRestrictions({ type: "spell", allowMagical: true }),
           profiles: [{
             name: "Improved Storm",
             effectId: "ddbGrStormEff001",
@@ -133,7 +133,7 @@ export default class _GreaterMarkOf extends Generic {
           advancementId: "ddbGrHealAdv0001",
           target: "Cure Wounds and Mark of Healing",
           // the free casts live on the Mark of Healing feat, the healing dice on the spells
-          restrictions: { type: "", allowMagical: true },
+          restrictions: enchantRestrictions({ allowMagical: true }),
           profiles: [
             {
               // "when you cast Cure Wounds": every copy, the character's own included

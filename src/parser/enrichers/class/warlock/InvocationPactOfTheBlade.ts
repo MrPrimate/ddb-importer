@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { actionActivation, damagePatch, durationPatch, meleeWeaponAttack, targetPatch } from "../../data/ActivityShapes";
+import { actionActivation, damagePatch, durationPatch, meleeWeaponAttack, targetPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Pact of the Blade (2024 invocation): a bonus-action enchant that turns a simple or martial
@@ -31,11 +31,7 @@ export default class InvocationPactOfTheBlade extends DDBEnricherData {
       id: InvocationPactOfTheBlade.ACTIVITY_ID,
       activationType: "bonus",
       data: {
-        restrictions: {
-          type: "weapon",
-          categories: ["simpleM", "martialM"],
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ categories: ["simpleM", "martialM"], allowMagical: true }),
         // the description parser reads "more than 5 feet away from you for 1 minute" as a
         // 1-minute duration, which dnd5e 6.0 would stamp onto the applied enchantment; the bond
         // lasts until it is replaced, the weapon is lost or the warlock dies

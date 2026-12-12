@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Exceptional Training. 2014: an enchantment making the companion's attacks magical (the 2014
@@ -30,10 +31,7 @@ export default class ExceptionalTraining extends DDBEnricherData {
       noTemplate: true,
       targetType: "creature",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

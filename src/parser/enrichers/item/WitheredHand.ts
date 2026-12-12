@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, itemProperty, itemUses } from "./_ItemActivities";
-import { instantDuration, limitedUses, specialDuration } from "../data/ActivityShapes";
+import { instantDuration, limitedUses, specialDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Withered Hand (The Crooked Moon Part One), whose +1 to spell attack rolls and save DCs DDB's
@@ -32,7 +32,7 @@ export default class WitheredHand extends DDBEnricherData {
         activationCondition: "Enchant your Unarmed Strike while you hold or wear the hand. Each use triggers Withering Curse",
         data: {
           duration: specialDuration("While you hold or wear the hand"),
-          restrictions: { type: "weapon", allowMagical: true },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         },
       }),
       itemProperty(WitheredHand.CURSE, DDBEnricherData.ACTIVITY_TYPES.DAMAGE, {

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment } from "./_ItemActivities";
-import { specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { equipmentRestrictions, selfEnchant, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Candleflame Helm (The Griffon's Saddlebag: Book Two): a bonus action creates a tiny flame above
@@ -27,8 +27,8 @@ export default class CandleflameHelm extends DDBEnricherData {
       rangeSelf: true,
       targetType: "self",
       data: {
-        enchant: { self: true },
-        restrictions: { type: "equipment", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: equipmentRestrictions({ allowMagical: true }),
         duration: specialDuration("Until you extinguish it, remove the helm or are incapacitated"),
         target: targetPatch({
           type: "self",

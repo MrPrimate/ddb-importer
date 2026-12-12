@@ -331,6 +331,26 @@ global {
     criticalBonus?: string;
   }
 
+  /** An enchant activity's `enchant` block: `self` enchants the activity's own item, with no item to pick. */
+  interface IActivityEnchantShape {
+    self?: boolean;
+  }
+
+  /**
+   * Which items an enchant activity can enchant: an item `type` ("weapon", "equipment", "" for any),
+   * its `categories` (weapon or equipment types such as "simpleM", "natural" or "shield") and item
+   * `properties`; `allowMagical` lets it enchant an item that is already magical.
+   */
+  interface IEnchantRestrictionsShape {
+    type?: "" | "weapon" | "equipment" | string;
+    categories?: string[];
+    properties?: string[];
+    allowMagical?: boolean;
+  }
+
+  /** A restrictions shorthand's fields: the shorthand sets the item type. */
+  type TEnchantRestrictionsShorthandShape = Omit<IEnchantRestrictionsShape, "type">;
+
   /**
    * A consumption target's own scaling: `scalingMode` "amount" scales the cost, "level" scales the
    * spell slot's level; `scalingFormula` sets the increment each step adds.

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class GhaalShaarat extends DDBEnricherData {
 
@@ -14,10 +15,7 @@ export default class GhaalShaarat extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

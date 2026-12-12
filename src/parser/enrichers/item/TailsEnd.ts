@@ -4,7 +4,7 @@ import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, itemProperty } from "./_ItemActivities";
 import { rarityAtLeast, rarityValue } from "./_RarityTier";
-import { activityDuration, durationPatch, specialRange } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, selfEnchant, specialRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Tail's End (Heliana's Guide to Monster Hunting: Part 2), every sword record. Split at the Seams
@@ -51,8 +51,8 @@ export default class TailsEnd extends WeaponProperties {
         activationType: "bonus",
         activationCondition: "Press the button on the hilt: the blade's sections detach, joined by the chain. Use it again to reform the sword",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you reform the sword as a bonus action" }),
         },
       }));

@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity } from "./_ItemActivities";
-import { damagePatch, instantDuration, permanentDuration, specialRange } from "../data/ActivityShapes";
+import { damagePatch, instantDuration, permanentDuration, specialRange, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Volt Gauntlets (The Griffon's Saddlebag: Book One): Unarmed Strikes made with your fists deal Piercing
@@ -37,7 +37,7 @@ export default class VoltGauntlets extends DDBEnricherData {
         activationCondition: "Enchant your Unarmed Strike while wearing the gauntlets",
         data: {
           duration: permanentDuration(),
-          restrictions: { type: "weapon", allowMagical: true },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         },
       }),
     ];

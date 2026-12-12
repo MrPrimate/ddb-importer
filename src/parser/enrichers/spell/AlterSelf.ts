@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activationPatch } from "../data/ActivityShapes";
+import { activationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /** One option of the spell: a self-enchantment profile and what it rides in while applied. */
 interface IAlterSelfOption {
@@ -85,9 +85,7 @@ export default class AlterSelf extends DDBEnricherData {
       name: AlterSelf.ACTIVITY_NAME,
       id: AlterSelf.ACTIVITY_ID,
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }
@@ -111,11 +109,7 @@ export default class AlterSelf extends DDBEnricherData {
           generateHealing: false,
           generateRange: false,
           data: {
-            restrictions: {
-              type: "weapon",
-              categories: ["natural"],
-              allowMagical: true,
-            },
+            restrictions: weaponRestrictions({ categories: ["natural"], allowMagical: true }),
           },
         },
         overrides: {

@@ -143,7 +143,7 @@ describe("small partner books item pass, first set (2026-12-06)", () => {
     const charm = (name: string) => named(ItemEnrichers.WeaponCharm, name, 281);
     const keys = (enricher: any) => enricher.effects[0].changes.map((change: any) => `${change.key}=${change.value}`);
     const blade = charm("Blade Weapon Charm, +2");
-    expect(blade.activity.data.restrictions).toEqual({ type: "weapon", allowMagical: true });
+    expect(blade.activity.data.restrictions).toEqual({ type: "weapon", allowMagical: true, categories: [], properties: [] });
     expect(keys(blade)).toEqual(["name={} (Blade Charm)", "system.properties=mgc", "system.attunement=required", "system.magicalBonus=2"]);
     expect(blade.effects[0].changes.at(-1).type).toBe("upgrade");
     // the charm needs no attunement of its own, so it can be attached
@@ -2446,7 +2446,7 @@ describe("Obojima: Tales from the Tall Grass item pass, batch 3 (2026-12-08)", (
     expect(JSON.parse(pop[0].conditions)).toEqual({ k: "item.damage.base.number", o: "gte", v: 1 });
     expect(JSON.parse(pop[1].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: true });
     expect(JSON.parse(pop[2].conditions).v[1]).toEqual({ k: "item.damage.base.bonus", o: "empty", v: false });
-    expect(ob(ItemEnrichers.KineticPop, "Kinetic Pop").activity.data.restrictions).toEqual({ type: "weapon", allowMagical: false });
+    expect(ob(ItemEnrichers.KineticPop, "Kinetic Pop").activity.data.restrictions).toEqual({ type: "weapon", allowMagical: false, categories: [], properties: [] });
     expect(effect(ob(ItemEnrichers.KineticPop, "Kinetic Pop"), "Kinetic Pop").daeSpecialDurations).toEqual(["1Hit"]);
 
     expect(effect(ob(ItemEnrichers.LanguageLore, "Language Lore"), "Language Lore").changes[0])

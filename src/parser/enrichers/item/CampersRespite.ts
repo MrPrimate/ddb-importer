@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, litWeaponEnchantment } from "./_ItemActivities";
-import { activityDuration, durationPatch, feetRange } from "../data/ActivityShapes";
+import { activityDuration, durationPatch, equipmentRestrictions, feetRange, selfEnchant } from "../data/ActivityShapes";
 
 /**
  * Camper's Respite (The Griffon's Saddlebag: Book Two): a bonus action and its first command word
@@ -40,8 +40,8 @@ export default class CampersRespite extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "Speak the first command word: the brazier burns as a torch until you speak it again",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "equipment", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: equipmentRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you speak the command word again" }),
         },
       }),

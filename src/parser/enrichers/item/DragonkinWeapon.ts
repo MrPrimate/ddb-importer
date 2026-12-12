@@ -3,7 +3,7 @@ import utils from "../../../lib/Utils";
 import type DDBItem from "../../item/DDBItem";
 import WeaponProperties from "./_WeaponProperties";
 import { itemActivity, weaponDamageBonus } from "./_ItemActivities";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Dragonkin Weapon (The Griffon's Saddlebag: Book One), the root and each weapon (the name hint): a +1
@@ -36,8 +36,8 @@ export default class DragonkinWeapon extends WeaponProperties {
       activationType: "special",
       activationCondition: "When you attune to the weapon: choose your Breath Weapon's damage type. Your Breath Weapon's save DC rises by the weapon's bonus",
       data: {
-        enchant: { self: true },
-        restrictions: { type: "weapon", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: weaponRestrictions({ allowMagical: true }),
         duration: permanentDuration(),
       },
     })];

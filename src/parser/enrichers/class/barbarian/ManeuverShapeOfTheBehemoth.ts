@@ -1,6 +1,6 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import { riders, toggleOffChanges } from "../../data/SelfEnchant";
-import { durationPatch } from "../../data/ActivityShapes";
+import { durationPatch, selfEnchant } from "../../data/ActivityShapes";
 
 /**
  * Embodying the behemoth is a self-enchantment whose riders are the form's effect and its
@@ -30,9 +30,7 @@ export default class ManeuverShapeOfTheBehemoth extends DDBEnricherData {
       noTemplate: true,
       data: {
         duration: durationPatch({ units: "minute", value: "1", concentration: true }),
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
       },
     };
   }

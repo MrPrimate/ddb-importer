@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { litWeaponEnchantment, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, reactionActivation, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, equipmentRestrictions, reactionActivation, selfEnchant, specialDuration, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 const ABLAZE = "While the shield is ablaze";
 
@@ -30,8 +30,8 @@ export default class InfernalAegis extends DDBEnricherData {
       rangeSelf: true,
       noTemplate: true,
       data: {
-        enchant: { self: true },
-        restrictions: { type: "equipment", allowMagical: true },
+        enchant: selfEnchant(),
+        restrictions: equipmentRestrictions({ allowMagical: true }),
         duration: specialDuration("Until you repeat the command word or stop holding the shield"),
         target: targetPatch({
           type: "self",

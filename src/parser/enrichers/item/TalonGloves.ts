@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { permanentDuration } from "../data/ActivityShapes";
+import { permanentDuration, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Talon Gloves (Monsters of Drakkenheim): a Climb Speed equal to your Speed (DDB's), and your
@@ -24,7 +24,7 @@ export default class TalonGloves extends DDBEnricherData {
       noConsumeTargets: true,
       data: {
         duration: permanentDuration(),
-        restrictions: { type: "weapon", allowMagical: true },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

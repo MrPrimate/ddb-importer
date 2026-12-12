@@ -1,5 +1,5 @@
 import Generic from "../Generic";
-import { activityActivation, durationPatch, rangePatch, specialActivation, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, durationPatch, rangePatch, specialActivation, targetPatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 /**
  * Investment of the Chain Master changes the familiar Find Familiar calls: it gains a flying or a
@@ -66,10 +66,7 @@ export default class EldritchInvocationsInvestmentOfTheChainMaster extends Gener
         noConsumeTargets: true,
         noTemplate: true,
         data: {
-          restrictions: {
-            type: "weapon",
-            allowMagical: true,
-          },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         },
       },
     };

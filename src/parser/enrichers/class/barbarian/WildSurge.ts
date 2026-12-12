@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityRoll, activitySave, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activityRoll, activitySave, damagePatch, durationPatch, rangePatch, specialActivation, targetPatch, templatePatch, weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class WildSurge extends DDBEnricherData {
 
@@ -138,10 +138,7 @@ export default class WildSurge extends DDBEnricherData {
               forceDialog: false,
               confirmTargets: "never",
             },
-            restrictions: {
-              type: "weapon",
-              allowMagical: true,
-            },
+            restrictions: weaponRestrictions({ allowMagical: true }),
           },
         },
       },

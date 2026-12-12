@@ -1,5 +1,6 @@
 import { utils } from "../../../lib/_module";
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 export default class ElementalWeapon extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class ElementalWeapon extends DDBEnricherData {
   override get activity(): IDDBActivityData {
     return {
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }

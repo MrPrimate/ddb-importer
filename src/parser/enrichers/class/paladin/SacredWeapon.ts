@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class SacredWeapon extends DDBEnricherData {
 
@@ -9,10 +10,7 @@ export default class SacredWeapon extends DDBEnricherData {
       noTemplate: true,
       targetType: "self",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: true,
-        },
+        restrictions: weaponRestrictions({ allowMagical: true }),
       },
     };
   }

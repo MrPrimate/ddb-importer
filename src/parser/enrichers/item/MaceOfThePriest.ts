@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { itemActivity, setItemCastDetails } from "./_ItemActivities";
-import { actionActivation, durationPatch } from "../data/ActivityShapes";
+import { actionActivation, durationPatch, selfEnchant, weaponRestrictions } from "../data/ActivityShapes";
 
 /**
  * Mace of the Priest (The Griffon's Saddlebag: Book Two, attunement by a cleric): DDB's +1 mace with
@@ -22,8 +22,8 @@ export default class MaceOfThePriest extends DDBEnricherData {
         activationType: "bonus",
         activationCondition: "While holding it: extend the haft into a quarterstaff (use it again to change it back into a mace)",
         data: {
-          enchant: { self: true },
-          restrictions: { type: "weapon", allowMagical: true },
+          enchant: selfEnchant(),
+          restrictions: weaponRestrictions({ allowMagical: true }),
           duration: durationPatch({ units: "spec", value: "", special: "Until you adjust the haft again" }),
         },
       }),

@@ -1,6 +1,6 @@
 import { utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activityActivation, bonusActivation, durationPatch, rangePatch, rangedSpellAttack, targetPatch } from "../../data/ActivityShapes";
+import { activityActivation, bonusActivation, durationPatch, rangePatch, rangedSpellAttack, selfEnchant, targetPatch } from "../../data/ActivityShapes";
 
 export default class StarryForm extends DDBEnricherData {
   // the options are modelled on this feature, so DDB's options are not built as documents
@@ -21,9 +21,7 @@ export default class StarryForm extends DDBEnricherData {
       useActivitySnippet: true,
       id: utils.namedIDStub("assume", { prefix: "starry", postfix: "core" }),
       data: {
-        enchant: {
-          self: true,
-        },
+        enchant: selfEnchant(),
         duration: durationPatch({ units: "minute", value: "10" }),
       },
     };

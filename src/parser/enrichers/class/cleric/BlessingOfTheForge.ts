@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { equipmentRestrictions, weaponRestrictions } from "../../data/ActivityShapes";
 
 export default class BlessingOfTheForge extends DDBEnricherData {
 
@@ -10,10 +11,7 @@ export default class BlessingOfTheForge extends DDBEnricherData {
       noTemplate: true,
       targetType: "self",
       data: {
-        restrictions: {
-          type: "weapon",
-          allowMagical: false,
-        },
+        restrictions: weaponRestrictions(),
       },
     };
   }
@@ -25,10 +23,7 @@ export default class BlessingOfTheForge extends DDBEnricherData {
         overrides: {
           name: "Armor Enchantment",
           data: {
-            restrictions: {
-              type: "equipment",
-              categories: ["heavy", "light", "medium"],
-            },
+            restrictions: equipmentRestrictions({ categories: ["heavy", "light", "medium"] }),
           },
         },
       },

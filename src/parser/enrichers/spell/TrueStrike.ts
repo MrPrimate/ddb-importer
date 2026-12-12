@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { weaponRestrictions } from "../data/ActivityShapes";
 
 export default class TrueStrike extends DDBEnricherData {
 
@@ -13,10 +14,7 @@ export default class TrueStrike extends DDBEnricherData {
       return {
         name: "Enchant Weapon",
         data: {
-          restrictions: {
-            type: "weapon",
-            allowMagical: true,
-          },
+          restrictions: weaponRestrictions({ allowMagical: true }),
         },
       };
     }
