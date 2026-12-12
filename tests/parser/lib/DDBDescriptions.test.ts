@@ -1893,6 +1893,8 @@ describe("DDBDescriptions.saveAdvantageConditions", () => {
     ["an avoid-having wording", "In addition, you have Advantage on saving throws made to avoid having the Prone condition.", ["prone"], false],
     ["a sleep clause after the status", "You have advantage on saving throws against being charmed, and magic can't put you to sleep.", ["charmed"], false],
     ["a long list with sleep", "You have advantage on saving throws against being charmed, frightened, paralyzed, poisoned, stunned, or put to sleep.", ["charmed", "frightened", "paralyzed", "poisoned", "stunned"], false],
+    ["saves after initiative rolls", "Lit by the lantern, the test hound has advantage on initiative rolls and saving throws against being blinded or deafened.", ["blinded", "deafened"], false],
+    ["saves after an escape check", "While wet, the test frog has advantage on ability checks and saving throws made to escape a net and saving throws to avoid being stunned.", ["stunned"], false],
   ])("reads %s", (_label, text, statuses, poison) => {
     expect(DDBDescriptions.saveAdvantageConditions(text)).toEqual({ statuses, poison });
   });

@@ -1519,9 +1519,12 @@ export default class DDBDescriptions {
    * The conditions a trait gives Advantage on saving throws against: "saving throws you make to
    * avoid or end the Charmed condition", "against being charmed or frightened", "against the
    * charmed and frightened conditions", "made to avoid having the Prone condition", "that you make
-   * to end the Grappled condition". A 2014 "against poison" is poison generally, so `poison` is set
-   * beside the Poisoned status. Disadvantage, Advantage on one ability's saves (Danger Sense), and
-   * spells, illusions or disease (no status to test) give nothing. AC5e can only test the save that
+   * to end the Grappled condition", also after another roll ("advantage on initiative rolls and
+   * saving throws against being charmed or frightened", "on ability checks and saving throws made to
+   * escape a grapple or saving throws to avoid being paralyzed or restrained"). A 2014 "against
+   * poison" is poison generally, so `poison` is set beside the Poisoned status. Disadvantage,
+   * Advantage on one ability's saves (Danger Sense), and spells, illusions or disease (no status to
+   * test) give nothing. AC5e can only test the save that
    * would impose a condition, so a save made only to end one (Powerful Build's Grappled) gives
    * nothing either.
    */
@@ -1531,7 +1534,7 @@ export default class DDBDescriptions {
     let poison = false;
     const words = new RegExp(`\\b(?:${DDBDescriptions.#CONDITION_WORDS})\\b|\\bpoison\\b(?! damage)`, "gi");
     for (const sentence of plain.split(/(?<=[.!?])\s+/)) {
-      const match = (/\badvantage on (?:all )?saving throws? (?<clause>(?:(?:that )?you make |made )?(?:to (?:avoid|resist|end)|against)[^.;]*?)(?=,? (?:and|but) (?:you|have)\b|[.;]|$)/i).exec(sentence);
+      const match = (/\badvantage on (?:(?:ability checks|initiative rolls) (?:and|or) )?(?:all )?saving throws? (?<clause>(?:(?:that )?you make |made )?(?:to (?:avoid|resist|end|escape)|against)[^.;]*?)(?=,? (?:and|but) (?:you|have)\b|[.;]|$)/i).exec(sentence);
       if (!match?.groups || !(/\b(?:avoid|against|resist)/i).test(match.groups.clause)) continue;
       for (const word of match.groups.clause.matchAll(words)) {
         const lower = word[0].toLowerCase();

@@ -1136,10 +1136,11 @@ export default class DDBMonsterFeature extends DDBActivityFactoryMixin<TDDBMonst
    * The legendary cost in the feature's own title, else at the head of its text. DDB sometimes
    * glues the next options into the text ("Move. ... Wave (Costs 2 Actions). ..."), and a cost
    * further in belongs to one of them. Titles also print "(Cost 2 Actions)", "(Costs 3 Uses)" and a bare "(2 Actions)";
-   * a bare "(2 uses)" is a use limit, not a cost.
+   * a bare "(2 uses)" is a use limit, not a cost. A semicolon may follow the cost ("(Costs 2 Actions;
+   * Roc Form Only)").
    */
   getActivationValue() {
-    const titleCost = /\((?:costs? ([0-9]+) (?:actions?|uses?)|([0-9]+) actions?)\)/i;
+    const titleCost = /\((?:costs? ([0-9]+) (?:actions?|uses?)|([0-9]+) actions?)[);]/i;
     const titleMatch = `${this.fullName ?? ""} ${this.name}`.match(titleCost);
     if (titleMatch) return parseInt(titleMatch[1] ?? titleMatch[2]);
     const textMatch = this.strippedHtml.match(/^[^.]{0,80}?\(costs? ([0-9]+) (?:actions?|uses?)\)/i);

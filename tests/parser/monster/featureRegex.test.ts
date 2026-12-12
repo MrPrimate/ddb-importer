@@ -1300,6 +1300,11 @@ describe("DDBMonsterFeature.prototype.getActivationValue", () => {
     const limit = makeFeatureMock({ name: "Flare", fullName: "Flare (2 Uses)", strippedHtml: "The lurker flares." });
     expect(limit.getActivationValue()).toBeNull();
   });
+
+  it("reads a title's cost followed by a semicolon", () => {
+    const form = makeFeatureMock({ name: "Flare", fullName: "Flare (Costs 3 Actions; Lantern Form Only)", strippedHtml: "The lurker flares." });
+    expect(form.getActivationValue()).toBe(3);
+  });
 });
 
 describe("DDBMonsterFeature.legendaryCopyActivityIds", () => {
