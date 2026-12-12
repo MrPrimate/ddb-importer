@@ -153,6 +153,16 @@ import FuelForTheFire from "../../../src/parser/enrichers/monster/AspectOfFire/F
 import Caustic from "../../../src/parser/enrichers/monster/CausticSlime/Caustic";
 import AshCover from "../../../src/parser/enrichers/monster/Ashsnake/AshCover";
 import ReyasKeenEye from "../../../src/parser/enrichers/monster/StrigTracker/ReyasKeenEye";
+import AgonizingGaze from "../../../src/parser/enrichers/monster/Angatra/AgonizingGaze";
+import AirHatred from "../../../src/parser/enrichers/monster/AlAeshmaGenie/AirHatred";
+import ArcticHunter from "../../../src/parser/enrichers/monster/Beli/ArcticHunter";
+import AuraOfValor from "../../../src/parser/enrichers/monster/Valkyrie/AuraOfValor";
+import AlchemicalBolt from "../../../src/parser/enrichers/monster/KoboldAlchemist/AlchemicalBolt";
+import AlchemicalDagger from "../../../src/parser/enrichers/monster/KoboldAlchemist/AlchemicalDagger";
+import AnimatingWorms from "../../../src/parser/enrichers/monster/WormheartedSuffragan/AnimatingWorms";
+import ArcaneDoubling from "../../../src/parser/enrichers/monster/Doppelrat/ArcaneDoubling";
+import AlienPiping from "../../../src/parser/enrichers/monster/Selang/AlienPiping";
+import AntlerGlaive from "../../../src/parser/enrichers/monster/FarDarrig/AntlerGlaive";
 import HauntersSpear from "../../../src/parser/enrichers/monster/RelentlessNightmare/HauntersSpear";
 import MothersVisage from "../../../src/parser/enrichers/monster/MotherLorinda/MothersVisage";
 import MindSwap from "../../../src/parser/enrichers/monster/Yithian/MindSwap";
@@ -2670,5 +2680,86 @@ describe("Humblewood monster enrichers", () => {
       ChangeHelper.advantageSkillChange("ste"),
       ChangeHelper.unsignedAddChange("4", 20, "system.attributes.ac.bonus"),
     ]);
+  });
+});
+
+describe("Tome of Beasts monster enrichers", () => {
+  const plain = <T>(Enricher: new (options: ConstructorParameters<typeof DamageAura>[0]) => T, name: string, text = "") =>
+    makeEnricherData(Enricher, { name, actions: null, ddbParser: { strippedHtml: text, actionData: { damageParts: [] } } });
+
+  it("makes a failed gaze save vulnerable to all damage until the end of the creature's next turn", () => {
+    const [effect] = plain(AgonizingGaze, "Agonizing Gaze").effects;
+    expect(effect.options).toMatchObject({ expiry: "targetEnd" });
+    expect(effect.changes).toEqual([ChangeHelper.damageVulnerabilityChange("ALL")]);
+  });
+
+  it("gives Advantage against flying targets through AC5e only", () => {
+    const [effect] = plain(AirHatred, "Air Hatred").effects;
+    expect(effect.options).toMatchObject({ transfer: true });
+    expect(effect.changes).toBeUndefined();
+    expect(effect.ac5eChanges).toEqual([ChangeHelper.ac5eChange("opponentActor.statuses.flying", 20, "flags.automated-conditions-5e.attack.advantage")]);
+  });
+
+  it("makes the snowy terrain senses a disabled Stealth and Perception toggle", () => {
+    const [effect] = plain(ArcticHunter, "Arctic Hunter").effects;
+    expect(effect.options).toMatchObject({ transfer: true, disabled: true });
+    expect(effect.changes).toEqual([ChangeHelper.advantageSkillChange("ste"), ChangeHelper.advantageSkillChange("prc")]);
+  });
+
+  it("gives allies in a 30-foot emanation Advantage on weapon attacks and ability checks", () => {
+    const e = plain(AuraOfValor, "Aura of Valor");
+    expect(e.type).toBe("utility");
+    expect(e.activity).toMatchObject({
+      targetType: "ally",
+      data: { range: { units: "self" }, target: { affects: { type: "ally" }, template: { type: "radius", size: "30", units: "ft" } }, behaviors: [{ type: "applyActiveEffect" }] },
+    });
+    const [effect] = e.effects;
+    expect(effect.standalone).toBe(true);
+    expect(effect.changes).toEqual([
+      ChangeHelper.ruleAdvantageChange("attack", { conditions: [ChangeHelper.WEAPON_ATTACK_FILTER] }),
+      ChangeHelper.ruleAdvantageChange("check"),
+    ]);
+  });
+
+  it("gives the alchemist's typeless damage the five Apothecary types", () => {
+    const types = ["acid", "cold", "fire", "lightning", "poison"];
+    const bolt = plain(AlchemicalBolt, "Alchemical Bolt", "Ranged Spell Attack: +5 to hit, range 60 ft., one target. Hit: 9 (2d6 + 2) damage of the type determined by Apothecary.");
+    expect(bolt.override).toEqual({ data: { "system.damage.base.types": types } });
+    const dagger = plain(AlchemicalDagger, "Alchemical Dagger", "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage plus 3 (1d6) damage of the type determined by Apothecary.");
+    expect(dagger.activity).toMatchObject({ removeDamageParts: true, damageParts: [{ number: 1, denomination: 6, types }] });
+    expect(plain(AlchemicalBolt, "Alchemical Bolt", "Hit: 9 (2d6 + 2) fire damage.").override).toBeNull();
+  });
+
+  it("raises the touched corpse as a Skeleton or a Zombie", () => {
+    const e = plain(AnimatingWorms, "Animating Worms", "The test priest touches a corpse.");
+    expect(e.type).toBe("summon");
+    expect(e.creatures).toEqual([{ name: "Skeleton", count: "1" }, { name: "Zombie", count: "1" }]);
+    expect(e.activity).toMatchObject({ data: { range: { override: true, value: "5", units: "ft" } } });
+  });
+
+  it("gives each melody its own effect, timed to the target's next turn or 10 minutes", () => {
+    const e = plain(AlienPiping, "Alien Piping");
+    expect(e.clearAutoEffects).toBe(true);
+    expect(e.activity).toEqual({ data: { midiProperties: { chooseEffects: true } } });
+    expect(e.effects.map((effect) => [effect.name, effect.statuses ?? [], effect.options?.expiry ?? effect.options?.durationSeconds])).toEqual([
+      ["Capering", [], "targetEnd"],
+      ["Captivating", ["Charmed"], "targetEnd"],
+      ["Disorienting", ["Incapacitated"], "targetEnd"],
+      ["Drowsy", ["Unconscious"], 600],
+      ["Haunting", ["Frightened"], "targetEnd"],
+    ]);
+    expect(e.effects[0].changes).toEqual([ChangeHelper.disadvantageAttackChange(), ChangeHelper.disadvantageAbilitySaveChange("dex")]);
+  });
+
+  it("lets the glaive deal piercing or slashing base damage", () => {
+    expect(plain(AntlerGlaive, "Antler Glaive").override).toEqual({ data: { "system.damage.base.types": ["piercing", "slashing"] } });
+  });
+
+  it("forms a Swarm of Rats for a minute", () => {
+    const e = plain(ArcaneDoubling, "Arcane Doubling", "The test rat copies itself.");
+    expect(e.type).toBe("summon");
+    expect(e.creatures).toEqual([{ name: "Swarm of Rats", count: "1" }]);
+    expect(e.activity).toMatchObject({ data: { duration: { override: true, value: "1", units: "minute" } } });
+    expect(e.activity.data).not.toHaveProperty("range");
   });
 });
