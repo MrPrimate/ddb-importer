@@ -4246,8 +4246,10 @@ ${this.data.system.description.value}
     const subject = "(?:The (?:.*)|(?:^|(?<=[.!?:]\\s))[A-Z][\\w’'-]+(?: (?:[A-Z][\\w’'-]+|of|the|von|d’[A-Z][\\w’'-]+))*)";
     // "Saidra asks a creature she can see within 60 feet to identify itself and casts Disintegrate
     // targeting the creature, ... using Charisma as the spellcasting ability": a clause may sit
-    // between the subject and the cast, and the target after the spell
-    const basicRegex = new RegExp(`${subject}(?: [^.]*? and)? casts(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature| targeting (?:the|that) creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell[’']s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from|in) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
+    // between the subject and the cast, and the target after the spell. DDB drops the "s" in places
+    // ("Szass Tam cast Blight or Dispel Magic, using ..."), so a bare "cast" reads too unless a modal
+    // or "to" governs it ("can cast the following spells")
+    const basicRegex = new RegExp(`${subject}(?: [^.]*? and)? (?:casts|(?<!\\b(?:can|can['’]t|cannot|to|could|may|might|would|will|must|not) )cast)(?: the)? (?<spells>.*?)(?<count> (?:twice|thrice|(?:two|three|four|five|\\d+) times)(?: in any combination)?)?(?: spell| cantrip| on that creature| targeting (?:the|that) creature)?(?<self> ?on (?:itself|herself|himself|themselves|themself))?(?: in response to (?:the|that) spell[’']s trigger)?(?: \\((?:spell )?save DC \\d+\\))?,? (?<components>requiring no (?:(?:verbal|somatic|material|spell|spellcasting),? (?:(?:or|and) )?)*components and )?using (?:the (?:same )?spell-?casting ability (?:as|from|in) (?:its )?[^.,(]+|(?<ability>\\w+) as (?:the|its) spell-?casting (?:ability|modifier))`, "i");
     // a bare cast with no ability clause, "The witch casts Misty Step.", "Response: The spellsword casts
     // the Shield spell.": case-sensitive, so only capitalised spell names read ("casts a spell" never does)
     const bareRegex = /(?:^|(?<=[.!?:]\s))(?:The [a-z][\w’' -]*?|[A-Z][\w’'-]+(?: [A-Z][\w’'-]+)*) casts (?:the )?(?<spells>[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*(?:(?:, (?:or )?| or )[A-Z][\w’'/-]*(?: [A-Z][\w’'/-]*| of| and| from)*)*)(?: spell)?\./;
@@ -4258,7 +4260,8 @@ ${this.data.system.description.value}
     // ("Sammaster uses Spellcasting to cast Blight"), or a Multiattack's "Doan makes three attacks and
     // uses" / "Cho'Rush makes two attacks, then uses"; another creature's cast ("Zorvath watches as
     // Nyssa uses ...", "then Nyssa makes one attack and uses ...") never reads. A reaction's trigger
-    // sentence is dropped first, as its cast is the one being reacted to.
+    // sentence is dropped first, as its cast is the one being reacted to. ", and if the target fails its
+    // saving throw" ends the spell list (Twisted Transformation).
     const escapeName = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[’‘']/g, "[’‘']");
     const fullName = (this.ddbMonster?.name ?? "").split("(")[0].replace(/[“”"]/g, "").trim();
     const nameWords = fullName
@@ -4274,7 +4277,7 @@ ${this.data.system.description.value}
     const namedSubject = subjects.length > 0
       ? `|(?:^|(?<=[.!?:]\\s))(?:${subjects.join("|")})(?: makes (?:(?! makes )[^.])*?(?: and|,? then))?`
       : "";
-    const useRegex = new RegExp(`(?:The (?:.*)${namedSubject}) uses Spellcasting to cast (?:either )?(?<spells>.*?)(?<self> on (?:itself|herself|himself|themselves|themself))?(?:, and it can|\\.)`, "i");
+    const useRegex = new RegExp(`(?:The (?:.*)${namedSubject}) uses Spellcasting to cast (?:either )?(?<spells>.*?)(?<self> on (?:itself|herself|himself|themselves|themself))?(?:, and (?:it can|if)\\b|\\.)`, "i");
     const withoutTrigger = this.strippedHtml
       .replace(/\bTrigger:.*?(?:[.!?](?=\s|$)|(?=\b(?:Response|Effect|Failure|Success)\s*(?:[:\u2014\u2013]|-\s)|\n|$))/g, "");
     const useMatch = withoutTrigger.match(useRegex);

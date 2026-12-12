@@ -862,6 +862,15 @@ describe("DDBMonsterFeature.prototype.getOtherCastSpells", () => {
     expect(makeCastMock("Trigger: The ally uses Spellcasting to cast Fireball. Response: The test mage moves 10 feet.").getOtherCastSpells()).toEqual([]);
   });
 
+  it("reads DDB's 'cast' without the s, but never a modal's 'can cast'", () => {
+    expect(makeCastMock("Zorvath cast Blur or Shield, using the same spellcasting ability as Spellcasting.", "", "Zorvath the Test").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Blur", "Shield"]);
+    expect(makeCastMock("The test mage can cast Blur, using the same spellcasting ability as Spellcasting.").getOtherCastSpells()).toEqual([]);
+  });
+
+  it("ends a Spellcasting cast's spell list at ', and if' the target fails its save", () => {
+    expect(makeCastMock("Zorvath uses Spellcasting to cast Slow, and if the target fails its saving throw, it also has the Blinded condition.", "", "Zorvath the Test").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Slow"]);
+  });
+
   it("reads a reaction's own cast after its trigger", () => {
     expect(makeCastMock("Trigger: The ally uses Spellcasting to cast Fireball. Response: Zorvath uses Spellcasting to cast Shield.", "", "Zorvath the Test").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Shield"]);
     expect(makeCastMock("Trigger: An enemy hits the test mage. Response\u2014The test mage uses Spellcasting to cast Shield.").getOtherCastSpells().map((s: any) => s.name)).toEqual(["Shield"]);
