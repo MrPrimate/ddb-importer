@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { attackPatch, damagePatch, rangePatch, usesPatch } from "../../data/ActivityShapes";
+import { attackPatch, damagePatch, descriptionPatch, rangePatch, usesPatch } from "../../data/ActivityShapes";
 
 export default class EldritchCannonForceBallista extends DDBEnricherData {
   override get type(): IDDBActivityType | null {
@@ -11,9 +11,7 @@ export default class EldritchCannonForceBallista extends DDBEnricherData {
       noTemplate: true,
       targetType: "creature",
       data: {
-        description: {
-          chatFlavor: "On hit pushed 5 ft away.",
-        },
+        description: descriptionPatch({ chatFlavor: "On hit pushed 5 ft away." }),
         range: rangePatch({ units: "ft", value: 120 }),
         target: {},
         attack: attackPatch({ ability: "int", type: "ranged", classification: "spell" }),

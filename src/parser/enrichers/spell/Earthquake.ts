@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activitySave, damagePatch, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activitySave, damagePatch, descriptionPatch, durationPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 export default class Earthquake extends DDBEnricherData {
   override get override(): IDDBOverrideData {
@@ -67,10 +67,10 @@ export default class Earthquake extends DDBEnricherData {
           data: {
             duration: durationPatch({ units: "inst", concentration: false, override: true }),
             img: "icons/magic/earth/lava-stone-fire-eye.webp",
-            description: {
+            description: descriptionPatch({
               chatFlavor:
                 "Place [[1d6]] Fissure ([[10 * 1d10]] Feet deep) fissure templates, creatures who fail save fall in.",
-            },
+            }),
             target: targetPatch({
               type: "space",
               count: "6",

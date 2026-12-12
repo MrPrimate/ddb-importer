@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, descriptionPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Cast is the ranged spell attack. A Critical Hit covers the target in glittering light, granting
@@ -44,7 +44,7 @@ export default class Flare extends DDBEnricherData {
         overrides: {
           data: {
             sort: 3,
-            description: { chatFlavor: "The flare falls slowly, shedding bright light in a 20-foot radius and dim light for a further 20 feet until the end of your next turn (both radii 10 feet more at character levels 5, 11 and 17)." },
+            description: descriptionPatch({ chatFlavor: "The flare falls slowly, shedding bright light in a 20-foot radius and dim light for a further 20 feet until the end of your next turn (both radii 10 feet more at character levels 5, 11 and 17)." }),
           },
         },
       }),

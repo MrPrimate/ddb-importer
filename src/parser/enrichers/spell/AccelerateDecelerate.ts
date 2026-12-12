@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityRoll, damagePatch, reactionActivation } from "../data/ActivityShapes";
+import { activityRoll, damagePatch, descriptionPatch, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * A reaction to an attack about to hit, cast in one of two modes. Accelerate adds 2d6 damage of the
@@ -51,7 +51,7 @@ export default class AccelerateDecelerate extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            description: { chatFlavor: "Reduce the damage the target takes from the attack by this amount, to a minimum of 0." },
+            description: descriptionPatch({ chatFlavor: "Reduce the damage the target takes from the attack by this amount, to a minimum of 0." }),
           },
         },
       },

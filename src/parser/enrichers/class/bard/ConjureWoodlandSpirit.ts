@@ -1,7 +1,7 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
 import type DDBClassFeatureEnricher from "../../DDBClassFeatureEnricher";
 import { travelersTrickDie } from "./_TravelersTricks";
-import { activitySave, damagePatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { activitySave, damagePatch, descriptionPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatureEnricher> {
 
@@ -17,9 +17,9 @@ export default class ConjureWoodlandSpirit extends DDBEnricherData<DDBClassFeatu
       addItemConsume: true,
       itemConsumeTargetName: "Bardic Inspiration",
       data: {
-        description: {
+        description: descriptionPatch({
           chatFlavor: "Conjures a Large spectral guardian cat in an unoccupied space within 60 ft; lasts while you concentrate, up to 10 minutes.",
-        },
+        }),
         range: rangePatch({ units: "ft", value: 60 }),
         duration: durationPatch({ units: "minute", value: "10" }),
         save: activitySave({

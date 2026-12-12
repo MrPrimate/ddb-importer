@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: two Hit Point Dice are spent with the slot (not rolled), one cast per die
@@ -34,7 +34,7 @@ export default class SanguineShield extends DDBEnricherData {
         overrides: {
           data: {
             sort: 10,
-            description: { chatFlavor: "5 for each creature within 30 feet below its Hit Point maximum, you included: add 5 as a situational bonus for each after the first, to at most 15 (5 more for each two slot levels above 2nd)." },
+            description: descriptionPatch({ chatFlavor: "5 for each creature within 30 feet below its Hit Point maximum, you included: add 5 as a situational bonus for each after the first, to at most 15 (5 more for each two slot levels above 2nd)." }),
           },
         },
       }),

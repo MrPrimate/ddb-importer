@@ -1,6 +1,6 @@
 import { DDBCompendiumFolders, DDBItemImporter, utils } from "../../../../lib/_module";
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { bonusActivation, consumptionPatch, enchantRestrictions, limitedUses, rollPatch, spellSlotTarget } from "../../data/ActivityShapes";
+import { bonusActivation, consumptionPatch, descriptionPatch, enchantRestrictions, limitedUses, rollPatch, spellSlotTarget } from "../../data/ActivityShapes";
 
 interface IElixirDetail {
   roll: string;
@@ -302,7 +302,7 @@ export default class ExperimentalElixir extends DDBEnricherData {
             prefix: "eea",
           }),
           data: {
-            ...(rowDescription ? { description: { value: `<p>${rowDescription}</p>` } } : {}),
+            ...(rowDescription ? { description: descriptionPatch({ value: `<p>${rowDescription}</p>` }) } : {}),
             flags: {
               ddbimporter: {
                 isElixirAdditionalActivity: true,

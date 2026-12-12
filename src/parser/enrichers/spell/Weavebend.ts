@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { activityCheck } from "../data/ActivityShapes";
+import { activityCheck, descriptionPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction redirects a spell of 3rd level or lower outright. Against a higher spell the caster
@@ -20,7 +20,7 @@ export default class Weavebend extends DDBEnricherData {
         check: activityCheck({
           ability: "spellcasting",
         }),
-        description: { chatFlavor: "Against a spell of 4th level or higher, make this check against DC 10 + that spell's level; on a success the spell is redirected." },
+        description: descriptionPatch({ chatFlavor: "Against a spell of 4th level or higher, make this check against DC 10 + that spell's level; on a success the spell is redirected." }),
       },
     };
   }

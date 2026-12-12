@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch, limitedUses } from "../../data/ActivityShapes";
+import { consumptionPatch, descriptionPatch, limitedUses } from "../../data/ActivityShapes";
 
 export default class KeeperOfSouls extends DDBEnricherData {
 
@@ -22,9 +22,7 @@ export default class KeeperOfSouls extends DDBEnricherData {
           max: "1",
           period: "turnStart",
         }),
-        description: {
-          chatFlavor: "Enemy dies within 60 feet of you.",
-        },
+        description: descriptionPatch({ chatFlavor: "Enemy dies within 60 feet of you." }),
         // the dying enemy's number of Hit Dice, picked as the scaling when used
         healing: DDBEnricherData.basicDamagePart({
           customFormula: "@scaling",

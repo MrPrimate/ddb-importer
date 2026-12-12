@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: two Hit Point Dice are spent with the slot and rolled as Necrotic damage.
@@ -34,7 +34,7 @@ export default class TheftOfVitae extends DDBEnricherData {
         overrides: {
           data: {
             sort: 10,
-            description: { chatFlavor: "Enter the triggering damage plus the Necrotic damage dealt as a situational bonus, to at most 15 (10 more per slot level above 2nd)." },
+            description: descriptionPatch({ chatFlavor: "Enter the triggering damage plus the Necrotic damage dealt as a situational bonus, to at most 15 (10 more per slot level above 2nd)." }),
           },
         },
       }),

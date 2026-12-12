@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieHealActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: three Hit Point Dice are spent with the slot and rolled as the touched
@@ -45,7 +45,7 @@ export default class BloodBond extends DDBEnricherData {
           damageParts: [DDBEnricherData.basicDamagePart({ customFormula: "0", type: "necrotic", scalingMode: "none", scalingNumber: null })],
         },
         overrides: {
-          data: { description: { chatFlavor: "Enter the Temporary Hit Points the creature has left from the spell as a situational bonus; it also loses them." } },
+          data: { description: descriptionPatch({ chatFlavor: "Enter the Temporary Hit Points the creature has left from the spell as a situational bonus; it also loses them." }) },
         },
       }),
     ];

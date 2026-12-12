@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { descriptionPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * DDB's Exhaustion effect carried no level and a zero-second duration. A failed Constitution save
@@ -19,9 +19,9 @@ export default class SepticShock extends DDBEnricherData {
           special: "A creature you can see that doesn't have all its Hit Points",
           override: true,
         }),
-        description: {
+        description: descriptionPatch({
           chatFlavor: "A target with less than half its Hit Points saves with Disadvantage.",
-        },
+        }),
       },
     };
   }

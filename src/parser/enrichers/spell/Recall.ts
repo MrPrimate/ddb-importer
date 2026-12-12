@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { reactionActivation } from "../data/ActivityShapes";
+import { descriptionPatch, reactionActivation } from "../data/ActivityShapes";
 
 /**
  * The cast records the caster's location (a marker until the end of their next turn). Teleport Back
@@ -30,7 +30,7 @@ export default class Recall extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            description: { chatFlavor: "Teleport to the recorded location (or the nearest unoccupied space) before the trigger resolves; the spell ends." },
+            description: descriptionPatch({ chatFlavor: "Teleport to the recorded location (or the nearest unoccupied space) before the trigger resolves; the spell ends." }),
           },
         },
       }),

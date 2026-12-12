@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieDamageActivities } from "./_HitDiceSpell";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch } from "../data/ActivityShapes";
 
 /**
  * Grim Hollow blood magic: four Hit Point Dice are spent with the slot, and each creature in the
@@ -38,7 +38,7 @@ export default class CircleOfScarlet extends DDBEnricherData {
         overrides: {
           data: {
             sort: 10,
-            description: { chatFlavor: "10 Temporary Hit Points for each creature that failed the save: add 10 as a situational bonus for each failure after the first." },
+            description: descriptionPatch({ chatFlavor: "10 Temporary Hit Points for each creature that failed the save: add 10 as a situational bonus for each failure after the first." }),
           },
         },
       }),

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
+import { descriptionPatch } from "../data/ActivityShapes";
 
 export default class AbsorbElements extends DDBEnricherData {
 
@@ -10,9 +11,9 @@ export default class AbsorbElements extends DDBEnricherData {
     return {
       name: `${this.data.name} Effect`,
       data: {
-        description: {
+        description: descriptionPatch({
           chatFlavor: "Uses the damage type of the triggered attack: Acid, Cold, Fire, Lightning, or Thunder.",
-        },
+        }),
       },
     };
   }

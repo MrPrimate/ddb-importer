@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySave } from "../data/ActivityShapes";
+import { activityActivation, activitySave, descriptionPatch } from "../data/ActivityShapes";
 
 const AREA_CREATURES: I5eActivityTarget = { override: true, affects: { count: "", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -50,7 +50,7 @@ export default class RedRain extends DDBEnricherData {
         overrides: {
           data: {
             sort: 11,
-            description: { chatFlavor: "The creature also gains 1 Exhaustion level, and its Hit Point maximum drops by the Necrotic damage dealt until it removes every Exhaustion level from the spell." },
+            description: descriptionPatch({ chatFlavor: "The creature also gains 1 Exhaustion level, and its Hit Point maximum drops by the Necrotic damage dealt until it removes every Exhaustion level from the spell." }),
           },
         },
       }),

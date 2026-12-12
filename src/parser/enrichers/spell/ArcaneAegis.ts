@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB sent an empty damage roll beside the Temporary Hit Points. Cast grants the 2d10 Temporary Hit
@@ -54,7 +54,7 @@ export default class ArcaneAegis extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            description: { chatFlavor: "Enter the Temporary Hit Points the attack took from you as a situational bonus." },
+            description: descriptionPatch({ chatFlavor: "Enter the Temporary Hit Points the attack took from you as a situational bonus." }),
           },
         },
       }),

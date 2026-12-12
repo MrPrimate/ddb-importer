@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, damagePatch, targetPatch, templatePatch } from "../data/ActivityShapes";
+import { activityActivation, damagePatch, descriptionPatch, targetPatch, templatePatch } from "../data/ActivityShapes";
 
 /**
  * DDB put the loser's damage on the Wisdom save, which only decides whether an unwilling creature is
@@ -47,7 +47,7 @@ export default class GameOfFate extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            description: { chatFlavor: "A higher wager raises the damage, up to 12d6." },
+            description: descriptionPatch({ chatFlavor: "A higher wager raises the damage, up to 12d6." }),
           },
         },
       }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { damagePatch, targetPatch } from "../data/ActivityShapes";
+import { damagePatch, descriptionPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The triggering creature takes Psychic damage equal to the damage it dealt to the caster's ally,
@@ -24,9 +24,9 @@ export default class MirroredAgony extends DDBEnricherData {
             DDBEnricherData.basicDamagePart({ customFormula: "0", types: ["psychic"], scalingMode: "none" }),
           ],
         }),
-        description: {
+        description: descriptionPatch({
           chatFlavor: "Enter the damage the creature dealt to your ally as the situational bonus.",
-        },
+        }),
       },
     };
   }

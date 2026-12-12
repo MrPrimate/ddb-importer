@@ -1,6 +1,6 @@
 /**
  * Builders for the dnd5e activity data blocks enrichers write by hand: activation, duration, range,
- * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell, visibility, summon and transform. Each returns a fresh dnd5e-shaped object, usable inside an activity
+ * roll, uses, save, check, target, template, consumption, attack, damage, enchant, cast spell, visibility, summon, transform, description and teleport. Each returns a fresh dnd5e-shaped object, usable inside an activity
  * hint's `data`, as a `build.*Override` value, or in parser code, so a change to dnd5e's activity
  * data model is made here rather than in every enricher.
  *
@@ -550,7 +550,7 @@ export function summonProfile({
  */
 export function activityTransform({
   customize = false, formless = false, mode = "cr", preset = "",
-}: IActivityTransformShape = {}): I5eActivityTransform {
+}: TActivityTransformShape = {}): I5eActivityTransform {
   return { customize, formless, mode, preset };
 }
 
@@ -580,4 +580,21 @@ export function transformProfile({
     types,
     uuid,
   });
+}
+
+/**
+ * Only the description fields given: the parser writes the activity's `chatFlavor`, so a block in
+ * `data` merges over it. `value` is the dnd5e 6 chat description HTML.
+ */
+export function descriptionPatch({ chatFlavor, value }: TActivityDescriptionShape): TActivityDescriptionShape {
+  return definedFields({ chatFlavor, value });
+}
+
+/**
+ * Only the teleport fields given. A custom distance needs `override: true` with `value` (blank for
+ * any distance); `units` left out keeps dnd5e's default length unit, which follows the world's
+ * metric setting, so give it only when the text fixes one.
+ */
+export function teleportPatch({ override, units, value }: I5eActivityTeleport): I5eActivityTeleport {
+  return definedFields({ override, units, value });
 }

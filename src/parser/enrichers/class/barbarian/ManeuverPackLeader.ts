@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { rangePatch } from "../../data/ActivityShapes";
+import { descriptionPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class ManeuverPackLeader extends DDBEnricherData {
 
@@ -20,9 +20,7 @@ export default class ManeuverPackLeader extends DDBEnricherData {
       targetType: "creature",
       data: {
         range: rangePatch({ units: "ft", value: "5" }),
-        description: {
-          chatFlavor: "The triggering attack has advantage.",
-        },
+        description: descriptionPatch({ chatFlavor: "The triggering attack has advantage." }),
       },
     };
   }

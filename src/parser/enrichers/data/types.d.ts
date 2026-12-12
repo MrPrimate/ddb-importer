@@ -408,7 +408,10 @@ global {
    * the profiles' actors, "form" from the linked effects; `customize` uses the activity's own
    * settings rather than the preset's. A class identifier goes in `visibility`, not here.
    */
-  type IActivityTransformShape = Omit<I5eActivityTransform, "identifier">;
+  type TActivityTransformShape = Omit<I5eActivityTransform, "identifier">;
+
+  /** An activity's chat description: `chatFlavor` text and the dnd5e 6 `value` HTML. */
+  type TActivityDescriptionShape = NonNullable<I5eActivityBase["description"]>;
 
   /**
    * One transform profile: the actor `uuid` (or a "Name#ddbId" `name` the profile resolver reads),

@@ -314,7 +314,7 @@ When there is no DDB action to read the spent count from, build the uses with `l
 
 ### Activity data blocks: use the builders
 
-Do not write an activation, duration, range, target, template, roll, save, check, attack, damage, uses, consumption, enchant, restrictions, cast spell, visibility, summon or transform block as an object literal.
+Do not write an activation, duration, range, target, template, roll, save, check, attack, damage, uses, consumption, enchant, restrictions, cast spell, visibility, summon, transform, description or teleport block as an object literal.
 Use the builders in `src/parser/enrichers/data/ActivityShapes.ts`, which return the shapes dnd5e stores.
 If dnd5e changes its activity data model, only that file changes, not every enricher.
 Older enrichers still contain some literal blocks, so do not copy one from a neighbour.
@@ -337,6 +337,8 @@ Older enrichers still contain some literal blocks, so do not copy one from a nei
 | visibility | `classLevelVisibility(this.classIdentifier("Bard"), 10)` (from Bard level 10), `visibilityPatch({ identifier, minLevel, maxLevel, requireAttunement, requireIdentification })` (a patch only: `requireMagic` is the `requireMagic` hint field, set before `data` is merged) |
 | summon | `activitySummon({ mode: "cr" })`, `summonMatch({ proficiency: true, attacks: true })`, `summonBonuses({ hp: "5 * @item.level" })` (whole blocks, every left-out field at dnd5e's default); `summonBonusesPatch({ ac: "2" })` in an activity with `duplicate: true`, which copies the finished activity and would otherwise lose bonuses the companion parser added (such as its Hit Dice); `summonProfile({ uuid, count: "2", minLevel: 5 })` (only the fields given) |
 | transform | `activityTransform({ preset: "wildshape" })`, `activityTransform({ customize: true, mode: "", preset: "polymorph" })` (the whole block, left-out fields at dnd5e's defaults: by challenge rating, not customised; a class identifier goes in `visibility`, not here); `transformSettings({ keep: ["hp"], tempFormula: "@source.attributes.hp.max" })` (only the settings given: dnd5e fills the rest from its own defaults, not the preset's); `transformProfile({ name: "Crab#16833" })`, `transformProfile({ cr: "1", minLevel: 8, types: ["beast"] })` (only the fields given) |
+| description | `descriptionPatch({ chatFlavor: "On a failed save" })`, `descriptionPatch({ value: "<p>...</p>" })` (a patch only: the parser writes the activity's `chatFlavor`; an item's own `system.description` stays a literal) |
+| teleport | `teleportPatch({ override: true, value: "30" })` (a patch only: give `units` only when the text fixes one, since dnd5e's default follows the world's metric setting) |
 | uses | `limitedUses({ max: "1", period: "lr" })`, `limitedUses({ max: "3", recovery: [{ period: "dawn", type: "formula", formula: "1d3" }] })`, `usesPatch({ ... })` |
 | consumption | `activityConsumption({ targets: [itemUsesTarget()], scaling: "9" })` (scaling `true` for no maximum), `consumptionPatch({ ... })` |
 | consumption target | `itemUsesTarget("1", "feat:sorcery-points")`, `activityUsesTarget()`, `spellSlotTarget("1", "1", { scalingMode: "level" })`, `hitDiceTarget("largest")`, `attributeTarget("spells.pact.value")`, `materialTarget("arrow")`, `consumeTarget({ type, target, value })` |

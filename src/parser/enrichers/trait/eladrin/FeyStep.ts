@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { damagePatch, durationPatch, feetRange, limitedUses, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { damagePatch, durationPatch, feetRange, limitedUses, targetPatch, teleportPatch, templatePatch } from "../../data/ActivityShapes";
 
 export default class FeyStep extends DDBEnricherData {
 
@@ -91,10 +91,7 @@ export default class FeyStep extends DDBEnricherData {
           noConsumeTargets: true,
           activationType: "special",
           data: {
-            teleport: {
-              override: true,
-              value: "30",
-            },
+            teleport: teleportPatch({ override: true, value: "30" }),
             range: feetRange("5"),
             target: targetPatch({
               type: "creature",

@@ -1,6 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieHealActivities } from "./_HitDiceSpell";
 import { SELF_TARGET } from "./_SlotFreeActivity";
+import { descriptionPatch } from "../data/ActivityShapes";
 
 /**
  * The reaction spends one Hit Point Die (one more per slot level above 1st) with the slot and heals
@@ -25,7 +26,7 @@ export default class DevilsDue extends DDBEnricherData {
       },
       overrides: {
         data: {
-          description: { chatFlavor: "Double the Hit Points regained if the creature took damage from a Critical Hit. The extra dice for a higher slot are optional: with fewer dice left, untick the Hit Point Dice consumption, spend what you have by hand and roll only that many dice for the healing." },
+          description: descriptionPatch({ chatFlavor: "Double the Hit Points regained if the creature took damage from a Critical Hit. The extra dice for a higher slot are optional: with fewer dice left, untick the Hit Point Dice consumption, spend what you have by hand and roll only that many dice for the healing." }),
         },
       },
     }));

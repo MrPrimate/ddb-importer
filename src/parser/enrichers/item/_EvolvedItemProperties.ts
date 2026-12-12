@@ -1,7 +1,7 @@
 import { utils } from "../../../lib/_module";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityActivation, activityEnchant, activityRoll, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityEnchant, activityRoll, descriptionPatch, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Arcana Unleashed "Evolving Magic Items" property tables (Rare, Very Rare and Legendary).
@@ -531,7 +531,7 @@ export default class EvolvedItemProperties {
         spell: spell.name,
         data: {
           activation: activityActivation({ type: "action" }),
-          description: { ...(description ? { chatFlavor: description } : {}), value: EvolvedItemProperties.descriptionHtml(property) },
+          description: descriptionPatch({ chatFlavor: description || undefined, value: EvolvedItemProperties.descriptionHtml(property) }),
           spell: challenge,
           ...(ownsUse ? { uses: dawnUses(1), ...ownUseConsumption() } : {}),
         } as Partial<I5eActivity>,
@@ -545,7 +545,7 @@ export default class EvolvedItemProperties {
         type: "utility",
         data: {
           activation: activityActivation({ type: use.activation, condition: use.condition ?? "" }),
-          description: { value: EvolvedItemProperties.descriptionHtml(property) },
+          description: descriptionPatch({ value: EvolvedItemProperties.descriptionHtml(property) }),
           target: targetPatch({ type: "self", count: "" }),
           uses: dawnUses(use.max),
           ...ownUseConsumption(),
@@ -646,7 +646,7 @@ export default class EvolvedItemProperties {
       type: "enchant",
       name: `Apply ${property.name}`,
       img: ENCHANTMENT_IMG,
-      description: { value: EvolvedItemProperties.descriptionHtml(property) },
+      description: descriptionPatch({ value: EvolvedItemProperties.descriptionHtml(property) }),
       activation: specialActivation("The DM evolves a magic item"),
       target: targetPatch({ type: "object", count: "1" }),
       effects: [{

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { consumptionPatch } from "../../data/ActivityShapes";
+import { consumptionPatch, descriptionPatch } from "../../data/ActivityShapes";
 
 export default class BlessedHealer extends DDBEnricherData {
 
@@ -15,9 +15,7 @@ export default class BlessedHealer extends DDBEnricherData {
       addScalingMode: "amount",
       addScalingFormula: "1",
       data: {
-        description: {
-          chatFlavor: "Choose level of spell for scaling",
-        },
+        description: descriptionPatch({ chatFlavor: "Choose level of spell for scaling" }),
         consumption: consumptionPatch({ scaling: "9" }),
         healing: DDBEnricherData.basicDamagePart({
           bonus: "3",

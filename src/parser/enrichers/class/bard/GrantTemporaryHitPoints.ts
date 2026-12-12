@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { durationPatch, rangePatch } from "../../data/ActivityShapes";
+import { descriptionPatch, durationPatch, rangePatch } from "../../data/ActivityShapes";
 
 export default class GrantTemporaryHitPoints extends DDBEnricherData {
 
@@ -12,9 +12,9 @@ export default class GrantTemporaryHitPoints extends DDBEnricherData {
       targetType: "creature",
       activationType: "bonus",
       data: {
-        description: {
+        description: descriptionPatch({
           chatFlavor: "While the target has these Temporary Hit Points, it can lose all of them when it hits with a weapon or Unarmed Strike to deal that many extra Radiant damage.",
-        },
+        }),
         range: rangePatch({ units: "ft", value: 30 }),
         duration: durationPatch({ units: "minute", value: "10" }),
         healing: DDBEnricherData.basicDamagePart({

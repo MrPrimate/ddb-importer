@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, spellcastingCheck } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch, spellcastingCheck } from "../data/ActivityShapes";
 
 /**
  * While the spell lasts, each time the target tries to cast a spell of this spell's level or lower
@@ -31,7 +31,7 @@ export default class Cannotrip extends DDBEnricherData {
         overrides: {
           data: {
             sort: 2,
-            description: { chatFlavor: "The target makes an ability check with its own spellcasting ability against your spell save DC; on a failure it wastes its action, but not its spell slot." },
+            description: descriptionPatch({ chatFlavor: "The target makes an ability check with its own spellcasting ability against your spell save DC; on a failure it wastes its action, but not its spell slot." }),
           },
         },
         build: {

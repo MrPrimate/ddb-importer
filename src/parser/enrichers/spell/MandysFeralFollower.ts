@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation, activitySummon, activityTransform, summonBonuses, summonMatch, transformProfile, transformSettings } from "../data/ActivityShapes";
+import { activityActivation, activitySummon, activityTransform, descriptionPatch, summonBonuses, summonMatch, transformProfile, transformSettings } from "../data/ActivityShapes";
 
 /**
  * The cast touches one Medium or smaller beast, plus one more per slot level above 4th, and is one
@@ -131,7 +131,7 @@ export default class MandysFeralFollower extends DDBEnricherData {
         overrides: {
           data: {
             sort: 3,
-            description: { chatFlavor: "The spell ends on this creature when it has no temporary hit points left." },
+            description: descriptionPatch({ chatFlavor: "The spell ends on this creature when it has no temporary hit points left." }),
           },
         },
       }),

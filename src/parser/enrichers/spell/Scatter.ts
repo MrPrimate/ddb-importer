@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { durationPatch, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { durationPatch, specialActivation, targetPatch, teleportPatch } from "../data/ActivityShapes";
 
 export default class Scatter extends DDBEnricherData {
 
@@ -31,10 +31,7 @@ export default class Scatter extends DDBEnricherData {
           noConsumeTargets: true,
           noSpellslot: true,
           data: {
-            teleport: {
-              override: true,
-              value: "120",
-            },
+            teleport: teleportPatch({ override: true, value: "120" }),
           },
         },
       },

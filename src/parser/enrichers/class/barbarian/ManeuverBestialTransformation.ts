@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { castSpellPatch } from "../../data/ActivityShapes";
+import { castSpellPatch, descriptionPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverBestialTransformation extends DDBEnricherData {
 
@@ -19,9 +19,9 @@ export default class ManeuverBestialTransformation extends DDBEnricherData {
       addSpellUuid: "Polymorph",
       data: {
         spell: castSpellPatch({ spellbook: false }),
-        description: {
+        description: descriptionPatch({
           chatFlavor: "Constitution is your spellcasting ability, and you can only become a beast of CR half your level or lower.",
-        },
+        }),
       },
     };
   }

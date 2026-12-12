@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { itemUsesTarget } from "../../data/ActivityShapes";
+import { descriptionPatch, itemUsesTarget } from "../../data/ActivityShapes";
 
 export default class ManeuverAxolotlsRegeneration extends DDBEnricherData {
 
@@ -59,9 +59,7 @@ export default class ManeuverAxolotlsRegeneration extends DDBEnricherData {
             itemUsesTarget(6, "maneuver-points"),
           ],
           data: {
-            description: {
-              chatFlavor: "You also regrow a lost limb or organ of your choice.",
-            },
+            description: descriptionPatch({ chatFlavor: "You also regrow a lost limb or organ of your choice." }),
           },
         },
       },

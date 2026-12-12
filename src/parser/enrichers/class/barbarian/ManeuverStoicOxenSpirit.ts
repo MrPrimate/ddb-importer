@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverStoicOxenSpirit extends DDBEnricherData {
 
@@ -18,9 +19,9 @@ export default class ManeuverStoicOxenSpirit extends DDBEnricherData {
       activationCondition: "You become charmed or frightened",
       targetType: "self",
       data: {
-        description: {
+        description: descriptionPatch({
           chatFlavor: "The triggering charmed or frightened condition ends, and you have advantage on attack rolls against the creature that caused it until the end of your next turn.",
-        },
+        }),
       },
     };
   }

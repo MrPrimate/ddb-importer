@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { hitDieActivityNames, hitDieDamageActivities } from "./_HitDiceSpell";
 import { slotFreeActivity } from "./_SlotFreeActivity";
-import { activityActivation } from "../data/ActivityShapes";
+import { activityActivation, descriptionPatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = {
   override: true,
@@ -29,7 +29,7 @@ export default class Mortality extends DDBEnricherData {
           ...activity,
           build: { ...activity.build, noeffect: false },
           overrides: {
-            data: { description: { chatFlavor: "The damage lowers the Hit Point maximum; the creature's current Hit Points drop by the same amount." } },
+            data: { description: descriptionPatch({ chatFlavor: "The damage lowers the Hit Point maximum; the creature's current Hit Points drop by the same amount." }) },
           },
         })),
       slotFreeActivity({

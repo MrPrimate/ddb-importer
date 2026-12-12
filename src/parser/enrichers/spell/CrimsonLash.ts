@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { HIT_DIE_SIZES, hitDieCastActivities } from "./_HitDiceSpell";
 import { SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, rangePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, descriptionPatch, rangePatch } from "../data/ActivityShapes";
 
 const TARGET: I5eActivityTarget = { override: true, affects: { count: "1", type: "creature", choice: false, special: "" }, template: {} };
 
@@ -63,7 +63,7 @@ export default class CrimsonLash extends DDBEnricherData {
         overrides: {
           data: {
             sort: 20,
-            description: { chatFlavor: "Enter the lash damage the creature took as a situational bonus; its Hit Point maximum drops by that much." },
+            description: descriptionPatch({ chatFlavor: "Enter the lash damage the creature took as a situational bonus; its Hit Point maximum drops by that much." }),
           },
         },
       }),

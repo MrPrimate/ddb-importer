@@ -1,5 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
-import { activitySave, rangePatch, specialActivation, targetPatch, templatePatch } from "../../data/ActivityShapes";
+import { activitySave, rangePatch, specialActivation, targetPatch, teleportPatch, templatePatch } from "../../data/ActivityShapes";
 
 /**
  * Path of the World Tree: the parsed reaction save is the primary; "Branches
@@ -83,11 +83,7 @@ export default class BranchesOfTheTree extends DDBEnricherData {
         overrides: {
           data: {
             // the destination is beside you, not measured from the creature
-            teleport: {
-              override: true,
-              value: "",
-              units: "ft",
-            },
+            teleport: teleportPatch({ override: true, units: "ft", value: "" }),
           },
         },
       },

@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { teleportPatch } from "../../data/ActivityShapes";
 
 /**
  * Trickster's Transposition (2024 Trickery Domain): a bonus action teleport to the Invoke
@@ -20,11 +21,7 @@ export default class TrickstersTransposition extends DDBEnricherData {
       targetType: "self",
       rangeSelf: true,
       data: {
-        teleport: {
-          override: true,
-          value: "",
-          units: "ft",
-        },
+        teleport: teleportPatch({ override: true, units: "ft", value: "" }),
       },
     };
   }

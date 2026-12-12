@@ -1,7 +1,7 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import DDBDescriptions from "../../lib/DDBDescriptions";
 import * as DDBTemplateStrings from "../../lib/DDBTemplateStrings";
-import { activityActivation, activitySummon, enchantRestrictions, specialActivation, summonBonuses, summonMatch, summonProfile, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activitySummon, descriptionPatch, enchantRestrictions, specialActivation, summonBonuses, summonMatch, summonProfile, targetPatch } from "../data/ActivityShapes";
 
 /**
  * How a familiar summon is paid for:
@@ -71,7 +71,7 @@ export default class _FamiliarFeat extends DDBEnricherData {
         addConsumptionScalingMax: slotCast ? "9" : undefined,
         data: {
           ..._FamiliarFeat.familiarSummonData(),
-          ...(description ? { description: { value: description } } : {}),
+          ...(description ? { description: descriptionPatch({ value: description }) } : {}),
         },
       },
     };

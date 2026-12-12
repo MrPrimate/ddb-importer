@@ -1,6 +1,6 @@
 import DDBEnricherData from "../data/DDBEnricherData";
 import { SELF_RANGE, SELF_TARGET, slotFreeActivity } from "./_SlotFreeActivity";
-import { actionActivation, activityActivation, activitySave, activityTarget, activityTemplate, savePatch } from "../data/ActivityShapes";
+import { actionActivation, activityActivation, activitySave, activityTarget, activityTemplate, descriptionPatch, savePatch } from "../data/ActivityShapes";
 
 /**
  * DDB rolled the eruption as the cast. The cast draws the bones (a self utility), and each Small or
@@ -63,7 +63,7 @@ export default class BoneCage extends DDBEnricherData {
       overrides: {
         data: {
           sort: 2 + i,
-          description: { chatFlavor: "Roll once for each corpse of this size and apply the total of all the corpse rolls as temporary hit points." },
+          description: descriptionPatch({ chatFlavor: "Roll once for each corpse of this size and apply the total of all the corpse rolls as temporary hit points." }),
         },
       },
     }));
@@ -93,7 +93,7 @@ export default class BoneCage extends DDBEnricherData {
         overrides: {
           data: {
             sort: 7,
-            description: { chatFlavor: "The damage is your remaining temporary hit points; remove them after the eruption." },
+            description: descriptionPatch({ chatFlavor: "The damage is your remaining temporary hit points; remove them after the eruption." }),
           },
         },
       }),

@@ -1,5 +1,5 @@
 import DDBEnricherData from "../data/DDBEnricherData";
-import { targetPatch } from "../data/ActivityShapes";
+import { descriptionPatch, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The creature returns to life with Hit Points equal to the caster's current total, read from the
@@ -24,9 +24,9 @@ export default class Martyr extends DDBEnricherData {
           override: true,
         }),
         healing: DDBEnricherData.basicDamagePart({ customFormula: "@attributes.hp.value", types: ["healing"], scalingMode: "none" }),
-        description: {
+        description: descriptionPatch({
           chatFlavor: "You drop to 0 Hit Points with two failed Death Saving Throws and must immediately make a Death Saving Throw. You can't regain Hit Points until you make it.",
-        },
+        }),
       },
     };
   }

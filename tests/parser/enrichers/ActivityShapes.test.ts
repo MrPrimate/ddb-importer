@@ -14,6 +14,8 @@ import {
   activityTransform,
   transformProfile,
   transformSettings,
+  descriptionPatch,
+  teleportPatch,
   castSpell,
   castSpellPatch,
   activityEnchant,
@@ -493,6 +495,18 @@ describe("ActivityShapes transform", () => {
     expect(transformProfile({ name: "Crab#16833" })).toEqual({ name: "Crab#16833" });
     expect(transformProfile({ cr: "1", minLevel: 8, maxLevel: null, movement: ["fly"], sizes: [], types: ["beast"] }))
       .toEqual({ cr: "1", level: { min: 8, max: null }, movement: ["fly"], sizes: [], types: ["beast"] });
+  });
+});
+
+describe("ActivityShapes description and teleport", () => {
+  it("descriptionPatch writes only the fields given", () => {
+    expect(descriptionPatch({ chatFlavor: "On a hit" })).toEqual({ chatFlavor: "On a hit" });
+    expect(descriptionPatch({ chatFlavor: undefined, value: "<p>Text</p>" })).toEqual({ value: "<p>Text</p>" });
+  });
+
+  it("teleportPatch writes only the fields given, leaving the world's default unit", () => {
+    expect(teleportPatch({ override: true, value: "30" })).toEqual({ override: true, value: "30" });
+    expect(teleportPatch({ override: true, units: "ft", value: "" })).toEqual({ override: true, units: "ft", value: "" });
   });
 });
 

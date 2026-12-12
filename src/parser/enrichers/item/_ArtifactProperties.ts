@@ -3,7 +3,7 @@ import { CompendiumHelper, DDBCompendiumFolders, DDBEffectImporter, DDBItemImpor
 import DDBEnricherData from "../data/DDBEnricherData";
 import ChangeHelper from "../effects/ChangeHelper";
 import { dawnUses, ownUseConsumption, PROPERTY_ENCHANTMENT_IMG, propertyBaseEffect } from "./_EnchantPropertyShared";
-import { activityActivation, activityEnchant, activitySave, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
+import { activityActivation, activityEnchant, activitySave, descriptionPatch, enchantRestrictions, specialActivation, targetPatch } from "../data/ActivityShapes";
 
 /**
  * The Dungeon Master's Guide artifact property tables (minor and major, beneficial and
@@ -837,7 +837,7 @@ export default class ArtifactProperties {
   static #activityData(property: IArtifactProperty, spec: IArtifactPropertyActivity): Partial<I5eActivity> {
     const data: Record<string, unknown> = {
       activation: activityActivation({ type: spec.activation, condition: spec.condition ?? "" }),
-      description: { value: ArtifactProperties.descriptionHtml(property), ...(spec.chatFlavor ? { chatFlavor: spec.chatFlavor } : {}) },
+      description: descriptionPatch({ chatFlavor: spec.chatFlavor || undefined, value: ArtifactProperties.descriptionHtml(property) }),
       ...(spec.uses ? { uses: dawnUses(spec.uses), ...ownUseConsumption() } : {}),
     };
     const dice = (/^(\d+)d(\d+)$/).exec(spec.formula ?? "");
@@ -911,7 +911,7 @@ export default class ArtifactProperties {
       type: "enchant",
       name: `Apply ${property.name}`,
       img: PROPERTY_ENCHANTMENT_IMG,
-      description: { value: ArtifactProperties.descriptionHtml(property) },
+      description: descriptionPatch({ value: ArtifactProperties.descriptionHtml(property) }),
       activation: specialActivation("The DM gives an Artifact this property"),
       target: targetPatch({ type: "object", count: "1" }),
       effects: [{

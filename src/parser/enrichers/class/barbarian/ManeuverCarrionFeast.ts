@@ -1,4 +1,5 @@
 import DDBEnricherData from "../../data/DDBEnricherData";
+import { descriptionPatch } from "../../data/ActivityShapes";
 
 export default class ManeuverCarrionFeast extends DDBEnricherData {
 
@@ -19,9 +20,9 @@ export default class ManeuverCarrionFeast extends DDBEnricherData {
         DDBEnricherData.basicDamagePart({ number: 5, denomination: 6, type: "necrotic" }),
       ],
       data: {
-        description: {
+        description: descriptionPatch({
           chatFlavor: "You gain temporary hit points equal to the necrotic damage dealt.",
-        },
+        }),
       },
     };
   }
